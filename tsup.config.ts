@@ -1,5 +1,12 @@
 import { defineConfig } from "tsup";
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "fs";
 import { join } from "path";
 
 const FONTS_SRC = "src/data/fonts";
@@ -23,6 +30,58 @@ function copyFonts() {
   if (existsSync(FONTS_SRC)) {
     mkdirSync(FONTS_DIST, { recursive: true });
     copyDir(FONTS_SRC, FONTS_DIST);
+  }
+}
+
+// RN-only: copy the TTF directories (hafs-v2-ttf/, hafs-v4-ttf/) into
+// dist/data/fonts/ so the published package contains the assets Metro
+// will resolve from src/core/static/fonts.rn.ts (after tsup compiles it).
+function copyTtfFonts() {
+  for (const dir of ["hafs-v2-ttf", "hafs-v4-ttf"]) {
+    const src = join(FONTS_SRC, dir);
+    if (existsSync(src)) {
+      const dst = join(FONTS_DIST, dir);
+      copyDir(src, dst);
+    }
+  }
+}
+
+// RN-only: copy the .rn.ts static modules to dist/view/rn/static/ so
+// that the `import { staticData } from "./static/data.rn"` line in
+// dist/view/rn/index.js (which we externalized via tsup's external
+// regex) resolves to a real file at runtime in Metro. Metro handles
+// .ts files via babel, and the playground's metro.config.js has
+// `sourceExts: ["rn.ts", ...]` so the .rn.ts files are picked up.
+//
+// The generator emits `() => require("../../data/...")` paths, which
+// resolve correctly from src/core/static/ (going up two levels to
+// src/data/) but NOT from dist/view/rn/static/ (where "../../"
+// lands at dist/view/data/, not dist/data/). We rewrite the path
+// prefix to "../../../data/" in the copied file so it resolves from
+// the deeper dist tree. The source files stay as-is.
+function copyRnStaticModules() {
+  const dst = join("dist/view/rn/static");
+  mkdirSync(dst, { recursive: true });
+  for (const name of ["data.rn.ts", "fonts.rn.ts"]) {
+    const src = join(STATIC_SRC, name);
+    if (existsSync(src)) {
+      const original = readFileSync(src, "utf-8");
+      const rewritten = original
+        .split('"../../data/')
+        .join('"../../../data/');
+      writeFileSync(join(dst, name), rewritten, "utf-8");
+    }
+  }
+}
+
+// RN-only: copy the surah-name TTF alongside the existing WOFF2 in
+// dist/data/shared/ so the expo-font plugin in the consumer's app.json
+// can register it (see Phase 7).
+function copySurahNameTtf() {
+  const src = join(SHARED_SRC, "surah-name-v4.ttf");
+  if (existsSync(src)) {
+    mkdirSync(SHARED_DIST, { recursive: true });
+    copyFileSync(src, join(SHARED_DIST, "surah-name-v4.ttf"));
   }
 }
 
@@ -106,18 +165,48 @@ export default defineConfig({
     "view/index": "src/view/react/index.tsx",
     "view/react/index": "src/view/react/index.tsx",
     "view/web/index": "src/view/web/index.ts",
+    "view/rn/index": "src/view/rn/index.tsx",
   },
   format: ["esm"],
   dts: true,
   clean: true,
   splitting: false,
-  external: ["react"],
+  // `noExternal` is set to `[]` (default) so every import is bundled.
+  // The view/rn tree uses `() => require(...)` thunks in the static
+  // *.rn.ts modules; those thunks reference TTF / OTF / JSON files
+  // (large binaries). Bundling them into dist/view/rn/index.js bloats
+  // the published package from KBs to 70+ MB. We tell esbuild to
+  // treat those extensions as `empty` (i.e. don't load them at all
+  // — the require() call is left for Metro to resolve at runtime in
+  // the consumer's app). The actual assets are still copied to
+  // dist/data/ by copyData / copyTtfFonts in onSuccess.
+  loader: {
+    ".ttf": "empty",
+    ".otf": "empty",
+    ".woff2": "empty",
+  },
+  external: [
+    "react",
+    "react-native",
+    "expo-font",
+    "@react-native/assets-registry",
+    // The static *.rn.ts files use `() => require(...)` to lazy-load
+    // TTF / OTF / JSON assets. Those calls are resolved by Metro in the
+    // consumer's app at runtime; tsup must NOT follow them, otherwise
+    // the whole fonts.rn.ts (with 1208 .ttf require() calls) and
+    // data.rn.ts (with three pages.json require() calls) gets inlined
+    // into dist/view/rn/index.js, bloating it from KBs to 70+ MB.
+    /static\/(fonts|data)\.rn/,
+  ],
   onSuccess: async () => {
     copyFonts();
+    copyTtfFonts();
+    copySurahNameTtf();
     copySharedData();
     copyData();
     copyAssets();
     copyStatic();
+    copyRnStaticModules();
     copyViewReactAssets();
     copyGlyphPaths();
     console.log("✓ Data and fonts copied to dist successfully");
