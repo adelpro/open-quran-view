@@ -282,32 +282,24 @@ const url = getFontUrl('hafs-v2', 1);
 
 ## File Sizes
 
-| Directory | Files | Estimated Size |
-|-----------|-------|----------------|
-| `data/pages/hafs-v2/` | 1 (pages.json) | ~25 MB |
-| `data/pages/hafs-v4/` | 1 (pages.json) | ~25 MB |
-| `data/pages/hafs-unicode/` | 1 (pages.json) | ~15 MB |
-| `data/fonts/hafs-v2/` | 604 | ~25 MB |
-| `data/fonts/hafs-v4/` | 604 | ~30 MB |
-| **Total** | ~1,212 | ~120 MB |
+| Directory | Files | Size |
+|-----------|-------|------|
+| `data/pages/hafs-v2/` | 1 (pages.json) | 22.8 MB |
+| `data/pages/hafs-v4/` | 1 (pages.json), byte-identical to hafs-v2 | 22.8 MB |
+| `data/pages/hafs-unicode/` | 1 (pages.json) | 21.3 MB |
+| `data/fonts/hafs-v2/` | 604 | 97.7 MB |
+| `data/fonts/hafs-v4/` | 604 | 50.7 MB |
+| `data/fonts/hafs-unicode/` | 2 | 2.2 MB |
+| `data/metadata/` + `data/shared/` | 3 | under 1 MB |
+| **Total** | 1,221 | ~218 MB |
 
 ---
 
-## Git Ignore Pattern
+## Committed data
 
-The `data/` directory is git-ignored and should be generated:
+Everything under `src/data/` is committed: 1,221 files, about 218 MB. The root `.gitignore` has no rules for `src/data`, so pages, fonts and metadata are all tracked and shipped inside the package.
 
-```gitignore
-# Generated data
-src/data/pages/*
-!src/data/pages/.gitkeep
-src/data/fonts/*
-!src/data/fonts/.gitkeep
-!src/data/metadata/surahs.json
-!src/data/metadata/juz.json
-```
-
-**Note:** Only `metadata/` files are committed. Pages and fonts are generated.
+That is deliberate. The data is the product, and committing it makes every release reproducible byte for byte: the SHA-256 of each `pages.json` and of the font directories is recorded in [Data Provenance](../guides/data-provenance.md). Regenerating replaces those files in place, so a data change always shows up as a reviewable diff.
 
 ---
 

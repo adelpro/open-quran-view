@@ -22,6 +22,7 @@ docs/
     ├── advanced-guide.md      # Advanced showcase guide (Mubin) (NEW)
     ├── api-integration.md     # Quran Foundation API guide
     ├── data-generation.md      # Data generation scripts
+    ├── data-provenance.md      # Upstream sources, hashes, verification
     ├── font-loading.md        # Font loading strategy (v0.2.0+)
     ├── mushaf-comparison.md   # Mushaf versions comparison
     └── responsive-sizing.md   # Responsive sizing guide

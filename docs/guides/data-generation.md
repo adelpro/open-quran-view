@@ -87,8 +87,10 @@ yarn generate:pages
 | ID | Name | Word Fields | Output |
 |----|------|-------------|--------|
 | 1 | Hafs QCF V2 | code_v2,text_qpc_hafs,line_number,page_number,position | hafs-v2 |
-| 19 | Hafs QCF V4 Tajweed | code_v2,text_qpc_hafs,line_number,page_number,position | hafs-v4 |
+| 1 | Hafs QCF V4 Tajweed | code_v2,text_qpc_hafs,line_number,page_number,position | hafs-v4 |
 | 5 | Hafs Unicode (QPC Hafs) | text_qpc_hafs,line_number,page_number,position | hafs-unicode |
+
+`hafs-v4` requests mushaf `1`, not `19`. Mushaf 19 returns the same text and glyph codes but a different line grouping, which would move the page breaks the V4 layout has always shipped. Both font sets render the same printed Madinah page; see [Data Provenance](data-provenance.md#53-why-hafs-v4-is-built-from-mushaf-1).
 
 **Output:**
 
@@ -155,7 +157,7 @@ tsx scripts/fetch-pages.ts
 
 1. Loads credentials from `.env`
 2. Gets access token via OAuth
-3. For each Mushaf (1, 19, 5):
+3. For each Mushaf (1, 5):
    - Fetches all 604 pages
    - Transforms API response to internal page format
    - Saves to `src/data/pages/{layout}/pages.json`
