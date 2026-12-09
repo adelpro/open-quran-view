@@ -19,7 +19,12 @@ const MUSHAF_CONFIGS: MushafConfig[] = [
     outputDir: "src/data/pages/hafs-v2",
   },
   {
-    id: 19,
+    // Mushaf 19 returns byte-identical text/code_v2 to mushaf 1 with the same
+    // page assignment, but different line_numbers on 2,842 words across 120
+    // pages, so its page breaks disagree with the V2 layout hafs-v4 has always
+    // shipped. Both page fonts render the same printed Madinah page, so hafs-v4
+    // is built from mushaf 1 and differs only by which font renders it.
+    id: 1,
     name: "Hafs QCF V4 Tajweed",
     wordFields: "code_v2,text_qpc_hafs,line_number,page_number,position",
     outputDir: "src/data/pages/hafs-v4",

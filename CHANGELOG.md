@@ -6,6 +6,16 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 ## [UNRELEASED]
 
+### Fixed
+
+- Regenerated all three Hafs layouts: the committed data was missing 305 words across 56 ayahs and 56 ayah markers
+- `hafs-v4` is now generated from mushaf 1, keeping its page data byte-identical to `hafs-v2`
+- `hafs-unicode` now assigns words to the same lines as the V2 and V4 layouts
+
+### Docs
+
+- Added `docs/guides/data-provenance.md` with upstream revisions, file hashes and verification results
+
 ## [0.5.0] - 2026-05-01
 
 ### Features
