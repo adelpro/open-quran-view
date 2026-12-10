@@ -10,6 +10,23 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-12-king-fahd-hafs-design.md`
 
+## Status (2026-12-12)
+
+| Task | State |
+| --- | --- |
+| 1. DOCX parser | **done** — `bdf4b39` |
+| 2. `hafs-tanzil-604` | **done** — `0f49c08` |
+| 3. `hafs-madani-print-604` | **done** — `e807aee` (id is `hafs-madani-print-604`, not `hafs-madani-604`: that id is the QCF glyph pack) |
+| 4. Warsh rename + printed pack | **half done** — structure parses (`07a42ee`), but the Warsh print marks ayahs with a bare digit token and mislabels ~52 surahs. Build the printed pack from the **existing `warsh-madani-604-unicode` coordinates**, swapping only the text per ordinal; do not trust the DOCX markers. |
+| 5. `hafs-text` font pack | not started |
+| 6. Registry (four layouts, `textEdition`) | not started |
+| 7. Delete the QF packs | not started |
+| 8. Delete the QF code, credentials, metadata | not started |
+| 9. Docs and release note | not started |
+| 10. Whole-branch verification | not started |
+
+Known measurements to reuse: Hafs grid 604 / 9,046 / 114 / 112 / 8,820; Warsh grid 604 / 9,046 / 114 / 113 / 8,819; Hafs totals 77,429 words / 6,236 ayat / 70,085 ranges; Warsh totals 77,425 / 6,214 / 50,083.
+
 ## Global Constraints
 
 - No QF endpoint, credential, pack or font may remain after Task 8.
