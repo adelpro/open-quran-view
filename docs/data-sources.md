@@ -13,6 +13,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hafs-madani-604` | hafs | default | qcf-v2, qcf-v4 | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-madani-604-unicode` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-uthmani-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
 
 ## `hafs-madani-604`
 
@@ -35,3 +36,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 - **Quran Foundation Content API v4 (mushaf 5, QPC Hafs)**: word.text_qpc_hafs
 - **AyatQuran2-PVKGm (ayah marker glyphs)**: src/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf. Word faces are recorded in the hafs-unicode-text pack.
+
+## `hafs-uthmani-604`
+
+_No sources recorded for this pack yet._
