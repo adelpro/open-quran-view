@@ -63,10 +63,23 @@ const isBasmala = (text: string) => {
  * header carries no ayah marker and sits in a centred paragraph.
  */
 const isHeader = (text: string, centered: boolean) =>
-  centered && !text.includes("\u06DD") && letters(text).startsWith(letters("سورة"));
+  centered && !text.includes("\u06DD") && !DIGITS_ONLY.test(text.trim()) &&
+  letters(text).startsWith(letters("سورة"));
 
-/** One ayah marker: U+06DD followed by the ayah number in Arabic-Indic digits. */
+/**
+ * Ayah markers differ by edition. The Hafs print writes U+06DD followed by the
+ * number; the Warsh print writes the number alone, separated by a non-breaking
+ * space. `digits` therefore treats a token that is all Arabic-Indic digits as
+ * the end of the ayah.
+ */
 const MARKER = /\u06DD([\u0660-\u0669]+)/g;
+const DIGITS_ONLY = /^[\u0660-\u0669]+$/;
+
+export type AyahMarkerStyle = "06dd" | "digits";
+
+export interface ParseOptions {
+  markers?: AyahMarkerStyle;
+}
 
 const arabicNumber = (digits: string) =>
   Number(
@@ -75,7 +88,11 @@ const arabicNumber = (digits: string) =>
       .join(""),
   );
 
-export function parseKfgqpcDocx(xml: string): KfgqpcDocx {
+export function parseKfgqpcDocx(
+  xml: string,
+  options: ParseOptions = {},
+): KfgqpcDocx {
+  const markerStyle: AyahMarkerStyle = options.markers ?? "06dd";
   const pages: KfgqpcPage[] = [{ page: 1, lines: [] }];
 
   let surah = 1;
@@ -117,7 +134,17 @@ export function parseKfgqpcDocx(xml: string): KfgqpcDocx {
       }
       words.push({ surah, ayah, ordinal: ++ordinal, kind: "word", text: value });
     };
-    for (const token of text.split(" ")) {
+    for (const token of text.split(/[ \u00A0]+/)) {
+      if (markerStyle === "digits") {
+        if (DIGITS_ONLY.test(token)) {
+          words.push({ surah, ayah, ordinal: 0, kind: "end", text: token });
+          ayah = arabicNumber(token) + 1;
+          ordinal = 0;
+          continue;
+        }
+        pushWord(token);
+        continue;
+      }
       let cursor = 0;
       MARKER.lastIndex = 0;
       let match: RegExpExecArray | null;
