@@ -9,13 +9,24 @@ type PageFontSource = {
   upstream: Record<FontPlatform, string>;
   sources: PackSource[];
 };
+type PinnedFont = {
+  url: string;
+  sha256: string;
+  bytes: number;
+  licenseUrl: string;
+  licenseSha256: string;
+  licenseBytes: number;
+};
+type SingleFontSource = Omit<FontVariant, "bytes" | "sha256" | "coverage" | "selectable"> &
+  (PinnedFont | { url?: never });
+
 type FontPackSource =
   | PageFontSource
   | {
       strategy: "single";
       role: "text" | "ayah";
       default: string;
-      variants: Omit<FontVariant, "bytes" | "sha256">[];
+      variants: SingleFontSource[];
       sources: PackSource[];
     };
 
@@ -83,6 +94,21 @@ export const QCF_FONT_SOURCES = {
   }]),
 };
 
+const AMIRI = {
+  id: "amiri",
+  label: "Amiri",
+  family: "Amiri",
+  file: "Amiri-Regular.ttf",
+  format: "ttf",
+  url: "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf",
+  sha256: "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
+  bytes: 431116,
+  license: "OFL-1.1",
+  licenseUrl: "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/OFL.txt",
+  licenseSha256: "72de68e5954f4fdd24702292ef5a32f003ca960ec9330dc86e5eefb5dffb9b22",
+  licenseBytes: 4389,
+} satisfies SingleFontSource;
+
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
   ...QCF_FONT_SOURCES,
   "hafs-unicode-text": {
@@ -96,13 +122,25 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
       file: "digitalkhatt-madina.otf",
       format: "otf",
       license: "OFL-1.1",
-    }],
+    }, AMIRI],
     sources: [{
       layer: "font",
       name: "DigitalKhatt",
       url: "https://github.com/DigitalKhatt",
       version: "committed binary, upstream revision not recorded (commit d1c9bcd)",
       license: "OFL-1.1",
+    }, {
+      layer: "font",
+      name: AMIRI.label,
+      url: AMIRI.url,
+      sha256: AMIRI.sha256,
+      license: AMIRI.license,
+    }, {
+      layer: "font",
+      name: "Amiri (OFL text)",
+      url: AMIRI.licenseUrl,
+      sha256: AMIRI.licenseSha256,
+      license: AMIRI.license,
     }],
   },
   "ayah-quran-2": {

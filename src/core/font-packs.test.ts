@@ -6,6 +6,8 @@ import { getLayout, LAYOUT_IDS } from "../registry";
 import { serveDisk } from "../test/serve-disk";
 import { getFontUrl } from "./font-loader";
 import { getFontFileUrl, loadFontPack, pickFontVariant, type FontPackManifest } from "./font-packs";
+import type { PackManifest } from "./packs";
+import type { Page } from "./types";
 
 const packIds = [
   "hafs-qcf-v2-pages",
@@ -20,6 +22,28 @@ function packFile(packId: string, file: string): string {
 
 function loadManifestSync(packId: string): FontPackManifest {
   return JSON.parse(readFileSync(packFile(packId, "manifest.json"), "utf8"));
+}
+
+function textCodepoints(packId: string): Set<string> {
+  const dir = resolve("src/data/packs/text", packId);
+  const manifest: PackManifest = JSON.parse(readFileSync(resolve(dir, "manifest.json"), "utf8"));
+  const codepoints = new Set<string>();
+  for (const { path } of manifest.pages) {
+    const page: Page = JSON.parse(readFileSync(resolve(dir, path), "utf8"));
+    for (const { words } of page.lines) {
+      for (const { charType, text } of words) {
+        if (charType !== "word") continue;
+        for (const character of Array.from(text)) codepoints.add(character);
+      }
+    }
+  }
+  return codepoints;
+}
+
+function singleVariants(packId: string) {
+  const manifest = loadManifestSync(packId);
+  if (manifest.strategy !== "single") throw new Error(`${packId} is not single-face`);
+  return manifest.variants;
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -134,4 +158,62 @@ it("picks the default variant when the requested id is absent", () => {
   expect(pickFontVariant(manifest).id).toBe("digitalkhatt-madina");
   expect(pickFontVariant(manifest, "missing").id).toBe("digitalkhatt-madina");
   expect(() => pickFontVariant(loadManifestSync("hafs-qcf-v2-pages"))).toThrow();
+});
+
+it("covers every codepoint the text pack uses", () => {
+  const required = textCodepoints("hafs-madani-604-unicode"); // excludes charType "end"
+  const variants = singleVariants("hafs-unicode-text");
+  for (const variant of variants) {
+    expect(variant.coverage!.required, variant.id).toBe(required.size);
+    expect(variant.coverage!.present, variant.id).toBe(required.size - variant.coverage!.missing.length);
+  }
+  for (const variant of variants.filter(({ selectable }) => selectable !== false)) {
+    expect(variant.coverage!.missing, variant.id).toEqual([]);
+    expect(variant.selectable).not.toBe(false);
+  }
+});
+
+it("marks an incomplete face unselectable and records its missing marks", () => {
+  const required = textCodepoints("hafs-madani-604-unicode");
+  const variants = singleVariants("hafs-unicode-text");
+  const digitalkhatt = variants.find(({ id }) => id === "digitalkhatt-madina");
+  expect(digitalkhatt?.coverage).toEqual({
+    required: required.size,
+    present: required.size - 5,
+    missing: ["U+0656", "U+0657", "U+065E", "U+06E4", "U+06EA"],
+  });
+  expect(digitalkhatt?.selectable).toBe(false);
+  expect(variants.filter(({ selectable }) => selectable !== false).map(({ id }) => id)).toEqual(["amiri"]);
+});
+
+it("falls back to the default for an unknown variant", () => {
+  const manifest = loadManifestSync("hafs-unicode-text");
+  expect(pickFontVariant(manifest, "does-not-exist").id).toBe("digitalkhatt-madina");
+  expect(pickFontVariant(manifest, "amiri").id).toBe("amiri");
+});
+
+it("never selects an unselectable variant", () => {
+  const manifest = loadManifestSync("hafs-unicode-text");
+  if (manifest.strategy !== "single") throw new Error(`${manifest.pack} is not single-face`);
+  const broken = {
+    ...manifest,
+    variants: manifest.variants.map((v) => ({ ...v, selectable: false })),
+  };
+  expect(pickFontVariant(broken, "amiri").id).toBe("digitalkhatt-madina");
+});
+
+it("warns once per pack and requested variant on fallback", () => {
+  const text = loadManifestSync("hafs-unicode-text");
+  const ayah = loadManifestSync("ayah-quran-2");
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    pickFontVariant(text);
+    pickFontVariant(text, "missing-face");
+    pickFontVariant(text, "missing-face");
+    pickFontVariant(text, "another-missing-face");
+    pickFontVariant(ayah, "missing-face");
+    expect(warn).toHaveBeenCalledTimes(3);
+  } finally {
+    warn.mockRestore();
+  }
 });

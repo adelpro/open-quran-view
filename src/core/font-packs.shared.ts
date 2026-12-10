@@ -42,6 +42,8 @@ export type FontPackManifest = FontPackBase &
       }
   );
 
+const fallbackWarnings = new Set<string>();
+
 export function pickFontVariant(
   manifest: FontPackManifest,
   requested?: string,
@@ -49,11 +51,23 @@ export function pickFontVariant(
   if (manifest.strategy !== "single") {
     throw new Error(`Font pack ${manifest.pack} does not have variants`);
   }
-  const variant =
-    manifest.variants.find((entry) => entry.id === requested) ??
-    manifest.variants.find((entry) => entry.id === manifest.default);
-  if (!variant) {
+  const fallback = manifest.variants.find((entry) => entry.id === manifest.default);
+  if (!fallback) {
     throw new Error(`Default font variant missing from pack ${manifest.pack}`);
   }
-  return variant;
+  if (requested === undefined || requested === fallback.id) return fallback;
+
+  const variant = manifest.variants.find((entry) => entry.id === requested);
+  if (variant && variant.selectable !== false) return variant;
+
+  const key = `${manifest.pack}\0${requested}`;
+  if (!fallbackWarnings.has(key)) {
+    fallbackWarnings.add(key);
+    console.warn(
+      variant
+        ? `Font variant ${requested} is not selectable in pack ${manifest.pack}; using ${fallback.id}`
+        : `Unknown font variant ${requested} in pack ${manifest.pack}; using ${fallback.id}`,
+    );
+  }
+  return fallback;
 }

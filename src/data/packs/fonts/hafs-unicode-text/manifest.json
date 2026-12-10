@@ -10,6 +10,20 @@
       "url": "https://github.com/DigitalKhatt",
       "version": "committed binary, upstream revision not recorded (commit d1c9bcd)",
       "license": "OFL-1.1"
+    },
+    {
+      "layer": "font",
+      "name": "Amiri",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf",
+      "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
+      "license": "OFL-1.1"
+    },
+    {
+      "layer": "font",
+      "name": "Amiri (OFL text)",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/OFL.txt",
+      "sha256": "72de68e5954f4fdd24702292ef5a32f003ca960ec9330dc86e5eefb5dffb9b22",
+      "license": "OFL-1.1"
     }
   ],
   "strategy": "single",
@@ -24,7 +38,35 @@
       "format": "otf",
       "license": "OFL-1.1",
       "sha256": "1df4fbe15aeba013a7ce7fcc89cddba1e5ba3798e451dca7aec7bdd53b442aae",
-      "bytes": 1304464
+      "bytes": 1304464,
+      "coverage": {
+        "required": 72,
+        "present": 67,
+        "missing": [
+          "U+0656",
+          "U+0657",
+          "U+065E",
+          "U+06E4",
+          "U+06EA"
+        ]
+      },
+      "selectable": false
+    },
+    {
+      "id": "amiri",
+      "label": "Amiri",
+      "family": "Amiri",
+      "file": "Amiri-Regular.ttf",
+      "format": "ttf",
+      "license": "OFL-1.1",
+      "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
+      "bytes": 431116,
+      "coverage": {
+        "required": 72,
+        "present": 72,
+        "missing": []
+      },
+      "selectable": true
     }
   ]
 }

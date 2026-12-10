@@ -1218,5 +1218,6 @@ export const staticFonts = {
   },
   "hafs-unicode-text": {
     "digitalkhatt-madina": new URL("../../data/packs/fonts/hafs-unicode-text/digitalkhatt-madina.otf", import.meta.url).href,
+    "amiri": new URL("../../data/packs/fonts/hafs-unicode-text/Amiri-Regular.ttf", import.meta.url).href,
   },
 } as const;

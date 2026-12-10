@@ -1219,6 +1219,7 @@ export const staticFonts = {
   },
   "hafs-unicode-text": {
     "digitalkhatt-madina": () => require("../../data/packs/fonts/hafs-unicode-text/digitalkhatt-madina.otf"),
+    "amiri": () => require("../../data/packs/fonts/hafs-unicode-text/Amiri-Regular.ttf"),
   },
 } as const;
 
