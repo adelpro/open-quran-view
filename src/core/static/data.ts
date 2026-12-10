@@ -28,12 +28,6 @@ export const staticData = {
     "hafs-madani-604": 604,
     "hafs-madani-604-unicode": 604,
   },
-  fontPacks: {
-    "ayah-quran-2": new URL("./", fontPackManifests["ayah-quran-2"]).href,
-    "hafs-qcf-v2-pages": new URL("./", fontPackManifests["hafs-qcf-v2-pages"]).href,
-    "hafs-qcf-v4-pages": new URL("./", fontPackManifests["hafs-qcf-v4-pages"]).href,
-    "hafs-unicode-text": new URL("./", fontPackManifests["hafs-unicode-text"]).href,
-  },
   fontPackManifests,
   tajweedPacks: {},
   metadata: {
@@ -60,14 +54,6 @@ export function getTextPackBaseUrl(packId: string): string {
   const packs: Record<string, string | undefined> = staticData.textPacks;
   const url = packs[packId];
   if (typeof url !== "string") throw new Error(`Data pack not found: ${packId}`);
-  return url;
-}
-
-/** Root URL of a font pack, always ending in a slash. */
-export function getFontPackBaseUrl(packId: string): string {
-  const packs: Record<string, string | undefined> = staticData.fontPacks;
-  const url = packs[packId];
-  if (typeof url !== "string") throw new Error(`Font pack not found: ${packId}`);
   return url;
 }
 

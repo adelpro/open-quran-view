@@ -1,5 +1,5 @@
-import { createHash } from "crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import { createHash, randomUUID } from "crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
@@ -15,9 +15,31 @@ export function fontSha256(font: Buffer): string {
 }
 
 export function recordFontSource(receipt: string, font: Buffer, source: string): void {
-  const acquisition = { sha256: fontSha256(font), source };
+  writeAcquisition(receipt, { sha256: fontSha256(font), source });
+}
+
+function writeAcquisition(receipt: string, acquisition: Acquisition): void {
   mkdirSync(dirname(receipt), { recursive: true });
-  writeFileSync(receipt, JSON.stringify(acquisition) + "\n");
+  const temporary = `${receipt}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temporary, JSON.stringify(acquisition) + "\n", { flag: "wx" });
+    renameSync(temporary, receipt);
+  } catch (error) {
+    rmSync(temporary, { force: true });
+    throw error;
+  }
+}
+
+function readAcquisition(receipt: string): Acquisition | null {
+  try {
+    const recorded = JSON.parse(readFileSync(receipt, "utf8")) as Partial<Acquisition> | null;
+    if (typeof recorded?.sha256 === "string" && typeof recorded.source === "string" && recorded.source) {
+      return { sha256: recorded.sha256, source: recorded.source };
+    }
+  } catch {
+    // Let the caller fall back to the previous manifest if it matches the bytes.
+  }
+  return null;
 }
 
 export function readFontSource(
@@ -25,11 +47,18 @@ export function readFontSource(
   sha256: string,
   previous?: Acquisition,
 ): string {
-  if (existsSync(receipt)) {
-    const recorded = JSON.parse(readFileSync(receipt, "utf8")) as Acquisition;
-    if (recorded.sha256 === sha256 && recorded.source) return recorded.source;
+  const recorded = existsSync(receipt) ? readAcquisition(receipt) : undefined;
+  if (recorded?.sha256 === sha256) return recorded.source;
+  if (previous?.sha256 === sha256 && previous.source) {
+    if (recorded === null) {
+      try {
+        writeAcquisition(receipt, previous);
+      } catch {
+        // A locked receipt must not block regeneration from a verified manifest.
+      }
+    }
+    return previous.source;
   }
-  if (previous?.sha256 === sha256 && previous.source) return previous.source;
   throw new Error(
     `No matching acquisition record for ${receipt}. Download or convert the font to record its source.`,
   );

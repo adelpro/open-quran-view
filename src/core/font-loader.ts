@@ -1,7 +1,7 @@
 import { getLayout, LAYOUTS, usesGlobalFont } from "../registry/layouts";
 import type { PackRef } from "../registry/types";
+import { getFontFileUrl } from "./font-packs";
 import { getDefaultFontVariant } from "./static/font-defaults";
-import { staticFonts } from "./static/fonts";
 import { getSurahNameFontUrl as getSurahNameFontUrlStatic } from "./static/data";
 import type { MushafLayout } from "./types";
 
@@ -9,8 +9,6 @@ interface GlobalWithFonts {
   fonts?: FontFaceSet;
 }
 
-type FontUrls = Record<string, Record<string | number, string | undefined> | undefined>;
-const fontUrls: FontUrls = staticFonts;
 const singleFonts = new Map<string, Promise<void>>();
 const unicodeFonts = LAYOUTS["hafs-unicode"].fonts;
 
@@ -38,8 +36,7 @@ function loadOnce(family: string, load: () => Promise<void>): Promise<void> {
 
 function loadSingleFont(ref: PackRef): Promise<void> {
   const { id, family } = getDefaultFontVariant(ref.id);
-  const url = fontUrls[ref.id]?.[id];
-  if (!url) throw new Error(`Font not found: ${ref.id}/${id}`);
+  const url = getFontFileUrl(ref.id, id);
 
   return loadOnce(family, async () => {
     const response = await fetch(url);
@@ -114,9 +111,8 @@ export async function getFontBuffer(
 
 export function getFontUrl(layout: MushafLayout, page: number): string {
   const ref = getLayout(layout)?.fonts.text;
-  const url = ref?.strategy === "per-page" ? fontUrls[ref.id]?.[page] : undefined;
-  if (!url) throw new Error(`Font not found: ${layout}/${page}`);
-  return url;
+  if (ref?.strategy !== "per-page") throw new Error(`Font not found: ${layout}/${page}`);
+  return getFontFileUrl(ref.id, page);
 }
 
 export async function loadFont(layout: MushafLayout, page: number): Promise<void> {

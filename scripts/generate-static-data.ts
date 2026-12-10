@@ -31,10 +31,10 @@ function generateData(): string {
   output += `// manifest.json, index.json and pages/NNN.json (see\n`;
   output += `// docs/architecture/package-layout.md).\n\n`;
   output += `import { getTextPackId } from "../../registry/layouts";\n\n`;
-  const fontPacks = readFontPackManifests();
-  // Keep manifests as files: an inline data URL has no parent directory.
+  const fontManifests = readFontPackManifests();
+  // Keep manifests available as standalone assets in production builds.
   output += `const fontPackManifests = {\n`;
-  for (const { pack } of fontPacks) {
+  for (const { pack } of fontManifests) {
     output += `  "${pack}": new URL("../../data/packs/fonts/${pack}/manifest.json?no-inline", import.meta.url)\n`;
     output += `    .href.replace(/\\?no-inline$/, ""),\n`;
   }
@@ -58,11 +58,6 @@ function generateData(): string {
   output += `  textPackPageCounts: {\n`;
   for (const packId of packIds) {
     output += `    "${packId}": ${readTextPackManifest(packId).totals.pages},\n`;
-  }
-  output += `  },\n`;
-  output += `  fontPacks: {\n`;
-  for (const { pack } of fontPacks) {
-    output += `    "${pack}": new URL("./", fontPackManifests["${pack}"]).href,\n`;
   }
   output += `  },\n`;
   output += `  fontPackManifests,\n`;
@@ -119,15 +114,13 @@ function generateData(): string {
   output += `  if (typeof url !== "string") throw new Error(\`Data pack not found: \${packId}\`);\n`;
   output += `  return url;\n`;
   output += `}\n\n`;
-  for (const [label, key] of [["Font", "fontPacks"], ["Tajweed", "tajweedPacks"]]) {
-    output += `/** Root URL of a ${label.toLowerCase()} pack, always ending in a slash. */\n`;
-    output += `export function get${label}PackBaseUrl(packId: string): string {\n`;
-    output += `  const packs: Record<string, string | undefined> = staticData.${key};\n`;
-    output += `  const url = packs[packId];\n`;
-    output += `  if (typeof url !== "string") throw new Error(\`${label} pack not found: \${packId}\`);\n`;
-    output += `  return url;\n`;
-    output += `}\n\n`;
-  }
+  output += `/** Root URL of a tajweed pack, always ending in a slash. */\n`;
+  output += `export function getTajweedPackBaseUrl(packId: string): string {\n`;
+  output += `  const packs: Record<string, string | undefined> = staticData.tajweedPacks;\n`;
+  output += `  const url = packs[packId];\n`;
+  output += `  if (typeof url !== "string") throw new Error(\`Tajweed pack not found: \${packId}\`);\n`;
+  output += `  return url;\n`;
+  output += `}\n\n`;
   output += `export function getPackBaseUrl(layout: string): string {\n`;
   output += `  return getTextPackBaseUrl(getTextPackId(layout));\n`;
   output += `}\n\n`;

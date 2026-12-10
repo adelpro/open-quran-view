@@ -1,10 +1,11 @@
 import { createHash } from "crypto";
 import { readFileSync } from "fs";
-import { resolve } from "path";
+import { basename, resolve } from "path";
 import { afterEach, expect, it, vi } from "vitest";
 import { getLayout, LAYOUT_IDS } from "../registry";
+import { serveDisk } from "../test/serve-disk";
 import { getFontUrl } from "./font-loader";
-import { getFontPackBaseUrl, loadFontPack, pickFontVariant, type FontPackManifest } from "./font-packs";
+import { getFontFileUrl, loadFontPack, pickFontVariant, type FontPackManifest } from "./font-packs";
 
 const packIds = [
   "hafs-qcf-v2-pages",
@@ -92,38 +93,40 @@ it("resolves per-page URLs through the layout's font pack", () => {
 it("loads the manifest for the requested pack version", async () => {
   const ref = { id: "hafs-unicode-text", version: "1.0.0" };
   const manifest = loadManifestSync(ref.id);
-  const fetch = vi.fn(async () => new Response(JSON.stringify(manifest)));
-  vi.stubGlobal("fetch", fetch);
-  expect(getFontPackBaseUrl(ref.id)).toMatch(/\/packs\/fonts\/hafs-unicode-text\/$/);
+  serveDisk();
   await expect(loadFontPack(ref)).resolves.toEqual(manifest);
   await expect(loadFontPack({ ...ref, version: "2.0.0" })).resolves.toBeNull();
   await expect(loadFontPack({ id: "missing", version: "1.0.0" })).resolves.toBeNull();
-  expect(fetch).toHaveBeenCalledExactlyOnceWith(
-    `${getFontPackBaseUrl(ref.id)}manifest.json`,
+  expect(globalThis.fetch).toHaveBeenCalledExactlyOnceWith(
+    expect.stringMatching(/\/packs\/fonts\/hafs-unicode-text\/manifest\.json$/),
   );
 });
 
-it("resolves the pack root and relative font URLs beside a fingerprinted manifest", async () => {
-  const NativeURL = URL;
-  const fingerprinted = "https://example.com/app/assets/manifest-A1B2.json";
-  vi.resetModules();
-  vi.stubGlobal("URL", class extends NativeURL {
-    constructor(url: string | URL, base?: string | URL) {
-      super(
-        /\/hafs-qcf-v2-pages\/manifest\.json(?:\?.*)?$/.test(String(url))
-          ? fingerprinted
-          : url,
-        base,
-      );
+it("serves the manifest bytes from each single-face and boundary page font URL", async () => {
+  serveDisk();
+  for (const packId of packIds) {
+    const manifest = loadManifestSync(packId);
+    const entries = manifest.strategy === "single"
+      ? manifest.variants.map((variant) => ({ key: variant.id, file: variant.file, sha256: variant.sha256 }))
+      : [1, 604].map((page) => {
+          const entry = manifest.files.find((file) => file.platform === "web" && file.page === page);
+          if (!entry) throw new Error(`${packId}: missing web font for page ${page}`);
+          return { key: page, file: entry.file, sha256: entry.sha256 };
+        });
+    for (const { key, file, sha256 } of entries) {
+      const url = getFontFileUrl(packId, key);
+      expect(basename(new URL(url).pathname)).toBe(basename(file));
+      const response = await fetch(url);
+      expect(response.status, url).toBe(200);
+      const bytes = Buffer.from(await response.arrayBuffer());
+      expect(createHash("sha256").update(bytes).digest("hex"), url).toBe(sha256);
     }
-  });
+  }
+});
 
-  const { getFontPackBaseUrl } = await import("./font-packs");
-  const root = getFontPackBaseUrl("hafs-qcf-v2-pages");
-  expect(root).toBe("https://example.com/app/assets/");
-  expect(new NativeURL("web/p1.woff2", root).href).toBe(
-    "https://example.com/app/assets/web/p1.woff2",
-  );
+it("reports the pack and key for a missing font URL", () => {
+  expect(() => getFontFileUrl("missing-pack", 1)).toThrow("Font not found: missing-pack/1");
+  expect(() => getFontFileUrl("hafs-qcf-v2-pages", 605)).toThrow("Font not found: hafs-qcf-v2-pages/605");
 });
 
 it("picks the default variant when the requested id is absent", () => {

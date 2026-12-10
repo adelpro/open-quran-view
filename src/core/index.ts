@@ -60,7 +60,7 @@ export {
 } from "../registry";
 
 export {
-  getFontPackBaseUrl,
+  getFontFileUrl,
   loadFontPack,
   pickFontVariant,
   type FontPackManifest,

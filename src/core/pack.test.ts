@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "fs";
 import { createHash } from "crypto";
 import { join } from "path";
-import { fileURLToPath } from "url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LAYOUT_IDS, getLayout, getLayoutPageCount, listLayouts } from "../registry";
+import { serveDisk } from "../test/serve-disk";
 import { clearBismillahCache, getBismillahWords } from "./bismillah";
 import {
   clearCache,
@@ -34,36 +34,12 @@ const SHA = (buffer: Buffer) => createHash("sha256").update(buffer).digest("hex"
 const packFile = (layout: string, ...parts: string[]) =>
   join(process.cwd(), "src/data/packs/text", getTextPackId(layout), ...parts);
 
-function urlToDiskPath(url: string): string | null {
-  if (url.startsWith("file:")) return fileURLToPath(url);
-  try {
-    const { pathname } = new URL(url);
-    const marker = "/src/data/";
-    const index = pathname.indexOf(marker);
-    if (index === -1) return null;
-    return join(process.cwd(), decodeURIComponent(pathname.slice(index + 1)));
-  } catch {
-    return null;
-  }
-}
-
 function manifestOf(layout: string): PackManifest {
   return JSON.parse(readFileSync(packFile(layout, "manifest.json"), "utf8")) as PackManifest;
 }
 
 function indexOf(layout: string): PackIndex {
   return JSON.parse(readFileSync(packFile(layout, "index.json"), "utf8")) as PackIndex;
-}
-
-/** Serves the committed files so the loader exercises the real pack on disk. */
-function serveDisk(): void {
-  globalThis.fetch = vi.fn(async (input: URL | string) => {
-    const path = urlToDiskPath(String(input));
-    if (!path || !existsSync(path)) {
-      return new Response("not found", { status: 404 });
-    }
-    return new Response(readFileSync(path), { status: 200 });
-  }) as unknown as typeof fetch;
 }
 
 beforeEach(() => {
@@ -75,6 +51,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   setDataBaseUrl(null);
   setDataIntegrity("off");
 });
