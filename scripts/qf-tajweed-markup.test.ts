@@ -165,7 +165,7 @@ describe("parseQfTajweed", () => {
 });
 
 describe("validateParsedWord", () => {
-  const run = (start: number, end: number, rule = "ghunnah"): QfRun => ({
+  const run = (start: number, end: number, rule: QfRun["rule"] = "ghunnah"): QfRun => ({
     start,
     end,
     rule,
