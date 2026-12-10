@@ -9,13 +9,7 @@ import { getTextPackId } from "../../registry/layouts";
 const fontPackManifests = {
   "ayah-quran-2": new URL("../../data/packs/fonts/ayah-quran-2/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
-  "hafs-qcf-v2-pages": new URL("../../data/packs/fonts/hafs-qcf-v2-pages/manifest.json?no-inline", import.meta.url)
-    .href.replace(/\?no-inline$/, ""),
-  "hafs-qcf-v4-pages": new URL("../../data/packs/fonts/hafs-qcf-v4-pages/manifest.json?no-inline", import.meta.url)
-    .href.replace(/\?no-inline$/, ""),
   "hafs-text": new URL("../../data/packs/fonts/hafs-text/manifest.json?no-inline", import.meta.url)
-    .href.replace(/\?no-inline$/, ""),
-  "hafs-unicode-text": new URL("../../data/packs/fonts/hafs-unicode-text/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
   "warsh-text": new URL("../../data/packs/fonts/warsh-text/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
@@ -23,15 +17,9 @@ const fontPackManifests = {
 
 export const staticData = {
   textPacks: {
-    "hafs-madani-604": new URL("../../data/packs/text/hafs-madani-604/manifest.json", import.meta.url)
-      .href.replace(/manifest\.json$/, ""),
-    "hafs-madani-604-unicode": new URL("../../data/packs/text/hafs-madani-604-unicode/manifest.json", import.meta.url)
-      .href.replace(/manifest\.json$/, ""),
     "hafs-madani-print-604": new URL("../../data/packs/text/hafs-madani-print-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
     "hafs-tanzil-604": new URL("../../data/packs/text/hafs-tanzil-604/manifest.json", import.meta.url)
-      .href.replace(/manifest\.json$/, ""),
-    "hafs-uthmani-604": new URL("../../data/packs/text/hafs-uthmani-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
     "warsh-madani-print-604": new URL("../../data/packs/text/warsh-madani-print-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
@@ -39,11 +27,8 @@ export const staticData = {
       .href.replace(/manifest\.json$/, ""),
   },
   textPackPageCounts: {
-    "hafs-madani-604": 604,
-    "hafs-madani-604-unicode": 604,
     "hafs-madani-print-604": 604,
     "hafs-tanzil-604": 604,
-    "hafs-uthmani-604": 604,
     "warsh-madani-print-604": 604,
     "warsh-qud-604": 604,
   },

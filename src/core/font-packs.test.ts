@@ -83,36 +83,6 @@ it("hashes every font file it lists", () => {
   }
 });
 
-it("lists all 604 pages for both platforms in each per-page pack", () => {
-  const expectedPages = Array.from({ length: 604 }, (_, index) => index + 1);
-  for (const packId of ["hafs-qcf-v2-pages", "hafs-qcf-v4-pages"]) {
-    const manifest = loadManifestSync(packId);
-    expect(manifest.strategy).toBe("per-page");
-    if (manifest.strategy !== "per-page") throw new Error(`${packId} is not per-page`);
-    expect(manifest.files).toHaveLength(1208);
-    for (const platform of ["web", "rn"]) {
-      const pages = manifest.files
-        .filter((entry) => entry.platform === platform)
-        .map((entry) => entry.page)
-        .sort((a, b) => a - b);
-      expect(pages).toEqual(expectedPages);
-    }
-  }
-});
-
-it("records the source of each page font", () => {
-  for (const packId of ["hafs-qcf-v2-pages", "hafs-qcf-v4-pages"]) {
-    const manifest = loadManifestSync(packId);
-    if (manifest.strategy !== "per-page") throw new Error(`${packId} is not per-page`);
-    for (const { platform, file, source } of manifest.files) {
-      const expected = platform === "web"
-        ? /^https:\/\/.+\.woff2$/
-        : /^(https:\/\/.+\.ttf|converted from https:\/\/.+\.woff2 \(.+\))$/;
-      expect(source, file).toMatch(expected);
-    }
-  }
-});
-
 it("resolves the printed face from the pack, not from a page", () => {
   // Single-face layouts do not resolve per page: the one file serves every page.
   expect(getFontFileUrl("hafs-text", "kfgqpc-hafs-v30")).toMatch(/KFGQPC-Hafs-V30/);
@@ -155,14 +125,13 @@ it("serves the manifest bytes from each single-face and boundary page font URL",
 
 it("reports the pack and key for a missing font URL", () => {
   expect(() => getFontFileUrl("missing-pack", 1)).toThrow("Font not found: missing-pack/1");
-  expect(() => getFontFileUrl("hafs-qcf-v2-pages", 605)).toThrow("Font not found: hafs-qcf-v2-pages/605");
+  expect(() => getFontFileUrl("hafs-text", 605)).toThrow("Font not found: hafs-text/605");
 });
 
 it("picks the default variant when the requested id is absent", () => {
   const manifest = loadManifestSync("hafs-text");
   expect(pickFontVariant(manifest).id).toBe("kfgqpc-hafs-v30");
   expect(pickFontVariant(manifest, "missing").id).toBe("kfgqpc-hafs-v30");
-  expect(() => pickFontVariant(loadManifestSync("hafs-qcf-v2-pages"))).toThrow();
 });
 
 it("ships exactly the four faces, in order, all complete", () => {

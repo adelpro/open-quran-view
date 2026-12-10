@@ -2,9 +2,6 @@ import type { PackTotals } from "../src/core/packs";
 
 /** Counts that must not move silently. Update them in the same commit as the data. */
 export const EXPECTED: Record<string, PackTotals | undefined> = {
-  "hafs-madani-604": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
-  "hafs-madani-604-unicode": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
-  "hafs-uthmani-604": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
   "hafs-tanzil-604": { pages: 604, lines: 9046, textLines: 8820, words: 77429, ayahs: 6236 },
   "hafs-madani-print-604": { pages: 604, lines: 9046, textLines: 8820, words: 77429, ayahs: 6236 },
   "warsh-madani-print-604": { pages: 604, lines: 9046, textLines: 8819, words: 77425, ayahs: 6214 },

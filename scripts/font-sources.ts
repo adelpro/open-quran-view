@@ -1,14 +1,6 @@
-import type { FontPackManifest, FontVariant } from "../src/core/font-packs.shared";
+import type { FontVariant } from "../src/core/font-packs.shared";
 import type { PackSource } from "../src/core/packs";
 
-type PageFontFile = Extract<FontPackManifest, { strategy: "per-page" }>["files"][number];
-type FontPlatform = PageFontFile["platform"];
-type PageFontSource = {
-  strategy: "per-page";
-  files: Record<FontPlatform, (page: number) => string>;
-  upstream: Record<FontPlatform, string>;
-  sources: PackSource[];
-};
 type PinnedFont = {
   /** Direct file URL, or an archive when `archive`/`zip` is set. */
   url: string;
@@ -34,78 +26,12 @@ type CommittedOnly = {
 type SingleFontSource = Omit<FontVariant, "bytes" | "sha256" | "coverage" | "selectable"> &
   (PinnedFont | CommittedOnly);
 
-type FontPackSource =
-  | PageFontSource
-  | {
-      strategy: "single";
-      role: "text" | "ayah";
-      default: string;
-      variants: SingleFontSource[];
-      sources: PackSource[];
-    };
-
-const QURAN_FONT_LICENSE = "unverified - Quran Foundation asset, no licence file published";
-const V2_LEGACY_TTF = "https://static.qurancdn.com/fonts/quran/hafs/v2/ttf/p{N}.ttf";
-const V2_LEGACY_WOFF2 = "https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p{N}.woff2";
-
-function qcfPageFonts(
-  name: string,
-  upstreamPath: string,
-  additionalSources: PackSource[],
-): PageFontSource {
-  const base = `https://verses.quran.foundation/fonts/quran/hafs/${upstreamPath}`;
-  const upstream = {
-    web: `${base}/woff2/p{N}.woff2`,
-    rn: `${base}/ttf/p{N}.ttf`,
-  };
-  return {
-    strategy: "per-page",
-    files: {
-      web: (page) => `web/p${page}.woff2`,
-      rn: (page) => `rn/p${page}.ttf`,
-    },
-    upstream,
-    sources: [{
-      layer: "font",
-      name: `${name} (WOFF2)`,
-      url: upstream.web,
-      license: QURAN_FONT_LICENSE,
-      notes: "Web files and input to local RN conversions when recorded on the file.",
-    }, {
-      layer: "font",
-      name: `${name} (direct TTF)`,
-      url: upstream.rn,
-      license: QURAN_FONT_LICENSE,
-      notes: "RN download endpoint. The per-file source identifies the acquired bytes.",
-    }, ...additionalSources],
-  };
-}
-
-export function fontSourceUrl(template: string, page: number): string {
-  return template.replace("{N}", String(page));
-}
-
-export const QCF_FONT_SOURCES = {
-  "hafs-qcf-v2-pages": qcfPageFonts("QCF V2 page fonts", "v2", [{
-    layer: "font",
-    name: "QCF V2 page fonts (legacy Quran CDN TTF)",
-    url: V2_LEGACY_TTF,
-    license: QURAN_FONT_LICENSE,
-  }, {
-    layer: "font",
-    name: "QCF V2 page fonts (legacy Quran CDN WOFF2)",
-    url: V2_LEGACY_WOFF2,
-    license: QURAN_FONT_LICENSE,
-  }]),
-  "hafs-qcf-v4-pages": qcfPageFonts("QCF V4 COLRv1 page fonts", "v4/colrv1", [{
-    layer: "font",
-    name: "QCF V4 COLRv1 page fonts (repository archive)",
-    url: "https://github.com/adelpro/open-quran-view",
-    license: QURAN_FONT_LICENSE,
-    notes:
-      "Some committed fonts differ from current CDN responses. The per-file URLs pin their exact " +
-      "archived WOFF2 or TTF bytes; the original acquisition method of those archived TTFs is not independently verified.",
-  }]),
+type FontPackSource = {
+  strategy: "single";
+  role: "text" | "ayah";
+  default: string;
+  variants: SingleFontSource[];
+  sources: PackSource[];
 };
 
 const AMIRI = {
@@ -156,25 +82,6 @@ const NOTO_NASKH = {
 } satisfies SingleFontSource;
 
 /**
- * The complex's own EULA permits use, copying and distribution of the
- * unmodified font and forbids modification, subsetting, conversion and sale.
- * It is not a redistributable licence file, so the terms are quoted in
- * THIRD-PARTY-NOTICES.md and no `licenses/` text is committed for this face.
- */
-const KFGQPC_HAFS = {
-  id: "kfgqpc-hafs",
-  label: "KFGQPC Uthmanic Script HAFS",
-  family: "KFGQPC Hafs",
-  file: "UthmanicHafs.otf",
-  format: "otf",
-  url: "https://registry.npmjs.org/kfgqpc-uthmanic-script-hafs-regular/-/kfgqpc-uthmanic-script-hafs-regular-1.0.0.tgz",
-  archive: { path: "package/arabic.otf" },
-  sha256: "59e20b2403687a67854fd199861abed3528068c035d2689898465d5faf39bb31",
-  bytes: 246428,
-  license: "KFGQPC EULA (use and unmodified distribution only)",
-} satisfies SingleFontSource;
-
-/**
  * The face the King Fahd Hafs print itself uses. Committed unmodified: the EULA
  * forbids conversion, subsetting and sale, so no WOFF2 and no per-page faces.
  */
@@ -206,7 +113,6 @@ const KFGQPC_WARSH = {
 } satisfies SingleFontSource;
 
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
-  ...QCF_FONT_SOURCES,
   "hafs-text": {
     strategy: "single",
     role: "text",
@@ -230,37 +136,6 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
         sha256: face.sha256,
         license: face.license,
       })),
-    ],
-  },
-  "hafs-unicode-text": {
-    strategy: "single",
-    role: "text",
-    default: "amiri",
-    variants: [AMIRI, SCHEHERAZADE, NOTO_NASKH, KFGQPC_HAFS],
-    sources: [
-      ...[AMIRI, SCHEHERAZADE, NOTO_NASKH, KFGQPC_HAFS].map((face) => ({
-        layer: "font" as const,
-        name: face.label,
-        url: face.url,
-        version: `committed binary, sha256 ${face.sha256}`,
-        sha256: face.sha256,
-        license: face.license,
-      })),
-      {
-        layer: "font" as const,
-        name: "Amiri / Scheherazade New / Noto Naskh Arabic (OFL text)",
-        url: "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/OFL.txt",
-        license: "OFL-1.1",
-        notes: "Each face's OFL text is committed beside it in licenses/.",
-      },
-      {
-        layer: "font" as const,
-        name: "KFGQPC Uthmanic Script HAFS (EULA)",
-        url: "https://fonts.qurancomplex.gov.sa",
-        license: "KFGQPC EULA (use and unmodified distribution only)",
-        notes:
-          "No licence file is redistributable. The .tgz in the variant URL mirrors arabicfonts.net; package/arabic.otf is the face.",
-      },
     ],
   },
   "warsh-text": {
