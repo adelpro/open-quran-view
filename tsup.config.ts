@@ -10,6 +10,8 @@ const PAGES_SRC = "src/data/pages";
 const PAGES_DIST = "dist/data/pages";
 const METADATA_SRC = "src/data/metadata";
 const METADATA_DIST = "dist/data/metadata";
+const TAJWEED_SRC = "src/data/tajweed";
+const TAJWEED_DIST = "dist/data/tajweed";
 const STATIC_SRC = "src/core/static";
 const STATIC_DIST = "dist/core/static";
 const ASSETS_SRC = "src/data/assets";
@@ -39,6 +41,13 @@ function copyData() {
   if (existsSync(METADATA_SRC)) {
     mkdirSync(METADATA_DIST, { recursive: true });
     copyDir(METADATA_SRC, METADATA_DIST);
+  }
+}
+
+function copyTajweed() {
+  if (existsSync(TAJWEED_SRC)) {
+    mkdirSync(TAJWEED_DIST, { recursive: true });
+    copyDir(TAJWEED_SRC, TAJWEED_DIST);
   }
 }
 
@@ -107,6 +116,7 @@ export default defineConfig({
     copyFonts();
     copySharedData();
     copyData();
+    copyTajweed();
     copyAssets();
     copyStatic();
     copyViewReactAssets();

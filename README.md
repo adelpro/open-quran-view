@@ -42,6 +42,7 @@ Read our [Advanced Showcase Guide](docs/guides/advanced-guide.md) to learn how t
 - **Static Assets** - Self-contained fonts and metadata included in package.
 - **Word-Level Interactivity** - Click on words for tafseer and explanations.
 - **Multiple Mushaf Layouts** - Support for Hafs V2, Hafs V4, and Hafs Unicode.
+- **Tajweed Colours** - Optional per-letter rule colouring on the Unicode layout (`tajweed`).
 
 ---
 
@@ -151,6 +152,7 @@ import { OpenQuranView, type OpenQuranViewProps } from 'open-quran-view/view';
 | `height` | number | `850` | Component height in pixels |
 | `theme` | `"light" \| "dark"` | `"light"` | Color theme |
 | `mushafLayout` | `"hafs-v2" \| "hafs-v4" \| "hafs-unicode"` | `"hafs-v2"` | Mushaf layout |
+| `tajweed` | `boolean` | `false` | Per-letter tajweed colours. Only `hafs-unicode` renders them |
 | `onPageChange` | `(page: number) => void` | - | Called when page changes |
 | `onLoad` | `(layout: PageLayout) => void` | - | Called when page loads |
 | `onWordClick` | `(word: WordInfo) => void` | - | Called when word is clicked |

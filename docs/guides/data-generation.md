@@ -210,6 +210,20 @@ tsx scripts/generate-static-data.ts
 
 ---
 
+### build-tajweed.ts
+
+Builds the per-letter tajweed layer for `hafs-unicode`. It downloads the pinned Tanzil Uthmani text and the cpfair annotations, verifies both SHA-256 values, aligns the two texts on their base-letter skeletons, and writes `src/data/tajweed/tajweed.json`.
+
+```bash
+tsx scripts/build-tajweed.ts
+# or
+yarn generate:tajweed
+```
+
+It reads `src/data/pages/hafs-unicode/pages.json`, so run `fetch-pages.ts` first. See [Data Provenance](data-provenance.md#7-the-tajweed-layer) for the transfer rules and expected numbers.
+
+---
+
 ## Generating Static Assets
 
 Static assets are pre-generated URLs that work reliably at runtime.

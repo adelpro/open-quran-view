@@ -30,6 +30,8 @@ All SHA-256 values here are computed over the git blob content, which is LF. `.g
 
 Pages 1 and 2 are flagged `isVerticallyCentered`; the rest follow the mushaf grid.
 
+The package ships one derived file besides the layouts: `src/data/tajweed/tajweed.json` (1,606,637 bytes, 1,569 KB), the per-letter tajweed layer described in section 7. It is generated from `hafs-unicode`, it is not part of any layout, and only the `tajweed` prop reads it.
+
 ---
 
 ## 2. Upstream sources
@@ -234,7 +236,47 @@ Expected output on a correct build: 6,236 ayahs present, 6,233 letter-identical,
 
 ---
 
-## 7. Related documentation
+## 7. The tajweed layer
+
+`scripts/build-tajweed.ts` turns the annotations from section 2.3 into `src/data/tajweed/tajweed.json`. It pins the same two inputs, and refuses to build if either hash moves:
+
+| Input | Revision | SHA-256 |
+|-------|----------|---------|
+| Tanzil Uthmani text | 1.0.2 | `abe6447a5d29bb126383ba9120628060cf96dc9ef5b402a506fc251f6ed0b9a2` |
+| `tajweed.hafs.uthmani-pause-sajdah.json` | `6689c33bf3d903d1ef75bef62a83750e0a5a7737` | `151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67` |
+
+The transfer is the same one sections 4.1 to 4.4 describe, run word by word rather than ayah by ayah: strip the Tanzil basmala, align both texts on their base-letter skeletons, then map each annotated range onto the `hafs-unicode` codepoints it covers. A run ends at the next base letter, so trailing marks travel with the letter they belong to.
+
+Output, on a correct build:
+
+```
+Annotated ayahs  6 173 / 6 236
+Annotations      60 057 (60 057 transferred, 0 failed)
+Mask codepoints  136 582 (119 176 in words, 17 406 in joins)
+Emitted runs     66 139 over 119 176 codepoints
+Multi-run words  14 391 (max 5)
+Output           1569 KB
+SHA-256          76264a99518921f4fdb7896b0a578c44e3f4b6e33ce4708038e8d7884b6eacbf
+```
+
+The 17,406 codepoints that are marked but not emitted are the space inside a word join. Cross-word rules such as `madd_munfasil` span two words, and a space has no ink to colour, so the run is cut at the word boundary and both word tails keep their colour.
+
+Two limits are inherited from the source and are visible in the data:
+
+- 805 annotation boundaries fall inside a `لا` ligature (section 4.4), so those letters are coloured as a unit.
+- 63 ayahs carry no annotation at all, and three more were aligned by DP (section 4.1). Those ayahs render in the default text colour.
+
+To rebuild:
+
+```bash
+yarn generate:tajweed
+```
+
+`yarn generate:all` runs it last, after the pages it reads.
+
+---
+
+## 8. Related documentation
 
 - [Data Structure](../architecture/data-structure.md) describes the JSON shape.
 - [Data Generation](data-generation.md) covers the scripts and their options.

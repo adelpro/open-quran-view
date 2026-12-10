@@ -9,9 +9,14 @@ import path from "path";
 const PROJECT_ROOT = join(__dirname, "..");
 const DATA_SRC = join(PROJECT_ROOT, "src/data");
 const STATIC_OUT = join(PROJECT_ROOT, "src/core/static");
+// The assets directory also ships three alternative frames; the view uses this
+// one, so it is pinned by name instead of picked by directory listing.
+const SURAH_FRAME = "surah-frame-wikipedia.svg";
 
 function generateData(): string {
   let output = `export const staticData = {\n`;
+  let hasAssets = false;
+  let hasTajweed = false;
 
   if (existsSync(join(DATA_SRC, "pages"))) {
     output += `  pages: {\n`;
@@ -19,10 +24,16 @@ function generateData(): string {
     for (const layout of pagesDir) {
       const pagesPath = join(DATA_SRC, "pages", layout, "pages.json");
       if (existsSync(pagesPath)) {
-        output += `    "${layout}": new URL(\n`;
-        output += `      "../../data/pages/${layout}/pages.json",\n`;
-        output += `      import.meta.url,\n`;
-        output += `    ).href,\n`;
+        const url = `"../../data/pages/${layout}/pages.json"`;
+        const singleLine = `    "${layout}": new URL(${url}, import.meta.url)`;
+        if (singleLine.length <= 80) {
+          output += `${singleLine}\n      .href,\n`;
+        } else {
+          output += `    "${layout}": new URL(\n`;
+          output += `      ${url},\n`;
+          output += `      import.meta.url,\n`;
+          output += `    ).href,\n`;
+        }
       }
     }
     output += `  },\n`;
@@ -54,6 +65,24 @@ function generateData(): string {
     output += `  },\n`;
   }
 
+  if (existsSync(join(DATA_SRC, "assets"))) {
+    if (existsSync(join(DATA_SRC, "assets", SURAH_FRAME))) {
+      const frame = SURAH_FRAME;
+      output += `  assets: {\n`;
+      output += `    surahFrame: new URL(\n`;
+      output += `      "../../data/assets/${frame}",\n`;
+      output += `      import.meta.url,\n`;
+      output += `    ).href,\n`;
+      output += `  },\n`;
+      hasAssets = true;
+    }
+  }
+
+  if (existsSync(join(DATA_SRC, "tajweed", "tajweed.json"))) {
+    output += `  tajweed: new URL("../../data/tajweed/tajweed.json", import.meta.url).href,\n`;
+    hasTajweed = true;
+  }
+
   output += `} as const;\n\n`;
   output += `export type StaticData = typeof staticData;\n\n`;
   output += `export function getPagesUrl(layout: string): string {\n`;
@@ -71,6 +100,22 @@ function generateData(): string {
   output += `  if (!url) throw new Error(\`Surah name font not found\`);\n`;
   output += `  return url;\n`;
   output += `}\n`;
+
+  if (hasTajweed) {
+    output += `\nexport function getTajweedUrl(): string {\n`;
+    output += `  const url = staticData.tajweed;\n`;
+    output += `  if (!url) throw new Error("Tajweed data not found");\n`;
+    output += `  return url;\n`;
+    output += `}\n`;
+  }
+
+  if (hasAssets) {
+    output += `\nexport function getSurahFrameUrl(): string {\n`;
+    output += `  const url = staticData.assets?.surahFrame;\n`;
+    output += `  if (!url) throw new Error(\`Surah frame SVG not found\`);\n`;
+    output += `  return url;\n`;
+    output += `}\n`;
+  }
 
   return output;
 }

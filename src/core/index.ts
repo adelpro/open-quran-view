@@ -46,3 +46,17 @@ export {
 } from "./lookup";
 
 export { getBismillahWords, clearBismillahCache } from "./bismillah";
+
+export {
+  loadTajweed,
+  clearTajweedCache,
+  getTajweedRuns,
+  buildWordRuns,
+  TAJWEED_RULES,
+  TAJWEED_COLORS,
+  type TajweedRule,
+  type TajweedRun,
+  type TajweedWord,
+  type TajweedData,
+  type TajweedSegment,
+} from "./tajweed";
