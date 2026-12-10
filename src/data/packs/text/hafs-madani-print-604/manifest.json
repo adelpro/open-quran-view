@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "public": true,
   "format": 1,
-  "generatedAt": "2026-12-10T20:09:37.096Z",
+  "generatedAt": "2026-12-10T20:22:20.187Z",
   "totals": {
     "pages": 604,
     "lines": 9046,
@@ -3642,5 +3642,15 @@
       "bytes": 9340
     }
   ],
-  "sources": []
+  "sources": [
+    {
+      "layer": "layout",
+      "name": "King Fahd Hafs V30 printed layout and text",
+      "url": "https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+      "version": "hafs-3.0.zip, KFGQPC Hafs V30.docx",
+      "sha256": "6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676",
+      "license": "King Fahd Complex EULA - printed text and layout",
+      "notes": "the printed page exactly as published; no ahkam layer"
+    }
+  ]
 }

@@ -175,6 +175,19 @@ const KFGQPC_HAFS = {
 } satisfies SingleFontSource;
 
 /**
+ * The face the King Fahd Hafs print itself uses. Committed unmodified: the EULA
+ * forbids conversion, subsetting and sale, so no WOFF2 and no per-page faces.
+ */
+const KFGQPC_HAFS_V30 = {
+  id: "kfgqpc-hafs-v30",
+  label: "KFGQPC Hafs V3.0",
+  family: "KFGQPC Hafs V3",
+  file: "KFGQPC-Hafs-V30.ttf",
+  format: "ttf",
+  license: "KFGQPC EULA (use and unmodified distribution only)",
+} satisfies SingleFontSource;
+
+/**
  * V21 is the print the QUD corpus matches: V30 moves to extended KFGQPC
  * codepoints and splits two tokens differently. The face ships as the TTF the
  * package contains, because the EULA forbids conversion and subsetting.
@@ -194,6 +207,31 @@ const KFGQPC_WARSH = {
 
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
   ...QCF_FONT_SOURCES,
+  "hafs-text": {
+    strategy: "single",
+    role: "text",
+    default: "kfgqpc-hafs-v30",
+    variants: [KFGQPC_HAFS_V30, AMIRI, SCHEHERAZADE, NOTO_NASKH],
+    sources: [
+      {
+        layer: "font",
+        name: "KFGQPC Hafs V3.0 (V30)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+        version: "hafs-3.0.zip, member KFGQPC Hafs V30.ttf, 301,356 bytes",
+        sha256: "c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a",
+        license: "KFGQPC EULA (use and unmodified distribution only)",
+        notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
+      },
+      ...[AMIRI, SCHEHERAZADE, NOTO_NASKH].map((face) => ({
+        layer: "font" as const,
+        name: face.label,
+        url: face.url,
+        version: `committed binary, sha256 ${face.sha256}`,
+        sha256: face.sha256,
+        license: face.license,
+      })),
+    ],
+  },
   "hafs-unicode-text": {
     strategy: "single",
     role: "text",

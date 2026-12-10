@@ -11,12 +11,12 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Pack | Riwaya | Tariq | Encoding | Pages | Ayahs | Words | Version |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `hafs-madani-604` | hafs | default | qcf-v2, qcf-v4 | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-madani-604-unicode` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-madani-print-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-tanzil-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-uthmani-604` | hafs | default | uthmani | 604 | 6236 | 77429 | 1.0.0 |
-| `warsh-madani-print-604` | ? | ? | ? | 604 | 6214 | 77425 | 1.0.0 |
+| `hafs-madani-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-madani-604-unicode` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-madani-print-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-tanzil-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-uthmani-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
+| `warsh-madani-print-604` | warsh | azraq | unicode | 604 | 6214 | 77425 | 1.0.0 |
 | `warsh-qud-604` | warsh | azraq | unicode | 604 | 6214 | 77425 | 1.0.0 |
 
 ## `hafs-madani-604`
@@ -43,11 +43,23 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 ## `hafs-madani-print-604`
 
-_No sources recorded for this pack yet._
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| layout | King Fahd Hafs V30 printed layout and text `sha256:6e54d8811c82…` | hafs-3.0.zip, KFGQPC Hafs V30.docx | King Fahd Complex EULA - printed text and layout | <https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip> |
+
+- **King Fahd Hafs V30 printed layout and text**: the printed page exactly as published; no ahkam layer
 
 ## `hafs-tanzil-604`
 
-_No sources recorded for this pack yet._
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| layout | King Fahd Hafs V30 printed layout `sha256:6e54d8811c82…` | hafs-3.0.zip, KFGQPC Hafs V30.docx | King Fahd Complex EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip> |
+| text | Tanzil Quran Text (Uthmani), cpfair's copy `sha256:abe6447a5d29…` | Tanzil Uthmani 1.0.2, pinned by SHA-256 | CC-BY-3.0 with Tanzil terms | <https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt> |
+| tajweed | cpfair/quran-tajweed annotations `sha256:151d616ad37a…` | commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737 | unverified - no licence file upstream; included by project decision 2026-12-12 | <https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json> |
+
+- **King Fahd Hafs V30 printed layout**: 604 pages, 9,046 line records, 8,820 text lines, 114 headers, 112 basmala lines
+- **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the string the ahkam ranges are offsets into
+- **cpfair/quran-tajweed annotations**: 70,085 ranges projected onto word spans
 
 ## `hafs-uthmani-604`
 
@@ -63,7 +75,11 @@ _No sources recorded for this pack yet._
 
 ## `warsh-madani-print-604`
 
-_No sources recorded for this pack yet._
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| text | King Fahd Warsh V21 printed text `sha256:647c7b737fdc…` | warsh-2.1.zip, UthmanicWarsh V21.docx | King Fahd Complex EULA - printed text | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
+
+- **King Fahd Warsh V21 printed text**: the printed page exactly; no ahkam layer
 
 ## `warsh-qud-604`
 

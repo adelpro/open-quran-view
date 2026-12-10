@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "public": true,
   "format": 1,
-  "generatedAt": "2026-12-10T20:18:03.907Z",
+  "generatedAt": "2026-12-10T20:22:31.185Z",
   "totals": {
     "pages": 604,
     "lines": 9046,
@@ -476,8 +476,8 @@
     {
       "page": 77,
       "path": "pages/077.json",
-      "sha256": "18f75df9656e584a8436c7064599dadc112f939f906bce39fa008b2f9ebce645",
-      "bytes": 17287
+      "sha256": "4a0b68699f744670659eb7f6c1d0da037a416deebd51e4515cb246cea526af31",
+      "bytes": 17252
     },
     {
       "page": 78,
@@ -3642,5 +3642,15 @@
       "bytes": 9277
     }
   ],
-  "sources": []
+  "sources": [
+    {
+      "layer": "text",
+      "name": "King Fahd Warsh V21 printed text",
+      "url": "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip",
+      "version": "warsh-2.1.zip, UthmanicWarsh V21.docx",
+      "sha256": "647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8",
+      "license": "King Fahd Complex EULA - printed text",
+      "notes": "the printed page exactly; no ahkam layer"
+    }
+  ]
 }

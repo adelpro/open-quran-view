@@ -162,7 +162,9 @@ export function parseKfgqpcDocx(
 
   let index = 0;
   while (index < xml.length) {
-    if (xml.startsWith("<w:t", index)) {
+    // `<w:tbl>` also starts with `<w:t`: require the tag to be `<w:t>` or
+    // `<w:t ` so a table is not mistaken for a text run.
+    if (xml.startsWith("<w:t>", index) || xml.startsWith("<w:t ", index)) {
       const close = xml.indexOf("</w:t>", index);
       if (close < 0) break;
       const gt = xml.indexOf(">", index);

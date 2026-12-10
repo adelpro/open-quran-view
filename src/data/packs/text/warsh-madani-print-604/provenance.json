@@ -2,7 +2,7 @@
   "pack": "warsh-madani-print-604",
   "version": "1.0.0",
   "generatedBy": "scripts/build-warsh-print-pack.ts",
-  "generatedAt": "2026-12-10T20:18:04.005Z",
+  "generatedAt": "2026-12-10T20:22:31.574Z",
   "inputs": [
     {
       "id": "text",

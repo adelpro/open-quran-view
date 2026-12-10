@@ -7,90 +7,66 @@ import type { LayoutDescriptor } from "./types";
  * To add a layout: add its id to `LAYOUT_IDS`, add a descriptor here, build
  * its pack, and publish it. Loaders and views read this table; they do not
  * compare layout ids.
+ *
+ * Every layout now draws real Unicode text from a King Fahd printed grid. The
+ * ids differ by the text edition each one ships, not by the font: `tanzil` and
+ * `qud` carry the ahkam layer, `madani` carries the printed characters alone.
  */
 export const LAYOUTS = {
-  "hafs-v2": {
-    id: "hafs-v2",
-    riwaya: "hafs",
-    tariq: "default",
-    encoding: "qcf-v2",
-    print: "madani-604",
-    ayahSpace: "hafs-6236",
-    pageCount: 604,
-    ayahCount: 6236,
-    text: { id: "hafs-madani-604", version: "1.0.0" },
-    fonts: {
-      text: { id: "hafs-qcf-v2-pages", version: "1.0.0", strategy: "per-page" },
-    },
-    platforms: { web: true, rn: true },
-  },
-  "hafs-v4": {
-    id: "hafs-v4",
-    riwaya: "hafs",
-    tariq: "default",
-    encoding: "qcf-v4",
-    print: "madani-604",
-    ayahSpace: "hafs-6236",
-    pageCount: 604,
-    ayahCount: 6236,
-    text: { id: "hafs-madani-604", version: "1.0.0" },
-    fonts: {
-      text: { id: "hafs-qcf-v4-pages", version: "1.0.0", strategy: "per-page" },
-    },
-    tajweed: { kind: "baked", profile: "hafs-v4-colrv1" },
-    platforms: { web: true, rn: true },
-  },
-  "hafs-unicode": {
-    id: "hafs-unicode",
+  "hafs-tanzil-unicode": {
+    id: "hafs-tanzil-unicode",
     riwaya: "hafs",
     tariq: "default",
     encoding: "unicode",
+    textEdition: "tanzil-uthmani-1.0.2",
     print: "madani-604",
     ayahSpace: "hafs-6236",
     pageCount: 604,
     ayahCount: 6236,
-    text: { id: "hafs-madani-604-unicode", version: "1.0.0" },
+    text: { id: "hafs-tanzil-604", version: "1.0.0" },
     fonts: {
-      text: { id: "hafs-unicode-text", version: "1.0.0", strategy: "single" },
+      text: { id: "hafs-text", version: "1.0.0", strategy: "single" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     platforms: { web: true, rn: true },
   },
   /**
-   * Uthmani text on the printed page grid. Text and ahkam come from the same
-   * pinned Tanzil string, so the ranges need no alignment; colour is part of
-   * the data, not a consumer switch.
+   * The printed page exactly as King Fahd publishes it, with no ahkam layer.
+   * Its characters come from the DOCX, so copy and search return what the page
+   * shows rather than the Tanzil spelling.
    */
-  "hafs-uthmani": {
-    id: "hafs-uthmani",
+  "hafs-madani-unicode": {
+    id: "hafs-madani-unicode",
     riwaya: "hafs",
     tariq: "default",
-    encoding: "uthmani",
+    encoding: "unicode",
+    textEdition: "kfgqpc-hafs-v30",
     print: "madani-604",
     ayahSpace: "hafs-6236",
     pageCount: 604,
     ayahCount: 6236,
-    text: { id: "hafs-uthmani-604", version: "1.0.0" },
+    text: { id: "hafs-madani-print-604", version: "1.0.0" },
     fonts: {
-      text: { id: "hafs-unicode-text", version: "1.0.0", strategy: "single" },
+      text: { id: "hafs-text", version: "1.0.0", strategy: "single" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     platforms: { web: true, rn: true },
   },
   /**
-   * Warsh 'an Nafi' via al-Azraq: the QUD corpus on the KFGQPC Madina Warsh
-   * print. Its own verse space (6,214 ayat) and its own text face, because the
-   * Warsh orthography is not Hafs with a different font.
+   * Warsh 'an Nafi' via al-Azraq: the QUD corpus on the KFGQPC Warsh print.
+   * Its own verse space (6,214 ayat) and its own text face, because the Warsh
+   * orthography is not Hafs with a different font.
    *
    * The ahkam ranges overlap on 4,041 covering pairs, so the precedence order
    * decides the colour instead of "later range wins": a taqlil read of a madd
    * letter must read as taqlil, not as madd.
    */
-  "warsh-azraq-unicode": {
-    id: "warsh-azraq-unicode",
+  "warsh-azraq-qud-unicode": {
+    id: "warsh-azraq-qud-unicode",
     riwaya: "warsh",
     tariq: "azraq",
     encoding: "unicode",
+    textEdition: "qud-phonemizer-3.0.5",
     print: "madani-604",
     ayahSpace: "warsh-6214",
     pageCount: 604,
@@ -113,6 +89,23 @@ export const LAYOUTS = {
     ],
     platforms: { web: true, rn: true },
   },
+  "warsh-azraq-madani-unicode": {
+    id: "warsh-azraq-madani-unicode",
+    riwaya: "warsh",
+    tariq: "azraq",
+    encoding: "unicode",
+    textEdition: "kfgqpc-warsh-v21",
+    print: "madani-604",
+    ayahSpace: "warsh-6214",
+    pageCount: 604,
+    ayahCount: 6214,
+    text: { id: "warsh-madani-print-604", version: "1.0.0" },
+    fonts: {
+      text: { id: "warsh-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
+    },
+    platforms: { web: true, rn: true },
+  },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;
@@ -121,9 +114,7 @@ export function listLayouts(): LayoutDescriptor[] {
   return LAYOUT_IDS.map((id) => LAYOUTS[id] as LayoutDescriptor);
 }
 
-/**
- * Looks a layout up at runtime; returns undefined when unknown.
- */
+/** Looks a layout up at runtime; returns undefined when unknown. */
 export function getLayout(id: string): LayoutDescriptor | undefined {
   return isLayoutId(id) ? LAYOUTS[id] : undefined;
 }

@@ -2,7 +2,7 @@
   "pack": "hafs-madani-print-604",
   "version": "1.0.0",
   "generatedBy": "scripts/build-hafs-pack.ts",
-  "generatedAt": "2026-12-10T20:09:37.250Z",
+  "generatedAt": "2026-12-10T20:22:20.594Z",
   "inputs": [
     {
       "id": "layout",

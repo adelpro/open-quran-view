@@ -13,11 +13,10 @@
  * `unicode` (real Uthmani text drawn with one global font).
  */
 export const LAYOUT_IDS = [
-  "hafs-v2",
-  "hafs-v4",
-  "hafs-unicode",
-  "hafs-uthmani",
-  "warsh-azraq-unicode",
+  "hafs-tanzil-unicode",
+  "hafs-madani-unicode",
+  "warsh-azraq-qud-unicode",
+  "warsh-azraq-madani-unicode",
 ] as const;
 
 export type LayoutId = (typeof LAYOUT_IDS)[number];

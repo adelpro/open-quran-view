@@ -17,7 +17,7 @@ export type Tariq =
   | (string & {});
 
 /** How the text is encoded for the renderer. */
-export type Encoding = "qcf-v2" | "qcf-v4" | "unicode" | "uthmani";
+export type Encoding = "qcf-v2" | "qcf-v4" | "unicode";
 
 /** Printed page division. `madani-604` is the 604-page Madinah mushaf. */
 export type PrintEdition = "madani-604" | "indopak-16" | (string & {});
@@ -55,6 +55,8 @@ export type LayoutDescriptor = {
   riwaya: Riwaya;
   tariq: Tariq;
   encoding: Encoding;
+  /** Which published text this layout carries; the encoding is only `unicode`. */
+  textEdition: string;
   print: PrintEdition;
   ayahSpace: AyahSpace;
   pageCount: number;
