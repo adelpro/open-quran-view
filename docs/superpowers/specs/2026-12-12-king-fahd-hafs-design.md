@@ -69,10 +69,9 @@ text pack it serves; a variant with any missing codepoint is not shipped.
    printed line, `<w:br w:type="page"/>` ends a page, and a paragraph boundary
    ends a header or basmala line. Words between two ayah markers belong to the
    later ayah, with 1-based ordinals; ordinal 0 is the ayah-end marker.
-   Assert: 604 pages and 9,046 line records for each riwaya, and the split into
-   text lines, headers and basmala lines that the parse actually produces —
-   the first build pins that split rather than guessing it here. Warsh measures
-   8,819 / 114 / 113; Hafs is expected to differ by at most one text line.
+   Assert: 604 pages and 9,046 line records for each riwaya. Measured splits:
+   Hafs 8,820 text lines / 114 headers / 112 basmala lines; Warsh 8,819 / 114 /
+   113. Hafs prints one basmala line fewer because Surah 1's basmala is ayah 1.
 2. **Text.** Take Tanzil (Hafs) and the QUD corpus (Warsh), strip the basmala the
    corpora store inside ayah 1, and map word ordinals to the grid. Assert word
    and ayah totals: Hafs 77,429 / 6,236; Warsh 77,425 / 6,214.

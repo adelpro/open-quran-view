@@ -15,7 +15,7 @@
 - No QF endpoint, credential, pack or font may remain after Task 8.
 - Ahkam are codepoint ranges into the exact text stored in the pack; no render-time alignment.
 - A font that is not at zero missing on the text it serves must not ship.
-- Hafs totals: 604 pages, 9,046 line records, 114 headers, 113 bismillah, 77,429 words, 6,236 ayat, 70,085 ahkam ranges.
+- Hafs totals: 604 pages, 9,046 line records, 114 headers, 112 bismillah, 8,820 text lines, 77,432 printed words, 6,236 ayat, 70,085 ahkam ranges. (Surah 1's basmala is ayah 1, so Hafs prints 112 basmala lines, not Warsh's 113.)
 - Warsh totals: 604 pages, 9,046 line records, 8,819 text lines, 77,425 words, 6,214 ayat, 50,083 ahkam ranges.
 - `public: false` for the QUD and cpfair packs until licensing is written down; `public: true` for the printed-text packs.
 - KFGQPC fonts ship unmodified; no WOFF2 conversion.
