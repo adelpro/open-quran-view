@@ -1,0 +1,31 @@
+{
+  "pack": "hafs-tanzil-604",
+  "version": "1.0.0",
+  "generatedBy": "scripts/build-hafs-pack.ts",
+  "generatedAt": "2026-12-10T20:08:09.411Z",
+  "inputs": [
+    {
+      "id": "layout",
+      "layer": "layout",
+      "url": "https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+      "sha256": "6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676",
+      "license": "King Fahd Complex EULA - layout coordinates only"
+    },
+    {
+      "id": "text",
+      "layer": "text",
+      "url": "https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt",
+      "sha256": "abe6447a5d29bb126383ba9120628060cf96dc9ef5b402a506fc251f6ed0b9a2",
+      "bytes": 1376504,
+      "license": "CC-BY-3.0 with Tanzil terms"
+    },
+    {
+      "id": "ahkam",
+      "layer": "tajweed",
+      "url": "https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json",
+      "sha256": "151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67",
+      "bytes": 5578730,
+      "license": "unverified - no licence file upstream; included by project decision 2026-12-12"
+    }
+  ]
+}

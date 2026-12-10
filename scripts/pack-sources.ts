@@ -12,6 +12,37 @@ import type { PackSource } from "../src/core/packs";
  */
 
 export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSource[] }> = {
+  "hafs-tanzil-604": {
+    sources: [
+      {
+        layer: "layout",
+        name: "King Fahd Hafs V30 printed layout",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+        version: "hafs-3.0.zip, KFGQPC Hafs V30.docx",
+        sha256: "6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676",
+        license: "King Fahd Complex EULA - layout coordinates only",
+        notes: "604 pages, 9,046 line records, 8,820 text lines, 114 headers, 112 basmala lines",
+      },
+      {
+        layer: "text",
+        name: "Tanzil Quran Text (Uthmani), cpfair's copy",
+        url: "https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt",
+        version: "Tanzil Uthmani 1.0.2, pinned by SHA-256",
+        sha256: "abe6447a5d29bb126383ba9120628060cf96dc9ef5b402a506fc251f6ed0b9a2",
+        license: "CC-BY-3.0 with Tanzil terms",
+        notes: "word text; the string the ahkam ranges are offsets into",
+      },
+      {
+        layer: "tajweed",
+        name: "cpfair/quran-tajweed annotations",
+        url: "https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json",
+        version: "commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737",
+        sha256: "151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67",
+        license: "unverified - no licence file upstream; included by project decision 2026-12-12",
+        notes: "70,085 ranges projected onto word spans",
+      },
+    ],
+  },
   // The corpus is the QUD phonemizer's normalised King Fahd Warsh text, which
   // records no upstream licence. The pack is built and tested but stays
   // private until that is clarified in writing.

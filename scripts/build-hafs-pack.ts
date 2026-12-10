@@ -97,12 +97,52 @@ function wordSpans(text, surah, ayah) {
   return { spans, b };
 }
 
-// DOCX splits بَعۡدَ مَا where Tanzil keeps one word. Listed, not inferred.
+// The four ayat where the printed tokens and Tanzil disagree. Listed, not
+// inferred: 2:181, 8:6 and 13:37 print بَعۡدَ مَا where Tanzil has one word;
+// 15:7 prints one box where Tanzil has two.
 const MERGED = new Set(["2:181", "8:6", "13:37"]);
+const SPLIT = new Set(["15:7"]);
+
+/**
+ * Words the print splits across two boxes, keyed `surah:ayah:ordinal` of the
+ * second half. Computed over the whole ayah rather than per line, because a
+ * split can fall on a line boundary (13:37 does).
+ */
+const printedByAyah = new Map();
+for (const page of docx.pages) {
+  for (const line of page.lines) {
+    for (const w of line.words) {
+      if (w.kind !== "word") continue;
+      const key = `${w.surah}:${w.ayah}`;
+      if (!printedByAyah.has(key)) printedByAyah.set(key, []);
+      printedByAyah.get(key).push(w);
+    }
+  }
+}
+
+const mergedSecondHalf = new Set();
+for (const key of MERGED) {
+  const list = printedByAyah.get(key);
+  const raw = ayahText.get(key);
+  if (!list || !raw) continue;
+  const [surah, ayah] = key.split(":").map(Number);
+  const { spans, b } = wordSpans(raw, surah, ayah);
+  let tanzil = 0;
+  for (let i = 0; i < list.length; i++) {
+    const span = spans[b + tanzil];
+    if (!span) break;
+    const next = list[i + 1];
+    if (next && norm(list[i].text) + norm(next.text) === norm(raw.slice(span[0], span[1]))) {
+      mergedSecondHalf.add(`${key}:${next.ordinal}`);
+      i++;
+    }
+    tanzil++;
+  }
+}
 
 let verseId = 0;
 let wordId = 0;
-let words = 0, runs = 0, mergedCount = 0;
+let words = 0, runs = 0, mergedCount = 0, splitCount = 0;
 let currentAyahKey = "";
 let tanzilOrdinal = 0;
 const pages = [];
@@ -157,32 +197,50 @@ for (const page of docx.pages) {
 
       // Counts must line up; letters need not. The DOCX and Tanzil spell the
       // same words with different hamza carriers and yaa forms in ~2% of ayat,
-      // which is exactly why the text comes from Tanzil and only the grid comes
-      // from the print.
+      // which is why the text comes from Tanzil and only the grid from the
+      // print. Where the counts differ by one, the letters decide which side
+      // merged: the print splitting a Tanzil word, or one printed box carrying
+      // two Tanzil words.
       const tanzilWords = spans.length - b;
       const printedWords = printedWordCount.get(key) ?? 0;
-      const next = wordsOfLine[i + 1];
-      const canMerge =
-        printedWords === tanzilWords + 1 &&
-        next !== undefined &&
-        next.kind === "word" &&
-        next.ayah === word.ayah;
-      const isMerged = canMerge;
+      const delta = printedWords - tanzilWords;
+      const nextPrinted = wordsOfLine[i + 1];
+      const nextSpan = spans[index + 1];
 
-      if (isMerged) {
-        if (!MERGED.has(key)) fail(`${key}: unexpected printed split at ${candidate}`);
-        mergedCount++;
-        i++;
+      let consumedPrinted = 1;
+      let consumedTanzil = 1;
+      let text = TEXT_MODE === "docx" ? word.text : candidate;
+
+      if (mergedSecondHalf.has(`${key}:${word.ordinal}`)) {
+        // This box is the second half of a word the print split; the first half
+        // already carries the text.
+        continue;
+      }
+      if (delta === 1) {
+        // The print split one Tanzil word across two boxes.
+        if (mergedSecondHalf.has(`${key}:${word.ordinal + 1}`)) {
+          consumedPrinted = 1;
+          mergedCount++;
+          text = TEXT_MODE === "docx" ? `${word.text} ${nextPrinted?.text ?? ""}`.trim() : candidate;
+        }
+      } else if (delta === -1 && nextSpan) {
+        // One printed box carries two Tanzil words.
+        const joined = norm(candidate) + norm(raw.slice(nextSpan[0], nextSpan[1]));
+        if (norm(word.text) === joined) {
+          if (!SPLIT.has(key)) fail(`${key}: unexpected joined print at ${candidate}`);
+          consumedTanzil = 2;
+          splitCount++;
+          text = raw.slice(span[0], nextSpan[1]);
+        }
       }
 
-      const text = TEXT_MODE === "docx" && !isMerged ? word.text : candidate;
+      const end = consumedTanzil === 2 ? spans[index + 1][1] : span[1];
 
       const position = outWords.filter((w) => w.charType === "word" && w.verse === word.ayah).length + 1;
       const entry = { id: ++wordId, position, text, pageNumber: page.page, charType: "word", surah: word.surah, verse: word.ayah };
       if (TEXT_MODE === "tanzil") {
         const local = [];
-        const start = spans[index][0];
-        const end = isMerged ? spans[index + 1][1] : spans[index][1];
+        const start = span[0];
         for (const { rule, start: rs, end: re } of annotations.get(key) ?? []) {
           const from = Math.max(rs, start), to = Math.min(re, end);
           if (to > from) local.push([from - start, to - start, rule]);
@@ -193,7 +251,8 @@ for (const page of docx.pages) {
       }
       outWords.push(entry);
       words++;
-      tanzilOrdinal++;
+      tanzilOrdinal += consumedTanzil;
+      i += consumedPrinted - 1;
     }
 
     const last = [...outWords].reverse().find((w) => w.charType === "word");
@@ -221,6 +280,8 @@ console.log(JSON.stringify({ pack: PACK, pages: pages.length, lines: allLines.le
 if (words !== 77429) fail(`expected 77429 words, got ${words}`);
 if (ayahs !== 6236) fail(`expected 6236 ayat, got ${ayahs}`);
 if (TEXT_MODE === "tanzil" && runs !== 70085) fail(`expected 70085 ahkam ranges, got ${runs}`);
+if (mergedCount !== 3) fail(`expected 3 printed splits, got ${mergedCount}`);
+if (splitCount !== 1) fail(`expected 1 joined printed box, got ${splitCount}`);
 
 mkdirSync(PACK_DIR, { recursive: true });
 writeFileSync(join(PACK_DIR, "pages.json"), JSON.stringify(pages));
