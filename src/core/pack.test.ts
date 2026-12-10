@@ -70,16 +70,25 @@ describe("layout registry", () => {
     }
   });
 
-  it("keeps the four Hafs ids addressable", () => {
+  it("keeps every shipped layout addressable", () => {
     expect(LAYOUT_IDS).toEqual([
       "hafs-v2",
       "hafs-v4",
       "hafs-unicode",
       "hafs-uthmani",
+      "warsh-azraq-unicode",
     ]);
     expect(getLayout("hafs-v2")?.encoding).toBe("qcf-v2");
     expect(getLayout("hafs-unicode")?.encoding).toBe("unicode");
     expect(getLayout("hafs-uthmani")?.encoding).toBe("uthmani");
+    expect(getLayout("warsh-azraq-unicode")?.riwaya).toBe("warsh");
+  });
+
+  it("gives Warsh its own text pack and printed faces", () => {
+    expect(getLayout("warsh-azraq-unicode")!.text.id).toBe(
+      "warsh-madani-604-unicode",
+    );
+    expect(getLayout("warsh-azraq-unicode")!.fonts.text.id).toBe("warsh-text");
   });
 
   it("gives the Uthmani layout its own text pack and the shared faces", () => {
@@ -122,7 +131,9 @@ describe("pack artifacts", () => {
       const descriptor = getLayout(layout)!;
 
       expect(manifest.pack).toBe(descriptor.text.id);
-      expect(manifest.public).toBe(true);
+      // The Warsh corpus has no licence, so that pack is built but not
+      // published. Everything Hafs ships.
+      expect(manifest.public).toBe(descriptor.riwaya === "hafs");
       expect(manifest.format).toBe(1);
       expect(manifest.pages).toHaveLength(descriptor.pageCount);
       expect(manifest.totals.pages).toBe(descriptor.pageCount);

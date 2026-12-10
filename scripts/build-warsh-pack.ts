@@ -66,9 +66,9 @@ const LAYOUT = {
 
 const sha256 = (buffer: Buffer | string): string =>
   createHash("sha256").update(buffer).digest("hex");
-const fail = (message: string): never => {
+function fail(message: string): never {
   throw new Error(message);
-};
+}
 
 function readPinned(path: string, pin: { sha256: string; bytes?: number }): Buffer {
   if (!existsSync(path)) fail(`missing ${path}; fetch the pinned source first`);
@@ -243,11 +243,11 @@ const xml = unzipEntry(docx, "word/document.xml").toString("utf8");
 
 const decodeXml = (value: string): string =>
   value
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&apos;", "'")
-    .replaceAll("&amp;", "&");
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
 
 const PARAGRAPH = /<w:p(?=[\s>])[^>]*>([\s\S]*?)<\/w:p>/g;
 const RUN_PART = /<w:t(?=[\s>])[^>]*>([^<]*)<\/w:t>|<w:br(?=[\s/>])([^>]*)\/?>/g;
@@ -275,7 +275,7 @@ function readPages(source: string): RawPage[] {
     let buffer = "";
     const flush = (): void => {
       const text = buffer.trim();
-      if (text) pages.at(-1)!.push({ kind, surah, text });
+      if (text) pages[pages.length - 1].push({ kind, surah, text });
       buffer = "";
     };
 

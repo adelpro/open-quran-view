@@ -6,6 +6,7 @@ import {
   loadSurahNameFont,
 } from "../../../core/font-loader.rn";
 import type { MushafLayout } from "../../../core/types";
+import { getLayout } from "../../../registry/layouts";
 
 export type FontsState = {
   ready: boolean;
@@ -17,7 +18,7 @@ export type FontsState = {
  *   - loadFont(layout, page)        → per-page QCF or the single text face
  *   - loadBismillahFont(layout)     → page 1's font for hafs-{v2,v4}
  *   - loadSurahNameFont()           → surah-name display font
- *   - loadAyatMarkerFont()          → for hafs-unicode only (no-op for v2/v4)
+ *   - loadAyatMarkerFont(layout)    → only for layouts that have an ayah face
  *
  * Cancels in-flight loads if (layout, page) changes before they resolve.
  * Module-level dedup inside font-loader.rn means re-navigating to the same
@@ -38,8 +39,8 @@ export function useFonts(layout: MushafLayout, page: number): FontsState {
         await loadFont(layout, page);
         await loadBismillahFont(layout);
         await loadSurahNameFont();
-        if (layout === "hafs-unicode") {
-          await loadAyatMarkerFont();
+        if (getLayout(layout)?.fonts.ayah) {
+          await loadAyatMarkerFont(layout);
         }
         if (!cancelled) {
           setState({ ready: true, error: null });

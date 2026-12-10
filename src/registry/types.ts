@@ -63,5 +63,11 @@ export type LayoutDescriptor = {
   fonts: { text: FontRef; ayah?: PackRef };
   /** Absent when the layout ships no colour at all. Never a data layer. */
   tajweed?: TajweedStrategy;
+  /**
+   * Rule groups in colour order (highest first) for packs whose word-level
+   * ahkam ranges overlap. Absent means the pack does not overlap and the
+   * renderer can take the later range, which is how the Hafs packs emit them.
+   */
+  ahkamPrecedence?: readonly string[];
   platforms: { web: boolean; rn: boolean };
 };

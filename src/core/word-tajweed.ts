@@ -1,10 +1,23 @@
 import type { Word } from "./types";
 
 /**
- * Colours for the cpfair rule ids carried by word-level ahkam packs.
+ * Colours for the ahkam rule ids carried by word-level packs.
  * Rules that describe the writing rather than the voice (hamzat_wasl,
  * lam_shamsiyyah, silent) stay uncoloured on purpose.
+ *
+ * The Hafs pack uses cpfair's ids; the Warsh pack uses the phonemizer's, which
+ * are grouped into the nine Warsh classes below rather than given their own
+ * palettes. \`iqlab\` is shared by both packs and keeps the colour it has.
  */
+const MADD = "#e0a63c";
+const GHUNNAH = "#58b4ae";
+const QALQALAH = "#d96a6a";
+const IDGHAM = "#8f7fd4";
+const IKHFA = "#6a9fd9";
+const HAMZ = "#357a1c";
+const TAQLIL = "#b84a0c";
+const LAM_RAA = "#1d4f91";
+
 export const TAJWEED_COLORS: Readonly<Record<string, string>> = {
   madd_2: "#0b8043",
   madd_246: "#e37400",
@@ -21,6 +34,73 @@ export const TAJWEED_COLORS: Readonly<Record<string, string>> = {
   ikhfa: "#8430ce",
   ikhfa_shafawi: "#8430ce",
   iqlab: "#1967d2",
+
+  // Warsh (quranic-phonemizer 3.0.5): one colour per class.
+  madd_lazim: MADD,
+  madd_arid_lissukun: MADD,
+  madd_leen: MADD,
+  madd_silah: MADD,
+  madd_badal: MADD,
+  madd_mim_al_jam: MADD,
+  madd_leen_mahmuz: MADD,
+  madd_yaa_zawaid: MADD,
+  ghunnah_mushaddadah: GHUNNAH,
+  qalqala_sughra: QALQALAH,
+  qalqala_kubra: QALQALAH,
+  qalqala_akbar: QALQALAH,
+  idgham_bi_ghunnah: IDGHAM,
+  idgham_bila_ghunnah: IDGHAM,
+  idgham_shafawi: IDGHAM,
+  idgham_mutajanisayn_kamil: IDGHAM,
+  idgham_mutajanisayn_naqis: IDGHAM,
+  idgham_mutaqaribayn: IDGHAM,
+  ikhfaa: IKHFA,
+  ikhfaa_shafawi: IKHFA,
+  naql: HAMZ,
+  ibdal_hamza: HAMZ,
+  tashil: HAMZ,
+  taqlil: TAQLIL,
+  imala: TAQLIL,
+  warsh_lam_taghliz: LAM_RAA,
+  warsh_raa_tarqeeq: LAM_RAA,
+};
+
+/**
+ * Warsh rule classes. A class, not a rule, is the unit of colour precedence:
+ * the pack's ranges overlap on 4,041 covering pairs, and \`taqlil\` must win
+ * over the \`madd\` it sits inside even though madd is emitted later.
+ *
+ * \`ishmam\` is deliberately absent: it is a rare lexical mark that stays
+ * uncoloured instead of claiming a legend entry.
+ */
+export const WARSH_AHKAM_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  taqlil: ["taqlil", "imala"],
+  hamz: ["naql", "ibdal_hamza", "tashil"],
+  lam_raa: ["warsh_lam_taghliz", "warsh_raa_tarqeeq"],
+  qalqalah: ["qalqala_sughra", "qalqala_kubra", "qalqala_akbar"],
+  iqlab: ["iqlab"],
+  ikhfa: ["ikhfaa", "ikhfaa_shafawi"],
+  idgham: [
+    "idgham_bi_ghunnah",
+    "idgham_bila_ghunnah",
+    "idgham_shafawi",
+    "idgham_mutajanisayn_kamil",
+    "idgham_mutajanisayn_naqis",
+    "idgham_mutaqaribayn",
+  ],
+  ghunnah: ["ghunnah_mushaddadah"],
+  madd: [
+    "madd_muttasil",
+    "madd_munfasil",
+    "madd_lazim",
+    "madd_arid_lissukun",
+    "madd_leen",
+    "madd_silah",
+    "madd_badal",
+    "madd_mim_al_jam",
+    "madd_leen_mahmuz",
+    "madd_yaa_zawaid",
+  ],
 };
 
 export interface WordSegment {
@@ -29,14 +109,36 @@ export interface WordSegment {
   color: string | null;
 }
 
+const ranksByPrecedence = new WeakMap<readonly string[], ReadonlyMap<string, number>>();
+
+function ranksFor(precedence: readonly string[]): ReadonlyMap<string, number> {
+  const cached = ranksByPrecedence.get(precedence);
+  if (cached) return cached;
+  const ranks = new Map<string, number>();
+  precedence.forEach((group, index) => {
+    for (const rule of WARSH_AHKAM_GROUPS[group] ?? []) {
+      if (!ranks.has(rule)) ranks.set(rule, index);
+    }
+  });
+  ranksByPrecedence.set(precedence, ranks);
+  return ranks;
+}
+
 /**
  * Splits a word into coloured runs.
  *
- * Ranges are codepoint offsets into the word's own text. Where ranges overlap,
- * the later annotation wins, which is the order cpfair emits them in; the
- * result is non-overlapping and covers the word exactly.
+ * Ranges are codepoint offsets into the word's own text. Without
+ * \`precedence\` the later annotation wins, which is the order the Hafs pack
+ * emits them in; the result is non-overlapping and covers the word exactly.
+ *
+ * Pass a group precedence (highest first) for a pack whose ranges overlap:
+ * the highest-ranked covering rule colours a codepoint, ties are still decided
+ * by the later range, and rules in no group lose to every grouped one.
  */
-export function wordSegments(word: Word): WordSegment[] {
+export function wordSegments(
+  word: Word,
+  precedence?: readonly string[],
+): WordSegment[] {
   const chars = Array.from(word.text ?? "");
   const runs = word.tajweed;
   if (!chars.length) return [];
@@ -44,10 +146,18 @@ export function wordSegments(word: Word): WordSegment[] {
     return [{ text: word.text, rule: null, color: null }];
   }
 
+  const ranks = precedence ? ranksFor(precedence) : undefined;
+  const ungrouped = precedence?.length ?? 0;
   const owner: (string | null)[] = new Array(chars.length).fill(null);
+  const rank: number[] = new Array(chars.length).fill(Number.POSITIVE_INFINITY);
+
   for (const [start, end, rule] of runs) {
+    const value = ranks ? (ranks.get(rule) ?? ungrouped) : 0;
     for (let i = Math.max(0, start); i < Math.min(end, chars.length); i++) {
-      owner[i] = rule;
+      if (value <= rank[i]) {
+        owner[i] = rule;
+        rank[i] = value;
+      }
     }
   }
 

@@ -1223,6 +1223,12 @@ export const staticFonts = {
     "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-unicode-text/NotoNaskhArabic.ttf"),
     "kfgqpc-hafs": () => require("../../data/packs/fonts/hafs-unicode-text/UthmanicHafs.otf"),
   },
+  "warsh-text": {
+    "kfgqpc-warsh": () => require("../../data/packs/fonts/warsh-text/UthmanicWarsh.ttf"),
+    "amiri": () => require("../../data/packs/fonts/warsh-text/Amiri-Regular.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/warsh-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/warsh-text/NotoNaskhArabic.ttf"),
+  },
 } as const;
 
 export const loadSurahNameAsset = () => require("../../data/shared/surah-name-v4.ttf");

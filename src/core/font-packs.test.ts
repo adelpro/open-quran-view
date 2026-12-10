@@ -13,6 +13,7 @@ const packIds = [
   "hafs-qcf-v2-pages",
   "hafs-qcf-v4-pages",
   "hafs-unicode-text",
+  "warsh-text",
   "ayah-quran-2",
 ];
 
@@ -36,6 +37,15 @@ function textCodepoints(packId: string): Set<string> {
         for (const character of Array.from(text)) codepoints.add(character);
       }
     }
+  }
+  return codepoints;
+}
+
+/** Every codepoint the given text packs use, which is what a face must draw. */
+function unionCodepoints(packIds: string[]): Set<string> {
+  const codepoints = new Set<string>();
+  for (const packId of packIds) {
+    for (const character of textCodepoints(packId)) codepoints.add(character);
   }
   return codepoints;
 }
@@ -161,7 +171,10 @@ it("picks the default variant when the requested id is absent", () => {
 });
 
 it("ships exactly the four faces, in order, all complete", () => {
-  const required = textCodepoints("hafs-madani-604-unicode"); // excludes charType "end"
+  // hafs-unicode-text draws two text packs, so its faces are measured against
+  // the union: covering only the pack of the last layout that named it would
+  // hide the marks the other one needs.
+  const required = unionCodepoints(["hafs-madani-604-unicode", "hafs-uthmani-604"]);
   const variants = singleVariants("hafs-unicode-text");
   expect(variants.map(({ id }) => id)).toEqual([
     "amiri",

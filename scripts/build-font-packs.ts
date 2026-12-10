@@ -7,6 +7,7 @@ import type { FontPackManifest, FontVariant } from "../src/core/font-packs.share
 import { listLayouts } from "../src/registry/layouts";
 import type { FontRef } from "../src/registry/types";
 import { fontReceipt, fontSha256, readFontSource } from "./font-provenance";
+import { unzipEntry } from "./zip-entry";
 import { FONT_SOURCES } from "./font-sources";
 import { FONT_PACKS_DIR, readFontPackManifest } from "./read-font-pack-manifests";
 import { assertTextPackPageFiles, readTextPackManifest, readTextPackPages } from "./read-text-pack-pages";
@@ -46,12 +47,16 @@ function tarEntry(archive: Buffer, entry: string): Buffer {
 
 async function downloadPinned(pin: PinnedFont): Promise<Buffer> {
   const archive = await downloadFile(pin.url);
+  if (pin.zip) return unzipEntry(archive, pin.zip.path);
   return pin.archive ? tarEntry(archive, pin.archive.path) : archive;
 }
 
 type PinnedFont = {
   url: string;
+  /** Entry to extract from the npm-style .tgz before hashing. */
   archive?: { path: string };
+  /** Entry to extract from the ZIP before hashing. */
+  zip?: { path: string };
   sha256: string;
   bytes: number;
   licenseUrl?: string;
@@ -78,7 +83,11 @@ async function readPinnedFile(path: string, pin: PinnedFont): Promise<Buffer> {
   return file;
 }
 
+const codepointCache = new Map<string, Set<number>>();
+
 function wordCodepoints(packId: string): Set<number> {
+  const cached = codepointCache.get(packId);
+  if (cached) return cached;
   const codepoints = new Set<number>();
   for (const { lines } of readTextPackPages(packId)) {
     for (const { words } of lines) {
@@ -87,6 +96,19 @@ function wordCodepoints(packId: string): Set<number> {
         for (const character of Array.from(text)) codepoints.add(character.codePointAt(0)!);
       }
     }
+  }
+  codepointCache.set(packId, codepoints);
+  return codepoints;
+}
+
+/**
+ * The codepoints a single face has to draw: every text pack that renders with
+ * it, not just the last layout that named it.
+ */
+function unionCodepoints(packIds: string[]): Set<number> {
+  const codepoints = new Set<number>();
+  for (const packId of packIds) {
+    for (const codepoint of wordCodepoints(packId)) codepoints.add(codepoint);
   }
   return codepoints;
 }
@@ -119,7 +141,7 @@ async function buildManifest(
   ref: FontRef,
   role: "text" | "ayah",
   pages: number,
-  textPackId: string,
+  textPackIds: string[],
 ): Promise<FontPackManifest> {
   const pack = ref.id;
   const source = FONT_SOURCES[pack];
@@ -130,7 +152,7 @@ async function buildManifest(
   const base = { pack, version: ref.version, format: 1 as const, public: true, sources: source.sources };
   if (source.strategy === "single") {
     // Ayah marker faces do not render word text.
-    const codepoints = role === "text" ? wordCodepoints(textPackId) : undefined;
+    const codepoints = role === "text" ? unionCodepoints(textPackIds) : undefined;
     const dir = join(FONT_PACKS_DIR, pack);
     const variants: FontVariant[] = [];
     for (const variant of source.variants) {
@@ -172,7 +194,7 @@ async function buildManifest(
       throw new Error(
         `${pack}: ${gaps
           .map((variant) => `${variant.id} is missing ${variant.coverage!.missing.join(", ")}`)
-          .join("; ")} against ${textPackId}`,
+          .join("; ")} against ${textPackIds.join(", ")}`,
       );
     }
     if (variants.every((variant) => variant.selectable === false)) {
@@ -207,11 +229,21 @@ const layouts = listLayouts().map((layout) => {
   return { ...layout, pages: expected.pages };
 });
 
+const textPacksByFontPack = new Map<string, string[]>();
+for (const layout of layouts) {
+  const ref = layout.fonts.text;
+  if (ref.strategy !== "single") continue;
+  const ids = textPacksByFontPack.get(ref.id) ?? [];
+  if (!ids.includes(layout.text.id)) ids.push(layout.text.id);
+  textPacksByFontPack.set(ref.id, ids);
+}
+
 for (const layout of layouts) {
   const { text, ayah } = layout.fonts;
-  manifests.set(text.id, await buildManifest(text, "text", layout.pages, layout.text.id));
+  const drawn = textPacksByFontPack.get(text.id) ?? [layout.text.id];
+  manifests.set(text.id, await buildManifest(text, "text", layout.pages, drawn));
   if (ayah) {
-    manifests.set(ayah.id, await buildManifest({ ...ayah, strategy: "single" }, "ayah", layout.pages, layout.text.id));
+    manifests.set(ayah.id, await buildManifest({ ...ayah, strategy: "single" }, "ayah", layout.pages, drawn));
   }
 }
 

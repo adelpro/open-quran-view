@@ -12,7 +12,7 @@ import {
   type WordLocation,
 } from "../../core";
 import { wordSegments } from "../../core/word-tajweed";
-import { usesGlobalFont } from "../../registry/layouts";
+import { getLayout, getTextFontStack, usesGlobalFont } from "../../registry";
 
 const STYLES = `
   :host {
@@ -414,16 +414,17 @@ export class OpenQuranView extends HTMLElement {
 
     await loadFont(this.layout, this.currentPage);
     await loadSurahNameFont();
-    if (this.layout === "hafs-unicode") {
-      await loadAyatMarkerFont();
+    if (getLayout(this.layout)?.fonts.ayah) {
+      await loadAyatMarkerFont(this.layout);
     }
 
     this.fontFaceSheet = document.createElement("style");
-    if (this.layout === "hafs-unicode") {
-      // For unicode layout: use the text pack's default face, SurahNameFont for headers
+    if (usesGlobalFont(this.layout)) {
+      // One global face draws the words; SurahNameFont draws the headers.
+      const textStack = getTextFontStack(this.layout);
       this.fontFaceSheet.textContent = `
         .quran-word {
-          font-family: "Amiri", "Scheherazade New", "Amiri", system-ui, -apple-system, sans-serif !important;
+          font-family: ${textStack} !important;
         }
         .quran-word.ayah-end {
           font-family: "AyatMarker", "Amiri", system-ui !important;
@@ -534,6 +535,7 @@ export class OpenQuranView extends HTMLElement {
 
   private async renderLayout(pageLayout: PageLayout): Promise<void> {
     this.content.innerHTML = "";
+    const ahkamPrecedence = getLayout(this.layout)?.ahkamPrecedence;
 
     const CENTERED_PAGES_HORIZONTAL_SET = new Set<number>([
       1, 2, 602, 603, 604,
@@ -603,11 +605,7 @@ export class OpenQuranView extends HTMLElement {
 
           wordEl.textContent = word.text || `[${word.id}]`;
           wordEl.style.cssText = `
-            font-family: ${
-              this.layout === "hafs-unicode"
-                ? '"Amiri", "Scheherazade New", "Amiri", system-ui, -apple-system, sans-serif'
-                : '"QuranFont", system-ui, -apple-system, sans-serif'
-            };
+            font-family: ${getTextFontStack(this.layout)};
             color: ${wordColor};
             height: ${lineHeight}px;
             line-height: ${lineHeight}px;
@@ -665,18 +663,14 @@ export class OpenQuranView extends HTMLElement {
             `;
           } else {
             wordEl.style.cssText = `
-              font-family: ${
-                usesGlobalFont(this.layout)
-                  ? '"Amiri", "Scheherazade New", "Amiri", system-ui, -apple-system, sans-serif'
-                  : '"QuranFont", system-ui, -apple-system, sans-serif'
-              };
+              font-family: ${getTextFontStack(this.layout)};
               color: ${wordColor};
               height: ${lineHeight}px;
               line-height: ${lineHeight}px;
             `;
 
             if (word.tajweed && word.tajweed.length > 0) {
-              for (const segment of wordSegments(word)) {
+              for (const segment of wordSegments(word, ahkamPrecedence)) {
                 const segmentEl = document.createElement("span");
                 if (segment.color) segmentEl.style.color = segment.color;
                 segmentEl.textContent = segment.text;

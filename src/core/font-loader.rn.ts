@@ -1,6 +1,6 @@
 // React Native resolves bundled font assets on demand and registers them with expo-font.
 import * as Font from "expo-font";
-import { getLayout, LAYOUTS, usesGlobalFont } from "../registry/layouts";
+import { getLayout, usesGlobalFont } from "../registry/layouts";
 import type { PackRef } from "../registry/types";
 import { getDefaultFontVariant } from "./static/font-defaults";
 import { loadSurahNameAsset, staticFonts } from "./static/fonts.rn";
@@ -54,8 +54,12 @@ export async function loadSurahNameFont(): Promise<void> {
   return loadOnce("SurahNameFont", loadSurahNameAsset);
 }
 
-export async function loadAyatMarkerFont(): Promise<void> {
-  return loadSingleFont(LAYOUTS["hafs-unicode"].fonts.ayah);
+export async function loadAyatMarkerFont(
+  layout: MushafLayout = "hafs-unicode",
+): Promise<void> {
+  const ayah = getLayout(layout)?.fonts.ayah;
+  if (!ayah) throw new Error(`No ayah marker font for layout: ${layout}`);
+  return loadSingleFont(ayah);
 }
 
 /** Surah 1 -> "surah001", surah 114 -> "surah114". */

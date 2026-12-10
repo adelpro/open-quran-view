@@ -77,6 +77,42 @@ export const LAYOUTS = {
     },
     platforms: { web: true, rn: true },
   },
+  /**
+   * Warsh 'an Nafi' via al-Azraq: the QUD corpus on the KFGQPC Madina Warsh
+   * print. Its own verse space (6,214 ayat) and its own text face, because the
+   * Warsh orthography is not Hafs with a different font.
+   *
+   * The ahkam ranges overlap on 4,041 covering pairs, so the precedence order
+   * decides the colour instead of "later range wins": a taqlil read of a madd
+   * letter must read as taqlil, not as madd.
+   */
+  "warsh-azraq-unicode": {
+    id: "warsh-azraq-unicode",
+    riwaya: "warsh",
+    tariq: "azraq",
+    encoding: "unicode",
+    print: "madani-604",
+    ayahSpace: "warsh-6214",
+    pageCount: 604,
+    ayahCount: 6214,
+    text: { id: "warsh-madani-604-unicode", version: "1.0.0" },
+    fonts: {
+      text: { id: "warsh-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
+    },
+    ahkamPrecedence: [
+      "taqlil",
+      "hamz",
+      "lam_raa",
+      "qalqalah",
+      "iqlab",
+      "ikhfa",
+      "idgham",
+      "ghunnah",
+      "madd",
+    ],
+    platforms: { web: true, rn: true },
+  },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;

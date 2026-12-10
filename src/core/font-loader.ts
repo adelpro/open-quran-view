@@ -1,4 +1,4 @@
-import { getLayout, LAYOUTS, usesGlobalFont } from "../registry/layouts";
+import { getLayout, usesGlobalFont } from "../registry/layouts";
 import type { PackRef } from "../registry/types";
 import { getFontFileUrl } from "./font-packs";
 import { getDefaultFontVariant } from "./static/font-defaults";
@@ -10,7 +10,6 @@ interface GlobalWithFonts {
 }
 
 const singleFonts = new Map<string, Promise<void>>();
-const unicodeFonts = LAYOUTS["hafs-unicode"].fonts;
 
 async function registerFont(family: string, source: string | ArrayBuffer): Promise<void> {
   const fontFace = new FontFace(family, source);
@@ -75,8 +74,16 @@ export async function loadSurahNameFont(): Promise<void> {
   });
 }
 
-export async function loadAyatMarkerFont(): Promise<void> {
-  return loadSingleFont(unicodeFonts.ayah);
+/**
+ * Loads the ayah-marker face a layout draws its end markers with. The default
+ * keeps the historical call shape; every global-font layout passes its own id.
+ */
+export async function loadAyatMarkerFont(
+  layout: MushafLayout = "hafs-unicode",
+): Promise<void> {
+  const ayah = getLayout(layout)?.fonts.ayah;
+  if (!ayah) throw new Error(`No ayah marker font for layout: ${layout}`);
+  return loadSingleFont(ayah);
 }
 
 export async function getFontBuffer(

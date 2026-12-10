@@ -15,6 +15,8 @@ const fontPackManifests = {
     .href.replace(/\?no-inline$/, ""),
   "hafs-unicode-text": new URL("../../data/packs/fonts/hafs-unicode-text/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
+  "warsh-text": new URL("../../data/packs/fonts/warsh-text/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
 } as const;
 
 export const staticData = {
@@ -25,11 +27,14 @@ export const staticData = {
       .href.replace(/manifest\.json$/, ""),
     "hafs-uthmani-604": new URL("../../data/packs/text/hafs-uthmani-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
+    "warsh-madani-604-unicode": new URL("../../data/packs/text/warsh-madani-604-unicode/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
   },
   textPackPageCounts: {
     "hafs-madani-604": 604,
     "hafs-madani-604-unicode": 604,
     "hafs-uthmani-604": 604,
+    "warsh-madani-604-unicode": 604,
   },
   fontPackManifests,
   metadata: {

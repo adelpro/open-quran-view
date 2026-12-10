@@ -15,6 +15,7 @@ import {
   type WordClickedData,
   type WordLocation,
 } from "../../core";
+import { getLayout } from "../../registry";
 import { NavigationControls } from "./navigation-controls";
 import Line from "./line";
 import Loading from "./loading";
@@ -319,7 +320,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     layoutRef.current = mushafLayout;
     handleLoadPage(page);
 
-    if (mushafLayout === "hafs-unicode") loadAyatMarkerFont();
+    if (getLayout(mushafLayout)?.fonts.ayah) loadAyatMarkerFont(mushafLayout);
   }, [mushafLayout, page, handleLoadPage]);
 
   useEffect(() => {

@@ -2,6 +2,7 @@ import React, { memo, useCallback } from "react";
 import { Pressable, Text } from "react-native";
 import type { WordClickedData, WordLayout } from "../../core";
 import { wordSegments } from "../../core/word-tajweed";
+import { getLayout, getTextFontFamily } from "../../registry";
 
 export type WordProps = {
   word: WordLayout;
@@ -20,7 +21,11 @@ const familyFor = (
   isAyahEnd: boolean,
 ): string => {
   if (isAyahEnd) return "AyatMarker";
-  if (layout === "hafs-unicode") return "Amiri";
+  // A single-face layout names its own family; per-page layouts register one
+  // family per page.
+  if (getLayout(layout)?.fonts.text.strategy === "single") {
+    return getTextFontFamily(layout);
+  }
   return `QuranFont-${layout}-p${pageNumber}`;
 };
 
@@ -35,6 +40,7 @@ const WordImpl = ({
   onWordPress,
 }: WordProps) => {
   const family = familyFor(mushafLayout, word.pageNumber, isAyahEnd);
+  const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
 
   const handlePress = useCallback(() => {
     onWordPress?.({
@@ -75,7 +81,7 @@ const WordImpl = ({
         {isAyahEnd ? (
           `﴾${word.verse}﴿`
         ) : word.tajweed && word.tajweed.length > 0 ? (
-          wordSegments(word).map((segment, index) => (
+          wordSegments(word, ahkamPrecedence).map((segment, index) => (
             <Text
               key={index}
               allowFontScaling={false}
