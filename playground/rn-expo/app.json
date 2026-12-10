@@ -22,8 +22,8 @@
         "expo-font",
         {
           "fonts": [
-            "./node_modules/open-quran-view/dist/data/fonts/hafs-unicode/digitalkhatt.otf",
-            "./node_modules/open-quran-view/dist/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf",
+            "./node_modules/open-quran-view/dist/data/packs/fonts/hafs-unicode-text/digitalkhatt-madina.otf",
+            "./node_modules/open-quran-view/dist/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf",
             "./node_modules/open-quran-view/dist/data/shared/surah-name-v4.ttf"
           ]
         }

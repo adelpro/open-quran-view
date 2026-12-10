@@ -1,14 +1,11 @@
 import { writeFileSync, mkdirSync, existsSync, statSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
+import { join } from "path";
+import { FONT_PACKS_DIR } from "./read-font-pack-manifests";
 
 const FONT_BASE = "https://verses.quran.foundation/fonts/quran/hafs";
 
 // Each layout: [label, woff2SubPath, ttfSubPath]
-//   woff2SubPath → hafs-v2/, hafs-v4/  (web font rendering, unchanged)
-//   ttfSubPath   → hafs-v2-ttf/, hafs-v4-ttf/  (RN, loaded via expo-font)
+// Download the web and RN formats into their font pack directories.
 const LAYOUTS: Array<{
   version: "v2" | "v4";
   woff2SubPath: string;
@@ -20,15 +17,15 @@ const LAYOUTS: Array<{
     version: "v2",
     woff2SubPath: "v2/woff2",
     ttfSubPath: "v2/ttf",
-    outputDirWoff2: join(__dirname, "..", "src", "data", "fonts", "hafs-v2"),
-    outputDirTtf: join(__dirname, "..", "src", "data", "fonts", "hafs-v2-ttf"),
+    outputDirWoff2: join(FONT_PACKS_DIR, "hafs-qcf-v2-pages", "web"),
+    outputDirTtf: join(FONT_PACKS_DIR, "hafs-qcf-v2-pages", "rn"),
   },
   {
     version: "v4",
     woff2SubPath: "v4/colrv1/woff2",
     ttfSubPath: "v4/colrv1/ttf",
-    outputDirWoff2: join(__dirname, "..", "src", "data", "fonts", "hafs-v4"),
-    outputDirTtf: join(__dirname, "..", "src", "data", "fonts", "hafs-v4-ttf"),
+    outputDirWoff2: join(FONT_PACKS_DIR, "hafs-qcf-v4-pages", "web"),
+    outputDirTtf: join(FONT_PACKS_DIR, "hafs-qcf-v4-pages", "rn"),
   },
 ];
 

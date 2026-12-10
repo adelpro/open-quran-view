@@ -32,19 +32,6 @@ export type AyahSpace =
   | "warsh-6214"
   | (string & {});
 
-export type FontStrategy =
-  | {
-      kind: "per-page";
-      format: "woff2" | "ttf";
-      /** Family name the renderer uses for word text. */
-      family: string;
-    }
-  | {
-      kind: "single";
-      /** Faces loaded once and shared by every page. */
-      faces: { family: string; file: string }[];
-    };
-
 export type TajweedStrategy =
   /** Per-letter annotations loaded from a dataset at runtime. */
   | { kind: "data"; profile: string }
@@ -57,6 +44,8 @@ export type PackRef = {
   version: string;
 };
 
+export type FontRef = PackRef & { strategy: "per-page" | "single" };
+
 export type LayoutDescriptor = {
   id: LayoutId;
   riwaya: Riwaya;
@@ -67,7 +56,7 @@ export type LayoutDescriptor = {
   pageCount: number;
   ayahCount: number;
   text: PackRef;
-  fonts: FontStrategy;
+  fonts: { text: FontRef; ayah?: PackRef };
   /** Absent when the layout ships no tajweed layer at all. */
   tajweed?: TajweedStrategy;
   platforms: { web: boolean; rn: boolean };

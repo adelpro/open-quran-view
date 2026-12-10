@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import { readFontPackManifests } from "./read-font-pack-manifests";
 import { readTextPackManifest } from "./read-text-pack-pages";
 
 const PROJECT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,6 +31,20 @@ function generateData(): string {
   output += `// manifest.json, index.json and pages/NNN.json (see\n`;
   output += `// docs/architecture/package-layout.md).\n\n`;
   output += `import { getTextPackId } from "../../registry/layouts";\n\n`;
+  const fontPacks = readFontPackManifests();
+  // Keep the manifest URL explicit so the bundler can emit it as its own asset.
+  output += `const fontPackManifests = {\n`;
+  for (const { pack } of fontPacks) {
+    output += `  "${pack}": new URL("../../data/packs/fonts/${pack}/manifest.json", import.meta.url).href,\n`;
+  }
+  output += `} as const;\n\n`;
+  output += `const fontPackDir = "../../data/packs/fonts/";\n\n`;
+  output += `function fontPackRoot(packId: keyof typeof fontPackManifests): string {\n`;
+  output += `  const url = fontPackManifests[packId];\n`;
+  output += `  return url.endsWith("/manifest.json")\n`;
+  output += `    ? new URL("./", url).href\n`;
+  output += `    : new URL(fontPackDir + packId + "/", import.meta.url).href;\n`;
+  output += `}\n\n`;
   output += `export const staticData = {\n`;
   let hasAssets = false;
   let hasTajweed = false;
@@ -51,6 +66,13 @@ function generateData(): string {
     output += `    "${packId}": ${readTextPackManifest(packId).totals.pages},\n`;
   }
   output += `  },\n`;
+  output += `  fontPacks: {\n`;
+  for (const { pack } of fontPacks) {
+    output += `    "${pack}": fontPackRoot("${pack}"),\n`;
+  }
+  output += `  },\n`;
+  output += `  fontPackManifests,\n`;
+  output += `  tajweedPacks: {},\n`;
 
   if (isDir(join(DATA_SRC, "metadata"))) {
     output += `  metadata: {\n`;
@@ -103,6 +125,15 @@ function generateData(): string {
   output += `  if (typeof url !== "string") throw new Error(\`Data pack not found: \${packId}\`);\n`;
   output += `  return url;\n`;
   output += `}\n\n`;
+  for (const [label, key] of [["Font", "fontPacks"], ["Tajweed", "tajweedPacks"]]) {
+    output += `/** Root URL of a ${label.toLowerCase()} pack, always ending in a slash. */\n`;
+    output += `export function get${label}PackBaseUrl(packId: string): string {\n`;
+    output += `  const packs: Record<string, string | undefined> = staticData.${key};\n`;
+    output += `  const url = packs[packId];\n`;
+    output += `  if (typeof url !== "string") throw new Error(\`${label} pack not found: \${packId}\`);\n`;
+    output += `  return url;\n`;
+    output += `}\n\n`;
+  }
   output += `export function getPackBaseUrl(layout: string): string {\n`;
   output += `  return getTextPackBaseUrl(getTextPackId(layout));\n`;
   output += `}\n\n`;

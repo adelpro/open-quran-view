@@ -88,7 +88,8 @@ describe("layout registry", () => {
       expect(layout.pageCount).toBeGreaterThan(0);
       expect(layout.ayahCount).toBeGreaterThan(0);
       expect(layout.text.version).toBe("1.0.0");
-      expect(layout.fonts.kind === "per-page" || layout.fonts.faces.length > 0).toBe(true);
+      expect(layout.fonts.text.id).not.toBe("");
+      expect(["per-page", "single"]).toContain(layout.fonts.text.strategy);
     }
   });
 

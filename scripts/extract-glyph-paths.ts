@@ -1,5 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import { LAYOUTS } from "../src/registry/layouts";
+import { LAYOUT_IDS, type LayoutId } from "../src/registry/ids";
+import type { LayoutDescriptor } from "../src/registry/types";
+import { FONT_PACKS_DIR, readFontPackManifests } from "./read-font-pack-manifests";
 
 // Types for glyph path extraction
 type GlyphPath = {
@@ -10,10 +14,9 @@ type GlyphPath = {
 
 type GlyphMap = Record<number, GlyphPath>; // codepoint -> path data
 
-const FONTS_DIR = path.resolve("src/data/fonts");
 const OUTPUT_DIR = path.resolve("src/data/glyph-paths");
 
-const LAYOUTS = ["hafs-v2", "hafs-v4", "hafs-unicode"] as const;
+const packs = new Map(readFontPackManifests().map((manifest) => [manifest.pack, manifest]));
 
 async function extractGlyphPaths(fontPath: string): Promise<GlyphMap> {
   const opentype = await import("opentype.js");
@@ -37,26 +40,23 @@ async function extractGlyphPaths(fontPath: string): Promise<GlyphMap> {
   return glyphMap;
 }
 
-async function processLayout(layout: string): Promise<void> {
-  const fontDir = path.join(FONTS_DIR, layout);
+async function processLayout(layout: LayoutId): Promise<void> {
+  const descriptor: LayoutDescriptor = LAYOUTS[layout];
+  const { text, ayah } = descriptor.fonts;
+  const fontPaths = [text.id, ayah?.id].flatMap((packId) => {
+    if (!packId) return [];
+    const manifest = packs.get(packId);
+    if (!manifest) throw new Error(`Missing font pack: ${packId}`);
+    const files = manifest.strategy === "single"
+      ? manifest.variants
+      : manifest.files.filter(({ platform }) => platform === "web");
+    return files.map(({ file }) => path.join(FONT_PACKS_DIR, packId, file));
+  });
   const outputDir = path.join(OUTPUT_DIR, layout);
 
-  if (!fs.existsSync(fontDir)) {
-    console.warn(`Font directory not found: ${fontDir}, skipping`);
-    return;
-  }
-
   fs.mkdirSync(outputDir, { recursive: true });
-
-  const files = fs.readdirSync(fontDir);
-
-  for (const file of files) {
-    if (!file.endsWith(".woff2") && !file.endsWith(".ttf") && !file.endsWith(".otf")) {
-      continue;
-    }
-
-    const fontPath = path.join(fontDir, file);
-    const baseName = path.basename(file, path.extname(file));
+  for (const fontPath of fontPaths) {
+    const baseName = path.basename(fontPath, path.extname(fontPath));
     const outputPath = path.join(outputDir, `${baseName}-glyphs.json`);
 
     console.log(`Extracting glyph paths from ${fontPath}...`);
@@ -76,7 +76,7 @@ async function main() {
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-  for (const layout of LAYOUTS) {
+  for (const layout of LAYOUT_IDS) {
     console.log(`Processing layout: ${layout}`);
     await processLayout(layout);
     console.log("");

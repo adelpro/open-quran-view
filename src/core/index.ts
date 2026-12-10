@@ -50,7 +50,7 @@ export {
   hasTajweedData,
   type AyahSpace,
   type Encoding,
-  type FontStrategy,
+  type FontRef,
   type LayoutDescriptor,
   type LayoutId,
   type PackRef,
@@ -58,6 +58,14 @@ export {
   type TajweedStrategy,
   type Tariq,
 } from "../registry";
+
+export {
+  getFontPackBaseUrl,
+  loadFontPack,
+  pickFontVariant,
+  type FontPackManifest,
+  type FontVariant,
+} from "./font-packs";
 
 export {
   loadFont,
@@ -69,7 +77,7 @@ export {
   getFontBuffer,
 } from "./font-loader";
 
-export { getPackBaseUrl, getPagesUrl, getSurahFrameUrl } from "./static/data";
+export { getPackBaseUrl, getPagesUrl, getSurahFrameUrl, getTajweedPackBaseUrl } from "./static/data";
 
 export {
   createLayoutCalculator,

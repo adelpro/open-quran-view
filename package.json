@@ -37,6 +37,7 @@
     "generate:tajweed": "tsx scripts/build-tajweed.ts",
     "generate:pages": "tsx scripts/fetch-pages.ts",
     "generate:packs": "tsx scripts/build-page-chunks.ts",
+    "generate:font-packs": "tsx scripts/build-font-packs.ts",
     "generate:metadata": "tsx scripts/fetch-metadata.ts",
     "generate:fonts": "tsx scripts/download-fonts.ts",
     "generate:static:fonts": "tsx scripts/generate-static-fonts.ts",

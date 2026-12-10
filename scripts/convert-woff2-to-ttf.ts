@@ -1,37 +1,29 @@
 // Local WOFF2 → TTF conversion. Faster than downloading TTF from the
 // Quran Foundation API (the API is heavily rate-limited; the local WOFF2
-// assets in src/data/fonts/hafs-{v2,v4}/ are already on disk).
+// assets are already on disk).
 //
-// Input:  src/data/fonts/hafs-v2/p{N}.woff2  (604 files)
-//         src/data/fonts/hafs-v4/p{N}.woff2  (604 files)
-// Output: src/data/fonts/hafs-v2-ttf/p{N}.ttf
-//         src/data/fonts/hafs-v4-ttf/p{N}.ttf
+// Input:  src/data/packs/fonts/hafs-qcf-v{2,4}-pages/web/p{N}.woff2
+// Output: src/data/packs/fonts/hafs-qcf-v{2,4}-pages/rn/p{N}.ttf
 //
 // Skips files that already exist on disk (resume-friendly). Uses
 // wawoff2's WebAssembly-based decompressor.
 
 import { existsSync, statSync, writeFileSync, mkdirSync, readdirSync } from "fs";
 import { join } from "path";
-import { fileURLToPath } from "url";
 import path from "path";
 import wawoff2 from "wawoff2";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const PROJECT_ROOT = join(__dirname, "..");
-const FONTS_SRC = join(PROJECT_ROOT, "src/data/fonts");
+import { FONT_PACKS_DIR } from "./read-font-pack-manifests";
 
 const PARALLELISM = 8;
 
 type Pair = { src: string; dst: string };
 
 function listPairs(layoutIn: string, layoutOut: string): Pair[] {
-  const srcDir = join(FONTS_SRC, layoutIn);
+  const srcDir = join(FONT_PACKS_DIR, layoutIn);
   if (!existsSync(srcDir)) {
     throw new Error(`Source directory missing: ${srcDir}`);
   }
-  const dstDir = join(FONTS_SRC, layoutOut);
+  const dstDir = join(FONT_PACKS_DIR, layoutOut);
   mkdirSync(dstDir, { recursive: true });
 
   return readdirSync(srcDir)
@@ -98,9 +90,9 @@ async function convertLayout(layoutIn: string, layoutOut: string): Promise<void>
 async function main() {
   console.log("🚀 Converting WOFF2 → TTF locally using wawoff2...\n");
   try {
-    await convertLayout("hafs-v2", "hafs-v2-ttf");
+    await convertLayout("hafs-qcf-v2-pages/web", "hafs-qcf-v2-pages/rn");
     console.log();
-    await convertLayout("hafs-v4", "hafs-v4-ttf");
+    await convertLayout("hafs-qcf-v4-pages/web", "hafs-qcf-v4-pages/rn");
     console.log("\n✨ WOFF2 → TTF conversion complete!");
   } catch (err) {
     console.error("\n❌ Error:", err);

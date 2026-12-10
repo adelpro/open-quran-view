@@ -19,7 +19,9 @@ export const LAYOUTS = {
     pageCount: 604,
     ayahCount: 6236,
     text: { id: "hafs-madani-604", version: "1.0.0" },
-    fonts: { kind: "per-page", format: "woff2", family: "QuranFont" },
+    fonts: {
+      text: { id: "hafs-qcf-v2-pages", version: "1.0.0", strategy: "per-page" },
+    },
     platforms: { web: true, rn: true },
   },
   "hafs-v4": {
@@ -32,7 +34,9 @@ export const LAYOUTS = {
     pageCount: 604,
     ayahCount: 6236,
     text: { id: "hafs-madani-604", version: "1.0.0" },
-    fonts: { kind: "per-page", format: "woff2", family: "QuranFont" },
+    fonts: {
+      text: { id: "hafs-qcf-v4-pages", version: "1.0.0", strategy: "per-page" },
+    },
     tajweed: { kind: "baked", profile: "hafs-v4-colrv1" },
     platforms: { web: true, rn: true },
   },
@@ -47,11 +51,8 @@ export const LAYOUTS = {
     ayahCount: 6236,
     text: { id: "hafs-madani-604-unicode", version: "1.0.0" },
     fonts: {
-      kind: "single",
-      faces: [
-        { family: "DigitalKhatt", file: "digitalkhatt" },
-        { family: "AyatMarker", file: "ayatquran" },
-      ],
+      text: { id: "hafs-unicode-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     tajweed: { kind: "data", profile: "hafs-cpfair-v1" },
     platforms: { web: true, rn: true },
@@ -96,14 +97,7 @@ export function isTextLayout(id: string): boolean {
 
 /** True when the layout draws from one global font instead of per-page fonts. */
 export function usesGlobalFont(id: string): boolean {
-  return getLayout(id)?.fonts.kind === "single";
-}
-
-/** Family name the renderer should use for word text. */
-export function getTextFontFamily(id: string): string {
-  const fonts = getLayout(id)?.fonts;
-  if (!fonts) return "QuranFont";
-  return fonts.kind === "single" ? fonts.faces[0].family : fonts.family;
+  return getLayout(id)?.fonts.text.strategy === "single";
 }
 
 /** True when the opt-in tajweed layer has per-letter data to apply. */

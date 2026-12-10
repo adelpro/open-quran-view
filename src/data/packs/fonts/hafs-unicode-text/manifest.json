@@ -1,0 +1,30 @@
+{
+  "pack": "hafs-unicode-text",
+  "version": "1.0.0",
+  "format": 1,
+  "public": true,
+  "sources": [
+    {
+      "layer": "font",
+      "name": "DigitalKhatt",
+      "url": "https://github.com/DigitalKhatt",
+      "version": "committed binary, upstream revision not recorded (commit d1c9bcd)",
+      "license": "OFL-1.1"
+    }
+  ],
+  "strategy": "single",
+  "role": "text",
+  "default": "digitalkhatt-madina",
+  "variants": [
+    {
+      "id": "digitalkhatt-madina",
+      "label": "DigitalKhatt Madina",
+      "family": "DigitalKhatt",
+      "file": "digitalkhatt-madina.otf",
+      "format": "otf",
+      "license": "OFL-1.1",
+      "sha256": "1df4fbe15aeba013a7ce7fcc89cddba1e5ba3798e451dca7aec7bdd53b442aae",
+      "bytes": 1304464
+    }
+  ]
+}

@@ -1,3 +1,6 @@
+import { getLayout } from "./layouts";
+import { getDefaultFontVariant } from "../core/static/font-defaults";
+
 export { LAYOUT_IDS, isLayoutId, type LayoutId } from "./ids";
 export {
   LAYOUTS,
@@ -7,13 +10,12 @@ export {
   getLayoutPageCount,
   isTextLayout,
   usesGlobalFont,
-  getTextFontFamily,
   hasTajweedData,
 } from "./layouts";
 export type {
   AyahSpace,
   Encoding,
-  FontStrategy,
+  FontRef,
   LayoutDescriptor,
   PackRef,
   PrintEdition,
@@ -21,3 +23,11 @@ export type {
   TajweedStrategy,
   Tariq,
 } from "./types";
+
+/** Family name the renderer should use for word text. */
+export function getTextFontFamily(id: string): string {
+  const ref = getLayout(id)?.fonts.text;
+  return ref?.strategy === "single"
+    ? getDefaultFontVariant(ref.id).family
+    : "QuranFont";
+}

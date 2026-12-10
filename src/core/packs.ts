@@ -129,7 +129,7 @@ export function getPackManifestUrl(layout: string): string {
 const manifestCache = new Map<string, Promise<PackManifest | null>>();
 const indexCache = new Map<string, Promise<PackIndex | null>>();
 
-async function fetchJson<T>(url: string): Promise<T | null> {
+export async function fetchJson<T>(url: string): Promise<T | null> {
   const response = await fetch(url);
   if (response.status === 404) return null;
   if (!response.ok) {

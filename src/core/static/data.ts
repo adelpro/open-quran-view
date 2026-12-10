@@ -6,6 +6,22 @@
 
 import { getTextPackId } from "../../registry/layouts";
 
+const fontPackManifests = {
+  "ayah-quran-2": new URL("../../data/packs/fonts/ayah-quran-2/manifest.json", import.meta.url).href,
+  "hafs-qcf-v2-pages": new URL("../../data/packs/fonts/hafs-qcf-v2-pages/manifest.json", import.meta.url).href,
+  "hafs-qcf-v4-pages": new URL("../../data/packs/fonts/hafs-qcf-v4-pages/manifest.json", import.meta.url).href,
+  "hafs-unicode-text": new URL("../../data/packs/fonts/hafs-unicode-text/manifest.json", import.meta.url).href,
+} as const;
+
+const fontPackDir = "../../data/packs/fonts/";
+
+function fontPackRoot(packId: keyof typeof fontPackManifests): string {
+  const url = fontPackManifests[packId];
+  return url.endsWith("/manifest.json")
+    ? new URL("./", url).href
+    : new URL(fontPackDir + packId + "/", import.meta.url).href;
+}
+
 export const staticData = {
   textPacks: {
     "hafs-madani-604": new URL("../../data/packs/text/hafs-madani-604/manifest.json", import.meta.url)
@@ -17,6 +33,14 @@ export const staticData = {
     "hafs-madani-604": 604,
     "hafs-madani-604-unicode": 604,
   },
+  fontPacks: {
+    "ayah-quran-2": fontPackRoot("ayah-quran-2"),
+    "hafs-qcf-v2-pages": fontPackRoot("hafs-qcf-v2-pages"),
+    "hafs-qcf-v4-pages": fontPackRoot("hafs-qcf-v4-pages"),
+    "hafs-unicode-text": fontPackRoot("hafs-unicode-text"),
+  },
+  fontPackManifests,
+  tajweedPacks: {},
   metadata: {
     juz: new URL("../../data/metadata/juz.json", import.meta.url).href,
     surahs: new URL("../../data/metadata/surahs.json", import.meta.url).href,
@@ -41,6 +65,22 @@ export function getTextPackBaseUrl(packId: string): string {
   const packs: Record<string, string | undefined> = staticData.textPacks;
   const url = packs[packId];
   if (typeof url !== "string") throw new Error(`Data pack not found: ${packId}`);
+  return url;
+}
+
+/** Root URL of a font pack, always ending in a slash. */
+export function getFontPackBaseUrl(packId: string): string {
+  const packs: Record<string, string | undefined> = staticData.fontPacks;
+  const url = packs[packId];
+  if (typeof url !== "string") throw new Error(`Font pack not found: ${packId}`);
+  return url;
+}
+
+/** Root URL of a tajweed pack, always ending in a slash. */
+export function getTajweedPackBaseUrl(packId: string): string {
+  const packs: Record<string, string | undefined> = staticData.tajweedPacks;
+  const url = packs[packId];
+  if (typeof url !== "string") throw new Error(`Tajweed pack not found: ${packId}`);
   return url;
 }
 
