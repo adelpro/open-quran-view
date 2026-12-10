@@ -1,5 +1,5 @@
 {
-  "pack": "hafs-unicode",
+  "pack": "hafs-madani-604-unicode",
   "version": "1.0.0",
   "format": 1,
   "generatedAt": "2026-12-10T07:06:30.499Z",
@@ -3675,5 +3675,6 @@
       "license": "no licence file at this commit; treated as all rights reserved - see THIRD-PARTY-NOTICES.md",
       "notes": "Tanzil Uthmani 1.0.2 text (CC BY 3.0) is the alignment base; output src/data/tajweed/tajweed.json"
     }
-  ]
+  ],
+  "public": true
 }

@@ -55,8 +55,6 @@ export type PackRef = {
   /** Pack identifier, stable across versions. */
   id: string;
   version: string;
-  /** Directory under `src/data`, e.g. `pages/hafs-v2`. */
-  path: string;
 };
 
 export type LayoutDescriptor = {
@@ -68,7 +66,7 @@ export type LayoutDescriptor = {
   ayahSpace: AyahSpace;
   pageCount: number;
   ayahCount: number;
-  pack: PackRef;
+  text: PackRef;
   fonts: FontStrategy;
   /** Absent when the layout ships no tajweed layer at all. */
   tajweed?: TajweedStrategy;

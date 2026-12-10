@@ -17,6 +17,8 @@ export {
   getDataIntegrity,
   setDataBaseUrl,
   getDataBaseUrl,
+  getTextPackBaseUrl,
+  getTextPackId,
   getPageChunkUrl,
   getPackIndexUrl,
   getPackManifestUrl,

@@ -10,86 +10,28 @@ const revokeObjectURL = vi.fn();
 globalThis.URL.createObjectURL = createObjectURL;
 globalThis.URL.revokeObjectURL = revokeObjectURL;
 
-const mockPagesData = {
-  "hafs-v2": [
+const mockFirstPage = {
+  pageNumber: 1,
+  lines: [
     {
-      pageNumber: 1,
-      lines: [
+      lineNumber: 1,
+      words: [
         {
-          lineNumber: 1,
-          words: [
-            {
-              id: 1,
-              position: 1,
-              text: "بِسْمِ",
-              code_v2: "some-code",
-              pageNumber: 1,
-              charType: "word",
-              surah: 1,
-              verse: 1,
-            },
-          ],
-          metadata: {
-            verseId: 1,
-            verseKey: "1:1",
-            chapterId: 1,
-          },
+          id: 1,
+          position: 1,
+          text: "بِسْمِ",
+          code_v2: "some-code",
+          pageNumber: 1,
+          charType: "word",
+          surah: 1,
+          verse: 1,
         },
       ],
-    },
-  ],
-  "hafs-v4": [
-    {
-      pageNumber: 1,
-      lines: [
-        {
-          lineNumber: 1,
-          words: [
-            {
-              id: 1,
-              position: 1,
-              text: "بِسْمِ",
-              code_v2: "some-code",
-              pageNumber: 1,
-              charType: "word",
-              surah: 1,
-              verse: 1,
-            },
-          ],
-          metadata: {
-            verseId: 1,
-            verseKey: "1:1",
-            chapterId: 1,
-          },
-        },
-      ],
-    },
-  ],
-  "hafs-unicode": [
-    {
-      pageNumber: 1,
-      lines: [
-        {
-          lineNumber: 1,
-          words: [
-            {
-              id: 1,
-              position: 1,
-              text: "بِسْمِ",
-              code_v2: "some-code",
-              pageNumber: 1,
-              charType: "word",
-              surah: 1,
-              verse: 1,
-            },
-          ],
-          metadata: {
-            verseId: 1,
-            verseKey: "1:1",
-            chapterId: 1,
-          },
-        },
-      ],
+      metadata: {
+        verseId: 1,
+        verseKey: "1:1",
+        chapterId: 1,
+      },
     },
   ],
 };
@@ -157,15 +99,19 @@ const mockJuzData = [
 const mockFontBuffer = new ArrayBuffer(100);
 
 async function createMockResponse(data: unknown, status = 200) {
-  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+  const json = JSON.stringify(data);
+  const blob = new Blob([json], { type: "application/json" });
   return {
     ok: status >= 200 && status < 300,
     status,
     statusText: status === 200 ? "OK" : "Error",
     json: () => Promise.resolve(data),
-    arrayBuffer: () => Promise.resolve(mockFontBuffer),
+    arrayBuffer: () =>
+      Promise.resolve(
+        data instanceof ArrayBuffer ? mockFontBuffer : new TextEncoder().encode(json).buffer,
+      ),
     blob: () => Promise.resolve(blob),
-    text: () => Promise.resolve(JSON.stringify(data)),
+    text: () => Promise.resolve(json),
   };
 }
 
@@ -175,31 +121,27 @@ function setupFetchMocks() {
       return Promise.resolve(createMockResponse({}));
     }
 
-    if (url.includes("/pages.json")) {
-      const layoutMatch = url.match(/\/pages\/([^/]+)\/pages\.json/);
-      const layout = layoutMatch ? layoutMatch[1] : "hafs-v2";
-      const pagesData = mockPagesData[layout as keyof typeof mockPagesData];
-      if (pagesData) {
-        const fullPages = Array.from({ length: 604 }, (_, i) => ({
-          pageNumber: i + 1,
-          lines:
-            i === 0
-              ? pagesData[0].lines
-              : [
-                  {
-                    lineNumber: 1,
-                    words: [],
-                    metadata: {
-                      verseId: i + 1,
-                      verseKey: `${i + 1}:1`,
-                      chapterId: i + 1,
-                    },
+    const pageMatch = url.match(/\/pages\/(\d{3})\.json$/);
+    if (pageMatch) {
+      const pageNumber = Number(pageMatch[1]);
+      return createMockResponse(
+        pageNumber === 1
+          ? mockFirstPage
+          : {
+              pageNumber,
+              lines: [
+                {
+                  lineNumber: 1,
+                  words: [],
+                  metadata: {
+                    verseId: pageNumber,
+                    verseKey: `${pageNumber}:1`,
+                    chapterId: pageNumber,
                   },
-                ],
-        }));
-        return Promise.resolve(createMockResponse(fullPages));
-      }
-      return Promise.resolve(createMockResponse([]));
+                },
+              ],
+            },
+      );
     }
 
     if (url.includes("/tajweed.json")) {

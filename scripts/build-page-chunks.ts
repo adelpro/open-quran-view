@@ -10,11 +10,11 @@
 //   tsx scripts/build-page-chunks.ts            # convert every pack, verify, remove pages.json
 //   tsx scripts/build-page-chunks.ts --check    # recompute hashes, write nothing
 //   tsx scripts/build-page-chunks.ts --keep     # convert but keep pages.json
-//   tsx scripts/build-page-chunks.ts --sources  # rewrite only the manifest sources
-//   tsx scripts/build-page-chunks.ts hafs-v2    # one pack only
+//   tsx scripts/build-page-chunks.ts --sources  # refresh manifest sources and publication settings
+//   tsx scripts/build-page-chunks.ts hafs-madani-604  # one pack only
 //
-// Output layout (per layout):
-//   src/data/pages/<layout>/
+// Output layout (per text pack):
+//   src/data/packs/text/<packId>/
 //     manifest.json      pack id, totals, per-file sha256, sources
 //     index.json         pageCount + verse -> page lookup + surah page spans
 //     pages/001.json ... pages/604.json
@@ -41,17 +41,17 @@ import type {
   PackManifest,
   PackSurahRange,
 } from "../src/core/packs";
-import { getLayout } from "../src/registry/layouts";
+import { listLayouts } from "../src/registry/layouts";
 import { PACK_SOURCES } from "./pack-sources";
 
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
-const PAGES_DIR = join(ROOT, "src/data/pages");
+const TEXT_PACKS_DIR = join(ROOT, "src/data/packs/text");
 const DOCS_OUT = join(ROOT, "docs/data-sources.md");
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes("--check");
 const keepSource = args.includes("--keep");
-// Rewrite only the sources block of existing manifests (no pages.json needed).
+// Refresh pack identity and sources in existing manifests (no pages.json needed).
 const refreshSources = args.includes("--sources");
 const only = args.filter((arg) => !arg.startsWith("--"));
 
@@ -65,9 +65,8 @@ type Totals = {
 
 /** Counts that must not move silently. Update them in the same commit as the data. */
 const EXPECTED: Record<string, Totals> = {
-  "hafs-v2": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
-  "hafs-v4": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
-  "hafs-unicode": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
+  "hafs-madani-604": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
+  "hafs-madani-604-unicode": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
 };
 
 const sha256 = (buffer: Buffer | string) =>
@@ -136,28 +135,28 @@ function buildIndex(pages: Page[]): PackIndex {
   };
 }
 
-function validate(layout: string, pages: Page[]): void {
+function validate(packId: string, pages: Page[]): void {
   if (!Array.isArray(pages) || pages.length === 0) {
-    throw new Error(`${layout}: pages.json is not a non-empty array`);
+    throw new Error(`${packId}: pages.json is not a non-empty array`);
   }
   pages.forEach((page, index) => {
     if (page.pageNumber !== index + 1) {
       throw new Error(
-        `${layout}: page ${index + 1} has pageNumber ${page.pageNumber}`,
+        `${packId}: page ${index + 1} has pageNumber ${page.pageNumber}`,
       );
     }
     if (!Array.isArray(page.lines) || page.lines.length === 0) {
-      throw new Error(`${layout}: page ${page.pageNumber} has no lines`);
+      throw new Error(`${packId}: page ${page.pageNumber} has no lines`);
     }
   });
 
-  const expected = EXPECTED[layout];
+  const expected = EXPECTED[packId];
   if (!expected) return;
   const totals = computeTotals(pages);
   for (const key of Object.keys(expected) as (keyof Totals)[]) {
     if (totals[key] !== expected[key]) {
       throw new Error(
-        `${layout}: expected ${key}=${expected[key]}, found ${totals[key]}. ` +
+        `${packId}: expected ${key}=${expected[key]}, found ${totals[key]}. ` +
           "Update EXPECTED in scripts/build-page-chunks.ts together with the data.",
       );
     }
@@ -168,30 +167,31 @@ function fileRecord(path: string, buffer: Buffer | string): PackFile {
   return { path, sha256: sha256(buffer), bytes: Buffer.byteLength(buffer) };
 }
 
-function buildPack(layout: string): void {
-  const dir = join(PAGES_DIR, layout);
+function buildPack(packId: string): void {
+  const dir = join(TEXT_PACKS_DIR, packId);
   const sourcePath = join(dir, "pages.json");
   const manifestPath = join(dir, "manifest.json");
   const indexPath = join(dir, "index.json");
   const pagesOut = join(dir, "pages");
+  const provenance = PACK_SOURCES[packId];
 
+  if (refreshSources && !checkOnly) {
+    refreshManifestSources(packId, manifestPath);
+    return;
+  }
   if (!existsSync(sourcePath)) {
     if (existsSync(manifestPath)) {
-      if (refreshSources) {
-        refreshManifestSources(layout, manifestPath);
-        return;
-      }
-      verifyPack(layout, dir);
+      verifyPack(packId, dir);
       return;
     }
     throw new Error(
-      `${layout}: neither pages.json nor manifest.json exists in ${dir}`,
+      `${packId}: neither pages.json nor manifest.json exists in ${dir}`,
     );
   }
 
   const raw = readFileSync(sourcePath);
   const pages = JSON.parse(raw.toString("utf8")) as Page[];
-  validate(layout, pages);
+  validate(packId, pages);
 
   const totals = computeTotals(pages);
   const chunks: (PackFile & { page: number })[] = [];
@@ -206,32 +206,28 @@ function buildPack(layout: string): void {
 
   const indexBuffer = Buffer.from(JSON.stringify(buildIndex(pages)));
   const manifest: PackManifest = {
-    pack: layout,
+    pack: packId,
     version: "1.0.0",
+    public: provenance?.public ?? true,
     format: 1,
     generatedAt: new Date().toISOString(),
     totals,
     index: fileRecord("index.json", indexBuffer),
     pages: chunks,
-    sources: PACK_SOURCES[layout] ?? [],
+    sources: provenance?.sources ?? [],
   };
   const manifestBuffer = Buffer.from(JSON.stringify(manifest, null, 2));
 
   if (checkOnly) {
-    const existing = JSON.parse(readFileSync(manifestPath, "utf8")) as PackManifest;
+    const existing = verifyPack(packId, dir);
     if (existing.index.sha256 !== manifest.index.sha256) {
-      throw new Error(`${layout}: index.json is stale`);
+      throw new Error(`${packId}: index.json is stale`);
     }
-    for (const chunk of chunks) {
-      const onDisk = join(dir, chunk.path);
-      if (!existsSync(onDisk)) {
-        throw new Error(`${layout}: missing ${chunk.path}`);
-      }
-      if (sha256(readFileSync(onDisk)) !== chunk.sha256) {
-        throw new Error(`${layout}: ${chunk.path} does not match its hash`);
+    for (const [i, chunk] of chunks.entries()) {
+      if (existing.pages[i]?.sha256 !== chunk.sha256) {
+        throw new Error(`${packId}: ${chunk.path} is stale`);
       }
     }
-    console.log(`${layout}: ok (${totals.pages} pages, ${totals.words} words)`);
     return;
   }
 
@@ -241,53 +237,60 @@ function buildPack(layout: string): void {
   if (!keepSource) rmSync(sourcePath);
 
   console.log(
-    `${layout}: ${totals.pages} chunks, ${totals.words} words, ` +
+    `${packId}: ${totals.pages} chunks, ${totals.words} words, ` +
       `${totals.ayahs} ayahs, source sha256 ${sha256(raw).slice(0, 12)}…`,
   );
 }
 
-function refreshManifestSources(layout: string, manifestPath: string): void {
+function refreshManifestSources(packId: string, manifestPath: string): void {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as PackManifest;
-  manifest.sources = PACK_SOURCES[layout] ?? [];
+  const provenance = PACK_SOURCES[packId];
+  manifest.pack = packId;
+  manifest.public = provenance?.public ?? true;
+  manifest.sources = provenance?.sources ?? [];
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-  console.log(`${layout}: sources refreshed (${manifest.sources.length})`);
+  console.log(`${packId}: sources refreshed (${manifest.sources.length})`);
 }
 
-function verifyPack(layout: string, dir: string): void {
+function verifyPack(packId: string, dir: string): PackManifest {
   const manifestPath = join(dir, "manifest.json");
   if (!existsSync(manifestPath)) {
-    throw new Error(`${layout}: no manifest.json to check`);
+    throw new Error(`${packId}: no manifest.json to check`);
   }
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as PackManifest;
   let bytes = 0;
   for (const file of [manifest.index, ...manifest.pages]) {
     const onDisk = join(dir, file.path);
-    if (!existsSync(onDisk)) throw new Error(`${layout}: missing ${file.path}`);
-    const stat = statSync(onDisk);
-    bytes += stat.size;
-    if (stat.size !== file.bytes) {
-      throw new Error(`${layout}: ${file.path} size changed`);
+    if (!existsSync(onDisk)) throw new Error(`${packId}: missing ${file.path}`);
+    const buffer = readFileSync(onDisk);
+    bytes += buffer.length;
+    if (buffer.length !== file.bytes) {
+      throw new Error(`${packId}: ${file.path} size changed`);
+    }
+    if (sha256(buffer) !== file.sha256) {
+      throw new Error(`${packId}: ${file.path} does not match its hash`);
     }
   }
   console.log(
-    `${layout}: ok (${manifest.totals.pages} pages, ` +
+    `${packId}: ok (${manifest.totals.pages} pages, ` +
       `${(bytes / 1048576).toFixed(2)} MB on disk)`,
   );
+  return manifest;
 }
 
-function readManifest(layout: string): PackManifest | null {
-  const manifestPath = join(PAGES_DIR, layout, "manifest.json");
+function readManifest(packId: string): PackManifest | null {
+  const manifestPath = join(TEXT_PACKS_DIR, packId, "manifest.json");
   if (!existsSync(manifestPath)) return null;
   return JSON.parse(readFileSync(manifestPath, "utf8")) as PackManifest;
 }
 
-function renderSourcesDoc(layouts: string[]): string {
+function renderSourcesDoc(packIds: string[]): string {
   const lines: string[] = [
     "# Data sources",
     "",
     "<!-- AUTO-GENERATED by scripts/build-page-chunks.ts - do not edit by hand. -->",
     "",
-    "Each page pack ships the same source list inside its own `manifest.json`.",
+    "Each text pack records its sources in its `manifest.json`.",
     "This page is the human-readable mirror, regenerated whenever a pack is",
     "rebuilt. Licensing status and the reasoning behind it live in",
     "[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).",
@@ -298,23 +301,26 @@ function renderSourcesDoc(layouts: string[]): string {
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
 
-  const manifests: { layout: string; manifest: PackManifest }[] = [];
-  for (const layout of layouts) {
-    const manifest = readManifest(layout);
+  const manifests: { packId: string; manifest: PackManifest }[] = [];
+  const layouts = listLayouts();
+  for (const packId of packIds) {
+    const manifest = readManifest(packId);
     if (!manifest) continue;
-    manifests.push({ layout, manifest });
-    const descriptor = getLayout(layout);
+    manifests.push({ packId, manifest });
+    const matchingLayouts = layouts.filter((layout) => layout.text.id === packId);
+    const descriptor = matchingLayouts[0];
+    const encodings = matchingLayouts.map((layout) => layout.encoding).join(", ");
     lines.push(
-      `| \`${layout}\` | ${descriptor?.riwaya ?? "?"} | ${
+      `| \`${packId}\` | ${descriptor?.riwaya ?? "?"} | ${
         descriptor?.tariq ?? "?"
-      } | ${descriptor?.encoding ?? "?"} | ${manifest.totals.pages} | ${
+      } | ${encodings || "?"} | ${manifest.totals.pages} | ${
         manifest.totals.ayahs
       } | ${manifest.totals.words} | ${manifest.version} |`,
     );
   }
 
-  for (const { layout, manifest } of manifests) {
-    lines.push("", `## \`${layout}\``, "");
+  for (const { packId, manifest } of manifests) {
+    lines.push("", `## \`${packId}\``, "");
     if (manifest.sources.length === 0) {
       lines.push("_No sources recorded for this pack yet._");
       continue;
@@ -343,15 +349,13 @@ function renderSourcesDoc(layouts: string[]): string {
   return lines.join("\n") + "\n";
 }
 
-const layouts = only.length
-  ? only
-  : readdirSync(PAGES_DIR).filter((name) =>
-      statSync(join(PAGES_DIR, name)).isDirectory(),
-    );
+const packIds = readdirSync(TEXT_PACKS_DIR).filter((name) =>
+  statSync(join(TEXT_PACKS_DIR, name)).isDirectory(),
+);
 
-for (const layout of layouts) buildPack(layout);
+for (const packId of only.length ? only : packIds) buildPack(packId);
 
 if (!checkOnly) {
-  writeFileSync(DOCS_OUT, renderSourcesDoc(layouts), "utf8");
+  writeFileSync(DOCS_OUT, renderSourcesDoc(packIds), "utf8");
   console.log(`Generated ${DOCS_OUT}`);
 }

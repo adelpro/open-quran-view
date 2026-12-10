@@ -16,8 +16,8 @@ export type { NavigationInfo, VerseLocation } from "./lookup-shared";
 /**
  * Finds the page a verse starts on.
  *
- * Uses the pack's `index.json` (`surah:verse` -> page) so only one page is
- * fetched. Falls back to a full scan for a pack that ships no index.
+ * Uses the layout's text pack index (`surah:verse` -> page) so only one page
+ * is fetched. Falls back to a full scan for a pack that ships no index.
  */
 export async function getPageForVerse(
   verseKey: string,

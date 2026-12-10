@@ -1,5 +1,8 @@
-import { getPackBaseUrl } from "./static/data";
+import { getLayout, getTextPackId } from "../registry/layouts";
+import { getTextPackBaseUrl } from "./static/data";
 import type { Page } from "./types";
+
+export { getTextPackBaseUrl, getTextPackId };
 
 /** Where a source byte range came from. Every pack records these. */
 export type PackSource = {
@@ -33,6 +36,8 @@ export type PackTotals = {
 export type PackManifest = {
   pack: string;
   version: string;
+  /** Publication also requires a declared licence for every source. */
+  public: boolean;
   /** Manifest schema version. Bump when the shape changes. */
   format: 1;
   generatedAt: string;
@@ -89,7 +94,7 @@ let baseUrlOverride: string | null = null;
  * Serves packs from somewhere other than the bundled `dist/data` files, e.g.
  * a self-hosted mirror or a commit-pinned jsDelivr URL.
  *
- * The URL is a **pack root**: `<base>/<layout>/pages/001.json` must exist.
+ * The URL is a **pack root**: `<base>/<packId>/pages/001.json` must exist.
  * Pass `null` to go back to the bundled data.
  */
 export function setDataBaseUrl(url: string | null): void {
@@ -101,7 +106,8 @@ export function getDataBaseUrl(): string | null {
 }
 
 function packRoot(layout: string): string {
-  return baseUrlOverride ? `${baseUrlOverride}${layout}/` : getPackBaseUrl(layout);
+  const packId = getTextPackId(layout);
+  return baseUrlOverride ? `${baseUrlOverride}${packId}/` : getTextPackBaseUrl(packId);
 }
 
 const pageChunkPath = (page: number) =>
@@ -136,37 +142,42 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 export async function loadPackManifest(
   layout: string,
 ): Promise<PackManifest | null> {
-  const cached = manifestCache.get(layout);
+  const packId = getTextPackId(layout);
+  const cached = manifestCache.get(packId);
   if (cached) return cached;
 
   const pending = fetchJson<PackManifest>(getPackManifestUrl(layout)).catch(
     (error) => {
-      manifestCache.delete(layout);
+      if (manifestCache.get(packId) === pending) manifestCache.delete(packId);
       throw error;
     },
   );
-  manifestCache.set(layout, pending);
+  manifestCache.set(packId, pending);
   return pending;
 }
 
 export async function loadPackIndex(layout: string): Promise<PackIndex | null> {
-  const cached = indexCache.get(layout);
+  const packId = getTextPackId(layout);
+  const cached = indexCache.get(packId);
   if (cached) return cached;
 
   const pending = fetchJson<PackIndex>(getPackIndexUrl(layout)).catch(
     (error) => {
-      indexCache.delete(layout);
+      if (indexCache.get(packId) === pending) indexCache.delete(packId);
       throw error;
     },
   );
-  indexCache.set(layout, pending);
+  indexCache.set(packId, pending);
   return pending;
 }
 
 export function clearPackCache(layout?: string): void {
   if (layout) {
-    manifestCache.delete(layout);
-    indexCache.delete(layout);
+    const packId = getLayout(layout)?.text.id;
+    if (packId) {
+      manifestCache.delete(packId);
+      indexCache.delete(packId);
+    }
     return;
   }
   manifestCache.clear();

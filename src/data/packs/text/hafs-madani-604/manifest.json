@@ -1,5 +1,5 @@
 {
-  "pack": "hafs-v2",
+  "pack": "hafs-madani-604",
   "version": "1.0.0",
   "format": 1,
   "generatedAt": "2026-12-10T07:06:31.582Z",
@@ -3648,7 +3648,7 @@
       "url": "https://apis.quran.foundation/content/api/v4/verses/by_page/{page}",
       "version": "mushaf=1, fetched 2026-12-09",
       "license": "Quran Foundation content terms - see THIRD-PARTY-NOTICES.md",
-      "notes": "word.code_v2 + word.text_qpc_hafs + line_number/page_number/position"
+      "notes": "word.code_v2 + word.text_qpc_hafs + line_number/page_number/position. Shared by hafs-v2 and hafs-v4."
     },
     {
       "layer": "font",
@@ -3657,6 +3657,15 @@
       "version": "604 files, p1..p604",
       "license": "unverified - Quran Foundation asset, no licence file published",
       "notes": "Not part of the page pack; shipped under src/data/fonts/hafs-v2"
+    },
+    {
+      "layer": "font",
+      "name": "QCF V4 COLRv1 page fonts",
+      "url": "https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p{N}.woff2",
+      "version": "604 files, p1..p604",
+      "license": "unverified - Quran Foundation asset, no licence file published",
+      "notes": "Colours are painted by the font; the tajweed prop is a no-op"
     }
-  ]
+  ],
+  "public": true
 }

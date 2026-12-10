@@ -13,8 +13,8 @@ const FONTS_SRC = "src/data/fonts";
 const FONTS_DIST = "dist/data/fonts";
 const SHARED_SRC = "src/data/shared";
 const SHARED_DIST = "dist/data/shared";
-const PAGES_SRC = "src/data/pages";
-const PAGES_DIST = "dist/data/pages";
+const PACKS_SRC = "src/data/packs";
+const PACKS_DIST = "dist/data/packs";
 const METADATA_SRC = "src/data/metadata";
 const METADATA_DIST = "dist/data/metadata";
 const TAJWEED_SRC = "src/data/tajweed";
@@ -95,9 +95,9 @@ function copySharedData() {
 }
 
 function copyData() {
-  if (existsSync(PAGES_SRC)) {
-    mkdirSync(PAGES_DIST, { recursive: true });
-    copyDir(PAGES_SRC, PAGES_DIST);
+  if (existsSync(PACKS_SRC)) {
+    mkdirSync(PACKS_DIST, { recursive: true });
+    copyDir(PACKS_SRC, PACKS_DIST);
   }
   if (existsSync(METADATA_SRC)) {
     mkdirSync(METADATA_DIST, { recursive: true });
@@ -203,7 +203,7 @@ export default defineConfig({
     // TTF / OTF / JSON assets. Those calls are resolved by Metro in the
     // consumer's app at runtime; tsup must NOT follow them, otherwise
     // the whole fonts.rn.ts (with 1208 .ttf require() calls) and
-    // data.rn.ts (with three pages.json require() calls) gets inlined
+    // data.rn.ts (with one require() call per text chunk) gets inlined
     // into dist/view/rn/index.js, bloating it from KBs to 70+ MB.
     /static\/(fonts|data)\.rn/,
   ],

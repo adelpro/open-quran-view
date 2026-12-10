@@ -1,4 +1,5 @@
 import { staticData } from "./static/data.rn";
+import { isLayoutId } from "../registry/ids";
 import { getLayoutPageCount } from "../registry/layouts";
 import type { Page } from "./types";
 import type { PackIndex } from "./packs";
@@ -6,15 +7,15 @@ import type { PackIndex } from "./packs";
 type PageMap = Record<string, () => unknown>;
 
 type LayoutEntry = {
-  index?: () => unknown;
-  pages?: PageMap;
+  index: () => unknown;
+  pages: PageMap;
 };
 
 const pageCache = new Map<string, Page>();
 const indexCache = new Map<string, PackIndex | null>();
 
 function entryFor(layout: string): LayoutEntry | undefined {
-  return (staticData as Record<string, LayoutEntry | undefined>)[layout];
+  return isLayoutId(layout) ? staticData.layouts[layout]() : undefined;
 }
 
 function pageKey(page: number): string {
@@ -51,7 +52,7 @@ export async function getPageFromJson(
   const cached = pageCache.get(key);
   if (cached) return cached;
 
-  const load = entryFor(layout)?.pages?.[pageKey(pageNumber)];
+  const load = entryFor(layout)?.pages[pageKey(pageNumber)];
   if (!load) return null;
 
   const page = load() as Page;

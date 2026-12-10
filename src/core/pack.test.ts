@@ -9,11 +9,13 @@ import {
   loadPage,
   loadPages,
 } from "./data-loader";
-import { getPageForVerse, getNavigation } from "./lookup";
+import { getFirstVerseOfPage, getPageForVerse, getNavigation } from "./lookup";
 import {
   clearPackCache,
   getDataBaseUrl,
   getPageChunkUrl,
+  getTextPackBaseUrl,
+  getTextPackId,
   setDataBaseUrl,
   setDataIntegrity,
 } from "./packs";
@@ -26,7 +28,7 @@ const SHA = (buffer: Buffer) => createHash("sha256").update(buffer).digest("hex"
 // jsdom rewrites import.meta.url to an http URL, so resolve against the
 // project root instead of the module URL.
 const packFile = (layout: string, ...parts: string[]) =>
-  join(process.cwd(), "src/data/pages", layout, ...parts);
+  join(process.cwd(), "src/data/packs/text", getTextPackId(layout), ...parts);
 
 function urlToDiskPath(url: string): string | null {
   if (url.startsWith("file:")) return fileURLToPath(url);
@@ -80,7 +82,7 @@ describe("layout registry", () => {
       expect(layout.id).toBe(layout.id.toLowerCase());
       expect(layout.pageCount).toBeGreaterThan(0);
       expect(layout.ayahCount).toBeGreaterThan(0);
-      expect(layout.pack.path.startsWith("pages/")).toBe(true);
+      expect(layout.text.version).toBe("1.0.0");
       expect(layout.fonts.kind === "per-page" || layout.fonts.faces.length > 0).toBe(true);
     }
   });
@@ -91,19 +93,36 @@ describe("layout registry", () => {
     expect(getLayout("hafs-unicode")?.encoding).toBe("unicode");
   });
 
+  it("points both QCF layouts at one text pack", () => {
+    expect(getLayout("hafs-v2")!.text.id).toBe("hafs-madani-604");
+    expect(getLayout("hafs-v4")!.text.id).toBe("hafs-madani-604");
+    expect(getLayout("hafs-unicode")!.text.id).toBe("hafs-madani-604-unicode");
+    expect(getTextPackBaseUrl("hafs-madani-604")).toMatch(
+      /\/src\/data\/packs\/text\/hafs-madani-604\/$/,
+    );
+  });
+
   it("falls back to a sane page count for an unknown layout", () => {
     expect(getLayoutPageCount("not-a-layout")).toBe(604);
   });
 });
 
 describe("pack artifacts", () => {
+  it("ships one copy of the shared QCF text", () => {
+    const root = join(process.cwd(), "src/data");
+    expect(existsSync(join(root, "packs/text/hafs-madani-604/pages/001.json"))).toBe(true);
+    expect(existsSync(join(root, "pages"))).toBe(false);
+    expect(existsSync(join(root, "packs/text/hafs-madani-604-unicode/pages/604.json"))).toBe(true);
+  });
+
   it("ships a manifest, an index and one chunk per page", () => {
     for (const layout of LAYOUT_IDS) {
       const manifest = manifestOf(layout);
       const index = indexOf(layout);
       const descriptor = getLayout(layout)!;
 
-      expect(manifest.pack).toBe(layout);
+      expect(manifest.pack).toBe(descriptor.text.id);
+      expect(manifest.public).toBe(true);
       expect(manifest.format).toBe(1);
       expect(manifest.pages).toHaveLength(descriptor.pageCount);
       expect(manifest.totals.pages).toBe(descriptor.pageCount);
@@ -128,12 +147,20 @@ describe("pack artifacts", () => {
   it("builds URLs from the pack root", () => {
     const base = getPackBaseUrl("hafs-v2");
     expect(base.endsWith("/")).toBe(true);
+    expect(getPackBaseUrl("hafs-v4")).toBe(base);
     expect(getPageChunkUrl("hafs-v2", 7)).toBe(base + "pages/007.json");
     expect(getPageChunkUrl("hafs-v2", 604)).toBe(base + "pages/604.json");
   });
 });
 
 describe("chunk loader", () => {
+  it("bounds pages by the shared pack, not the layout id", async () => {
+    serveDisk();
+    expect(await loadPage("hafs-v4", 604)).not.toBeNull();
+    expect(await loadPage("hafs-v4", 605)).toBeNull();
+    expect((await getFirstVerseOfPage(1, "hafs-v2"))!.verse).toBe(1);
+  });
+
   it("loads one page without touching the rest of the pack", async () => {
     serveDisk();
     const page = await loadPage("hafs-v2", 3);
@@ -142,10 +169,10 @@ describe("chunk loader", () => {
     expect((globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
 
-  it("memoises a page", async () => {
+  it("memoises a page across layouts sharing the text pack", async () => {
     serveDisk();
-    await loadPage("hafs-v4", 10);
-    await loadPage("hafs-v4", 10);
+    await Promise.all([loadPage("hafs-v2", 10), loadPage("hafs-v4", 10)]);
+    await loadPage("hafs-v2", 10);
     expect((globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
 
@@ -234,11 +261,11 @@ describe("data base URL", () => {
     setDataBaseUrl("https://cdn.example/quran");
     expect(getDataBaseUrl()).toBe("https://cdn.example/quran/");
     expect(getPageChunkUrl("hafs-v2", 1)).toBe(
-      "https://cdn.example/quran/hafs-v2/pages/001.json",
+      "https://cdn.example/quran/hafs-madani-604/pages/001.json",
     );
     setDataBaseUrl(null);
     expect(getPageChunkUrl("hafs-v2", 1)).toMatch(
-      /\/src\/data\/pages\/hafs-v2\/pages\/001\.json$/,
+      /\/src\/data\/packs\/text\/hafs-madani-604\/pages\/001\.json$/,
     );
   });
 });

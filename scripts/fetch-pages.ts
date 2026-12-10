@@ -13,27 +13,18 @@ interface MushafConfig {
 
 const MUSHAF_CONFIGS: MushafConfig[] = [
   {
+    // Both QCF layouts render the same page text from mushaf 1 with their
+    // own fonts. Mushaf 19 changes the line breaks that hafs-v4 expects.
     id: 1,
-    name: "Hafs QCF V2",
+    name: "Hafs QCF",
     wordFields: "code_v2,text_qpc_hafs,line_number,page_number,position",
-    outputDir: "src/data/pages/hafs-v2",
-  },
-  {
-    // Mushaf 19 returns byte-identical text/code_v2 to mushaf 1 with the same
-    // page assignment, but different line_numbers on 2,842 words across 120
-    // pages, so its page breaks disagree with the V2 layout hafs-v4 has always
-    // shipped. Both page fonts render the same printed Madinah page, so hafs-v4
-    // is built from mushaf 1 and differs only by which font renders it.
-    id: 1,
-    name: "Hafs QCF V4 Tajweed",
-    wordFields: "code_v2,text_qpc_hafs,line_number,page_number,position",
-    outputDir: "src/data/pages/hafs-v4",
+    outputDir: "src/data/packs/text/hafs-madani-604",
   },
   {
     id: 5,
     name: "Hafs Unicode (QPC Hafs)",
     wordFields: "text_qpc_hafs,line_number,page_number,position",
-    outputDir: "src/data/pages/hafs-unicode",
+    outputDir: "src/data/packs/text/hafs-madani-604-unicode",
   },
 ];
 
@@ -279,7 +270,7 @@ async function generatePagesForMushaf(
 }
 
 async function main() {
-  console.log("🚀 Starting page data generation for all Mushaf layouts...\n");
+  console.log("🚀 Starting page data generation for all text packs...\n");
 
   try {
     const { clientId, clientSecret } = loadEnv();
@@ -292,7 +283,7 @@ async function main() {
       await generatePagesForMushaf(config, accessToken, clientId);
     }
 
-    console.log("\n✨ All Mushaf layouts generated successfully!");
+    console.log("\n✨ All text packs generated successfully!");
   } catch (error) {
     console.error("\n❌ Error:", error);
     process.exit(1);

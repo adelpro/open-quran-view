@@ -1,4 +1,4 @@
-import { LAYOUT_IDS, type LayoutId } from "./ids";
+import { LAYOUT_IDS, isLayoutId, type LayoutId } from "./ids";
 import type { LayoutDescriptor } from "./types";
 
 /**
@@ -18,7 +18,7 @@ export const LAYOUTS = {
     ayahSpace: "hafs-6236",
     pageCount: 604,
     ayahCount: 6236,
-    pack: { id: "hafs-v2", version: "1.0.0", path: "pages/hafs-v2" },
+    text: { id: "hafs-madani-604", version: "1.0.0" },
     fonts: { kind: "per-page", format: "woff2", family: "QuranFont" },
     platforms: { web: true, rn: true },
   },
@@ -31,7 +31,7 @@ export const LAYOUTS = {
     ayahSpace: "hafs-6236",
     pageCount: 604,
     ayahCount: 6236,
-    pack: { id: "hafs-v4", version: "1.0.0", path: "pages/hafs-v4" },
+    text: { id: "hafs-madani-604", version: "1.0.0" },
     fonts: { kind: "per-page", format: "woff2", family: "QuranFont" },
     tajweed: { kind: "baked", profile: "hafs-v4-colrv1" },
     platforms: { web: true, rn: true },
@@ -45,7 +45,7 @@ export const LAYOUTS = {
     ayahSpace: "hafs-6236",
     pageCount: 604,
     ayahCount: 6236,
-    pack: { id: "hafs-unicode", version: "1.0.0", path: "pages/hafs-unicode" },
+    text: { id: "hafs-madani-604-unicode", version: "1.0.0" },
     fonts: {
       kind: "single",
       faces: [
@@ -65,11 +65,10 @@ export function listLayouts(): LayoutDescriptor[] {
 }
 
 /**
- * Looks a layout up at runtime. Accepts any string so a pack installed
- * outside this build still resolves; returns undefined when unknown.
+ * Looks a layout up at runtime; returns undefined when unknown.
  */
 export function getLayout(id: string): LayoutDescriptor | undefined {
-  return (LAYOUTS as Record<string, LayoutDescriptor | undefined>)[id];
+  return isLayoutId(id) ? LAYOUTS[id] : undefined;
 }
 
 export function requireLayout(id: string): LayoutDescriptor {
@@ -84,6 +83,10 @@ export function requireLayout(id: string): LayoutDescriptor {
 
 export function getLayoutPageCount(id: string): number {
   return getLayout(id)?.pageCount ?? 604;
+}
+
+export function getTextPackId(layout: string): string {
+  return requireLayout(layout).text.id;
 }
 
 /** True when word text is real Unicode and can be split per letter. */

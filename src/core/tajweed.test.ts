@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { readdirSync, readFileSync } from "fs";
 import { resolve } from "path";
 import type { Mock } from "vitest";
+import type { Page } from "./types";
 import {
   buildWordRuns,
   clearTajweedCache,
@@ -134,24 +135,11 @@ describe("committed tajweed data", () => {
   const tajweed = JSON.parse(
     readFileSync(resolve(root, "src/data/tajweed/tajweed.json"), "utf8"),
   ) as Record<string, [number, TajweedRun[]][]>;
-  // Packs are chunked one file per page (see docs/architecture/package-layout.md).
-  const pagesDir = resolve(root, "src/data/pages/hafs-unicode/pages");
+  const pagesDir = resolve(root, "src/data/packs/text/hafs-madani-604-unicode/pages");
   const pages = readdirSync(pagesDir)
     .filter((file) => file.endsWith(".json"))
     .sort()
-    .map(
-      (file) => JSON.parse(readFileSync(resolve(pagesDir, file), "utf8")),
-    ) as {
-    lines: {
-      words: {
-        surah: number;
-        verse: number;
-        position: number;
-        text: string;
-        charType: string;
-      }[];
-    }[];
-  }[];
+    .map((file) => JSON.parse(readFileSync(resolve(pagesDir, file), "utf8")) as Page);
 
   const wordLengths = new Map<string, number>();
   const wordCount = new Map<string, number>();

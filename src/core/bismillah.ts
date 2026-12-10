@@ -1,45 +1,27 @@
+import { getTextPackId } from "../registry/layouts";
 import type { Word, MushafLayout } from "./types";
 import { loadPage } from "./data-loader";
 
-let bismillahCache: Record<MushafLayout, Word[] | null> = {
-  "hafs-v2": null,
-  "hafs-v4": null,
-  "hafs-unicode": null,
-};
+const bismillahCache = new Map<string, Word[]>();
 
 export async function getBismillahWords(layout: MushafLayout): Promise<Word[]> {
-  if (bismillahCache[layout] !== null) {
-    return bismillahCache[layout]!;
-  }
+  const packId = getTextPackId(layout);
+  const cached = bismillahCache.get(packId);
+  if (cached) return cached;
 
   const page1 = await loadPage(layout, 1);
-  if (!page1 || !page1.lines || page1.lines.length === 0) {
-    bismillahCache[layout] = [];
-    return [];
-  }
-
-  const firstVerseWords = page1.lines
-    .flatMap((l) => l.words)
-    .filter((w) => w.surah === 1 && w.verse === 1 && w.charType !== "end");
-
-  if (firstVerseWords.length === 0) {
-    bismillahCache[layout] = [];
-    return [];
-  }
-
-  const bismillahWords = firstVerseWords.slice(0, 4);
-  bismillahCache[layout] = bismillahWords;
+  const bismillahWords = (page1?.lines ?? [])
+    .flatMap((line) => line.words)
+    .filter((word) => word.surah === 1 && word.verse === 1 && word.charType !== "end")
+    .slice(0, 4);
+  bismillahCache.set(packId, bismillahWords);
   return bismillahWords;
 }
 
 export function clearBismillahCache(layout?: MushafLayout): void {
   if (layout) {
-    bismillahCache[layout] = null;
+    bismillahCache.delete(getTextPackId(layout));
   } else {
-    bismillahCache = {
-      "hafs-v2": null,
-      "hafs-v4": null,
-      "hafs-unicode": null,
-    };
+    bismillahCache.clear();
   }
 }

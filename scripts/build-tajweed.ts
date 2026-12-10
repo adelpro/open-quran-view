@@ -3,7 +3,7 @@
  * annotations.
  *
  * The annotations are offsets into the Tanzil Uthmani text, which differs from
- * the QPC text in `pages.json` in two ways that matter:
+ * the QPC text in the page chunks in two ways that matter:
  *
  *   - Tanzil prefixes the basmala to every surah opener, so offsets in those
  *     112 ayahs are shifted by 39 or 40 codepoints.
@@ -25,9 +25,11 @@
  * use different annotations.
  */
 import { createHash } from "crypto";
-import { readFileSync, statSync, writeFileSync, mkdirSync } from "fs";
+import { statSync, writeFileSync, mkdirSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import type { Word } from "../src/core/types";
+import { readTextPackPages } from "./read-text-pack-pages";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -42,7 +44,6 @@ const TAJWEED_URL = `https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@${TAJWEED_
 const TAJWEED_SHA256 =
   "151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67";
 
-const PAGES = join(ROOT, "src", "data", "pages", "hafs-unicode", "pages.json");
 const OUT = join(ROOT, "src", "data", "tajweed", "tajweed.json");
 
 const RULES = new Set([
@@ -67,14 +68,6 @@ const RULES = new Set([
 ]);
 
 type Annotation = { rule: string; start: number; end: number };
-type Word = {
-  surah: number;
-  verse: number;
-  position: number;
-  text: string;
-  charType: string;
-};
-type PagesFile = { lines: { words: Word[] }[] }[];
 type WordRun = [number, number, string];
 
 const sha256 = (buffer: Buffer | string) =>
@@ -222,7 +215,7 @@ async function main() {
     annotationCount += list.length;
   }
 
-  const pages = JSON.parse(readFileSync(PAGES, "utf8")) as PagesFile;
+  const pages = readTextPackPages("hafs-madani-604-unicode");
   const byAyah = new Map<string, Map<number, Word>>();
   let wordCount = 0;
   for (const page of pages) {

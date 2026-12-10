@@ -1,7 +1,12 @@
 import type { Juz, MushafLayout, Page, Surah } from "./types";
 import { getMetadataUrl } from "./static/data";
 import { getLayoutPageCount } from "../registry/layouts";
-import { clearPackCache, getPageChunkUrl, parsePageResponse } from "./packs";
+import {
+  clearPackCache,
+  getPageChunkUrl,
+  getTextPackId,
+  parsePageResponse,
+} from "./packs";
 
 type MetadataCache = {
   surahs: Surah[] | null;
@@ -16,10 +21,6 @@ let metadataCache: MetadataCache = {
   juzs: null,
 };
 
-function cacheKey(layout: string, page: number): string {
-  return `${layout}:${page}`;
-}
-
 /**
  * Loads one page from its pack chunk. Bounds come from the layout registry, so
  * a layout with a different page count needs no change here.
@@ -32,7 +33,7 @@ export async function loadPage(
   if (!Number.isInteger(pageNumber)) return null;
   if (pageNumber < 1 || pageNumber > pageCount) return null;
 
-  const key = cacheKey(layout, pageNumber);
+  const key = `${getTextPackId(layout)}:${pageNumber}`;
   const cached = pageCache.get(key);
   if (cached) return cached;
 
@@ -49,16 +50,16 @@ export async function loadPage(
           `${response.status} ${response.statusText}`,
       );
     }
-    const page = await parsePageResponse(response, layout, pageNumber);
-    pageCache.set(key, page);
-    return page;
+    return parsePageResponse(response, layout, pageNumber);
   })();
 
   pageInflight.set(key, pending);
   try {
-    return await pending;
+    const page = await pending;
+    if (page && pageInflight.get(key) === pending) pageCache.set(key, page);
+    return page;
   } finally {
-    pageInflight.delete(key);
+    if (pageInflight.get(key) === pending) pageInflight.delete(key);
   }
 }
 
@@ -154,7 +155,7 @@ export async function getSurahByPage(
 
 export function clearCache(layout?: MushafLayout): void {
   if (layout) {
-    const prefix = `${layout}:`;
+    const prefix = `${getTextPackId(layout)}:`;
     for (const key of pageCache.keys()) {
       if (key.startsWith(prefix)) pageCache.delete(key);
     }
