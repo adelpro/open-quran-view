@@ -11,35 +11,10 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Pack | Riwaya | Tariq | Encoding | Pages | Ayahs | Words | Version |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `hafs-madani-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-madani-604-unicode` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-madani-print-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-tanzil-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-uthmani-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
 | `warsh-madani-print-604` | warsh | azraq | unicode | 604 | 6214 | 77425 | 1.0.0 |
 | `warsh-qud-604` | warsh | azraq | unicode | 604 | 6214 | 77425 | 1.0.0 |
-
-## `hafs-madani-604`
-
-| Layer | Source | Version | Licence | Link |
-| --- | --- | --- | --- | --- |
-| text | Quran Foundation Content API v4 (mushaf 1) | mushaf=1, fetched 2026-12-09 | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
-| font | QCF V2 page fonts | 604 files, p1..p604 | unverified - Quran Foundation asset, no licence file published | <https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p{N}.woff2> |
-| font | QCF V4 COLRv1 page fonts | 604 files, p1..p604 | unverified - Quran Foundation asset, no licence file published | <https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p{N}.woff2> |
-
-- **Quran Foundation Content API v4 (mushaf 1)**: word.code_v2 + word.text_qpc_hafs + line_number/page_number/position. Shared by hafs-v2 and hafs-v4.
-- **QCF V2 page fonts**: Not part of the page pack; shipped under src/data/fonts/hafs-v2
-- **QCF V4 COLRv1 page fonts**: Colours are painted by the font; the tajweed prop is a no-op
-
-## `hafs-madani-604-unicode`
-
-| Layer | Source | Version | Licence | Link |
-| --- | --- | --- | --- | --- |
-| text | Quran Foundation Content API v4 (mushaf 5, QPC Hafs) | mushaf=5, fetched 2026-12-09 | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
-| font | AyatQuran2-PVKGm (ayah marker glyphs) | committed binary, upstream revision not recorded | unverified | <https://github.com/adelpro/open-quran-view/blob/main/src/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf> |
-
-- **Quran Foundation Content API v4 (mushaf 5, QPC Hafs)**: word.text_qpc_hafs
-- **AyatQuran2-PVKGm (ayah marker glyphs)**: src/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf. Word faces are recorded in the hafs-unicode-text pack.
 
 ## `hafs-madani-print-604`
 
@@ -60,18 +35,6 @@ rebuilt. Licensing status and the reasoning behind it live in
 - **King Fahd Hafs V30 printed layout**: 604 pages, 9,046 line records, 8,820 text lines, 114 headers, 112 basmala lines
 - **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the string the ahkam ranges are offsets into
 - **cpfair/quran-tajweed annotations**: 70,085 ranges projected onto word spans
-
-## `hafs-uthmani-604`
-
-| Layer | Source | Version | Licence | Link |
-| --- | --- | --- | --- | --- |
-| text | Tanzil Quran Text (Uthmani), cpfair's copy `sha256:abe6447a5d29…` | Tanzil Uthmani 1.0.2, pinned by SHA-256 | CC-BY-3.0 with Tanzil terms | <https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt> |
-| tajweed | cpfair/quran-tajweed annotations `sha256:151d616ad37a…` | commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737 | unverified - no licence file upstream; included by project decision 2026-12-12 | <https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json> |
-| layout | Quran Foundation printed-line grid (mushaf 5) | reused from the committed hafs-madani-604-unicode pack | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
-
-- **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the same string the ahkam ranges are offsets into
-- **cpfair/quran-tajweed annotations**: per-word ahkam ranges, projected from ayah offsets onto the word spans they cover
-- **Quran Foundation printed-line grid (mushaf 5)**: page, line and word ordinals only; no text taken from the API
 
 ## `warsh-madani-print-604`
 

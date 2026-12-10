@@ -33,7 +33,7 @@ function App() {
   return (
     <OpenQuranView
       page={1}
-      mushafLayout="hafs-v2"
+      mushafLayout="hafs-tanzil-unicode"
       width={600}
       height={850}
       theme="light"
@@ -55,8 +55,7 @@ function App() {
 | `ratio` | `boolean \| number` | `true` | Aspect ratio behavior. `true` (default) uses mushaf ratio (0.7) to derive missing dimension. `false` fills container dimensions without ratio derivation. A number overrides the ratio value (e.g., `0.8`) |
 | `fit` | `"width" \| "height"` | `"width"` | Which dimension to fill when neither `width` nor `height` is provided. `"width"` (default) fills container width and derives height. `"height"` fills container height and derives width. |
 | `theme` | `"light" \| "dark"` | `"light"` | Color theme |
-| `mushafLayout` | `"hafs-v2" \| "hafs-v4" \| "hafs-unicode"` | `"hafs-v2"` | Mushaf layout |
-| `tajweed` | boolean | `false` | Colour each letter by its tajweed rule. Only `hafs-unicode` can render it, see [Tajweed Colours](#tajweed-colours) |
+| `mushafLayout` | `"hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode"` | `"hafs-tanzil-unicode"` | Mushaf layout |
 | `onPageChange` | `(page: number) => void` | - | Called when page changes |
 | `onLoad` | `(layout: PageLayout) => void` | - | Called when page loads |
 | `onWordClick` | `(word: WordInfo) => void` | - | Called when word is clicked |
@@ -66,29 +65,12 @@ function App() {
 | `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
 | `className` | string | - | CSS class for container |
 
-### Tajweed Colours
+### Colouring
 
-`tajweed` draws the eighteen rules from [`cpfair/quran-tajweed`](https://github.com/cpfair/quran-tajweed) on top of the Uthmani text: hamzat wasl, the madd family, ghunnah, the idghaam family, ikhfa, iqlab, qalqalah, lam shamsiyyah and silent letters. Every rule has its own colour, with a light and a dark value so the layer stays readable on both themes.
-
-The prop only works on `hafs-unicode`, because that is the only layout whose `word.text` is real Uthmani text. The other two layouts store one pre-shaped glyph per word, so there is no letter boundary to colour:
-
-| `mushafLayout` | `tajweed={true}` |
-|-----------------|------------------|
-| `hafs-unicode` | Letters are coloured by rule |
-| `hafs-v4` | No change: the COLRv1 page fonts already paint the same colours |
-| `hafs-v2` | No change, plus a development-mode warning pointing at `hafs-unicode` |
-
-The annotation file (1.6 MB, about 170 KB gzipped) is fetched once per session, and only when `tajweed` is on. If the fetch fails the page renders in plain text and logs a warning.
-
-```tsx
-<OpenQuranView page={2} mushafLayout="hafs-unicode" tajweed />
-```
-
-And on the web component:
-
-```html
-<open-quran-view page="2" mushaf-layout="hafs-unicode" tajweed="true"></open-quran-view>
-```
+Colour is a property of the data, not a prop. Packs that carry ahkam store
+`word.tajweed` ranges into the exact text, and the renderer paints them. There
+is no `tajweed` prop and no run-time alignment. See
+[Mushaf Comparison](../guides/mushaf-comparison.md#ahkam-and-precedence).
 
 ### Ratio Prop Behavior
 
@@ -114,7 +96,6 @@ The component warns in development mode when props conflict:
 | `fit="width"` with `height` (no `width`) | `"fit="width"" is ignored, using height` |
 | `ratio={false}` with `fit` | `"fit" prop is ignored when ratio={false}` |
 | `fullscreen` with `width` or `height` | Explicit dims are ignored in fullscreen |
-| `tajweed` with `mushafLayout="hafs-v2"` | No effect, use `hafs-unicode` |
 
 ### Font Size Calculation
 
@@ -164,7 +145,7 @@ registerOpenQuranView();
 ```html
 <open-quran-view
   page="1"
-  mushaf-layout="hafs-v2"
+  mushaf-layout="hafs-tanzil-unicode"
   width="600"
   height="850"
   theme="light"
@@ -178,13 +159,12 @@ registerOpenQuranView();
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `page` | string | `"1"` | Page number (1-604) |
-| `mushaf-layout` | string | `"hafs-v2"` | Mushaf layout |
+| `mushaf-layout` | string | `"hafs-tanzil-unicode"` | Mushaf layout |
 | `width` | string | _(optional)_ | Component width in pixels. If provided alone, height is derived from the mushaf ratio |
 | `height` | string | _(optional)_ | Component height in pixels. If provided alone, width is derived from the mushaf ratio |
 | `ratio` | string | `"true"` | Aspect ratio behavior. `"true"` (default) uses mushaf ratio. `"false"` disables derivation. A number (e.g., `"0.8"`) overrides the ratio |
 | `fit` | string | `"width"` | Which dimension to fill when neither width nor height provided. `"width"` fills width and derives height. `"height"` fills height and derives width |
 | `theme` | string | `"light"` | Color theme (`light` or `dark`) |
-| `tajweed` | string | `"false"` | `"true"` colours each letter by its tajweed rule. Only `hafs-unicode` renders it |
 | `highlighted-words` | string | `undefined` | JSON string of `WordLocation[]` |
 | `highlighted-verse` | string | `undefined` | JSON string of `{ surah: number, verse: number }` |
 | `word-highlight-color` | string | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
@@ -218,7 +198,7 @@ viewer.goToPage(10);
 console.log(viewer.page);
 
 // Change layout
-viewer.setAttribute('mushaf-layout', 'hafs-v4');
+viewer.setAttribute('mushaf-layout', 'warsh-azraq-qud-unicode');
 
 // Change theme
 viewer.setAttribute('theme', 'dark');
@@ -277,8 +257,7 @@ export type OpenQuranViewProps = {
   ratio?: boolean | number;
   fit?: "width" | "height";
   theme?: "light" | "dark";
-  mushafLayout?: "hafs-v2" | "hafs-v4" | "hafs-unicode";
-  tajweed?: boolean;
+  mushafLayout?: "hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode";
   onPageChange?: (page: number) => void;
   onLoad?: (layout: PageLayout) => void;
   onWordClick?: (word: WordInfo) => void;
@@ -301,8 +280,7 @@ export type WordLocation = {
 ```typescript
 export type OpenQuranViewProps = {
   page?: string;
-  mushafLayout?: "hafs-v2" | "hafs-v4" | "hafs-unicode";
-  tajweed?: string;
+  mushafLayout?: "hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode";
   width?: string;
   height?: string;
   theme?: "light" | "dark";
@@ -310,7 +288,7 @@ export type OpenQuranViewProps = {
 
 export class OpenQuranView extends HTMLElement {
   page: number;
-  mushafLayoutAttr: "hafs-v2" | "hafs-v4" | "hafs-unicode";
+  mushafLayoutAttr: "hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode";
   wordsHighlight: WordLocation[];
   verseHighlight: { surah: number; verse: number } | null;
   wordHighlightColorOverride: string;
@@ -343,9 +321,10 @@ import {
 Fonts are loaded using the static asset system (v0.2.0+):
 
 ```typescript
-import { getFontUrl } from 'open-quran-view/core/static/fonts';
+import { getFontFileUrl } from 'open-quran-view/core/font-packs';
 
-const fontUrl = getFontUrl('hafs-v2', 1);
+// A single face serves every page.
+const fontUrl = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
 ```
 
 See [Static Assets Architecture](../architecture/static-assets.md) for details.
@@ -376,7 +355,7 @@ function CustomQuranView() {
     <div className="quran-container">
       <OpenQuranView
         page={1}
-        mushafLayout="hafs-v2"
+        mushafLayout="hafs-tanzil-unicode"
         width={600}
         height={850}
         theme="dark"
@@ -406,7 +385,7 @@ function CustomQuranView() {
   <open-quran-view
     id="my-viewer"
     page="1"
-    mushaf-layout="hafs-v2"
+    mushaf-layout="hafs-tanzil-unicode"
     width="600"
     height="850"
     theme="light"
@@ -441,7 +420,7 @@ function CustomQuranView() {
   <open-quran-view
     ref="viewer"
     page="1"
-    mushaf-layout="hafs-v2"
+    mushaf-layout="hafs-tanzil-unicode"
     theme="light"
     @load="handleLoad"
     @wordclick="handleWordClick"

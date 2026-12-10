@@ -1,986 +1,212 @@
-# Building Open Quran View: A Journey from Local Files to Quran Foundation API
+# Building Open Quran View: From local files to the King Fahd mushaf
 
-> How we built a high-performance universal Quran rendering library that supports word-by-word display, multiple mushaf layouts, and extensibility for tafsirs and translations.
+> How a word-level Quran renderer moved from hand-managed page files, through a
+> hosted API era, to a self-contained package built on printables, licensed
+> corpora and exact ahkam ranges.
 
----
+## The problem
 
-## The Problem
+A Quran page is not a paragraph. It is a grid: 604 pages, 15 lines each, words
+that must sit in the same boxes as the printed Madinah mushaf, and ayah markers
+that close a verse mid-line. A renderer that reflows text is not a mushaf
+renderer.
 
-Displaying Quran pages on the web is deceptively complex. Unlike regular text, the Quran has:
+The package needs to answer four questions for every word:
 
-- **Precise layout requirements** - Each page must match the printed mushaf exactly
-- **Multiple narrations** - Different Hafs layouts
-- **Right-to-left rendering** - Challenges in CSS and positioning
-- **Word-level precision** - Clicking individual words for definitions or tafsir
-- **Font dependencies** - Special Quranic fonts with thousands of glyphs
+1. Which page and line does it belong to?
+2. What are its coordinates on that line?
+3. What characters does it carry?
+4. Which recitation rules colour it, and over which codepoints?
 
-When we started building Open Quran View, we wanted to create something that any developer could drop into their project and get a professional Quran reader with minimal effort.
+## The early days: local files
 
-This is the story of how we got there.
+The first version committed one JSON file per layout with every word's
+coordinates, plus page fonts and a hand-written lookup table. It worked, and it
+taught the shape of the problem:
 
----
+- **The files were huge.** One 21–23 MB `pages.json` per layout; the first page
+  could not render until all of it arrived.
+- **CDNs rejected it.** jsDelivr caps a single file at 20 MB, so the main data
+  file could not be published at all.
+- **The fonts were per page.** 604 files per layout, duplicated for web (WOFF2)
+  and React Native (TTF).
+- **Editions drifted.** A fix in one layout's file did not reach the others.
 
-## The Early Days: Local Files
+## The standardization search
 
-### The Naive Approach
+The coordinates had to come from a published mushaf, not from guesswork. The
+project settled on the King Fahd Complex print: 604 pages, 15 lines, with a DOCX
+that stores each line break, page break and ayah marker explicitly. That
+document is the grid for both riwayat.
 
-Our first attempt was straightforward: package all the data directly in the library.
+Text was a separate question. The print carries its own characters, but the
+tajweed annotations the project wanted were aligned to Tanzil Uthmani. Storing
+Tanzil text on the King Fahd grid keeps the ahkam offsets exact: a range points
+into the string the pack stores, so nothing is aligned at render time.
 
-```
-open-quran-view/
-├── src/
-│   └── data/
-│       ├── pages/
-│       │   ├── page-1.json
-│       │   ├── page-2.json
-│       │   └── ...
-│       └── fonts/
-│           ├── page-1.woff2
-│           └── ...
-```
+## The hosted-API era and why it ended
 
-**What we shipped:**
+For a while the build fetched page text and metadata from the Quran Foundation
+Content API, with OAuth client credentials, and downloaded QCF page fonts. It
+made iteration fast. It also made the package depend on:
 
-```json
-{
-  "page": 1,
-  "verses": [
-    {
-      "verseKey": "1:1",
-      "words": [
-        { "text": "بِسْمِ", "position": 1, "line": 2 },
-        { "text": "اللَّهِ", "position": 2, "line": 2 }
-      ]
-    }
-  ]
-}
-```
+- a network and a credential at build time;
+- page fonts that were not licensed for redistribution in writing;
+- an API shape the package did not control;
+- a text that could not carry exact ahkam without a second alignment step.
 
-### The Problems Pile Up
+The King Fahd chain replaced all four. Layout and fonts come from the King Fahd
+Complex, Hafs text from Tanzil, Warsh text from the QUD corpus, and ahkam are
+projected onto word spans during the build. 0.8.0 removed every API endpoint,
+credential, QF text pack and QCF font, and `src/core/no-qf.test.ts` keeps them
+out.
 
-This approach seemed perfect in development. Then reality hit:
-
-| Problem | Impact |
-|---------|--------|
-| **Bundle Size** | 100+ MB for all pages and fonts |
-| **Build Times** | 10+ minutes to process all files |
-| **Version Updates** | Every mushaf update meant a new npm release |
-| **CDN Complexity** | How to serve 604 fonts efficiently? |
-
-The npm package became unwieldy. Developers installing the library faced massive download times, and CI/CD pipelines groaned under the weight.
-
----
-
-## The Standardization Search
-
-We explored standardized Quran data formats that promised easier distribution:
-
-- **Standardized layouts** across platforms
-- **Normalized coordinates** for words and lines
-- **Extensible structure** for different mushafs
-
-```json
-{
-  "version": "1.0",
-  "mushaf": "hafs-v2",
-  "pages": [...]
-}
-```
-
-### What Worked
-
-- Consistent data structure
-- Platform-agnostic design
-- Active community development
-
----
-
-## The Quran Foundation API Discovery
-
-### Finding the Source
-
-The Quran Foundation API (api.quran.foundation) provides the most complete source of Quranic data available:
+## The data pipeline
 
 ```
-https://apis.quran.foundation/content/api/v4
-```
-
-### Authentication Flow
-
-```typescript
-async function getAccessToken(clientId: string, clientSecret: string): Promise<string> {
-  const auth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
-  
-  const response = await fetch('https://oauth2.quran.foundation/oauth2/token', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Basic ${auth}`,
-      'Content-Type': 'application/x-www-form-urlencoded'
-    },
-    body: 'grant_type=client_credentials&scope=content'
-  });
-  
-  const data = await response.json();
-  return data.access_token;
-}
-```
-
-### Available Endpoints
-
-| Endpoint | Purpose |
-|----------|---------|
-| `/chapters` | Get all 114 surahs with metadata |
-| `/juzs` | Get all 30 juz with verse ranges |
-| `/verses/by_page/{page}` | Get verses for a specific page |
-| `/pages/lookup` | Lookup page boundaries for any verse |
-| `/translations` | Get available translations |
-| `/tafsirs` | Get available tafsirs |
-
-### Mushaf Options
-
-The API provides access to multiple authoritative mushafs:
-
-| ID | Name | Narrator | Pages | Special Features |
-|----|------|----------|-------|------------------|
-| 1 | QCF V2 | Hafs via Warsh | 604 | Industry standard |
-| 2 | QCF V1 | Hafs via Warsh | 604 | Legacy version |
-| 5 | KFGQPC | Hafs | 604 | King Fahd Complex |
-| 19 | QCF V4 | Hafs via Shu'bah | 604 | Tajweed colors |
-
-### The Word-by-Word Revolution
-
-This was the game-changer. The API returns complete word-level data:
-
-```json
-{
-  "verses": [
-    {
-      "id": 1,
-      "verseKey": "1:1",
-      "words": [
-        {
-          "id": 1,
-          "position": 1,
-          "pageNumber": 1,
-          "lineNumber": 2,
-          "textQpcHafs": "بِسْمِ",
-          "codeV2": "ﱁ",
-          "codeV4": "ﱂ"
-        },
-        {
-          "id": 2,
-          "position": 2,
-          "pageNumber": 1,
-          "lineNumber": 2,
-          "textQpcHafs": "اللَّهِ",
-          "codeV2": "﷽"
-        }
-      ]
-    }
-  ]
-}
-```
-
-Every word includes:
-
-- **Unicode text** (`textQpcHafs`) for fallback rendering
-- **Glyph codes** (`codeV2`, `codeV4`) for precise positioning
-- **Line numbers** for layout calculations
-- **Position in verse** for navigation
-
----
-
-## The Data Pipeline Architecture
-
-### The Insight
-
-We realized: **fetch once at build time, use forever at runtime**.
-
-Instead of calling the API every time a user loads a page, we generate static files during the build process. This gives us:
-
-- ✅ Zero runtime API calls
-- ✅ Instant page loading
-- ✅ Offline capability
-- ✅ Predictable performance
-
-### The Pipeline
-
-```
-Quran Foundation API
+King Fahd DOCX ──► grid (page / line / word ordinals)
+Tanzil or QUD  ──► word text, matched by ordinal
+cpfair or QUD  ──► ahkam ranges, projected onto word spans
         │
         ▼
-┌─────────────────┐
-│  1. Metadata    │───► src/data/metadata/
-│  (surahs, juz) │     ├── surahs.json
-└─────────────────┘     └── juz.json
+   pages.json (intermediate) ──► build-page-chunks.ts
         │
         ▼
-┌─────────────────┐
-│  2. Page Data  │───► src/data/pages/
-│  (604 pages)   │     ├── hafs-v2/pages.json
-└─────────────────┘     ├── hafs-v4/pages.json
-        │              └── hafs-unicode/pages.json
-        ▼
-┌─────────────────┐
-│  3. Download   │───► src/data/fonts/
-│  Fonts         │     ├── hafs-v2/ (604 .woff2)
-└─────────────────┘     └── hafs-v4/ (604 .woff2)
-        │
-        ▼
-┌─────────────────────┐
-│  4. Static Assets   │───► src/core/static/
-│  (URL mappings)     │     ├── fonts.ts (1200+ entries)
-└─────────────────────┘     └── data.ts
+ manifest.json + index.json + provenance.json + pages/NNN.json
 ```
 
-### Step 1: Fetch Metadata
+Each step asserts its counts before writing anything: 604 pages, 9,046 line
+records, 114 headers, 112 Hafs basmala lines, 77,429 Hafs words and 6,236
+ayat. A mismatch fails the build instead of shipping a shifted page.
 
-```bash
-yarn generate:metadata
-```
+Two packs exist per riwaya: one with the corpus text and exact ahkam, one with
+the printed characters and no ahkam. The renderer is identical; only the data
+changes.
 
-Generates:
+## The font challenge
 
-```json
-// surahs.json
-[
-  {
-    "id": 1,
-    "nameSimple": "Al-Fatihah",
-    "nameArabic": "ٱلْفَاتِحَة",
-    "versesCount": 7,
-    "revelationPlace": "makkah",
-    "pages": [1, 1]
-  }
-  // ... 113 more
-]
-```
+Per-page fonts made the package large and the first paint slow. A single face
+made distribution simple but exposed a subtler problem: a missing glyph is
+silent. The browser substitutes one character at a time, and the page still
+looks finished.
 
-### Step 2: Fetch Page Data
+That is why coverage is a build-time gate, not a runtime hope. Every face is
+measured against every codepoint of the text packs it serves; a single miss
+fails the build. DigitalKhatt, the face the project started with, was dropped
+for exactly this reason: it could not draw either Hafs pack completely. The
+measurements are in [../guides/font-compatibility.md](../guides/font-compatibility.md).
 
-```bash
-yarn generate:pages
-```
+## Static URLs and bundlers
 
-For each mushaf, fetches all 604 pages with word-level data.
+Modern bundlers rewrite or inline asset URLs. The package generates
+`src/core/static/{fonts,data}.ts` with absolute URLs built from
+`import.meta.url`, and React Native gets `*.rn.ts` modules with one lazy
+`require` per page. A consumer imports the package and the files resolve; no
+copy step and no public path configuration.
 
-### Step 3: Download Fonts
-
-```bash
-yarn generate:fonts
-```
-
-Downloads fonts from:
-
-- V2: `https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p{N}.woff2`
-- V4: `https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p{N}.woff2`
-
-### Step 4: Generate Static Assets
-
-```bash
-yarn generate:static
-```
-
-Creates TypeScript files with pre-resolved URLs:
-
-```typescript
-// src/core/static/fonts.ts
-export const staticFonts = {
-  "hafs-v2": {
-    1: new URL("../../data/fonts/hafs-v2/p1.woff2", import.meta.url).href,
-    2: new URL("../../data/fonts/hafs-v2/p2.woff2", import.meta.url).href,
-    // ... 604 entries
-  }
-} as const;
-```
-
----
-
-## The Font Challenge
-
-### The Problem We Didn't See Coming
-
-During development, fonts loaded perfectly. In production, they failed:
+## The modular architecture
 
 ```
-GET https://app.com/node_modules/open-quran-view/dist/data/fonts/p1.woff2 404
+registry/   one descriptor per layout: riwaya, tariq, encoding, textEdition, packs
+core/       loaders, lookup, packs, fonts — platform-agnostic
+view/       react/, web/, rn/ — rendering only
+data/       text packs, font packs, metadata (generated)
+scripts/    the build chain
 ```
 
-**What happened?**
+The core never compares a layout id. It asks the descriptor: page count, text
+pack, font strategy, ayah space, ahkam precedence. Adding an edition is data
+plus a descriptor.
 
-The `import.meta.url` in development resolved to the source file. In production builds, paths changed. We had fonts in our package, but browsers couldn't find them.
+## One component, three surfaces
 
-### The Deeper Problem: Modern Bundlers
-
-Even when we tried dynamic URL generation, modern bundlers (Vite, Webpack, Rollup) optimize aggressively. They see 604 hardcoded font URLs and think: "This is dead code" or "We can inline these references differently."
-
-The result? Font references get stripped, renamed, or optimized away entirely. The bundler sees:
-
-```typescript
-const fonts = {
-  1: new URL("../../data/fonts/p1.woff2", import.meta.url).href,
-  2: new URL("../../data/fonts/p2.woff2", import.meta.url).href,
-  // ... 604 entries
-};
-```
-
-And optimizes it to something that breaks at runtime.
-
-### The Solution: Static Generated Links
-
-Instead of resolving URLs at runtime, we resolve them at build time and hardcode the exact strings:
-
-```typescript
-// Before: Runtime resolution (broken)
-const fontUrl = new URL(`../../data/fonts/${layout}/p${page}.woff2`, import.meta.url).href;
-
-// After: Pre-generated static URL (works)
-const fontUrl = staticFonts[layout][page];
-```
-
-The generated TypeScript file contains hardcoded strings that bundlers cannot optimize away:
-
-```typescript
-// src/core/static/fonts.ts (generated)
-export const staticFonts = {
-  "hafs-v2": {
-    1: "/_nuxt/fonts/hafs-v2/p1.woff2",
-    2: "/_nuxt/fonts/hafs-v2/p2.woff2",
-    3: "/_nuxt/fonts/hafs-v2/p3.woff2",
-    // ... 604 entries
-  }
-} as const;
-```
-
-By generating actual URL strings at build time, we bypass bundler optimization entirely.
-
-### How It Works
-
-1. Build script scans `src/data/fonts/`
-2. For each font file, generates a static entry
-3. TypeScript file contains all 1200+ font URLs
-4. At runtime, just lookup the pre-computed URL
-
----
-
-## The Modular Architecture
-
-### The Philosophy
-
-We wanted to support any view layer (React, Vue, Angular, vanilla JS) without duplicating logic.
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    open-quran-view                      │
-├─────────────────────────────────────────────────────────┤
-│  ┌─────────────────────────────────────────────────┐   │
-│  │                   Core Layer                     │   │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────┐  │   │
-│  │  │ Data Loader │  │ Font Loader │  │ Lookup  │  │   │
-│  │  │             │  │             │  │         │  │   │
-│  │  │ • Caching   │  │ • Fallbacks │  │ • Verse │  │   │
-│  │  │ • Fetching  │  │ • Preload  │  │ • Page  │  │   │
-│  │  └─────────────┘  └─────────────┘  └─────────┘  │   │
-│  └─────────────────────────────────────────────────┘   │
-│                          │                              │
-│                          ▼                              │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │                   View Layer                    │   │
-│  │  ┌─────────────┐  ┌─────────────┐               │   │
-│  │  │   React     │  │ Web Component│               │   │
-│  │  │  Component  │  │             │               │   │
-│  │  └─────────────┘  └─────────────┘               │   │
-│  └─────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────┘
-```
-
-### Core Responsibilities
-
-**Data Loading:**
-
-```typescript
-class DataLoader {
-  private cache: Map<string, any> = new Map();
-  
-  async getPage(layout: MushafLayout, page: number): Promise<PageData> {
-    const key = `${layout}-${page}`;
-    if (this.cache.has(key)) {
-      return this.cache.get(key);
-    }
-    const data = await this.fetchPage(layout, page);
-    this.cache.set(key, data);
-    return data;
-  }
-}
-```
-
-**Font Loading:**
-
-```typescript
-class FontLoader {
-  private loadedFonts: Map<string, FontFace> = new Map();
-  
-  async loadFont(layout: MushafLayout, page: number): Promise<FontFace> {
-    const key = `${layout}-${page}`;
-    if (this.loadedFonts.has(key)) {
-      return this.loadedFonts.get(key);
-    }
-    
-    const url = getFontUrl(layout, page);
-    const fontFace = new FontFace(`Quran-${layout}-${page}`, `url(${url})`);
-    await fontFace.load();
-    document.fonts.add(fontFace);
-    this.loadedFonts.set(key, fontFace);
-    
-    return fontFace;
-  }
-}
-```
-
-### View Responsibilities
-
-**Rendering:**
-
-- Uthmani font glyph rendering
-- Absolute positioning
-- Theme support (light/dark)
-- Responsive sizing
-
-**Events:**
-
-```typescript
-interface WordInfo {
-  id: number;
-  surahNumber?: number;
-  ayahNumber?: number;
-  text?: string;
-}
-
-// Event payload
-{
-  detail: {
-    word: WordInfo,
-    page: number,
-    layout: 'hafs-v2'
-  }
-}
-```
-
-### Adding New Views
-
-Want to add Vue support? Simply implement the view interface:
-
-```typescript
-import { Core, MushafLayout, PageData } from 'open-quran-view/core';
-
-class QuranViewerVue {
-  private core: Core;
-  
-  renderPage(page: number) {
-    const data = this.core.getPageData(page);
-    // Vue-specific rendering logic
-  }
-}
-```
-
-All the complex data fetching, font loading, and navigation logic is already handled by the core.
-
----
-
-## One Component, Two Flavors
-
-### React Component
+The React component, the Web Component and the RN component share props:
 
 ```tsx
-import { OpenQuranView } from 'open-quran-view/view';
-
-function App() {
-  return (
-    <OpenQuranView
-      page={1}
-      width={600}
-      height={850}
-      mushafLayout="hafs-v2"
-      theme="light"
-      onWordClick={(word) => console.log(word)}
-      onPageChange={(page) => console.log(page)}
-    />
-  );
-}
+<OpenQuranView page={1} mushafLayout="hafs-tanzil-unicode" width={600} height={850} />
 ```
-
-### Web Component
 
 ```html
-<script type="module">
-  import { registerOpenQuranView } from 'open-quran-view/view/web';
-  registerOpenQuranView();
-</script>
-
-<open-quran-view
-  page="1"
-  mushaf-layout="hafs-v2"
-  width="600"
-  height="850"
-  theme="light"
-></open-quran-view>
+<open-quran-view page="1" mushaf-layout="hafs-tanzil-unicode" width="600" height="850"></open-quran-view>
 ```
 
-### Consistent API
+The Web Component mirrors React props as attributes and events. The RN entry
+point renders the same page layout with `react-native` primitives and loads the
+same font packs through `expo-font`.
 
-Both versions expose the same functionality:
+## The four editions
 
-| Feature | React Prop | Web Attribute |
-|---------|------------|---------------|
-| Page number | `page={1}` | `page="1"` |
-| Layout | `mushafLayout="hafs-v2"` | `mushaf-layout="hafs-v2"` |
-| Load event | `onLoad={handler}` | `load` event |
-| Word click | `onWordClick={handler}` | `wordclick` event |
-| Page change | `onPageChange={handler}` | `pagechange` event |
+| Layout | Text | Ahkam |
+| --- | --- | --- |
+| `hafs-tanzil-unicode` | Tanzil Uthmani 1.0.2 | cpfair |
+| `hafs-madani-unicode` | printed King Fahd | none |
+| `warsh-azraq-qud-unicode` | QUD corpus | QUD |
+| `warsh-azraq-madani-unicode` | printed King Fahd | none |
 
----
+The two printed editions answer "show me the page"; the two corpus editions
+answer "let me colour and search the letters the annotator saw".
 
-## Multiple Mushaf Support
+## Extensibility: tafsir and translations
 
-### hafs-v2: The Standard
+Word-level data enables word-level features. A click gives
+`{ surah, verse, position }`; anything keyed by a verse can hang off that:
 
-Our default mushaf, widely used in print and digital applications:
+- word audio and highlighting by timestamp;
+- word-level tafsir popups;
+- verse-level translation and commentary on the marker;
+- copy, share and search that agree with the stored text.
 
-```tsx
-<OpenQuranView mushafLayout="hafs-v2" />
-```
+The package does not bundle tafsir or audio. It provides the stable word grid
+those layers need.
 
-- Narrator: Hafs from Asim via the way of Warsh
-- Glyph type: QCF V2
-- Pages: 604
+## Production deployment
 
-### hafs-v4: With Tajweed
+`tsup` builds `dist/` and copies the packs into `dist/data/`. The published
+package contains everything needed to render offline; `setDataBaseUrl` is there
+for a self-hosted mirror, and `setDataIntegrity("strict")` verifies chunks
+against the manifest.
 
-For those who want color-coded tajweed (Quran recitation rules):
+## Lessons learned
 
-```tsx
-<OpenQuranView mushafLayout="hafs-v4" />
-```
+1. **Fetch once, use forever.** Generated, committed data beats a build-time
+   dependency on someone else's API.
+2. **Exactness is a build gate.** Ahkam offsets and font coverage are asserted,
+   not hoped for.
+3. **One face per mushaf is enough.** Per-page fonts solved a glyph problem the
+   Unicode text does not have.
+4. **The descriptor is the API.** Consumers and code read the registry, never a
+   layout id comparison.
+5. **Licences shape architecture.** A corpus with no licence stays a private
+   pack; a restricted font ships unmodified.
 
-- Narrator: Hafs from Asim via the way of Shu'bah
-- Glyph type: QCF V4 with Tajweed colors
-- Pages: 604
+## Future roadmap
 
-### hafs-unicode: Universal Support
+- Resolve the QUD corpus licence so `warsh-qud-604` can be public.
+- Add the remaining riwayat (Qalun, Douri, Sousi) as data plus descriptors.
+- Publish a Flutter or Swift adapter on the same packs.
 
-For environments where Quranic fonts aren't available:
+## Development infrastructure
 
-```tsx
-<OpenQuranView mushafLayout="hafs-unicode" />
-```
-
-- Uses Unicode text instead of glyph codes
-- Includes DigitalKhat as a fallback font option
-- Lower file size
-
----
-
-## Extensibility: Tafsirs and Translations
-
-### The Opportunity
-
-The Quran Foundation API provides rich data beyond just text:
-
-```
-/translations      → Get available translations
-/tafsirs          → Get available tafsirs
-/verses/{id}/tafsirs → Get tafsir for a specific verse
-```
-
-### Word-by-Word Display
-
-Each word in our data structure is individually addressable:
-
-```typescript
-interface WordInfo {
-  id: number;           // Unique identifier
-  surahNumber: number;  // Chapter (1-114)
-  ayahNumber: number;   // Verse in chapter
-  position: number;     // Position in verse
-  text: string;         // Arabic text
-}
-```
-
-### Building Tafsir Support
-
-```tsx
-<OpenQuranView
-  page={1}
-  onWordClick={(word) => {
-    fetchTafsir(word.surahNumber, word.ayahNumber)
-      .then(tafsir => showTafsirModal(tafsir));
-  }}
-/>
-```
-
-### Building Translation Support
-
-```typescript
-// Available translations from API
-const translations = [
-  { id: 20, name: "Sahih International" },
-  { id: 161, name: "Muhammad Taqi Usmani" },
-  { id: 95, name: "Abdul Haleem" }
-];
-
-// Fetch verse with translation
-async function getVerseWithTranslation(
-  verseKey: string,
-  translationId: number
-) {
-  const response = await fetch(
-    `/verses/by_key/${verseKey}?translations=${translationId}`
-  );
-  return response.json();
-}
-```
-
----
-
-## Production Deployment
-
-### The Prepare Script Challenge
-
-When developers install the package, they need fonts and data. We solved this with the `prepare` lifecycle:
-
-```json
-{
-  "scripts": {
-    "prepare": "tsx scripts/generate-all.ts && yarn build"
-  }
-}
-```
-
-### What Happens on Install
+- Yarn 4 workspaces with React, Web Component and RN playgrounds.
+- TypeScript everywhere; `MushafLayout` derives from `LAYOUT_IDS`.
+- Vitest for grid totals, ahkam bounds, coverage, loader behaviour and the
+  no-QF gate.
+- `npx eslint src`; `npx tsup` for the package.
 
 ```bash
-npm install open-quran-view
-```
-
-1. **Downloads package**
-2. **Runs `prepare` script**
-   - Fetches metadata from API
-   - Downloads fonts (~50MB)
-   - Generates page data
-   - Creates static URL files
-3. **Builds TypeScript**
-4. **Ready to use!**
-
-### Build Output Structure
-
-```
-dist/
-├── core/
-│   ├── static/
-│   │   ├── fonts.ts    # Static font URLs
-│   │   └── data.ts     # Static data URLs
-│   ├── data-loader.ts
-│   └── font-loader.ts
-├── data/
-│   ├── fonts/
-│   │   ├── hafs-v2/    # 604 font files
-│   │   └── hafs-v4/    # 604 font files
-│   ├── pages/
-│   │   ├── hafs-v2/pages.json
-│   │   └── hafs-v4/pages.json
-│   └── metadata/
-│       ├── surahs.json
-│       └── juz.json
-└── view/
-    ├── react/          # React component bundle
-    └── web/            # Web component bundle
-```
-
----
-
-## Lessons Learned
-
-### 1. Fetch Once, Use Forever
-
-Building data pipelines during build time beats runtime API calls for stability and performance.
-
-### 2. Static Assets Solve Distribution Problems
-
-Pre-generating URLs eliminates the "works in dev, breaks in production" syndrome.
-
-### 3. Modular Architecture Scales
-
-Separating core logic from view rendering made adding new views trivial.
-
-### 4. Word-Level Data Enables Features
-
-Investing in word-by-word data structure unlocked tafsir integration, translations, and interactive features.
-
-### 5. Multiple Mushafs Require Planning
-
-Different mushafs have different glyph systems, fonts, and coordinate systems. The architecture must accommodate all of them.
-
----
-
-## Future Roadmap
-
-### Near Term
-
-- [ ] Translation overlay support
-- [ ] Tafsir panel integration
-- [ ] More mushaf layouts (Warsh, Doori)
-
-### Medium Term
-
-- [ ] Recitation audio synchronization
-- [ ] Plugin system for custom features
-- [ ] SSR support for Next.js
-
-### Long Term
-
-- [ ] Server-side rendering package
-- [ ] Community mushaf contributions
-
----
-
-## Conclusion
-
-Building Open Quran View taught us that Quran rendering is deceptively complex. The journey from local files to Quran Foundation API was one of continuous learning.
-
-Key takeaways:
-
-1. **Start simple, then optimize** - Our local files approach worked for prototypes
-2. **Choose the right data source** - Quran Foundation API gave us everything we needed
-3. **Plan for production from day one** - The font loading issues forced better architecture
-4. **Invest in data structure** - Word-level data enabled every feature that came after
-5. **Make it easy to use** - One component, two flavors, consistent API
-
-### What Makes Open Quran View Different
-
-- **Full Offline Support** - No internet required. All fonts, data, and layouts are bundled locally
-- **Easy Mushaf Switching** - Three built-in layouts (hafs-v2, hafs-v4, hafs-unicode) with easy extensibility for more
-- **Truly Modular Architecture** - Core logic (data loading, font loading, navigation) is completely separate from views. Update the core once, all views benefit
-- **Multi-View Support** - React component and Web Component included. Easy to add Angular, Vue, or any framework
-- **Multilingual Ready** - Architecture supports any language layout and translation overlays
-- **Tafsir Integration** - Word-level data structure makes it simple to fetch and display tafsir on word selection
-- **Interactive Events** - Built-in events for word tap, long press, page change, and verse selection
-- **Theming** - Full light and dark theme support with easy customization
-- **One Component Philosophy** - Drop a single component, get a fully functional Quran viewer
-
-```tsx
-// One component, full functionality
-<OpenQuranView
-  page={1}
-  mushafLayout="hafs-v2"
-  theme="dark"
-  onWordClick={handleWordClick}
-  onLongPress={showTafsir}
-/>
-```
-
-The library is now used by developers building Quran apps, Islamic education platforms, and research projects. Every time someone renders a Quran page with Open Quran View, they're standing on the shoulders of these lessons learned.
-
----
-
-## Development Infrastructure
-
-Open Quran View is built with modern tooling to ensure reliability, type safety, and developer experience.
-
-### Monorepo with PNPM Workspace
-
-The project uses PNPM workspaces for efficient dependency management:
-
-```
-open-quran-view/
-├── package.json              # Root workspace config
-├── .yarnrc.yml             # Yarn workspace definition
-├── packages/                # (Future) Separate publishable packages
-├── playground/              # Development playgrounds
-│   ├── vite-react/         # React playground
-│   └── vite-web/           # Web Component playground
-├── scripts/                 # Build & generation scripts
-└── src/                    # Main package source
-```
-
-Benefits:
-
-- Shared dependencies across playgrounds
-- Fast installs with Yarn workspaces
-- Easy to add new packages (e.g., open-quran-view/core, open-quran-view/react)
-
-### TypeScript First
-
-Everything is written in TypeScript with strict mode:
-
-```json
-{
-  "compilerOptions": {
-    "strict": true,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
-    "declaration": true
-  }
-}
-```
-
-Type safety ensures:
-
-- Compile-time error catching
-- Full IDE autocompletion
-- Accurate API documentation generation
-
-### Built with Tsup
-
-We use [tsup](https://tsup.egoist.dev/) for fast, zero-config builds:
-
-```typescript
-// tsup.config.ts
-import { defineConfig } from 'tsup';
-
-export default defineConfig({
-  entry: ['src/index.ts'],
-  format: ['esm', 'cjs'],
-  dts: true,
-  splitting: false,
-  sourcemap: true,
-  clean: true,
-  onSuccess: async () => {
-    await copyFonts();
-    await copyData();
-    await copyStatic();
-  }
-});
-```
-
-Benefits:
-
-- Bundle TypeScript without complex configurations
-- Generates both ESM and CommonJS formats
-- Automatic declaration files (.d.ts)
-- Fast incremental builds
-
-### Interactive Playgrounds
-
-The project includes live playgrounds for testing during development:
-
-```bash
-yarn playground:setup   # Install dependencies for playgrounds
-yarn playground:react   # Run React playground (localhost:5173)
-yarn playground:web    # Run Web Component playground (localhost:5174)
-```
-
-The playgrounds:
-
-- Import directly from the source code (not built package)
-- Hot reload on source changes
-- Real-world usage examples
-- Easy to test new features before publishing
-
-### Testing with Vitest
-
-We use [Vitest](https://vitest.dev/) for fast, modern testing:
-
-```bash
-yarn test              # Run all tests
-yarn test:watch        # Watch mode for TDD
-yarn test:coverage     # Coverage report
-```
-
-Test categories:
-
-- **Unit tests** - Core utilities, data transformation
-- **Integration tests** - Font loading, data fetching
-- **View tests** - Component rendering, event handling
-
-Example test:
-
-```typescript
-// src/core/__tests__/data-loader.test.ts
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { DataLoader } from '../data-loader';
-
-describe('DataLoader', () => {
-  let loader: DataLoader;
-
-  beforeEach(() => {
-    loader = new DataLoader();
-  });
-
-  it('should cache loaded pages', async () => {
-    const page1 = await loader.getPage('hafs-v2', 1);
-    const page1Again = await loader.getPage('hafs-v2', 1);
-    
-    expect(page1).toBe(page1Again);
-  });
-
-  it('should throw on invalid mushaf', async () => {
-    await expect(loader.getPage('invalid', 1))
-      .rejects.toThrow('Unknown mushaf');
-  });
-});
-```
-
-### Development Workflow
-
-```bash
-# 1. Clone and install
-git clone https://github.com/your-org/open-quran-view.git
-cd open-quran-view
 yarn install
-
-# 2. Generate data (requires API credentials)
-cp .env.example .env
-# Add QF_CLIENT_ID and QF_CLIENT_SECRET
-yarn generate:all
-
-# 3. Start development
+npx vitest run          # data and loader tests
+npx eslint src
+npx tsup
+yarn playground:setup
 yarn playground:react
-
-# 4. Make changes to src/
-# Playground hot-reloads automatically
-
-# 5. Test your changes
-yarn test
-
-# 6. Build for release
-yarn build
 ```
-
-### CI/CD Pipeline
-
-GitHub Actions runs on every push:
-
-```yaml
-# .github/workflows/ci.yml
-name: CI
-
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: yarn
-      - run: yarn install
-      - run: yarn generate:all
-      - run: yarn test
-      - run: yarn lint
-      - run: yarn build
-```
-
----
 
 ## Resources
 
-- **Package**: [npmjs.com/package/open-quran-view](https://npmjs.com/package/open-quran-view)
-- **Documentation**: [open-quran-view/docs](https://github.com/your-org/open-quran-view/tree/main/docs)
-- **API**: [apis.quran.foundation](https://apis.quran.foundation)
-- **Repository**: [github.com/your-org/open-quran-view](https://github.com/your-org/open-quran-view)
-
----
-
-*Written for developers building Islamic applications. Jazakum Allahu Khairan for reading.*
+- [Data sources](../data-sources.md)
+- [Package layout](package-layout.md)
+- [Data generation](../guides/data-generation.md)
+- [Data provenance](../guides/data-provenance.md)
+- [Font compatibility](../guides/font-compatibility.md)
+- [Third-party notices](../../THIRD-PARTY-NOTICES.md)

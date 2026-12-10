@@ -35,12 +35,13 @@ The Quran text exists in two conventions, and a font is written for one of them.
 | Final yaa | `U+064A` (ي) | `U+0649` (ى) |
 | Hamza + alef | `U+0623` (أ) | `U+0621 U+0627` (ءا) |
 
-DigitalKhatt implements the Tanzil/Uthmani convention. Two text packs ship here:
+DigitalKhatt implements the Tanzil/Uthmani convention. Two Hafs text packs ship here:
 
-- `hafs-madani-604-unicode` — QPC Hafs (`word.text_qpc_hafs`, Quran Foundation Content API v4, mushaf 5), rendered by `hafs-unicode`.
-- `hafs-uthmani-604` — Tanzil Uthmani 1.0.2 with cpfair ahkam, rendered by `hafs-uthmani`.
+- `hafs-tanzil-604` — Tanzil Uthmani 1.0.2 with cpfair ahkam, drawn by `hafs-text`.
+- `hafs-madani-print-604` — the printed King Fahd characters, drawn by `hafs-text`.
 
-DigitalKhatt fits neither well enough to ship: it fails the QPC pack outright and misses two characters of the Tanzil pack.
+DigitalKhatt fits neither well enough to ship: on the printed pack it misses
+five QPC-only marks, and even on the Tanzil pack it misses two characters.
 
 ## Versions checked
 
@@ -60,7 +61,7 @@ Upstream `master` was fetched on 2026-12-12. Its `digitalkhatt.otf` carries the 
 
 ## What was measured
 
-### Against the QPC pack (72 codepoints)
+### Against the printed pack (72 codepoints)
 
 Every DigitalKhatt build above is missing the same five:
 
@@ -134,18 +135,26 @@ It is not blacklisted for being wrong. It is dropped because neither text pack c
 
 ## What ships instead
 
-Four faces, each at zero missing on both packs:
+The two Hafs packs together use 75 codepoints, so `hafs-text` measures every
+face against that union. Four faces, each at 75/75:
 
-| Face | Bytes | Licence | QPC (72) | Tanzil (61) |
-| --- | --- | --- | --- | --- |
-| Amiri Regular (default) | 431,116 | OFL-1.1 | 72/72 | 61/61 |
-| Scheherazade New | 331,504 | OFL-1.1 | 72/72 | 61/61 |
-| Noto Naskh Arabic | 307,592 | OFL-1.1 | 72/72 | 61/61 |
-| KFGQPC Uthmanic Script HAFS | 246,428 | KFGQPC EULA (use and unmodified distribution) | 72/72 | 61/61 |
+| Face | Bytes | Licence | Hafs union (75) |
+| --- | --- | --- | --- |
+| KFGQPC Hafs V3.0 (default) | 301,356 | KFGQPC EULA (use and unmodified distribution) | 75/75 |
+| Amiri Regular | 431,116 | OFL-1.1 | 75/75 |
+| Scheherazade New | 331,504 | OFL-1.1 | 75/75 |
+| Noto Naskh Arabic | 307,592 | OFL-1.1 | 75/75 |
 
-**Amiri Quran is also out**, at 71/72: it lacks `U+065E`, so 1,807 tanween marks in the QPC pack would fall back. It covers the Tanzil pack, but a face is only offered when it is complete on the packs it serves.
+`warsh-text` does the same for the two Warsh packs (67 codepoints) with the
+KFGQPC Warsh V21 default plus the same three OFL faces, all at 67/67.
+`ayah-quran-2` is a separate marker face, not a word face.
 
-Coverage is reported **per text pack**, not per font in the abstract: a face is compatible with a text, not with a riwaya.
+**Amiri Quran is also out**, at 71/72 on the printed pack: it lacks `U+065E`,
+so 1,807 tanween marks would fall back. It covers the Tanzil pack, but a face is
+only offered when it is complete on every pack it serves.
+
+Coverage is reported **per text pack and per union**, not per font in the
+abstract: a face is compatible with a text, not with a riwaya.
 
 ## Reproducing the checks
 
@@ -154,7 +163,7 @@ Coverage is reported **per text pack**, not per font in the abstract: a face is 
 npx tsx scripts/build-font-packs.ts
 
 # the same numbers, readable
-node -e "const m=require('./src/data/packs/fonts/hafs-unicode-text/manifest.json'); console.table(m.variants.map(v=>({id:v.id,missing:v.coverage.missing.length})))"
+node -e "const m=require('./src/data/packs/fonts/hafs-text/manifest.json'); console.table(m.variants.map(v=>({id:v.id,required:v.coverage.required,missing:v.coverage.missing.length})))"
 ```
 
 The rendering check needs a browser: load a page with one `@font-face`, then read `CSS.getPlatformFontsForNode` for the node. A test that only compares URL strings cannot catch this class of defect.

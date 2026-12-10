@@ -12,7 +12,7 @@
 ·
 [Basic Source](https://github.com/adelpro/open-quran-view-react)
 
-High-performance universal Quran rendering library using Quran Foundation API.
+High-performance universal Quran rendering library built on the King Fahd printed mushaf. No API, no credentials.
 
 `open-quran-view` provides React and Web Component views for rendering Quran pages with high fidelity.
 
@@ -25,7 +25,7 @@ For a fully-featured, production-grade application leveraging `open-quran-view` 
 ![Mubin Showcase Preview](screenshots/mubin-desktop-audio.png)
 
 Mubin demonstrates production-grade features built on top of this package, including:
-- **Word-Level Audio Highlight Synchronization**: Synchronized reciter audio utilizing Quran Foundation timestamps.
+- **Word-Level Audio Highlight Synchronization**: Synchronized reciter audio driven by word timestamps.
 - **Word-Level Tafseer Popup**: Clicking individual words overlays a translation and Tafseer definition.
 - **Ayah-Level Tafseer trigger**: Tapping the verse markers shows full Ayah-level translation and commentary.
 - **Responsive Layout**: Adapts dynamically across desktop, tablet, and mobile screens.
@@ -36,13 +36,13 @@ Read our [Advanced Showcase Guide](docs/guides/advanced-guide.md) to learn how t
 
 ## Features
 
-- **Quran Foundation API** - Uses Quran Foundation API for platform-agnostic data.
-- **Universal Views** - React component and Vanilla Web Component with consistent API.
-- **TypeScript First** - Built with TypeScript for a robust development experience.
-- **Static Assets** - Self-contained fonts and metadata included in package.
+- **King Fahd sources** - Layout and fonts from the King Fahd Complex, text from Tanzil (Hafs) and the QUD corpus (Warsh).
+- **Universal Views** - React component, Vanilla Web Component and React Native with consistent props.
+- **TypeScript First** - Built with TypeScript; the layout registry is the single source of truth.
+- **Static Assets** - Self-contained text packs, font packs and metadata included in the package.
 - **Word-Level Interactivity** - Click on words for tafseer and explanations.
-- **Multiple Mushaf Layouts** - Support for Hafs V2, Hafs V4, and Hafs Unicode.
-- **Tajweed Colours** - Optional per-letter rule colouring on the Unicode layout (`tajweed`).
+- **Four Editions** - Tanzil and printed Hafs, QUD and printed Warsh, all on the King Fahd grid.
+- **Ahkam as Data** - Exact codepoint ranges into the stored text; no render-time alignment.
 
 ---
 
@@ -59,7 +59,8 @@ open-quran-view/
 │   ├── view/
 │   │   ├── react/          # React component
 │   │   └── web/            # Web Component
-│   ├── data/               # Quran Foundation API data assets (generated)
+│   ├── registry/           # Layout descriptors
+│   ├── data/               # Text packs, font packs and metadata (generated)
 ├── docs/                   # Documentation
 ├── scripts/                # Data generation scripts
 ├── playground/             # React & Web Component development playgrounds
@@ -85,7 +86,7 @@ function App() {
   return (
     <OpenQuranView
       page={1}
-      mushafLayout="hafs-v2"
+      mushafLayout="hafs-tanzil-unicode"
       width={600}
       height={850}
       onWordClick={(word) => console.log(word)}
@@ -108,7 +109,7 @@ import { OpenQuranView } from 'open-quran-view/view/react';
   registerOpenQuranView();
 </script>
 
-<open-quran-view page="1" mushaf-layout="hafs-v2" width="600" height="850"></open-quran-view>
+<open-quran-view page="1" mushaf-layout="hafs-tanzil-unicode" width="600" height="850"></open-quran-view>
 ```
 
 TypeScript:
@@ -119,7 +120,7 @@ registerOpenQuranView();
 
 const viewer = document.querySelector('open-quran-view') as OpenQuranViewElement;
 viewer.page = 1;
-viewer.setAttribute('mushaf-layout', 'hafs-v2');
+viewer.setAttribute('mushaf-layout', 'hafs-tanzil-unicode');
 ```
 
 ---
@@ -136,7 +137,7 @@ import { OpenQuranView, type OpenQuranViewProps } from 'open-quran-view/view';
   width={600}
   height={850}
   theme="light"
-  mushafLayout="hafs-v2"
+  mushafLayout="hafs-tanzil-unicode"
   onPageChange={(page) => console.log(page)}
   onLoad={(layout) => console.log(layout)}
   onWordClick={(word) => console.log(word)}
@@ -151,8 +152,7 @@ import { OpenQuranView, type OpenQuranViewProps } from 'open-quran-view/view';
 | `width` | number | `600` | Component width in pixels |
 | `height` | number | `850` | Component height in pixels |
 | `theme` | `"light" \| "dark"` | `"light"` | Color theme |
-| `mushafLayout` | `"hafs-v2" \| "hafs-v4" \| "hafs-unicode"` | `"hafs-v2"` | Mushaf layout |
-| `tajweed` | `boolean` | `false` | Per-letter tajweed colours. Only `hafs-unicode` renders them |
+| `mushafLayout` | `"hafs-tanzil-unicode" \| "hafs-madani-unicode" \| "warsh-azraq-qud-unicode" \| "warsh-azraq-madani-unicode"` | `"hafs-tanzil-unicode"` | Mushaf layout |
 | `onPageChange` | `(page: number) => void` | - | Called when page changes |
 | `onLoad` | `(layout: PageLayout) => void` | - | Called when page loads |
 | `onWordClick` | `(word: WordInfo) => void` | - | Called when word is clicked |
@@ -187,7 +187,7 @@ registerOpenQuranView();
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `page` | string | `"1"` | Page number (1-604) |
-| `mushaf-layout` | string | `"hafs-v2"` | Mushaf layout |
+| `mushaf-layout` | string | `"hafs-tanzil-unicode"` | Mushaf layout |
 | `width` | string | `"600"` | Component width in pixels |
 | `height` | string | `"850"` | Component height in pixels |
 | `theme` | string | `"light"` | Color theme (`light` or `dark`) |
@@ -212,7 +212,7 @@ const viewer = document.querySelector('open-quran-view') as OpenQuranView;
 viewer.page = 10;
 viewer.goToPage(10);
 console.log(viewer.page);
-viewer.setAttribute('mushaf-layout', 'hafs-v4');
+viewer.setAttribute('mushaf-layout', 'warsh-azraq-qud-unicode');
 viewer.setAttribute('theme', 'dark');
 
 // Highlighting API
@@ -225,11 +225,16 @@ viewer.wordHighlightColorOverride = 'rgba(255, 0, 0, 0.3)';
 
 ## Mushaf Layouts
 
-| Layout | Description | Preview |
-|--------|-------------|---------|
-| `hafs-v2` | Hafs from Asim via the way of Warsh | ![Hafs v2](screenshots/hafs-v2.png) |
-| `hafs-v4` | Hafs from Asim via the way of Shu'bah (with Tajweed) | ![Hafs v4 with Tajweed](screenshots/hafs-v4-tajweed.png) |
-| `hafs-unicode` | Standard Unicode Quran (Digital Khatt) | ![Unicode Digital Khatt](screenshots/hafs-unicode-digital-khatt.png) |
+| Layout | Description |
+|--------|-------------|
+| `hafs-tanzil-unicode` | Hafs text from Tanzil Uthmani 1.0.2, cpfair ahkam, on the King Fahd grid |
+| `hafs-madani-unicode` | The printed King Fahd Hafs page, characters and all, no ahkam |
+| `warsh-azraq-qud-unicode` | Warsh 'an Nafi' al-Azraq from the QUD corpus, QUD ahkam |
+| `warsh-azraq-madani-unicode` | The printed King Fahd Warsh page, no ahkam |
+
+The ids `hafs-v2`, `hafs-v4`, `hafs-unicode`, `hafs-uthmani` and
+`warsh-azraq-unicode` were removed in 0.8.0; see
+[docs/index.md](docs/index.md#breaking-change-in-080) for the replacements.
 
 ---
 
@@ -243,10 +248,9 @@ Bismillah is rendered correctly across all layouts following Quranic rules:
 | Surah 9 (At-Tawbah) | No Bismillah shown | ✅ |
 | All other Surahs | Decorative centered Bismillah line after Surah header | ✅ |
 
-Each layout uses its own dedicated font for Bismillah rendering:
-- `hafs-unicode` → DigitalKhatt font
-- `hafs-v2` → Hafs v2 font (BismillahFont)
-- `hafs-v4` → Hafs v4 font (BismillahFont)
+Every Hafs layout draws the bismillah with the same `hafs-text` face; the
+Warsh layouts use `warsh-text`. The ayah-end marker is a separate
+`ayah-quran-2` face, loaded once per layout.
 
 ---
 
@@ -265,9 +269,10 @@ See [`docs/`](docs/) directory for:
 
 | Script | Description |
 |--------|-------------|
-| `yarn generate:all` | Download fonts + fetch data + generate all static assets |
-| `yarn generate:static:fonts` | Download fonts from Quran Foundation API and generate font URLs |
-| `yarn generate:static:data` | Fetch Quran data from Quran Foundation API and generate page layouts |
+| `yarn generate:packs` | Rebuild page chunks from a pack's `pages.json` |
+| `yarn generate:font-packs` | Rebuild font manifests and coverage |
+| `yarn generate:metadata` | Write `surahs.json` from the printed headers and pack index |
+| `yarn generate:static` | Regenerate the static fonts and data URL modules |
 | `yarn build` | Build the package |
 | `yarn prepare` | Auto-generate + build on install |
 | `yarn test` | Run tests |
@@ -305,7 +310,7 @@ If you are a mobile developer (Flutter, Swift, Kotlin) or a frontend developer u
 
 ### How to Port:
 1.  **Consume the Specification**: Read the [Data Structure Reference](docs/architecture/data-structure.md) to understand the coordinate mapping, word elements, line structure, and metadata arrays.
-2.  **Retrieve the Font Assets**: Use the WOFF2 font files per page layout (`data/fonts/` or fetched from CDN) to load fonts dynamically in your environment.
+2.  **Retrieve the Font Assets**: Each edition uses one face for the whole mushaf (`hafs-text` or `warsh-text`) plus an ayah-marker face; no per-page fonts.
 3.  **Map Coordinates & Tap Handlers**:
     *   In **Flutter**, draw the page structure inside a `CustomPainter` and use a `GestureDetector` to map coordinates to word boundaries.
     *   In **Vue/Svelte**, wrap the Vanilla Web Component (`open-quran-view/view/web`) or build native canvas/SVG-based components.

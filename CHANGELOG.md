@@ -5,6 +5,69 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [0.8.0] - 2026-12-10
+
+### Breaking
+
+- **The Quran Foundation API is gone.** No endpoint, credential, QF text pack
+  or QCF page font remains in the package, its build scripts or its
+  documentation. Nothing is fetched at build or run time to obtain text.
+- **`LAYOUT_IDS` is now four King Fahd editions.** A consumer pinning a removed
+  id gets `Unknown mushaf layout` from `requireLayout`, naming the known ids.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `hafs-v2`, `hafs-v4` | `hafs-madani-unicode` (printed page) or `hafs-tanzil-unicode` (Tanzil text + ahkam) |
+  | `hafs-unicode` | `hafs-tanzil-unicode` |
+  | `hafs-uthmani`, `hafs-uthmani-604` | `hafs-tanzil-unicode` |
+  | `hafs-madani-604-unicode` | `hafs-madani-unicode` or `hafs-tanzil-unicode` |
+  | `warsh-azraq-unicode` | `warsh-azraq-qud-unicode` (ahkam) or `warsh-azraq-madani-unicode` (print) |
+
+- **No per-page fonts.** Every layout draws real Unicode text with one face
+  (`hafs-text` or `warsh-text`) plus the `ayah-quran-2` marker face. The
+  QCF v2/v4 page packs, the QCF font downloads and the WOFF2 conversion script
+  are removed.
+- **The `tajweed` prop is gone.** Colour is data: `word.tajweed` ranges are
+  projected into the text pack, and Warsh colour follows
+  `layout.ahkamPrecedence` (`taqlil > hamz > lam_raa > qalqalah > iqlab >
+  ikhfa > idgham > ghunnah > madd`).
+- **Metadata is local.** `surahs.json` is built from the 114 printed DOCX
+  headers and the pack index, with `provenance.json`; `juz.json` is a
+  committed table. `@quranjs/api` and the `.env` pair are removed.
+
+### Added
+
+- Four layouts: `hafs-tanzil-unicode`, `hafs-madani-unicode`,
+  `warsh-azraq-qud-unicode`, `warsh-azraq-madani-unicode`, each with a
+  `textEdition` field naming its published text.
+- Text packs on the King Fahd grid: `hafs-tanzil-604` (Tanzil + cpfair,
+  70,085 exact ahkam ranges), `hafs-madani-print-604` (printed text),
+  `warsh-qud-604` (QUD, 50,083 ranges, `public: false`) and
+  `warsh-madani-print-604`.
+- Font packs: `hafs-text` (KFGQPC Hafs V30 default, Amiri, Scheherazade New,
+  Noto Naskh Arabic; 75/75 codepoints), `warsh-text` (KFGQPC Warsh V21
+  default plus the same OFL faces; 67/67) and `ayah-quran-2`.
+- `scripts/kfgqpc-docx.ts` — one DOCX parser for both riwayat.
+- `scripts/build-metadata.ts` and `src/data/metadata/provenance.json`.
+- `src/core/no-qf.test.ts` — a gate that fails if a QF endpoint, credential or
+  field name returns to `src`, `scripts` or the shipped docs.
+
+### Changed
+
+- `loadPage` serves King Fahd chunks; `loadPages`, `loadAllPages`,
+  `getPackBaseUrl`/`getPagesUrl`, `setDataIntegrity` and `setDataBaseUrl`
+  keep their contracts.
+- Default layout for every view and loader is `hafs-tanzil-unicode`.
+- Grid totals are now 9,046 line records per riwaya (the King Fahd print),
+  with 8,820 Hafs text lines and 8,819 Warsh.
+
+### Licence notes
+
+- KFGQPC faces ship unmodified; the EULA forbids conversion, subsetting and
+  sale, so there is no WOFF2.
+- cpfair ahkam have no upstream licence; QUD's corpus has none either, so
+  `warsh-qud-604` stays private. See `THIRD-PARTY-NOTICES.md`.
+
 ## [0.7.0] - 2026-XX-XX
 
 ### Added
@@ -26,7 +89,7 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 - Existing `view` and `view/web` exports are unchanged.
 - New RN code lives under `src/view/rn/`, `src/core/font-loader.rn.ts`, `src/core/data-loader.rn.ts`, `src/core/index.rn.ts`, `src/core/static/{fonts,data}.rn.ts`.
-- `hafs-v2` / `hafs-v4` per-page fonts are TTF files in `src/data/fonts/hafs-{v2,v4}-ttf/` (committed). They are converted locally from the WOFF2 originals via `scripts/convert-woff2-to-ttf.ts` (uses `wawoff2`). The Quran Foundation API serves TTF directly at `https://verses.quran.foundation/fonts/quran/hafs/v{2,4}/.../p{N}.ttf`; `scripts/download-fonts.ts` can fetch them but is rate-limited (~0.3 files/sec sustained), so local conversion is preferred.
+- The per-page QCF fonts this release shipped were removed in 0.8.0 with the rest of the QF chain; every layout now draws one face for the whole mushaf.
 - The three always-loaded fonts — DigitalKhatt (`.otf`), AyatQuran (`.ttf`), SurahName (`.ttf`) — are registered in the consumer's `app.json` via the `expo-font` plugin. No `QCF_BSML.ttf` — the bismillah is rendered with page 1's font, loaded at runtime via `loadBismillahFont`.
 - The surah-name v4 font is downloaded from the QUL CDN at `https://static-cdn.tarteel.ai/qul/fonts/surah-names/v4/surah-name-v4.ttf`. License is not explicitly cited on the QUL page; a NOTICE file is tracked as a follow-up.
 - New peer deps: `expo-font >=12.0.0`, `react-native >=0.74`. Existing peer: `react >=18`.
