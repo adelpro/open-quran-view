@@ -14,6 +14,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 | `hafs-madani-604` | hafs | default | qcf-v2, qcf-v4 | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-madani-604-unicode` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-uthmani-604` | hafs | default | uthmani | 604 | 6236 | 77429 | 1.0.0 |
+| `warsh-madani-604-unicode` | ? | ? | ? | 604 | 6214 | 77425 | 1.0.0 |
 
 ## `hafs-madani-604`
 
@@ -48,3 +49,15 @@ rebuilt. Licensing status and the reasoning behind it live in
 - **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the same string the ahkam ranges are offsets into
 - **cpfair/quran-tajweed annotations**: per-word ahkam ranges, projected from ayah offsets onto the word spans they cover
 - **Quran Foundation printed-line grid (mushaf 5)**: page, line and word ordinals only; no text taken from the API
+
+## `warsh-madani-604-unicode`
+
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| text | King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq) `sha256:c65267308a52…` | QUD blob bf2da89a116deed3caf32b8a62f085b1252e945d | unverified - QUD records no upstream licence for this corpus | <https://api.github.com/repos/QUD-Technologies/quranic-phonemizer/git/blobs/bf2da89a116deed3caf32b8a62f085b1252e945d> |
+| tajweed | quranic-phonemizer 3.0.5 Warsh ahkam `sha256:52af8dd130d4…` | 3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b | MIT | <https://github.com/QUD-Technologies/quranic-phonemizer> |
+| layout | KFGQPC Madina Warsh printed lines (UthmanicWarsh V21.docx) `sha256:45ee1b4f5310…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - free use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
+
+- **King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq)**: 6,214 ayat, 77,425 words, 62 codepoints, no basmala tokens. Word text only; the pack is private until the licence is resolved.
+- **quranic-phonemizer 3.0.5 Warsh ahkam**: 50,083 per-codepoint ranges over 6,136 ayat, 31 rules, projected onto the word spans they cover. The digest is of the LF-normalised file.
+- **KFGQPC Madina Warsh printed lines (UthmanicWarsh V21.docx)**: Word and page breaks only; no text is taken from the DOCX. 604 pages, 8,819 text lines, 114 surah headers, 113 basmala lines.
