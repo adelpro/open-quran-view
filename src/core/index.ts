@@ -19,6 +19,7 @@ export {
   getDataBaseUrl,
   getTextPackBaseUrl,
   getTextPackId,
+  getTextPackPageCount,
   getPageChunkUrl,
   getPackIndexUrl,
   getPackManifestUrl,

@@ -13,6 +13,10 @@ export const staticData = {
     "hafs-madani-604-unicode": new URL("../../data/packs/text/hafs-madani-604-unicode/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
   },
+  textPackPageCounts: {
+    "hafs-madani-604": 604,
+    "hafs-madani-604-unicode": 604,
+  },
   metadata: {
     juz: new URL("../../data/metadata/juz.json", import.meta.url).href,
     surahs: new URL("../../data/metadata/surahs.json", import.meta.url).href,
@@ -42,6 +46,14 @@ export function getTextPackBaseUrl(packId: string): string {
 
 export function getPackBaseUrl(layout: string): string {
   return getTextPackBaseUrl(getTextPackId(layout));
+}
+
+export function getTextPackPageCount(layout: string): number {
+  const packId = getTextPackId(layout);
+  const counts: Record<string, number | undefined> = staticData.textPackPageCounts;
+  const count = counts[packId];
+  if (typeof count !== "number") throw new Error(`Data pack not found: ${packId}`);
+  return count;
 }
 
 /**

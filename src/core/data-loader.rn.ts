@@ -1,12 +1,12 @@
 import { staticData } from "./static/data.rn";
 import { isLayoutId } from "../registry/ids";
-import { getLayoutPageCount } from "../registry/layouts";
 import type { Page } from "./types";
 import type { PackIndex } from "./packs";
 
 type PageMap = Record<string, () => unknown>;
 
 type LayoutEntry = {
+  pageCount: number;
   index: () => unknown;
   pages: PageMap;
 };
@@ -44,15 +44,15 @@ export async function getPageFromJson(
   layout: string,
   pageNumber: number,
 ): Promise<Page | null> {
-  const pageCount = getLayoutPageCount(layout);
-  if (!Number.isInteger(pageNumber)) return null;
-  if (pageNumber < 1 || pageNumber > pageCount) return null;
+  const entry = entryFor(layout);
+  if (!entry || !Number.isInteger(pageNumber)) return null;
+  if (pageNumber < 1 || pageNumber > entry.pageCount) return null;
 
   const key = `${layout}:${pageNumber}`;
   const cached = pageCache.get(key);
   if (cached) return cached;
 
-  const load = entryFor(layout)?.pages[pageKey(pageNumber)];
+  const load = entry.pages[pageKey(pageNumber)];
   if (!load) return null;
 
   const page = load() as Page;
@@ -62,7 +62,7 @@ export async function getPageFromJson(
 
 /** Loads every page of a layout. Prefer `getPageFromJson` for a single page. */
 export async function getPagesJson(layout: string): Promise<Page[]> {
-  const pageCount = getLayoutPageCount(layout);
+  const pageCount = entryFor(layout)?.pageCount ?? 0;
   const pages: Page[] = [];
   for (let pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
     const page = await getPageFromJson(layout, pageNumber);

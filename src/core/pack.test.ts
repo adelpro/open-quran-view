@@ -4,6 +4,7 @@ import { join } from "path";
 import { fileURLToPath } from "url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LAYOUT_IDS, getLayout, getLayoutPageCount, listLayouts } from "../registry";
+import { clearBismillahCache, getBismillahWords } from "./bismillah";
 import {
   clearCache,
   loadPage,
@@ -16,6 +17,9 @@ import {
   getPageChunkUrl,
   getTextPackBaseUrl,
   getTextPackId,
+  getTextPackPageCount,
+  loadPackIndex,
+  loadPackManifest,
   setDataBaseUrl,
   setDataIntegrity,
 } from "./packs";
@@ -65,6 +69,7 @@ function serveDisk(): void {
 beforeEach(() => {
   clearCache();
   clearPackCache();
+  clearBismillahCache();
   setDataIntegrity("off");
   setDataBaseUrl(null);
 });
@@ -126,6 +131,7 @@ describe("pack artifacts", () => {
       expect(manifest.format).toBe(1);
       expect(manifest.pages).toHaveLength(descriptor.pageCount);
       expect(manifest.totals.pages).toBe(descriptor.pageCount);
+      expect(getTextPackPageCount(layout)).toBe(manifest.totals.pages);
       expect(index.pageCount).toBe(descriptor.pageCount);
       expect(index.ayahCount).toBe(descriptor.ayahCount);
       expect(index.surahs).toHaveLength(114);
@@ -156,9 +162,19 @@ describe("pack artifacts", () => {
 describe("chunk loader", () => {
   it("bounds pages by the shared pack, not the layout id", async () => {
     serveDisk();
-    expect(await loadPage("hafs-v4", 604)).not.toBeNull();
-    expect(await loadPage("hafs-v4", 605)).toBeNull();
-    expect((await getFirstVerseOfPage(1, "hafs-v2"))!.verse).toBe(1);
+    const descriptor = getLayout("hafs-v4")!;
+    const originalCount = descriptor.pageCount;
+    try {
+      descriptor.pageCount = 603;
+      expect(await loadPage("hafs-v4", 604)).not.toBeNull();
+      expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+      descriptor.pageCount = 605;
+      expect(await loadPage("hafs-v4", 605)).toBeNull();
+      expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+      expect((await getFirstVerseOfPage(1, "hafs-v2"))!.verse).toBe(1);
+    } finally {
+      descriptor.pageCount = originalCount;
+    }
   });
 
   it("loads one page without touching the rest of the pack", async () => {
@@ -267,5 +283,76 @@ describe("data base URL", () => {
     expect(getPageChunkUrl("hafs-v2", 1)).toMatch(
       /\/src\/data\/packs\/text\/hafs-madani-604\/pages\/001\.json$/,
     );
+  });
+
+  it("reads a page from the new root after switching sources", async () => {
+    serveDisk();
+    const bundledUrl = getPageChunkUrl("hafs-v2", 1);
+    expect(await loadPage("hafs-v2", 1)).toMatchObject({ pageNumber: 1 });
+
+    setDataBaseUrl("https://cdn.example/src/data/packs/text");
+    expect(await loadPage("hafs-v2", 1)).toMatchObject({ pageNumber: 1 });
+    const calls = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls;
+    expect(calls.map(([url]) => url)).toEqual([
+      bundledUrl,
+      "https://cdn.example/src/data/packs/text/hafs-madani-604/pages/001.json",
+    ]);
+  });
+
+  it("loads the index, manifest and bismillah from the new root", async () => {
+    serveDisk();
+    const index = await loadPackIndex("hafs-v2");
+    const manifest = await loadPackManifest("hafs-v2");
+    const words = await getBismillahWords("hafs-v2");
+
+    setDataBaseUrl("https://cdn.example/src/data/packs/text");
+    expect(await loadPackIndex("hafs-v4")).not.toBe(index);
+    expect(await loadPackManifest("hafs-v4")).not.toBe(manifest);
+    expect(await getBismillahWords("hafs-v4")).not.toBe(words);
+    const calls = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls;
+    const root = "https://cdn.example/src/data/packs/text/hafs-madani-604/";
+    expect(calls.slice(3).map(([url]) => url)).toEqual([
+      root + "index.json",
+      root + "manifest.json",
+      root + "pages/001.json",
+    ]);
+  });
+
+  it("verifies an in-flight page against the manifest from its original root", async () => {
+    serveDisk();
+    const fetch = globalThis.fetch as unknown as ReturnType<typeof vi.fn>;
+    const bundledRoot = getPackBaseUrl("hafs-v2");
+    setDataIntegrity("strict");
+    const page = loadPage("hafs-v2", 1);
+
+    setDataBaseUrl("https://cdn.example/src/data/packs/text");
+    await expect(page).resolves.toMatchObject({ pageNumber: 1 });
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      bundledRoot + "pages/001.json",
+      bundledRoot + "manifest.json",
+    ]);
+  });
+});
+
+describe("bismillah cache", () => {
+  it("retries after a missing first page", async () => {
+    serveDisk();
+    const fetch = globalThis.fetch as unknown as ReturnType<typeof vi.fn>;
+    fetch.mockResolvedValueOnce(new Response("not found", { status: 404 }));
+    await expect(getBismillahWords("hafs-v2")).resolves.toEqual([]);
+    await expect(getBismillahWords("hafs-v2")).resolves.toHaveLength(4);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not restore bismillah words from a request cleared in flight", async () => {
+    serveDisk();
+    const fetch = globalThis.fetch as unknown as ReturnType<typeof vi.fn>;
+    const pending = getBismillahWords("hafs-v2");
+    clearBismillahCache("hafs-v4");
+    await expect(pending).resolves.toHaveLength(4);
+    clearCache("hafs-v4");
+
+    await expect(getBismillahWords("hafs-v4")).resolves.toHaveLength(4);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });

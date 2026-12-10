@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import { readTextPackManifest } from "./read-text-pack-pages";
 
 const PROJECT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_SRC = join(PROJECT_ROOT, "src/data");
@@ -43,6 +44,11 @@ function generateData(): string {
     // for a bare directory, which they resolve to the directory's index.
     output += `    "${packId}": new URL("../../data/packs/text/${packId}/manifest.json", import.meta.url)\n`;
     output += `      .href.replace(/manifest\\.json$/, ""),\n`;
+  }
+  output += `  },\n`;
+  output += `  textPackPageCounts: {\n`;
+  for (const packId of packIds) {
+    output += `    "${packId}": ${readTextPackManifest(packId).totals.pages},\n`;
   }
   output += `  },\n`;
 
@@ -99,6 +105,13 @@ function generateData(): string {
   output += `}\n\n`;
   output += `export function getPackBaseUrl(layout: string): string {\n`;
   output += `  return getTextPackBaseUrl(getTextPackId(layout));\n`;
+  output += `}\n\n`;
+  output += `export function getTextPackPageCount(layout: string): number {\n`;
+  output += `  const packId = getTextPackId(layout);\n`;
+  output += `  const counts: Record<string, number | undefined> = staticData.textPackPageCounts;\n`;
+  output += `  const count = counts[packId];\n`;
+  output += `  if (typeof count !== "number") throw new Error(\`Data pack not found: \${packId}\`);\n`;
+  output += `  return count;\n`;
   output += `}\n\n`;
   output += `/**\n`;
   output += ` * Backwards-compatible alias. Older builds returned the URL of a single\n`;

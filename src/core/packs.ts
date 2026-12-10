@@ -1,8 +1,8 @@
 import { getLayout, getTextPackId } from "../registry/layouts";
-import { getTextPackBaseUrl } from "./static/data";
+import { getTextPackBaseUrl, getTextPackPageCount } from "./static/data";
 import type { Page } from "./types";
 
-export { getTextPackBaseUrl, getTextPackId };
+export { getTextPackBaseUrl, getTextPackId, getTextPackPageCount };
 
 /** Where a source byte range came from. Every pack records these. */
 export type PackSource = {
@@ -105,7 +105,8 @@ export function getDataBaseUrl(): string | null {
   return baseUrlOverride;
 }
 
-function packRoot(layout: string): string {
+/** Effective text pack root for this layout and the current data source. */
+export function getTextPackRoot(layout: string): string {
   const packId = getTextPackId(layout);
   return baseUrlOverride ? `${baseUrlOverride}${packId}/` : getTextPackBaseUrl(packId);
 }
@@ -114,15 +115,15 @@ const pageChunkPath = (page: number) =>
   `pages/${String(page).padStart(3, "0")}.json`;
 
 export function getPageChunkUrl(layout: string, page: number): string {
-  return `${packRoot(layout)}${pageChunkPath(page)}`;
+  return `${getTextPackRoot(layout)}${pageChunkPath(page)}`;
 }
 
 export function getPackIndexUrl(layout: string): string {
-  return `${packRoot(layout)}index.json`;
+  return `${getTextPackRoot(layout)}index.json`;
 }
 
 export function getPackManifestUrl(layout: string): string {
-  return `${packRoot(layout)}manifest.json`;
+  return `${getTextPackRoot(layout)}manifest.json`;
 }
 
 const manifestCache = new Map<string, Promise<PackManifest | null>>();
@@ -142,41 +143,44 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 export async function loadPackManifest(
   layout: string,
 ): Promise<PackManifest | null> {
-  const packId = getTextPackId(layout);
-  const cached = manifestCache.get(packId);
+  return loadManifestAtRoot(getTextPackRoot(layout));
+}
+
+function loadManifestAtRoot(root: string): Promise<PackManifest | null> {
+  const cached = manifestCache.get(root);
   if (cached) return cached;
 
-  const pending = fetchJson<PackManifest>(getPackManifestUrl(layout)).catch(
+  const pending = fetchJson<PackManifest>(`${root}manifest.json`).catch(
     (error) => {
-      if (manifestCache.get(packId) === pending) manifestCache.delete(packId);
+      if (manifestCache.get(root) === pending) manifestCache.delete(root);
       throw error;
     },
   );
-  manifestCache.set(packId, pending);
+  manifestCache.set(root, pending);
   return pending;
 }
 
 export async function loadPackIndex(layout: string): Promise<PackIndex | null> {
-  const packId = getTextPackId(layout);
-  const cached = indexCache.get(packId);
+  const root = getTextPackRoot(layout);
+  const cached = indexCache.get(root);
   if (cached) return cached;
 
-  const pending = fetchJson<PackIndex>(getPackIndexUrl(layout)).catch(
+  const pending = fetchJson<PackIndex>(`${root}index.json`).catch(
     (error) => {
-      if (indexCache.get(packId) === pending) indexCache.delete(packId);
+      if (indexCache.get(root) === pending) indexCache.delete(root);
       throw error;
     },
   );
-  indexCache.set(packId, pending);
+  indexCache.set(root, pending);
   return pending;
 }
 
 export function clearPackCache(layout?: string): void {
   if (layout) {
-    const packId = getLayout(layout)?.text.id;
-    if (packId) {
-      manifestCache.delete(packId);
-      indexCache.delete(packId);
+    if (getLayout(layout)) {
+      const root = getTextPackRoot(layout);
+      manifestCache.delete(root);
+      indexCache.delete(root);
     }
     return;
   }
@@ -206,10 +210,11 @@ async function verifyPageBuffer(
   layout: string,
   page: number,
   buffer: ArrayBuffer,
+  root?: string,
 ): Promise<void> {
   if (integrity === "off") return;
 
-  const manifest = await loadPackManifest(layout);
+  const manifest = await loadManifestAtRoot(root ?? getTextPackRoot(layout));
   if (!manifest) {
     if (integrity === "strict") {
       throw new Error(`No pack manifest for layout "${layout}"`);
@@ -244,8 +249,9 @@ export async function parsePageResponse(
   response: Response | { arrayBuffer(): Promise<ArrayBuffer> },
   layout: string,
   page: number,
+  root?: string,
 ): Promise<Page> {
   const buffer = await response.arrayBuffer();
-  await verifyPageBuffer(layout, page, buffer);
+  await verifyPageBuffer(layout, page, buffer, root);
   return JSON.parse(new TextDecoder().decode(buffer)) as Page;
 }

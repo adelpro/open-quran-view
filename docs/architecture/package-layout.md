@@ -194,23 +194,24 @@ the default path costs nothing and a self-hosted or CDN deployment can opt in.
 
 Three ways to get bytes, in order of precedence:
 
-1. **Bundled** (default) — `src/core/static/data.ts` maps each layout to a URL
+1. **Bundled** (default) — `src/core/static/data.ts` maps text pack ids to URLs
    built from `import.meta.url`, pointing at the files copied into
-   `dist/data/pages/<layout>/` by `tsup`. Works offline, inside a package.
-2. **Self-hosted** — point `dataBaseUrl` at a directory that mirrors the pack
-   layout (`<base>/<layout>/pages/001.json`). The pack must include
-   `index.json` and `manifest.json`.
+   `dist/data/packs/text/<packId>/` by `tsup`. Works offline, inside a package.
+2. **Self-hosted** — pass the mirror's base URL to `setDataBaseUrl`. The loader
+   reads `<base>/<packId>/pages/NNN.json`, with `packId` taken from the layout
+   descriptor's `text.id`. The pack must include `index.json` and
+   `manifest.json`.
 3. **CDN-pinned** — the recommended public deployment is jsDelivr with an
    immutable reference, e.g.
-   `https://cdn.jsdelivr.net/gh/adelpro/open-quran-view@<commit>/data/pages`.
+   `https://cdn.jsdelivr.net/gh/adelpro/open-quran-view@<commit>/src/data/packs/text`.
    Pin a commit or tag, never a branch: a layout's data is content-addressed by
    the manifest, so a branch that moves silently invalidates every cached
    consumer.
 
 RN does not fetch. `src/core/static/data.rn.ts` is generated with one
-`() => require("../../data/pages/<layout>/pages/NNN.json")` thunk per page, so
-Metro bundles chunks lazily and `data-loader.rn.ts` resolves the same logical
-page.
+`() => require("../../data/packs/text/<packId>/pages/NNN.json")` thunk per page
+in each text pack. Metro bundles chunks lazily, and layouts sharing a text pack
+use the same thunks.
 
 ## Add a layout
 

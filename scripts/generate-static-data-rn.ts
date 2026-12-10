@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { LAYOUT_IDS, LAYOUTS } from "../src/registry";
+import { readTextPackManifest } from "./read-text-pack-pages";
 
 const PROJECT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TEXT_PACKS_SRC = join(PROJECT_ROOT, "src/data/packs/text");
@@ -45,6 +46,7 @@ function generateDataRn(): string {
       .join("\n");
     blocks.push(
       `    "${packId}": {\n` +
+        `      pageCount: ${readTextPackManifest(packId).totals.pages},\n` +
         `      index: () => require("../../data/packs/text/${packId}/index.json"),\n` +
         `      pages: {\n${thunks}\n      },\n` +
         `    },`,

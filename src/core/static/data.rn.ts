@@ -6,6 +6,7 @@
 export const staticData = {
   textPacks: {
     "hafs-madani-604": {
+      pageCount: 604,
       index: () => require("../../data/packs/text/hafs-madani-604/index.json"),
       pages: {
         "001": () =>
@@ -1219,6 +1220,7 @@ export const staticData = {
       },
     },
     "hafs-madani-604-unicode": {
+      pageCount: 604,
       index: () => require("../../data/packs/text/hafs-madani-604-unicode/index.json"),
       pages: {
         "001": () =>

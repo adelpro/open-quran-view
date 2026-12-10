@@ -1,10 +1,10 @@
 import type { Juz, MushafLayout, Page, Surah } from "./types";
 import { getMetadataUrl } from "./static/data";
-import { getLayoutPageCount } from "../registry/layouts";
 import {
   clearPackCache,
   getPageChunkUrl,
-  getTextPackId,
+  getTextPackPageCount,
+  getTextPackRoot,
   parsePageResponse,
 } from "./packs";
 
@@ -22,25 +22,24 @@ let metadataCache: MetadataCache = {
 };
 
 /**
- * Loads one page from its pack chunk. Bounds come from the layout registry, so
- * a layout with a different page count needs no change here.
+ * Loads one page from its pack chunk. Bounds come from the generated manifest
+ * metadata without fetching the manifest.
  */
 export async function loadPage(
   layout: MushafLayout,
   pageNumber: number,
 ): Promise<Page | null> {
-  const pageCount = getLayoutPageCount(layout);
   if (!Number.isInteger(pageNumber)) return null;
-  if (pageNumber < 1 || pageNumber > pageCount) return null;
+  if (pageNumber < 1 || pageNumber > getTextPackPageCount(layout)) return null;
 
-  const key = `${getTextPackId(layout)}:${pageNumber}`;
-  const cached = pageCache.get(key);
+  const root = getTextPackRoot(layout);
+  const url = getPageChunkUrl(layout, pageNumber);
+  const cached = pageCache.get(url);
   if (cached) return cached;
 
-  const inflight = pageInflight.get(key);
+  const inflight = pageInflight.get(url);
   if (inflight) return inflight;
 
-  const url = getPageChunkUrl(layout, pageNumber);
   const pending = (async (): Promise<Page | null> => {
     const response = await fetch(url);
     if (response.status === 404) return null;
@@ -50,16 +49,16 @@ export async function loadPage(
           `${response.status} ${response.statusText}`,
       );
     }
-    return parsePageResponse(response, layout, pageNumber);
+    return parsePageResponse(response, layout, pageNumber, root);
   })();
 
-  pageInflight.set(key, pending);
+  pageInflight.set(url, pending);
   try {
     const page = await pending;
-    if (page && pageInflight.get(key) === pending) pageCache.set(key, page);
+    if (page && pageInflight.get(url) === pending) pageCache.set(url, page);
     return page;
   } finally {
-    if (pageInflight.get(key) === pending) pageInflight.delete(key);
+    if (pageInflight.get(url) === pending) pageInflight.delete(url);
   }
 }
 
@@ -86,7 +85,7 @@ export async function loadAllPages(
   layout: MushafLayout,
   concurrency: number = DEFAULT_CONCURRENCY,
 ): Promise<Page[]> {
-  const pageCount = getLayoutPageCount(layout);
+  const pageCount = getTextPackPageCount(layout);
   const pages = new Array<Page | undefined>(pageCount);
   const workers = Math.max(1, Math.min(concurrency, pageCount));
   let next = 1;
@@ -155,7 +154,7 @@ export async function getSurahByPage(
 
 export function clearCache(layout?: MushafLayout): void {
   if (layout) {
-    const prefix = `${getTextPackId(layout)}:`;
+    const prefix = `${getTextPackRoot(layout)}pages/`;
     for (const key of pageCache.keys()) {
       if (key.startsWith(prefix)) pageCache.delete(key);
     }
