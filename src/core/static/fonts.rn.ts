@@ -1217,6 +1217,12 @@ export const staticFonts = {
     603: () => require("../../data/packs/fonts/hafs-qcf-v4-pages/rn/p603.ttf"),
     604: () => require("../../data/packs/fonts/hafs-qcf-v4-pages/rn/p604.ttf"),
   },
+  "hafs-text": {
+    "kfgqpc-hafs-v30": () => require("../../data/packs/fonts/hafs-text/KFGQPC-Hafs-V30.ttf"),
+    "amiri": () => require("../../data/packs/fonts/hafs-text/Amiri-Regular.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
+  },
   "hafs-unicode-text": {
     "amiri": () => require("../../data/packs/fonts/hafs-unicode-text/Amiri-Regular.ttf"),
     "scheherazade-new": () => require("../../data/packs/fonts/hafs-unicode-text/ScheherazadeNew-Regular.ttf"),

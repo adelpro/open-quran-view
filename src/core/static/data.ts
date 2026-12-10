@@ -13,6 +13,8 @@ const fontPackManifests = {
     .href.replace(/\?no-inline$/, ""),
   "hafs-qcf-v4-pages": new URL("../../data/packs/fonts/hafs-qcf-v4-pages/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
+  "hafs-text": new URL("../../data/packs/fonts/hafs-text/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
   "hafs-unicode-text": new URL("../../data/packs/fonts/hafs-unicode-text/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
   "warsh-text": new URL("../../data/packs/fonts/warsh-text/manifest.json?no-inline", import.meta.url)
@@ -31,6 +33,8 @@ export const staticData = {
       .href.replace(/manifest\.json$/, ""),
     "hafs-uthmani-604": new URL("../../data/packs/text/hafs-uthmani-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
+    "warsh-madani-print-604": new URL("../../data/packs/text/warsh-madani-print-604/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
     "warsh-qud-604": new URL("../../data/packs/text/warsh-qud-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
   },
@@ -40,6 +44,7 @@ export const staticData = {
     "hafs-madani-print-604": 604,
     "hafs-tanzil-604": 604,
     "hafs-uthmani-604": 604,
+    "warsh-madani-print-604": 604,
     "warsh-qud-604": 604,
   },
   fontPackManifests,

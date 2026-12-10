@@ -8,7 +8,7 @@ import { TAJWEED_COLORS, WARSH_AHKAM_GROUPS, wordSegments } from "./word-tajweed
 const root = process.cwd();
 const packDir = join(root, "src/data/packs/text/warsh-qud-604");
 const fontDir = join(root, "src/data/packs/fonts/warsh-text");
-const layout = getLayout("warsh-azraq-unicode")!;
+const layout = getLayout("warsh-azraq-qud-unicode")!;
 
 function read<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;

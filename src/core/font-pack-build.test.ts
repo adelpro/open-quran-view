@@ -16,6 +16,6 @@ vi.mock("../../scripts/read-text-pack-pages", () => ({
 
 it("rejects a text manifest claiming 603 pages for a 604-page pack", async () => {
   await expect(import("../../scripts/build-font-packs")).rejects.toThrow(
-    "hafs-madani-604: expected pages=604, found 603",
+    "hafs-tanzil-604: expected pages=604, found 603",
   );
 });

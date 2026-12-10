@@ -36,54 +36,54 @@ describe("useFonts", () => {
   });
 
   it("starts in not-ready state", () => {
-    const { result } = renderHook(() => useFonts("hafs-v2", 1));
+    const { result } = renderHook(() => useFonts("hafs-tanzil-unicode", 1));
     expect(result.current.ready).toBe(false);
     expect(result.current.error).toBeNull();
   });
 
-  it("loads the page, bismillah, and surah-name fonts for hafs-v2", async () => {
-    const { result } = renderHook(() => useFonts("hafs-v2", 1));
+  it("loads the page, bismillah, and surah-name fonts for hafs-tanzil-unicode", async () => {
+    const { result } = renderHook(() => useFonts("hafs-tanzil-unicode", 1));
 
     await waitFor(() => expect(result.current.ready).toBe(true));
 
-    expect(loadFont).toHaveBeenCalledWith("hafs-v2", 1);
-    expect(loadBismillahFont).toHaveBeenCalledWith("hafs-v2");
+    expect(loadFont).toHaveBeenCalledWith("hafs-tanzil-unicode", 1);
+    expect(loadBismillahFont).toHaveBeenCalledWith("hafs-tanzil-unicode");
     expect(loadSurahNameFont).toHaveBeenCalledTimes(1);
-    // hafs-v2 does NOT need loadAyatMarkerFont — the ayah-end glyphs
+    // hafs-tanzil-unicode does NOT need loadAyatMarkerFont — the ayah-end glyphs
     // are part of the per-page QCF font.
     expect(loadAyatMarkerFont).not.toHaveBeenCalled();
   });
 
-  it("also loads the AyatMarker for hafs-unicode", async () => {
-    const { result } = renderHook(() => useFonts("hafs-unicode", 50));
+  it("also loads the AyatMarker for hafs-tanzil-unicode", async () => {
+    const { result } = renderHook(() => useFonts("hafs-tanzil-unicode", 50));
 
     await waitFor(() => expect(result.current.ready).toBe(true));
 
-    expect(loadFont).toHaveBeenCalledWith("hafs-unicode", 50);
-    expect(loadBismillahFont).toHaveBeenCalledWith("hafs-unicode");
+    expect(loadFont).toHaveBeenCalledWith("hafs-tanzil-unicode", 50);
+    expect(loadBismillahFont).toHaveBeenCalledWith("hafs-tanzil-unicode");
     expect(loadSurahNameFont).toHaveBeenCalledTimes(1);
     expect(loadAyatMarkerFont).toHaveBeenCalledTimes(1);
   });
 
   it("re-loads when (layout, page) changes", async () => {
     const { result, rerender } = renderHook(
-      ({ layout, page }: { layout: "hafs-v2" | "hafs-v4"; page: number }) =>
+      ({ layout, page }: { layout: "hafs-tanzil-unicode" | "hafs-madani-unicode"; page: number }) =>
         useFonts(layout, page),
-      { initialProps: { layout: "hafs-v2" as const, page: 1 } },
+      { initialProps: { layout: "hafs-tanzil-unicode" as const, page: 1 } },
     );
 
     await waitFor(() => expect(result.current.ready).toBe(true));
     expect(loadFont).toHaveBeenCalledTimes(1);
 
-    rerender({ layout: "hafs-v2", page: 50 });
+    rerender({ layout: "hafs-tanzil-unicode", page: 50 });
     await waitFor(() => expect(loadFont).toHaveBeenCalledTimes(2));
-    expect(loadFont).toHaveBeenLastCalledWith("hafs-v2", 50);
+    expect(loadFont).toHaveBeenLastCalledWith("hafs-tanzil-unicode", 50);
   });
 
   it("surfaces errors from any loader", async () => {
     loadFont.mockRejectedValueOnce(new Error("font missing"));
 
-    const { result } = renderHook(() => useFonts("hafs-v2", 1));
+    const { result } = renderHook(() => useFonts("hafs-tanzil-unicode", 1));
     await waitFor(() => expect(result.current.ready).toBe(false));
     expect(result.current.error?.message).toBe("font missing");
   });
@@ -98,13 +98,13 @@ describe("useFonts", () => {
     );
 
     const { result, rerender } = renderHook(
-      ({ layout, page }: { layout: "hafs-v2" | "hafs-v4"; page: number }) =>
+      ({ layout, page }: { layout: "hafs-tanzil-unicode" | "hafs-madani-unicode"; page: number }) =>
         useFonts(layout, page),
-      { initialProps: { layout: "hafs-v2" as const, page: 1 } },
+      { initialProps: { layout: "hafs-tanzil-unicode" as const, page: 1 } },
     );
 
     // Trigger a re-render with a new page BEFORE the first load resolves.
-    rerender({ layout: "hafs-v2", page: 50 });
+    rerender({ layout: "hafs-tanzil-unicode", page: 50 });
     // Restore the default mock so the second load resolves immediately.
     loadFont.mockResolvedValue(undefined);
     await waitFor(() => expect(result.current.ready).toBe(true));

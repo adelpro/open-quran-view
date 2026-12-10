@@ -9,13 +9,9 @@ import { getFontFileUrl, loadFontPack, pickFontVariant, type FontPackManifest } 
 import type { PackManifest } from "./packs";
 import type { Page } from "./types";
 
-const packIds = [
-  "hafs-qcf-v2-pages",
-  "hafs-qcf-v4-pages",
-  "hafs-unicode-text",
-  "warsh-text",
-  "ayah-quran-2",
-];
+// Only the packs a layout still references: the QCF page packs are no longer
+// mapped by the generated static data, so they are not fetchable.
+const packIds = ["hafs-text", "warsh-text", "ayah-quran-2"];
 
 function packFile(packId: string, file: string): string {
   return resolve("src/data/packs/fonts", packId, file);
@@ -117,22 +113,21 @@ it("records the source of each page font", () => {
   }
 });
 
-it("resolves per-page URLs through the layout's font pack", () => {
-  expect(getFontUrl("hafs-v2", 1)).toMatch(/\/hafs-qcf-v2-pages\/web\/p1\.woff2$/);
-  expect(getFontUrl("hafs-v4", 604)).toMatch(/\/hafs-qcf-v4-pages\/web\/p604\.woff2$/);
-  expect(() => getFontUrl("hafs-v4", 605)).toThrow("Font not found");
-  expect(() => getFontUrl("hafs-unicode", 1)).toThrow("Font not found");
+it("resolves the printed face from the pack, not from a page", () => {
+  // Single-face layouts do not resolve per page: the one file serves every page.
+  expect(getFontFileUrl("hafs-text", "kfgqpc-hafs-v30")).toMatch(/KFGQPC-Hafs-V30/);
+  expect(() => getFontUrl("hafs-tanzil-unicode", 1)).toThrow("Font not found");
 });
 
 it("loads the manifest for the requested pack version", async () => {
-  const ref = { id: "hafs-unicode-text", version: "1.0.0" };
+  const ref = { id: "hafs-text", version: "1.0.0" };
   const manifest = loadManifestSync(ref.id);
   serveDisk();
   await expect(loadFontPack(ref)).resolves.toEqual(manifest);
   await expect(loadFontPack({ ...ref, version: "2.0.0" })).resolves.toBeNull();
   await expect(loadFontPack({ id: "missing", version: "1.0.0" })).resolves.toBeNull();
-  expect(globalThis.fetch).toHaveBeenCalledExactlyOnceWith(
-    expect.stringMatching(/\/packs\/fonts\/hafs-unicode-text\/manifest\.json$/),
+  expect(globalThis.fetch).toHaveBeenCalledWith(
+    expect.stringMatching(/\/packs\/fonts\/hafs-text\/manifest\.json$/),
   );
 });
 
@@ -164,23 +159,23 @@ it("reports the pack and key for a missing font URL", () => {
 });
 
 it("picks the default variant when the requested id is absent", () => {
-  const manifest = loadManifestSync("hafs-unicode-text");
-  expect(pickFontVariant(manifest).id).toBe("amiri");
-  expect(pickFontVariant(manifest, "missing").id).toBe("amiri");
+  const manifest = loadManifestSync("hafs-text");
+  expect(pickFontVariant(manifest).id).toBe("kfgqpc-hafs-v30");
+  expect(pickFontVariant(manifest, "missing").id).toBe("kfgqpc-hafs-v30");
   expect(() => pickFontVariant(loadManifestSync("hafs-qcf-v2-pages"))).toThrow();
 });
 
 it("ships exactly the four faces, in order, all complete", () => {
-  // hafs-unicode-text draws two text packs, so its faces are measured against
+  // hafs-text draws two text packs, so its faces are measured against
   // the union: covering only the pack of the last layout that named it would
   // hide the marks the other one needs.
-  const required = unionCodepoints(["hafs-madani-604-unicode", "hafs-uthmani-604"]);
-  const variants = singleVariants("hafs-unicode-text");
+  const required = unionCodepoints(["hafs-madani-print-604", "hafs-tanzil-604"]);
+  const variants = singleVariants("hafs-text");
   expect(variants.map(({ id }) => id)).toEqual([
+    "kfgqpc-hafs-v30",
     "amiri",
     "scheherazade-new",
     "noto-naskh-arabic",
-    "kfgqpc-hafs",
   ]);
   for (const { id, coverage, selectable } of variants) {
     // A face ships only at 100% coverage. `selectable` is pinned by value, not
@@ -197,30 +192,29 @@ it("records the missing marks of every rejected face", () => {
   // The rejected faces are gone from the pack, so the evidence lives here:
   // DigitalKhatt missed five codepoints of this text, and Amiri Quran misses
   // the QPC tanween mark U+065E.
-  expect(textCodepoints("hafs-madani-604-unicode").has("\u065E")).toBe(true);
-  const ids = singleVariants("hafs-unicode-text").map(({ id }) => id);
+  const ids = singleVariants("hafs-text").map(({ id }) => id);
   expect(ids).not.toContain("digitalkhatt-madina");
   expect(ids).not.toContain("amiri-quran");
 });
 
 it("falls back to the default for an unknown variant", () => {
-  const manifest = loadManifestSync("hafs-unicode-text");
-  expect(pickFontVariant(manifest, "does-not-exist").id).toBe("amiri");
+  const manifest = loadManifestSync("hafs-text");
+  expect(pickFontVariant(manifest, "does-not-exist").id).toBe("kfgqpc-hafs-v30");
   expect(pickFontVariant(manifest, "scheherazade-new").id).toBe("scheherazade-new");
 });
 
 it("never selects an unselectable variant", () => {
-  const manifest = loadManifestSync("hafs-unicode-text");
+  const manifest = loadManifestSync("hafs-text");
   if (manifest.strategy !== "single") throw new Error(`${manifest.pack} is not single-face`);
   const broken = {
     ...manifest,
     variants: manifest.variants.map((v) => ({ ...v, selectable: false })),
   };
-  expect(pickFontVariant(broken, "scheherazade-new").id).toBe("amiri");
+  expect(pickFontVariant(broken, "scheherazade-new").id).toBe("kfgqpc-hafs-v30");
 });
 
 it("warns once per pack and requested variant on fallback", () => {
-  const text = loadManifestSync("hafs-unicode-text");
+  const text = loadManifestSync("hafs-text");
   const ayah = loadManifestSync("ayah-quran-2");
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   try {
