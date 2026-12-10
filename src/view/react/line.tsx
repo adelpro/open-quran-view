@@ -14,6 +14,8 @@ import type {
   WordClickedData,
   WordLocation,
 } from "../../core";
+import { wordSegments } from "../../core/word-tajweed";
+import { usesGlobalFont } from "../../registry/layouts";
 
 type Props = {
   line: LineLayout;
@@ -252,12 +254,25 @@ export default function Line({
             alignItems: "center",
             fontFamily: isAyahEnd
               ? undefined
-              : mushafLayout === "hafs-unicode"
+              : usesGlobalFont(mushafLayout)
                 ? '"Amiri", "Amiri", system-ui'
                 : "inherit",
           }}
         >
-          {isAyahEnd ? `﴾${word.verse}﴿` : word.text || `[${word.id}]`}
+          {isAyahEnd ? (
+            `﴾${word.verse}﴿`
+          ) : word.tajweed && word.tajweed.length > 0 ? (
+            wordSegments(word).map((segment, segmentIndex) => (
+              <span
+                key={segmentIndex}
+                style={segment.color ? { color: segment.color } : undefined}
+              >
+                {segment.text}
+              </span>
+            ))
+          ) : (
+            word.text || `[${word.id}]`
+          )}
         </span>
       </span>
     );

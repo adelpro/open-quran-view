@@ -70,10 +70,21 @@ describe("layout registry", () => {
     }
   });
 
-  it("keeps the three Hafs ids addressable", () => {
-    expect(LAYOUT_IDS).toEqual(["hafs-v2", "hafs-v4", "hafs-unicode"]);
+  it("keeps the four Hafs ids addressable", () => {
+    expect(LAYOUT_IDS).toEqual([
+      "hafs-v2",
+      "hafs-v4",
+      "hafs-unicode",
+      "hafs-uthmani",
+    ]);
     expect(getLayout("hafs-v2")?.encoding).toBe("qcf-v2");
     expect(getLayout("hafs-unicode")?.encoding).toBe("unicode");
+    expect(getLayout("hafs-uthmani")?.encoding).toBe("uthmani");
+  });
+
+  it("gives the Uthmani layout its own text pack and the shared faces", () => {
+    expect(getLayout("hafs-uthmani")!.text.id).toBe("hafs-uthmani-604");
+    expect(getLayout("hafs-uthmani")!.fonts.text.id).toBe("hafs-unicode-text");
   });
 
   it("points both QCF layouts at one text pack", () => {

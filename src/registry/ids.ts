@@ -12,7 +12,7 @@
  * The encoding is `qcf-v2`, `qcf-v4` (COLRv1 colours baked in) or
  * `unicode` (real Uthmani text drawn with one global font).
  */
-export const LAYOUT_IDS = ["hafs-v2", "hafs-v4", "hafs-unicode"] as const;
+export const LAYOUT_IDS = ["hafs-v2", "hafs-v4", "hafs-unicode", "hafs-uthmani"] as const;
 
 export type LayoutId = (typeof LAYOUT_IDS)[number];
 

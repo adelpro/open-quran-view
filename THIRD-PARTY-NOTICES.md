@@ -25,7 +25,10 @@ Status values:
 | Hafs page text + layout | Quran Foundation Content API v4 | unverified | No licence file found; API terms not captured here |
 | Hafs QCF v2/v4 page fonts | Quran Foundation (`verses.quran.foundation`) | unverified | No licence file found |
 | Hafs Unicode glyph font | DigitalKhatt | rejected | SIL OFL 1.1, but the face cannot draw the QPC text â€” see `docs/guides/font-compatibility.md` |
-| Hafs Unicode fallback font | Amiri | declared | SIL OFL 1.1 |
+| Hafs Unicode text faces | Amiri, Scheherazade New, Noto Naskh Arabic | declared | SIL OFL 1.1 |
+| Hafs Unicode text face | KFGQPC Uthmanic Script HAFS | declared (restricted) | EULA allows use and unmodified distribution; no modification or subsetting |
+| Hafs Uthmani text (hafs-uthmani) | Tanzil Uthmani 1.0.2 (cpfair's copy) | declared | CC BY 3.0 with Tanzil terms |
+| Hafs Uthmani ahkam (hafs-uthmani) | cpfair/quran-tajweed | unverified | **No licence file upstream**; shipped by explicit project decision 2026-12-12 |
 | Ayah marker glyphs | DigitalKhatt / AyatQuran2-PVKGm | unverified | No licence file found |
 | Surah-name font | not recorded | unverified | No licence file found |
 | Hafs tajweed annotations | cpfair/quran-tajweed | unverified | **No licence at all** â€” all rights reserved |

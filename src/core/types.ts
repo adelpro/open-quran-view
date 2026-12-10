@@ -20,6 +20,8 @@ export type WordLocation = {
   position: number;
 };
 
+export type TajweedRun = readonly [start: number, end: number, rule: string];
+
 export type Word = {
   id: number;
   position: number;
@@ -27,6 +29,8 @@ export type Word = {
   code_v2?: string;
   pageNumber: number;
   charType: CharType;
+  /** Ahkam ranges into `text`, only present on packs that ship them. */
+  tajweed?: readonly TajweedRun[];
 } & WordLocation;
 
 export type WordClickedData = {

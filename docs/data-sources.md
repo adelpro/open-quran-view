@@ -13,7 +13,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hafs-madani-604` | hafs | default | qcf-v2, qcf-v4 | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-madani-604-unicode` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-uthmani-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-uthmani-604` | hafs | default | uthmani | 604 | 6236 | 77429 | 1.0.0 |
 
 ## `hafs-madani-604`
 
@@ -39,4 +39,12 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 ## `hafs-uthmani-604`
 
-_No sources recorded for this pack yet._
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| text | Tanzil Quran Text (Uthmani), cpfair's copy `sha256:abe6447a5d29…` | Tanzil Uthmani 1.0.2, pinned by SHA-256 | CC-BY-3.0 with Tanzil terms | <https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt> |
+| tajweed | cpfair/quran-tajweed annotations `sha256:151d616ad37a…` | commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737 | unverified - no licence file upstream; included by project decision 2026-12-12 | <https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json> |
+| layout | Quran Foundation printed-line grid (mushaf 5) | reused from the committed hafs-madani-604-unicode pack | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
+
+- **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the same string the ahkam ranges are offsets into
+- **cpfair/quran-tajweed annotations**: per-word ahkam ranges, projected from ayah offsets onto the word spans they cover
+- **Quran Foundation printed-line grid (mushaf 5)**: page, line and word ordinals only; no text taken from the API

@@ -56,6 +56,27 @@ export const LAYOUTS = {
     },
     platforms: { web: true, rn: true },
   },
+  /**
+   * Uthmani text on the printed page grid. Text and ahkam come from the same
+   * pinned Tanzil string, so the ranges need no alignment; colour is part of
+   * the data, not a consumer switch.
+   */
+  "hafs-uthmani": {
+    id: "hafs-uthmani",
+    riwaya: "hafs",
+    tariq: "default",
+    encoding: "uthmani",
+    print: "madani-604",
+    ayahSpace: "hafs-6236",
+    pageCount: 604,
+    ayahCount: 6236,
+    text: { id: "hafs-uthmani-604", version: "1.0.0" },
+    fonts: {
+      text: { id: "hafs-unicode-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
+    },
+    platforms: { web: true, rn: true },
+  },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;

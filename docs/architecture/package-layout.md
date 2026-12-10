@@ -40,7 +40,12 @@ space, so `{ surah: 2, verse: 285 }` may not exist in the same place in both.
 <riwaya>[-<tariq>]-<encoding>
 ```
 
-Examples: `hafs-v2`, `hafs-v4`, `hafs-unicode`, `warsh-azraq-unicode`.
+Examples: `hafs-v2`, `hafs-v4`, `hafs-unicode`, `hafs-uthmani`, `warsh-azraq-unicode`.
+
+`hafs-uthmani` is the Uthmani-text layout: Tanzil characters on the printed page
+grid, with per-word ahkam ranges carried in the pack itself (`word.tajweed`),
+so the renderer never aligns anything. `hafs-unicode` stays the printed QPC text
+with no ahkam layer.
 
 Rules:
 

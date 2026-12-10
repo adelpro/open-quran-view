@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./word-tajweed";
 
 export {
   loadPages,

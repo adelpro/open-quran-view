@@ -1,6 +1,7 @@
 import React, { memo, useCallback } from "react";
 import { Pressable, Text } from "react-native";
 import type { WordClickedData, WordLayout } from "../../core";
+import { wordSegments } from "../../core/word-tajweed";
 
 export type WordProps = {
   word: WordLayout;
@@ -71,7 +72,21 @@ const WordImpl = ({
           includeFontPadding: false,
         }}
       >
-        {isAyahEnd ? `﴾${word.verse}﴿` : (word.text || `[${word.id}]`)}
+        {isAyahEnd ? (
+          `﴾${word.verse}﴿`
+        ) : word.tajweed && word.tajweed.length > 0 ? (
+          wordSegments(word).map((segment, index) => (
+            <Text
+              key={index}
+              allowFontScaling={false}
+              style={segment.color ? { color: segment.color } : undefined}
+            >
+              {segment.text}
+            </Text>
+          ))
+        ) : (
+          word.text || `[${word.id}]`
+        )}
       </Text>
     </Pressable>
   );

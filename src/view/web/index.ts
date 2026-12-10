@@ -11,6 +11,8 @@ import {
   type Word,
   type WordLocation,
 } from "../../core";
+import { wordSegments } from "../../core/word-tajweed";
+import { usesGlobalFont } from "../../registry/layouts";
 
 const STYLES = `
   :host {
@@ -650,7 +652,7 @@ export class OpenQuranView extends HTMLElement {
           wordEl.dataset.position = String(word.position);
 
           const isEndMarker =
-            word.charType === "end" && this.layout === "hafs-unicode";
+            word.charType === "end" && usesGlobalFont(this.layout);
 
           if (isEndMarker) {
             wordEl.classList.add("ayah-end");
@@ -664,7 +666,7 @@ export class OpenQuranView extends HTMLElement {
           } else {
             wordEl.style.cssText = `
               font-family: ${
-                this.layout === "hafs-unicode"
+                usesGlobalFont(this.layout)
                   ? '"Amiri", "Scheherazade New", "Amiri", system-ui, -apple-system, sans-serif'
                   : '"QuranFont", system-ui, -apple-system, sans-serif'
               };
@@ -673,7 +675,16 @@ export class OpenQuranView extends HTMLElement {
               line-height: ${lineHeight}px;
             `;
 
-            wordEl.textContent = word.text || `[${word.id}]`;
+            if (word.tajweed && word.tajweed.length > 0) {
+              for (const segment of wordSegments(word)) {
+                const segmentEl = document.createElement("span");
+                if (segment.color) segmentEl.style.color = segment.color;
+                segmentEl.textContent = segment.text;
+                wordEl.appendChild(segmentEl);
+              }
+            } else {
+              wordEl.textContent = word.text || `[${word.id}]`;
+            }
           }
 
           wordEl.addEventListener("mouseenter", () => {

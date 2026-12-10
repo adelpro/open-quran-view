@@ -23,10 +23,13 @@ export const staticData = {
       .href.replace(/manifest\.json$/, ""),
     "hafs-madani-604-unicode": new URL("../../data/packs/text/hafs-madani-604-unicode/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
+    "hafs-uthmani-604": new URL("../../data/packs/text/hafs-uthmani-604/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
   },
   textPackPageCounts: {
     "hafs-madani-604": 604,
     "hafs-madani-604-unicode": 604,
+    "hafs-uthmani-604": 604,
   },
   fontPackManifests,
   metadata: {
