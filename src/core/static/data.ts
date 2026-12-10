@@ -23,6 +23,7 @@ export const staticData = {
       import.meta.url,
     ).href,
   },
+  tajweed: new URL("../../data/tajweed/tajweed.json", import.meta.url).href,
 } as const;
 
 export type StaticData = typeof staticData;
@@ -42,6 +43,12 @@ export function getMetadataUrl(type: "surahs" | "juz"): string {
 export function getSurahNameFontUrl(): string {
   const url = staticData.shared?.surahname;
   if (!url) throw new Error(`Surah name font not found`);
+  return url;
+}
+
+export function getTajweedUrl(): string {
+  const url = staticData.tajweed;
+  if (!url) throw new Error("Tajweed data not found");
   return url;
 }
 

@@ -39567,16 +39567,6 @@
             "charType": "word",
             "surah": 2,
             "verse": 181
-          },
-          {
-            "id": 83893,
-            "position": 5,
-            "text": "ﳃ",
-            "code_v2": "ﳃ",
-            "pageNumber": 27,
-            "charType": "word",
-            "surah": 2,
-            "verse": 181
           }
         ],
         "isCentered": false,
@@ -39590,6 +39580,16 @@
       {
         "lineNumber": 15,
         "words": [
+          {
+            "id": 83893,
+            "position": 5,
+            "text": "ﳃ",
+            "code_v2": "ﳃ",
+            "pageNumber": 27,
+            "charType": "word",
+            "surah": 2,
+            "verse": 181
+          },
           {
             "id": 83894,
             "position": 6,
@@ -181675,6 +181675,16 @@
             "charType": "end",
             "surah": 5,
             "verse": 76
+          },
+          {
+            "id": 63084,
+            "position": 1,
+            "text": "ﳏ",
+            "code_v2": "ﳏ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
           }
         ],
         "isCentered": false,
@@ -181682,6 +181692,260 @@
         "metadata": {
           "verseId": 745,
           "verseKey": "5:76",
+          "chapterId": 5
+        }
+      },
+      {
+        "lineNumber": 14,
+        "words": [
+          {
+            "id": 63085,
+            "position": 2,
+            "text": "ﳐ",
+            "code_v2": "ﳐ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63086,
+            "position": 3,
+            "text": "ﳑ",
+            "code_v2": "ﳑ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63087,
+            "position": 4,
+            "text": "ﳒ",
+            "code_v2": "ﳒ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63088,
+            "position": 5,
+            "text": "ﳓ",
+            "code_v2": "ﳓ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63089,
+            "position": 6,
+            "text": "ﳔ",
+            "code_v2": "ﳔ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63090,
+            "position": 7,
+            "text": "ﳕ",
+            "code_v2": "ﳕ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63091,
+            "position": 8,
+            "text": "ﳖ",
+            "code_v2": "ﳖ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63092,
+            "position": 9,
+            "text": "ﳗ",
+            "code_v2": "ﳗ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63093,
+            "position": 10,
+            "text": "ﳘ",
+            "code_v2": "ﳘ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63094,
+            "position": 11,
+            "text": "ﳙ",
+            "code_v2": "ﳙ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63095,
+            "position": 12,
+            "text": "ﳚ",
+            "code_v2": "ﳚ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 746,
+          "verseKey": "5:77",
+          "chapterId": 5
+        }
+      },
+      {
+        "lineNumber": 15,
+        "words": [
+          {
+            "id": 63096,
+            "position": 13,
+            "text": "ﳛ",
+            "code_v2": "ﳛ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63097,
+            "position": 14,
+            "text": "ﳜ",
+            "code_v2": "ﳜ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63098,
+            "position": 15,
+            "text": "ﳝ",
+            "code_v2": "ﳝ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63099,
+            "position": 16,
+            "text": "ﳞ",
+            "code_v2": "ﳞ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63100,
+            "position": 17,
+            "text": "ﳟ",
+            "code_v2": "ﳟ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63101,
+            "position": 18,
+            "text": "ﳠ",
+            "code_v2": "ﳠ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63102,
+            "position": 19,
+            "text": "ﳡ",
+            "code_v2": "ﳡ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63103,
+            "position": 20,
+            "text": "ﳢ",
+            "code_v2": "ﳢ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63104,
+            "position": 21,
+            "text": "ﳣ",
+            "code_v2": "ﳣ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63105,
+            "position": 22,
+            "text": "ﳤ",
+            "code_v2": "ﳤ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63106,
+            "position": 23,
+            "text": "ﳥ",
+            "code_v2": "ﳥ",
+            "pageNumber": 120,
+            "charType": "word",
+            "surah": 5,
+            "verse": 77
+          },
+          {
+            "id": 63107,
+            "position": 24,
+            "text": "ﳦ",
+            "code_v2": "ﳦ",
+            "pageNumber": 120,
+            "charType": "end",
+            "surah": 5,
+            "verse": 77
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 746,
+          "verseKey": "5:77",
           "chapterId": 5
         }
       }
@@ -182756,6 +183020,56 @@
             "charType": "end",
             "surah": 5,
             "verse": 82
+          },
+          {
+            "id": 65447,
+            "position": 1,
+            "text": "ﲣ",
+            "code_v2": "ﲣ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65448,
+            "position": 2,
+            "text": "ﲤ",
+            "code_v2": "ﲤ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65449,
+            "position": 3,
+            "text": "ﲥ",
+            "code_v2": "ﲥ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65450,
+            "position": 4,
+            "text": "ﲦ",
+            "code_v2": "ﲦ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65451,
+            "position": 5,
+            "text": "ﲧ",
+            "code_v2": "ﲧ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
           }
         ],
         "isCentered": false,
@@ -182763,6 +183077,200 @@
         "metadata": {
           "verseId": 751,
           "verseKey": "5:82",
+          "chapterId": 5
+        }
+      },
+      {
+        "lineNumber": 14,
+        "words": [
+          {
+            "id": 65452,
+            "position": 6,
+            "text": "ﲨ",
+            "code_v2": "ﲨ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65453,
+            "position": 7,
+            "text": "ﲩ",
+            "code_v2": "ﲩ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65454,
+            "position": 8,
+            "text": "ﲪ",
+            "code_v2": "ﲪ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65455,
+            "position": 9,
+            "text": "ﲫ",
+            "code_v2": "ﲫ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65456,
+            "position": 10,
+            "text": "ﲬ",
+            "code_v2": "ﲬ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65457,
+            "position": 11,
+            "text": "ﲭ",
+            "code_v2": "ﲭ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65458,
+            "position": 12,
+            "text": "ﲮ",
+            "code_v2": "ﲮ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65459,
+            "position": 13,
+            "text": "ﲯ",
+            "code_v2": "ﲯ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 752,
+          "verseKey": "5:83",
+          "chapterId": 5
+        }
+      },
+      {
+        "lineNumber": 15,
+        "words": [
+          {
+            "id": 65460,
+            "position": 14,
+            "text": "ﲰ",
+            "code_v2": "ﲰ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65461,
+            "position": 15,
+            "text": "ﲱﲲ",
+            "code_v2": "ﲱﲲ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65463,
+            "position": 16,
+            "text": "ﲳ",
+            "code_v2": "ﲳ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65464,
+            "position": 17,
+            "text": "ﲴ",
+            "code_v2": "ﲴ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65465,
+            "position": 18,
+            "text": "ﲵ",
+            "code_v2": "ﲵ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65466,
+            "position": 19,
+            "text": "ﲶ",
+            "code_v2": "ﲶ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65467,
+            "position": 20,
+            "text": "ﲷ",
+            "code_v2": "ﲷ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65468,
+            "position": 21,
+            "text": "ﲸ",
+            "code_v2": "ﲸ",
+            "pageNumber": 121,
+            "charType": "word",
+            "surah": 5,
+            "verse": 83
+          },
+          {
+            "id": 65469,
+            "position": 22,
+            "text": "ﲹ",
+            "code_v2": "ﲹ",
+            "pageNumber": 121,
+            "charType": "end",
+            "surah": 5,
+            "verse": 83
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 752,
+          "verseKey": "5:83",
           "chapterId": 5
         }
       }
@@ -184094,6 +184602,190 @@
         "metadata": {
           "verseId": 758,
           "verseKey": "5:89",
+          "chapterId": 5
+        }
+      },
+      {
+        "lineNumber": 14,
+        "words": [
+          {
+            "id": 68026,
+            "position": 1,
+            "text": "ﲾ",
+            "code_v2": "ﲾ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68027,
+            "position": 2,
+            "text": "ﲿ",
+            "code_v2": "ﲿ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68028,
+            "position": 3,
+            "text": "ﳀ",
+            "code_v2": "ﳀ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68029,
+            "position": 4,
+            "text": "ﳁ",
+            "code_v2": "ﳁ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68030,
+            "position": 5,
+            "text": "ﳂ",
+            "code_v2": "ﳂ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68031,
+            "position": 6,
+            "text": "ﳃ",
+            "code_v2": "ﳃ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68032,
+            "position": 7,
+            "text": "ﳄ",
+            "code_v2": "ﳄ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68033,
+            "position": 8,
+            "text": "ﳅ",
+            "code_v2": "ﳅ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 759,
+          "verseKey": "5:90",
+          "chapterId": 5
+        }
+      },
+      {
+        "lineNumber": 15,
+        "words": [
+          {
+            "id": 68034,
+            "position": 9,
+            "text": "ﳆ",
+            "code_v2": "ﳆ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68035,
+            "position": 10,
+            "text": "ﳇ",
+            "code_v2": "ﳇ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68036,
+            "position": 11,
+            "text": "ﳈ",
+            "code_v2": "ﳈ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68037,
+            "position": 12,
+            "text": "ﳉ",
+            "code_v2": "ﳉ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68038,
+            "position": 13,
+            "text": "ﳊ",
+            "code_v2": "ﳊ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68039,
+            "position": 14,
+            "text": "ﳋ",
+            "code_v2": "ﳋ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68040,
+            "position": 15,
+            "text": "ﳌ",
+            "code_v2": "ﳌ",
+            "pageNumber": 122,
+            "charType": "word",
+            "surah": 5,
+            "verse": 90
+          },
+          {
+            "id": 68041,
+            "position": 16,
+            "text": "ﳍ",
+            "code_v2": "ﳍ",
+            "pageNumber": 122,
+            "charType": "end",
+            "surah": 5,
+            "verse": 90
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 759,
+          "verseKey": "5:90",
           "chapterId": 5
         }
       }
@@ -219549,16 +220241,129 @@
     "lines": [
       {
         "lineNumber": 1,
-        "words": [],
-        "isCentered": true,
-        "lineType": "bismillah",
+        "words": [
+          {
+            "id": 78069,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78070,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78071,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78072,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78073,
+            "position": 5,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78074,
+            "position": 6,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78075,
+            "position": 7,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78076,
+            "position": 8,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78077,
+            "position": 9,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 920,
+          "verseKey": "6:131",
           "chapterId": 6
         }
       },
       {
         "lineNumber": 2,
         "words": [
+          {
+            "id": 78078,
+            "position": 10,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 145,
+            "charType": "word",
+            "surah": 6,
+            "verse": 131
+          },
+          {
+            "id": 78079,
+            "position": 11,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 145,
+            "charType": "end",
+            "surah": 6,
+            "verse": 131
+          },
           {
             "id": 78147,
             "position": 1,
@@ -219623,8 +220428,8 @@
         "isCentered": false,
         "lineType": "text",
         "metadata": {
-          "verseId": 921,
-          "verseKey": "6:132",
+          "verseId": 920,
+          "verseKey": "6:131",
           "chapterId": 6
         }
       },
@@ -237322,8 +238127,8 @@
           {
             "id": 46405,
             "position": 1,
-            "text": "ﲁﲂ",
-            "code_v2": "ﲁﲂ",
+            "text": "ﲁ ﲂ",
+            "code_v2": "ﲁ ﲂ",
             "pageNumber": 156,
             "charType": "word",
             "surah": 7,
@@ -269506,16 +270311,6 @@
             "charType": "word",
             "surah": 8,
             "verse": 6
-          },
-          {
-            "id": 6124,
-            "position": 10,
-            "text": "ﲓ",
-            "code_v2": "ﲓ",
-            "pageNumber": 177,
-            "charType": "word",
-            "surah": 8,
-            "verse": 6
           }
         ],
         "isCentered": false,
@@ -269529,6 +270324,16 @@
       {
         "lineNumber": 12,
         "words": [
+          {
+            "id": 6124,
+            "position": 10,
+            "text": "ﲓ",
+            "code_v2": "ﲓ",
+            "pageNumber": 177,
+            "charType": "word",
+            "surah": 8,
+            "verse": 6
+          },
           {
             "id": 6125,
             "position": 11,
@@ -388799,6 +389604,16 @@
             "charType": "word",
             "surah": 13,
             "verse": 37
+          },
+          {
+            "id": 39279,
+            "position": 8,
+            "text": "ﱿﲀ",
+            "code_v2": "ﱿﲀ",
+            "pageNumber": 254,
+            "charType": "word",
+            "surah": 13,
+            "verse": 37
           }
         ],
         "isCentered": false,
@@ -388812,16 +389627,6 @@
       {
         "lineNumber": 7,
         "words": [
-          {
-            "id": 39279,
-            "position": 8,
-            "text": "ﱿﲀ",
-            "code_v2": "ﱿﲀ",
-            "pageNumber": 254,
-            "charType": "word",
-            "surah": 13,
-            "verse": 37
-          },
           {
             "id": 39280,
             "position": 9,
@@ -404649,8 +405454,8 @@
           {
             "id": 48307,
             "position": 1,
-            "text": "ﳂﳃ",
-            "code_v2": "ﳂﳃ",
+            "text": "ﳂ ﳃ",
+            "code_v2": "ﳂ ﳃ",
             "pageNumber": 264,
             "charType": "word",
             "surah": 15,
@@ -519634,8 +520439,8 @@
           {
             "id": 39788,
             "position": 1,
-            "text": "ﳌﳍ",
-            "code_v2": "ﳌﳍ",
+            "text": "ﳌ ﳍ",
+            "code_v2": "ﳌ ﳍ",
             "pageNumber": 336,
             "charType": "word",
             "surah": 22,
@@ -621257,16 +622062,6 @@
             "charType": "word",
             "surah": 29,
             "verse": 33
-          },
-          {
-            "id": 35694,
-            "position": 11,
-            "text": "ﱰ",
-            "code_v2": "ﱰ",
-            "pageNumber": 400,
-            "charType": "word",
-            "surah": 29,
-            "verse": 33
           }
         ],
         "isCentered": false,
@@ -621280,6 +622075,16 @@
       {
         "lineNumber": 6,
         "words": [
+          {
+            "id": 35694,
+            "position": 11,
+            "text": "ﱰ",
+            "code_v2": "ﱰ",
+            "pageNumber": 400,
+            "charType": "word",
+            "surah": 29,
+            "verse": 33
+          },
           {
             "id": 35695,
             "position": 12,
@@ -689551,16 +690356,6 @@
             "charType": "word",
             "surah": 36,
             "verse": 52
-          },
-          {
-            "id": 50061,
-            "position": 10,
-            "text": "ﳂ",
-            "code_v2": "ﳂ",
-            "pageNumber": 443,
-            "charType": "word",
-            "surah": 36,
-            "verse": 52
           }
         ],
         "isCentered": false,
@@ -689574,6 +690369,16 @@
       {
         "lineNumber": 13,
         "words": [
+          {
+            "id": 50061,
+            "position": 10,
+            "text": "ﳂ",
+            "code_v2": "ﳂ",
+            "pageNumber": 443,
+            "charType": "word",
+            "surah": 36,
+            "verse": 52
+          },
           {
             "id": 50062,
             "position": 11,
@@ -741119,8 +741924,8 @@
           {
             "id": 62997,
             "position": 4,
-            "text": "ﳉﳊ",
-            "code_v2": "ﳉﳊ",
+            "text": "ﳉ",
+            "code_v2": "ﳉ",
             "pageNumber": 475,
             "charType": "word",
             "surah": 40,
@@ -741129,8 +741934,8 @@
           {
             "id": 62998,
             "position": 5,
-            "text": "ﳋ",
-            "code_v2": "ﳋ",
+            "text": "ﳊﳋ",
+            "code_v2": "ﳊﳋ",
             "pageNumber": 475,
             "charType": "word",
             "surah": 40,
@@ -823569,8 +824374,8 @@
           {
             "id": 28829,
             "position": 1,
-            "text": "ﳔﳕ",
-            "code_v2": "ﳔﳕ",
+            "text": "ﳔ ﳕ",
+            "code_v2": "ﳔ ﳕ",
             "pageNumber": 526,
             "charType": "word",
             "surah": 53,
@@ -831960,6 +832765,16 @@
             "charType": "end",
             "surah": 55,
             "verse": 16
+          },
+          {
+            "id": 19356,
+            "position": 1,
+            "text": "ﲱ",
+            "code_v2": "ﲱ",
+            "pageNumber": 531,
+            "charType": "word",
+            "surah": 55,
+            "verse": 17
           }
         ],
         "isCentered": false,
@@ -831967,6 +832782,108 @@
         "metadata": {
           "verseId": 4916,
           "verseKey": "55:15",
+          "chapterId": 55
+        }
+      },
+      {
+        "lineNumber": 15,
+        "words": [
+          {
+            "id": 19357,
+            "position": 2,
+            "text": "ﲲ",
+            "code_v2": "ﲲ",
+            "pageNumber": 531,
+            "charType": "word",
+            "surah": 55,
+            "verse": 17
+          },
+          {
+            "id": 19358,
+            "position": 3,
+            "text": "ﲳ",
+            "code_v2": "ﲳ",
+            "pageNumber": 531,
+            "charType": "word",
+            "surah": 55,
+            "verse": 17
+          },
+          {
+            "id": 19359,
+            "position": 4,
+            "text": "ﲴ",
+            "code_v2": "ﲴ",
+            "pageNumber": 531,
+            "charType": "word",
+            "surah": 55,
+            "verse": 17
+          },
+          {
+            "id": 19360,
+            "position": 5,
+            "text": "ﲵ",
+            "code_v2": "ﲵ",
+            "pageNumber": 531,
+            "charType": "end",
+            "surah": 55,
+            "verse": 17
+          },
+          {
+            "id": 20415,
+            "position": 1,
+            "text": "ﲶ",
+            "code_v2": "ﲶ",
+            "pageNumber": 531,
+            "charType": "word",
+            "surah": 55,
+            "verse": 18
+          },
+          {
+            "id": 20416,
+            "position": 2,
+            "text": "ﲷ",
+            "code_v2": "ﲷ",
+            "pageNumber": 531,
+            "charType": "word",
+            "surah": 55,
+            "verse": 18
+          },
+          {
+            "id": 20417,
+            "position": 3,
+            "text": "ﲸ",
+            "code_v2": "ﲸ",
+            "pageNumber": 531,
+            "charType": "word",
+            "surah": 55,
+            "verse": 18
+          },
+          {
+            "id": 20418,
+            "position": 4,
+            "text": "ﲹ",
+            "code_v2": "ﲹ",
+            "pageNumber": 531,
+            "charType": "word",
+            "surah": 55,
+            "verse": 18
+          },
+          {
+            "id": 20419,
+            "position": 5,
+            "text": "ﲺ",
+            "code_v2": "ﲺ",
+            "pageNumber": 531,
+            "charType": "end",
+            "surah": 55,
+            "verse": 18
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 4918,
+          "verseKey": "55:17",
           "chapterId": 55
         }
       }
@@ -833552,6 +834469,88 @@
           "verseKey": "55:39",
           "chapterId": 55
         }
+      },
+      {
+        "lineNumber": 15,
+        "words": [
+          {
+            "id": 42122,
+            "position": 1,
+            "text": "ﳐ",
+            "code_v2": "ﳐ",
+            "pageNumber": 532,
+            "charType": "word",
+            "surah": 55,
+            "verse": 41
+          },
+          {
+            "id": 42123,
+            "position": 2,
+            "text": "ﳑ",
+            "code_v2": "ﳑ",
+            "pageNumber": 532,
+            "charType": "word",
+            "surah": 55,
+            "verse": 41
+          },
+          {
+            "id": 42124,
+            "position": 3,
+            "text": "ﳒ",
+            "code_v2": "ﳒ",
+            "pageNumber": 532,
+            "charType": "word",
+            "surah": 55,
+            "verse": 41
+          },
+          {
+            "id": 42125,
+            "position": 4,
+            "text": "ﳓ",
+            "code_v2": "ﳓ",
+            "pageNumber": 532,
+            "charType": "word",
+            "surah": 55,
+            "verse": 41
+          },
+          {
+            "id": 42126,
+            "position": 5,
+            "text": "ﳔ",
+            "code_v2": "ﳔ",
+            "pageNumber": 532,
+            "charType": "word",
+            "surah": 55,
+            "verse": 41
+          },
+          {
+            "id": 42127,
+            "position": 6,
+            "text": "ﳕ",
+            "code_v2": "ﳕ",
+            "pageNumber": 532,
+            "charType": "word",
+            "surah": 55,
+            "verse": 41
+          },
+          {
+            "id": 42128,
+            "position": 7,
+            "text": "ﳖ",
+            "code_v2": "ﳖ",
+            "pageNumber": 532,
+            "charType": "end",
+            "surah": 55,
+            "verse": 41
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 4942,
+          "verseKey": "55:41",
+          "chapterId": 55
+        }
       }
     ]
   },
@@ -835093,6 +836092,118 @@
         "metadata": {
           "verseId": 4966,
           "verseKey": "55:65",
+          "chapterId": 55
+        }
+      },
+      {
+        "lineNumber": 15,
+        "words": [
+          {
+            "id": 58642,
+            "position": 1,
+            "text": "ﳋ",
+            "code_v2": "ﳋ",
+            "pageNumber": 533,
+            "charType": "word",
+            "surah": 55,
+            "verse": 68
+          },
+          {
+            "id": 58643,
+            "position": 2,
+            "text": "ﳌ",
+            "code_v2": "ﳌ",
+            "pageNumber": 533,
+            "charType": "word",
+            "surah": 55,
+            "verse": 68
+          },
+          {
+            "id": 58644,
+            "position": 3,
+            "text": "ﳍ",
+            "code_v2": "ﳍ",
+            "pageNumber": 533,
+            "charType": "word",
+            "surah": 55,
+            "verse": 68
+          },
+          {
+            "id": 58645,
+            "position": 4,
+            "text": "ﳎ",
+            "code_v2": "ﳎ",
+            "pageNumber": 533,
+            "charType": "word",
+            "surah": 55,
+            "verse": 68
+          },
+          {
+            "id": 58646,
+            "position": 5,
+            "text": "ﳏ",
+            "code_v2": "ﳏ",
+            "pageNumber": 533,
+            "charType": "end",
+            "surah": 55,
+            "verse": 68
+          },
+          {
+            "id": 59039,
+            "position": 1,
+            "text": "ﳐ",
+            "code_v2": "ﳐ",
+            "pageNumber": 533,
+            "charType": "word",
+            "surah": 55,
+            "verse": 69
+          },
+          {
+            "id": 59040,
+            "position": 2,
+            "text": "ﳑ",
+            "code_v2": "ﳑ",
+            "pageNumber": 533,
+            "charType": "word",
+            "surah": 55,
+            "verse": 69
+          },
+          {
+            "id": 59041,
+            "position": 3,
+            "text": "ﳒ",
+            "code_v2": "ﳒ",
+            "pageNumber": 533,
+            "charType": "word",
+            "surah": 55,
+            "verse": 69
+          },
+          {
+            "id": 59042,
+            "position": 4,
+            "text": "ﳓ",
+            "code_v2": "ﳓ",
+            "pageNumber": 533,
+            "charType": "word",
+            "surah": 55,
+            "verse": 69
+          },
+          {
+            "id": 59043,
+            "position": 5,
+            "text": "ﳔ",
+            "code_v2": "ﳔ",
+            "pageNumber": 533,
+            "charType": "end",
+            "surah": 55,
+            "verse": 69
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 4969,
+          "verseKey": "55:68",
           "chapterId": 55
         }
       }
@@ -884016,6 +885127,46 @@
             "charType": "end",
             "surah": 68,
             "verse": 15
+          },
+          {
+            "id": 18491,
+            "position": 1,
+            "text": "ﳍ",
+            "code_v2": "ﳍ",
+            "pageNumber": 564,
+            "charType": "word",
+            "surah": 68,
+            "verse": 16
+          },
+          {
+            "id": 18492,
+            "position": 2,
+            "text": "ﳎ",
+            "code_v2": "ﳎ",
+            "pageNumber": 564,
+            "charType": "word",
+            "surah": 68,
+            "verse": 16
+          },
+          {
+            "id": 18493,
+            "position": 3,
+            "text": "ﳏ",
+            "code_v2": "ﳏ",
+            "pageNumber": 564,
+            "charType": "word",
+            "surah": 68,
+            "verse": 16
+          },
+          {
+            "id": 18494,
+            "position": 4,
+            "text": "ﳐ",
+            "code_v2": "ﳐ",
+            "pageNumber": 564,
+            "charType": "end",
+            "surah": 68,
+            "verse": 16
           }
         ],
         "isCentered": false,
@@ -889346,6 +890497,66 @@
             "charType": "end",
             "surah": 69,
             "verse": 34
+          },
+          {
+            "id": 37301,
+            "position": 1,
+            "text": "ﳧ",
+            "code_v2": "ﳧ",
+            "pageNumber": 567,
+            "charType": "word",
+            "surah": 69,
+            "verse": 35
+          },
+          {
+            "id": 37302,
+            "position": 2,
+            "text": "ﳨ",
+            "code_v2": "ﳨ",
+            "pageNumber": 567,
+            "charType": "word",
+            "surah": 69,
+            "verse": 35
+          },
+          {
+            "id": 37303,
+            "position": 3,
+            "text": "ﳩ",
+            "code_v2": "ﳩ",
+            "pageNumber": 567,
+            "charType": "word",
+            "surah": 69,
+            "verse": 35
+          },
+          {
+            "id": 37304,
+            "position": 4,
+            "text": "ﳪ",
+            "code_v2": "ﳪ",
+            "pageNumber": 567,
+            "charType": "word",
+            "surah": 69,
+            "verse": 35
+          },
+          {
+            "id": 37305,
+            "position": 5,
+            "text": "ﳫ",
+            "code_v2": "ﳫ",
+            "pageNumber": 567,
+            "charType": "word",
+            "surah": 69,
+            "verse": 35
+          },
+          {
+            "id": 37306,
+            "position": 6,
+            "text": "ﳬ",
+            "code_v2": "ﳬ",
+            "pageNumber": 567,
+            "charType": "end",
+            "surah": 69,
+            "verse": 35
           }
         ],
         "isCentered": false,
@@ -892771,6 +893982,86 @@
             "charType": "end",
             "surah": 70,
             "verse": 39
+          },
+          {
+            "id": 41393,
+            "position": 1,
+            "text": "ﳨ",
+            "code_v2": "ﳨ",
+            "pageNumber": 569,
+            "charType": "word",
+            "surah": 70,
+            "verse": 40
+          },
+          {
+            "id": 41394,
+            "position": 2,
+            "text": "ﳩ",
+            "code_v2": "ﳩ",
+            "pageNumber": 569,
+            "charType": "word",
+            "surah": 70,
+            "verse": 40
+          },
+          {
+            "id": 41395,
+            "position": 3,
+            "text": "ﳪ",
+            "code_v2": "ﳪ",
+            "pageNumber": 569,
+            "charType": "word",
+            "surah": 70,
+            "verse": 40
+          },
+          {
+            "id": 41396,
+            "position": 4,
+            "text": "ﳫ",
+            "code_v2": "ﳫ",
+            "pageNumber": 569,
+            "charType": "word",
+            "surah": 70,
+            "verse": 40
+          },
+          {
+            "id": 41397,
+            "position": 5,
+            "text": "ﳬ",
+            "code_v2": "ﳬ",
+            "pageNumber": 569,
+            "charType": "word",
+            "surah": 70,
+            "verse": 40
+          },
+          {
+            "id": 41398,
+            "position": 6,
+            "text": "ﳭ",
+            "code_v2": "ﳭ",
+            "pageNumber": 569,
+            "charType": "word",
+            "surah": 70,
+            "verse": 40
+          },
+          {
+            "id": 41399,
+            "position": 7,
+            "text": "ﳮ",
+            "code_v2": "ﳮ",
+            "pageNumber": 569,
+            "charType": "word",
+            "surah": 70,
+            "verse": 40
+          },
+          {
+            "id": 41400,
+            "position": 8,
+            "text": "ﳯ",
+            "code_v2": "ﳯ",
+            "pageNumber": 569,
+            "charType": "end",
+            "surah": 70,
+            "verse": 40
           }
         ],
         "isCentered": false,
@@ -902781,6 +904072,46 @@
             "charType": "end",
             "surah": 74,
             "verse": 17
+          },
+          {
+            "id": 20640,
+            "position": 1,
+            "text": "ﳟ",
+            "code_v2": "ﳟ",
+            "pageNumber": 575,
+            "charType": "word",
+            "surah": 74,
+            "verse": 18
+          },
+          {
+            "id": 20641,
+            "position": 2,
+            "text": "ﳠ",
+            "code_v2": "ﳠ",
+            "pageNumber": 575,
+            "charType": "word",
+            "surah": 74,
+            "verse": 18
+          },
+          {
+            "id": 20642,
+            "position": 3,
+            "text": "ﳡ",
+            "code_v2": "ﳡ",
+            "pageNumber": 575,
+            "charType": "word",
+            "surah": 74,
+            "verse": 18
+          },
+          {
+            "id": 20643,
+            "position": 4,
+            "text": "ﳢ",
+            "code_v2": "ﳢ",
+            "pageNumber": 575,
+            "charType": "end",
+            "surah": 74,
+            "verse": 18
           }
         ],
         "isCentered": false,
@@ -916446,6 +917777,76 @@
             "charType": "end",
             "surah": 79,
             "verse": 15
+          },
+          {
+            "id": 18609,
+            "position": 1,
+            "text": "ﳎ",
+            "code_v2": "ﳎ",
+            "pageNumber": 583,
+            "charType": "word",
+            "surah": 79,
+            "verse": 16
+          },
+          {
+            "id": 18610,
+            "position": 2,
+            "text": "ﳏ",
+            "code_v2": "ﳏ",
+            "pageNumber": 583,
+            "charType": "word",
+            "surah": 79,
+            "verse": 16
+          },
+          {
+            "id": 18611,
+            "position": 3,
+            "text": "ﳐ",
+            "code_v2": "ﳐ",
+            "pageNumber": 583,
+            "charType": "word",
+            "surah": 79,
+            "verse": 16
+          },
+          {
+            "id": 18612,
+            "position": 4,
+            "text": "ﳑ",
+            "code_v2": "ﳑ",
+            "pageNumber": 583,
+            "charType": "word",
+            "surah": 79,
+            "verse": 16
+          },
+          {
+            "id": 18613,
+            "position": 5,
+            "text": "ﳒ",
+            "code_v2": "ﳒ",
+            "pageNumber": 583,
+            "charType": "word",
+            "surah": 79,
+            "verse": 16
+          },
+          {
+            "id": 18614,
+            "position": 6,
+            "text": "ﳓ",
+            "code_v2": "ﳓ",
+            "pageNumber": 583,
+            "charType": "word",
+            "surah": 79,
+            "verse": 16
+          },
+          {
+            "id": 18615,
+            "position": 7,
+            "text": "ﳔ",
+            "code_v2": "ﳔ",
+            "pageNumber": 583,
+            "charType": "end",
+            "surah": 79,
+            "verse": 16
           }
         ],
         "isCentered": false,
@@ -920067,6 +921468,98 @@
     "pageNumber": 586,
     "lines": [
       {
+        "lineNumber": 1,
+        "words": [
+          {
+            "id": 42285,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 586,
+            "charType": "word",
+            "surah": 80,
+            "verse": 41
+          },
+          {
+            "id": 42286,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 586,
+            "charType": "word",
+            "surah": 80,
+            "verse": 41
+          },
+          {
+            "id": 42287,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 586,
+            "charType": "end",
+            "surah": 80,
+            "verse": 41
+          },
+          {
+            "id": 42815,
+            "position": 1,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 586,
+            "charType": "word",
+            "surah": 80,
+            "verse": 42
+          },
+          {
+            "id": 42816,
+            "position": 2,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 586,
+            "charType": "word",
+            "surah": 80,
+            "verse": 42
+          },
+          {
+            "id": 42817,
+            "position": 3,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 586,
+            "charType": "word",
+            "surah": 80,
+            "verse": 42
+          },
+          {
+            "id": 42818,
+            "position": 4,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 586,
+            "charType": "word",
+            "surah": 80,
+            "verse": 42
+          },
+          {
+            "id": 42819,
+            "position": 5,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 586,
+            "charType": "end",
+            "surah": 80,
+            "verse": 42
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 5799,
+          "verseKey": "80:41",
+          "chapterId": 80
+        }
+      },
+      {
         "lineNumber": 2,
         "words": [],
         "isCentered": true,
@@ -922953,6 +924446,96 @@
         "lineNumber": 1,
         "words": [
           {
+            "id": 5485,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 588,
+            "charType": "word",
+            "surah": 83,
+            "verse": 5
+          },
+          {
+            "id": 5486,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 588,
+            "charType": "word",
+            "surah": 83,
+            "verse": 5
+          },
+          {
+            "id": 5487,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 588,
+            "charType": "end",
+            "surah": 83,
+            "verse": 5
+          },
+          {
+            "id": 6714,
+            "position": 1,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 588,
+            "charType": "word",
+            "surah": 83,
+            "verse": 6
+          },
+          {
+            "id": 6715,
+            "position": 2,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 588,
+            "charType": "word",
+            "surah": 83,
+            "verse": 6
+          },
+          {
+            "id": 6716,
+            "position": 3,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 588,
+            "charType": "word",
+            "surah": 83,
+            "verse": 6
+          },
+          {
+            "id": 6717,
+            "position": 4,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 588,
+            "charType": "word",
+            "surah": 83,
+            "verse": 6
+          },
+          {
+            "id": 6718,
+            "position": 5,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 588,
+            "charType": "word",
+            "surah": 83,
+            "verse": 6
+          },
+          {
+            "id": 6719,
+            "position": 6,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 588,
+            "charType": "end",
+            "surah": 83,
+            "verse": 6
+          },
+          {
             "id": 8061,
             "position": 1,
             "text": "ﱊ",
@@ -922986,8 +924569,8 @@
         "isCentered": false,
         "lineType": "text",
         "metadata": {
-          "verseId": 5855,
-          "verseKey": "83:7",
+          "verseId": 5853,
+          "verseKey": "83:5",
           "chapterId": 83
         }
       },
@@ -924698,6 +926281,76 @@
         "lineNumber": 1,
         "words": [
           {
+            "id": 36431,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 589,
+            "charType": "word",
+            "surah": 83,
+            "verse": 34
+          },
+          {
+            "id": 36432,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 589,
+            "charType": "word",
+            "surah": 83,
+            "verse": 34
+          },
+          {
+            "id": 36433,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 589,
+            "charType": "word",
+            "surah": 83,
+            "verse": 34
+          },
+          {
+            "id": 36434,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 589,
+            "charType": "word",
+            "surah": 83,
+            "verse": 34
+          },
+          {
+            "id": 36435,
+            "position": 5,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 589,
+            "charType": "word",
+            "surah": 83,
+            "verse": 34
+          },
+          {
+            "id": 36436,
+            "position": 6,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 589,
+            "charType": "word",
+            "surah": 83,
+            "verse": 34
+          },
+          {
+            "id": 36437,
+            "position": 7,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 589,
+            "charType": "end",
+            "surah": 83,
+            "verse": 34
+          },
+          {
             "id": 37297,
             "position": 1,
             "text": "ﱈ",
@@ -924711,8 +926364,8 @@
         "isCentered": false,
         "lineType": "text",
         "metadata": {
-          "verseId": 5883,
-          "verseKey": "83:35",
+          "verseId": 5882,
+          "verseKey": "83:34",
           "chapterId": 83
         }
       },
@@ -925975,16 +927628,6 @@
             "charType": "word",
             "surah": 84,
             "verse": 21
-          },
-          {
-            "id": 23997,
-            "position": 7,
-            "text": "ﳁ",
-            "code_v2": "ﳁ",
-            "pageNumber": 589,
-            "charType": "end",
-            "surah": 84,
-            "verse": 21
           }
         ],
         "isCentered": false,
@@ -926035,6 +927678,16 @@
             "code_v2": "ﲾﲿﳀ",
             "pageNumber": 589,
             "charType": "word",
+            "surah": 84,
+            "verse": 21
+          },
+          {
+            "id": 23997,
+            "position": 7,
+            "text": "ﳁ",
+            "code_v2": "ﳁ",
+            "pageNumber": 589,
+            "charType": "end",
             "surah": 84,
             "verse": 21
           },
@@ -926204,6 +927857,118 @@
   {
     "pageNumber": 590,
     "lines": [
+      {
+        "lineNumber": 1,
+        "words": [
+          {
+            "id": 28164,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28165,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28166,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28167,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28168,
+            "position": 5,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28169,
+            "position": 6,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28170,
+            "position": 7,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28171,
+            "position": 8,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28172,
+            "position": 9,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 590,
+            "charType": "word",
+            "surah": 84,
+            "verse": 25
+          },
+          {
+            "id": 28173,
+            "position": 10,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 590,
+            "charType": "end",
+            "surah": 84,
+            "verse": 25
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 5909,
+          "verseKey": "84:25",
+          "chapterId": 84
+        }
+      },
       {
         "lineNumber": 2,
         "words": [],
@@ -929109,20 +930874,275 @@
     "lines": [
       {
         "lineNumber": 1,
-        "words": [],
-        "isCentered": true,
-        "lineType": "header",
+        "words": [
+          {
+            "id": 13050,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 11
+          },
+          {
+            "id": 13051,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 11
+          },
+          {
+            "id": 13052,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 592,
+            "charType": "end",
+            "surah": 87,
+            "verse": 11
+          },
+          {
+            "id": 14191,
+            "position": 1,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 12
+          },
+          {
+            "id": 14192,
+            "position": 2,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 12
+          },
+          {
+            "id": 14193,
+            "position": 3,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 12
+          },
+          {
+            "id": 14194,
+            "position": 4,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 12
+          },
+          {
+            "id": 14195,
+            "position": 5,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 592,
+            "charType": "end",
+            "surah": 87,
+            "verse": 12
+          },
+          {
+            "id": 15406,
+            "position": 1,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 13
+          },
+          {
+            "id": 15407,
+            "position": 2,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 13
+          },
+          {
+            "id": 15408,
+            "position": 3,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 13
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 5959,
+          "verseKey": "87:11",
           "chapterId": 87
-        },
-        "surahNumber": 87
+        }
       },
       {
         "lineNumber": 2,
-        "words": [],
-        "isCentered": true,
-        "lineType": "bismillah",
+        "words": [
+          {
+            "id": 15409,
+            "position": 4,
+            "text": "ﱌ",
+            "code_v2": "ﱌ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 13
+          },
+          {
+            "id": 15410,
+            "position": 5,
+            "text": "ﱍ",
+            "code_v2": "ﱍ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 13
+          },
+          {
+            "id": 15411,
+            "position": 6,
+            "text": "ﱎ",
+            "code_v2": "ﱎ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 13
+          },
+          {
+            "id": 15412,
+            "position": 7,
+            "text": "ﱏ",
+            "code_v2": "ﱏ",
+            "pageNumber": 592,
+            "charType": "end",
+            "surah": 87,
+            "verse": 13
+          },
+          {
+            "id": 16451,
+            "position": 1,
+            "text": "ﱐ",
+            "code_v2": "ﱐ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 14
+          },
+          {
+            "id": 16452,
+            "position": 2,
+            "text": "ﱑ",
+            "code_v2": "ﱑ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 14
+          },
+          {
+            "id": 16453,
+            "position": 3,
+            "text": "ﱒ",
+            "code_v2": "ﱒ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 14
+          },
+          {
+            "id": 16454,
+            "position": 4,
+            "text": "ﱓ",
+            "code_v2": "ﱓ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 14
+          },
+          {
+            "id": 16455,
+            "position": 5,
+            "text": "ﱔ",
+            "code_v2": "ﱔ",
+            "pageNumber": 592,
+            "charType": "end",
+            "surah": 87,
+            "verse": 14
+          },
+          {
+            "id": 17611,
+            "position": 1,
+            "text": "ﱕ",
+            "code_v2": "ﱕ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 15
+          },
+          {
+            "id": 17612,
+            "position": 2,
+            "text": "ﱖ",
+            "code_v2": "ﱖ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 15
+          },
+          {
+            "id": 17613,
+            "position": 3,
+            "text": "ﱗ",
+            "code_v2": "ﱗ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 15
+          },
+          {
+            "id": 17614,
+            "position": 4,
+            "text": "ﱘ",
+            "code_v2": "ﱘ",
+            "pageNumber": 592,
+            "charType": "word",
+            "surah": 87,
+            "verse": 15
+          },
+          {
+            "id": 17615,
+            "position": 5,
+            "text": "ﱙ",
+            "code_v2": "ﱙ",
+            "pageNumber": 592,
+            "charType": "end",
+            "surah": 87,
+            "verse": 15
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 5961,
+          "verseKey": "87:13",
           "chapterId": 87
         }
       },
@@ -930462,6 +932482,220 @@
   {
     "pageNumber": 593,
     "lines": [
+      {
+        "lineNumber": 1,
+        "words": [
+          {
+            "id": 25796,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 23
+          },
+          {
+            "id": 25797,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 23
+          },
+          {
+            "id": 25798,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 23
+          },
+          {
+            "id": 25799,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 23
+          },
+          {
+            "id": 25800,
+            "position": 5,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 593,
+            "charType": "end",
+            "surah": 88,
+            "verse": 23
+          },
+          {
+            "id": 26853,
+            "position": 1,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 24
+          },
+          {
+            "id": 26854,
+            "position": 2,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 24
+          },
+          {
+            "id": 26855,
+            "position": 3,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 24
+          },
+          {
+            "id": 26856,
+            "position": 4,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 24
+          },
+          {
+            "id": 26857,
+            "position": 5,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 593,
+            "charType": "end",
+            "surah": 88,
+            "verse": 24
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 5990,
+          "verseKey": "88:23",
+          "chapterId": 88
+        }
+      },
+      {
+        "lineNumber": 2,
+        "words": [
+          {
+            "id": 27843,
+            "position": 1,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 25
+          },
+          {
+            "id": 27844,
+            "position": 2,
+            "text": "ﱌ",
+            "code_v2": "ﱌ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 25
+          },
+          {
+            "id": 27845,
+            "position": 3,
+            "text": "ﱍ",
+            "code_v2": "ﱍ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 25
+          },
+          {
+            "id": 27846,
+            "position": 4,
+            "text": "ﱎ",
+            "code_v2": "ﱎ",
+            "pageNumber": 593,
+            "charType": "end",
+            "surah": 88,
+            "verse": 25
+          },
+          {
+            "id": 28569,
+            "position": 1,
+            "text": "ﱏ",
+            "code_v2": "ﱏ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 26
+          },
+          {
+            "id": 28570,
+            "position": 2,
+            "text": "ﱐ",
+            "code_v2": "ﱐ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 26
+          },
+          {
+            "id": 28571,
+            "position": 3,
+            "text": "ﱑ",
+            "code_v2": "ﱑ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 26
+          },
+          {
+            "id": 28572,
+            "position": 4,
+            "text": "ﱒ",
+            "code_v2": "ﱒ",
+            "pageNumber": 593,
+            "charType": "word",
+            "surah": 88,
+            "verse": 26
+          },
+          {
+            "id": 28573,
+            "position": 5,
+            "text": "ﱓ",
+            "code_v2": "ﱓ",
+            "pageNumber": 593,
+            "charType": "end",
+            "surah": 88,
+            "verse": 26
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 5992,
+          "verseKey": "88:25",
+          "chapterId": 88
+        }
+      },
       {
         "lineNumber": 3,
         "words": [],
@@ -931860,16 +934094,119 @@
     "lines": [
       {
         "lineNumber": 1,
-        "words": [],
-        "isCentered": true,
-        "lineType": "bismillah",
+        "words": [
+          {
+            "id": 26012,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          },
+          {
+            "id": 26013,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          },
+          {
+            "id": 26014,
+            "position": 3,
+            "text": "ﱃﱄ",
+            "code_v2": "ﱃﱄ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          },
+          {
+            "id": 26016,
+            "position": 4,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          },
+          {
+            "id": 26017,
+            "position": 5,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          },
+          {
+            "id": 26018,
+            "position": 6,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          },
+          {
+            "id": 26019,
+            "position": 7,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 6016,
+          "verseKey": "89:23",
           "chapterId": 89
         }
       },
       {
         "lineNumber": 2,
         "words": [
+          {
+            "id": 26020,
+            "position": 8,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          },
+          {
+            "id": 26021,
+            "position": 9,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 594,
+            "charType": "word",
+            "surah": 89,
+            "verse": 23
+          },
+          {
+            "id": 26022,
+            "position": 10,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 594,
+            "charType": "end",
+            "surah": 89,
+            "verse": 23
+          },
           {
             "id": 27112,
             "position": 1,
@@ -931934,8 +934271,8 @@
         "isCentered": false,
         "lineType": "text",
         "metadata": {
-          "verseId": 6017,
-          "verseKey": "89:24",
+          "verseId": 6016,
+          "verseKey": "89:23",
           "chapterId": 89
         }
       },
@@ -933276,6 +935613,128 @@
     "pageNumber": 595,
     "lines": [
       {
+        "lineNumber": 1,
+        "words": [
+          {
+            "id": 22064,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 19
+          },
+          {
+            "id": 22065,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 19
+          },
+          {
+            "id": 22066,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 19
+          },
+          {
+            "id": 22067,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 19
+          },
+          {
+            "id": 22068,
+            "position": 5,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 19
+          },
+          {
+            "id": 22069,
+            "position": 6,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 19
+          },
+          {
+            "id": 22070,
+            "position": 7,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 595,
+            "charType": "end",
+            "surah": 90,
+            "verse": 19
+          },
+          {
+            "id": 23073,
+            "position": 1,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 20
+          },
+          {
+            "id": 23074,
+            "position": 2,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 20
+          },
+          {
+            "id": 23075,
+            "position": 3,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 595,
+            "charType": "word",
+            "surah": 90,
+            "verse": 20
+          },
+          {
+            "id": 23076,
+            "position": 4,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 595,
+            "charType": "end",
+            "surah": 90,
+            "verse": 20
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 6042,
+          "verseKey": "90:19",
+          "chapterId": 90
+        }
+      },
+      {
         "lineNumber": 2,
         "words": [],
         "isCentered": true,
@@ -934490,20 +936949,255 @@
     "lines": [
       {
         "lineNumber": 1,
-        "words": [],
-        "isCentered": true,
-        "lineType": "header",
+        "words": [
+          {
+            "id": 11103,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 10
+          },
+          {
+            "id": 11104,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 10
+          },
+          {
+            "id": 11105,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 596,
+            "charType": "end",
+            "surah": 92,
+            "verse": 10
+          },
+          {
+            "id": 12446,
+            "position": 1,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 11
+          },
+          {
+            "id": 12447,
+            "position": 2,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 11
+          },
+          {
+            "id": 12448,
+            "position": 3,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 11
+          },
+          {
+            "id": 12449,
+            "position": 4,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 11
+          },
+          {
+            "id": 12450,
+            "position": 5,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 11
+          },
+          {
+            "id": 12451,
+            "position": 6,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 11
+          },
+          {
+            "id": 12452,
+            "position": 7,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 596,
+            "charType": "end",
+            "surah": 92,
+            "verse": 11
+          },
+          {
+            "id": 13757,
+            "position": 1,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 12
+          },
+          {
+            "id": 13758,
+            "position": 2,
+            "text": "ﱌ",
+            "code_v2": "ﱌ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 12
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 6068,
+          "verseKey": "92:10",
           "chapterId": 92
-        },
-        "surahNumber": 92
+        }
       },
       {
         "lineNumber": 2,
-        "words": [],
-        "isCentered": true,
-        "lineType": "bismillah",
+        "words": [
+          {
+            "id": 13759,
+            "position": 3,
+            "text": "ﱍ",
+            "code_v2": "ﱍ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 12
+          },
+          {
+            "id": 13760,
+            "position": 4,
+            "text": "ﱎ",
+            "code_v2": "ﱎ",
+            "pageNumber": 596,
+            "charType": "end",
+            "surah": 92,
+            "verse": 12
+          },
+          {
+            "id": 14913,
+            "position": 1,
+            "text": "ﱏ",
+            "code_v2": "ﱏ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 13
+          },
+          {
+            "id": 14914,
+            "position": 2,
+            "text": "ﱐ",
+            "code_v2": "ﱐ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 13
+          },
+          {
+            "id": 14915,
+            "position": 3,
+            "text": "ﱑ",
+            "code_v2": "ﱑ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 13
+          },
+          {
+            "id": 14916,
+            "position": 4,
+            "text": "ﱒ",
+            "code_v2": "ﱒ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 13
+          },
+          {
+            "id": 14917,
+            "position": 5,
+            "text": "ﱓ",
+            "code_v2": "ﱓ",
+            "pageNumber": 596,
+            "charType": "end",
+            "surah": 92,
+            "verse": 13
+          },
+          {
+            "id": 16027,
+            "position": 1,
+            "text": "ﱔ",
+            "code_v2": "ﱔ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 14
+          },
+          {
+            "id": 16028,
+            "position": 2,
+            "text": "ﱕ",
+            "code_v2": "ﱕ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 14
+          },
+          {
+            "id": 16029,
+            "position": 3,
+            "text": "ﱖ",
+            "code_v2": "ﱖ",
+            "pageNumber": 596,
+            "charType": "word",
+            "surah": 92,
+            "verse": 14
+          },
+          {
+            "id": 16030,
+            "position": 4,
+            "text": "ﱗ",
+            "code_v2": "ﱗ",
+            "pageNumber": 596,
+            "charType": "end",
+            "surah": 92,
+            "verse": 14
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 6070,
+          "verseKey": "92:12",
           "chapterId": 92
         }
       },
@@ -935588,6 +938282,290 @@
   {
     "pageNumber": 597,
     "lines": [
+      {
+        "lineNumber": 1,
+        "words": [
+          {
+            "id": 2546,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 3
+          },
+          {
+            "id": 2547,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 3
+          },
+          {
+            "id": 2548,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 3
+          },
+          {
+            "id": 2549,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 597,
+            "charType": "end",
+            "surah": 94,
+            "verse": 3
+          },
+          {
+            "id": 3914,
+            "position": 1,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 4
+          },
+          {
+            "id": 3915,
+            "position": 2,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 4
+          },
+          {
+            "id": 3916,
+            "position": 3,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 4
+          },
+          {
+            "id": 3917,
+            "position": 4,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 597,
+            "charType": "end",
+            "surah": 94,
+            "verse": 4
+          },
+          {
+            "id": 5270,
+            "position": 1,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 5
+          },
+          {
+            "id": 5271,
+            "position": 2,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 5
+          },
+          {
+            "id": 5272,
+            "position": 3,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 5
+          },
+          {
+            "id": 5273,
+            "position": 4,
+            "text": "ﱌ",
+            "code_v2": "ﱌ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 5
+          },
+          {
+            "id": 5274,
+            "position": 5,
+            "text": "ﱍ",
+            "code_v2": "ﱍ",
+            "pageNumber": 597,
+            "charType": "end",
+            "surah": 94,
+            "verse": 5
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 6093,
+          "verseKey": "94:3",
+          "chapterId": 94
+        }
+      },
+      {
+        "lineNumber": 2,
+        "words": [
+          {
+            "id": 6456,
+            "position": 1,
+            "text": "ﱎ",
+            "code_v2": "ﱎ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 6
+          },
+          {
+            "id": 6457,
+            "position": 2,
+            "text": "ﱏ",
+            "code_v2": "ﱏ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 6
+          },
+          {
+            "id": 6458,
+            "position": 3,
+            "text": "ﱐ",
+            "code_v2": "ﱐ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 6
+          },
+          {
+            "id": 6459,
+            "position": 4,
+            "text": "ﱑ",
+            "code_v2": "ﱑ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 6
+          },
+          {
+            "id": 6460,
+            "position": 5,
+            "text": "ﱒ",
+            "code_v2": "ﱒ",
+            "pageNumber": 597,
+            "charType": "end",
+            "surah": 94,
+            "verse": 6
+          },
+          {
+            "id": 7614,
+            "position": 1,
+            "text": "ﱓ",
+            "code_v2": "ﱓ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 7
+          },
+          {
+            "id": 7615,
+            "position": 2,
+            "text": "ﱔ",
+            "code_v2": "ﱔ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 7
+          },
+          {
+            "id": 7616,
+            "position": 3,
+            "text": "ﱕ",
+            "code_v2": "ﱕ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 7
+          },
+          {
+            "id": 7617,
+            "position": 4,
+            "text": "ﱖ",
+            "code_v2": "ﱖ",
+            "pageNumber": 597,
+            "charType": "end",
+            "surah": 94,
+            "verse": 7
+          },
+          {
+            "id": 9077,
+            "position": 1,
+            "text": "ﱗ",
+            "code_v2": "ﱗ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 8
+          },
+          {
+            "id": 9078,
+            "position": 2,
+            "text": "ﱘ",
+            "code_v2": "ﱘ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 8
+          },
+          {
+            "id": 9079,
+            "position": 3,
+            "text": "ﱙ",
+            "code_v2": "ﱙ",
+            "pageNumber": 597,
+            "charType": "word",
+            "surah": 94,
+            "verse": 8
+          },
+          {
+            "id": 9080,
+            "position": 4,
+            "text": "ﱚ",
+            "code_v2": "ﱚ",
+            "pageNumber": 597,
+            "charType": "end",
+            "surah": 94,
+            "verse": 8
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 6096,
+          "verseKey": "94:6",
+          "chapterId": 94
+        }
+      },
       {
         "lineNumber": 3,
         "words": [],
@@ -936730,6 +939708,382 @@
     "pageNumber": 598,
     "lines": [
       {
+        "lineNumber": 1,
+        "words": [
+          {
+            "id": 15356,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 13
+          },
+          {
+            "id": 15357,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 13
+          },
+          {
+            "id": 15358,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 13
+          },
+          {
+            "id": 15359,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 13
+          },
+          {
+            "id": 15360,
+            "position": 5,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 598,
+            "charType": "end",
+            "surah": 96,
+            "verse": 13
+          },
+          {
+            "id": 16380,
+            "position": 1,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 14
+          },
+          {
+            "id": 16381,
+            "position": 2,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 14
+          },
+          {
+            "id": 16382,
+            "position": 3,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 14
+          },
+          {
+            "id": 16383,
+            "position": 4,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 14
+          },
+          {
+            "id": 16384,
+            "position": 5,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 14
+          },
+          {
+            "id": 16385,
+            "position": 6,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 598,
+            "charType": "end",
+            "surah": 96,
+            "verse": 14
+          },
+          {
+            "id": 17600,
+            "position": 1,
+            "text": "ﱌ",
+            "code_v2": "ﱌ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 15
+          },
+          {
+            "id": 17601,
+            "position": 2,
+            "text": "ﱍ",
+            "code_v2": "ﱍ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 15
+          },
+          {
+            "id": 17602,
+            "position": 3,
+            "text": "ﱎ",
+            "code_v2": "ﱎ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 15
+          },
+          {
+            "id": 17603,
+            "position": 4,
+            "text": "ﱏ",
+            "code_v2": "ﱏ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 15
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 6119,
+          "verseKey": "96:13",
+          "chapterId": 96
+        }
+      },
+      {
+        "lineNumber": 2,
+        "words": [
+          {
+            "id": 17604,
+            "position": 5,
+            "text": "ﱐ",
+            "code_v2": "ﱐ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 15
+          },
+          {
+            "id": 17605,
+            "position": 6,
+            "text": "ﱑ",
+            "code_v2": "ﱑ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 15
+          },
+          {
+            "id": 17606,
+            "position": 7,
+            "text": "ﱒ",
+            "code_v2": "ﱒ",
+            "pageNumber": 598,
+            "charType": "end",
+            "surah": 96,
+            "verse": 15
+          },
+          {
+            "id": 18642,
+            "position": 1,
+            "text": "ﱓ",
+            "code_v2": "ﱓ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 16
+          },
+          {
+            "id": 18643,
+            "position": 2,
+            "text": "ﱔ",
+            "code_v2": "ﱔ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 16
+          },
+          {
+            "id": 18644,
+            "position": 3,
+            "text": "ﱕ",
+            "code_v2": "ﱕ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 16
+          },
+          {
+            "id": 18645,
+            "position": 4,
+            "text": "ﱖ",
+            "code_v2": "ﱖ",
+            "pageNumber": 598,
+            "charType": "end",
+            "surah": 96,
+            "verse": 16
+          },
+          {
+            "id": 19699,
+            "position": 1,
+            "text": "ﱗ",
+            "code_v2": "ﱗ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 17
+          },
+          {
+            "id": 19700,
+            "position": 2,
+            "text": "ﱘ",
+            "code_v2": "ﱘ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 17
+          },
+          {
+            "id": 19701,
+            "position": 3,
+            "text": "ﱙ",
+            "code_v2": "ﱙ",
+            "pageNumber": 598,
+            "charType": "end",
+            "surah": 96,
+            "verse": 17
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 6121,
+          "verseKey": "96:15",
+          "chapterId": 96
+        }
+      },
+      {
+        "lineNumber": 3,
+        "words": [
+          {
+            "id": 20790,
+            "position": 1,
+            "text": "ﱚ",
+            "code_v2": "ﱚ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 18
+          },
+          {
+            "id": 20791,
+            "position": 2,
+            "text": "ﱛ",
+            "code_v2": "ﱛ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 18
+          },
+          {
+            "id": 20792,
+            "position": 3,
+            "text": "ﱜ",
+            "code_v2": "ﱜ",
+            "pageNumber": 598,
+            "charType": "end",
+            "surah": 96,
+            "verse": 18
+          },
+          {
+            "id": 21853,
+            "position": 1,
+            "text": "ﱝ",
+            "code_v2": "ﱝ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 19
+          },
+          {
+            "id": 21854,
+            "position": 2,
+            "text": "ﱞ",
+            "code_v2": "ﱞ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 19
+          },
+          {
+            "id": 21855,
+            "position": 3,
+            "text": "ﱟ",
+            "code_v2": "ﱟ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 19
+          },
+          {
+            "id": 21856,
+            "position": 4,
+            "text": "ﱠﱡ",
+            "code_v2": "ﱠﱡ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 19
+          },
+          {
+            "id": 21857,
+            "position": 5,
+            "text": "ﱢﱣ",
+            "code_v2": "ﱢﱣ",
+            "pageNumber": 598,
+            "charType": "word",
+            "surah": 96,
+            "verse": 19
+          },
+          {
+            "id": 21859,
+            "position": 6,
+            "text": "ﱤ",
+            "code_v2": "ﱤ",
+            "pageNumber": 598,
+            "charType": "end",
+            "surah": 96,
+            "verse": 19
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
+        "metadata": {
+          "verseId": 6124,
+          "verseKey": "96:18",
+          "chapterId": 96
+        }
+      },
+      {
         "lineNumber": 4,
         "words": [],
         "isCentered": true,
@@ -937750,26 +941104,301 @@
     "lines": [
       {
         "lineNumber": 1,
-        "words": [],
-        "isCentered": true,
-        "lineType": "header",
+        "words": [
+          {
+            "id": 6766,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6767,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6768,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6769,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6770,
+            "position": 5,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6771,
+            "position": 6,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6772,
+            "position": 7,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6773,
+            "position": 8,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6774,
+            "position": 9,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6775,
+            "position": 10,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 6136,
+          "verseKey": "98:6",
           "chapterId": 98
-        },
-        "surahNumber": 98
+        }
       },
       {
         "lineNumber": 2,
-        "words": [],
-        "isCentered": true,
-        "lineType": "bismillah",
+        "words": [
+          {
+            "id": 6776,
+            "position": 11,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6777,
+            "position": 12,
+            "text": "ﱌﱍ",
+            "code_v2": "ﱌﱍ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6779,
+            "position": 13,
+            "text": "ﱎ",
+            "code_v2": "ﱎ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6780,
+            "position": 14,
+            "text": "ﱏ",
+            "code_v2": "ﱏ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6781,
+            "position": 15,
+            "text": "ﱐ",
+            "code_v2": "ﱐ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6782,
+            "position": 16,
+            "text": "ﱑ",
+            "code_v2": "ﱑ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 6783,
+            "position": 17,
+            "text": "ﱒ",
+            "code_v2": "ﱒ",
+            "pageNumber": 599,
+            "charType": "end",
+            "surah": 98,
+            "verse": 6
+          },
+          {
+            "id": 8199,
+            "position": 1,
+            "text": "ﱓ",
+            "code_v2": "ﱓ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          },
+          {
+            "id": 8200,
+            "position": 2,
+            "text": "ﱔ",
+            "code_v2": "ﱔ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          },
+          {
+            "id": 8201,
+            "position": 3,
+            "text": "ﱕ",
+            "code_v2": "ﱕ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 6136,
+          "verseKey": "98:6",
           "chapterId": 98
         }
       },
       {
         "lineNumber": 3,
         "words": [
+          {
+            "id": 8202,
+            "position": 4,
+            "text": "ﱖ",
+            "code_v2": "ﱖ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          },
+          {
+            "id": 8203,
+            "position": 5,
+            "text": "ﱗ",
+            "code_v2": "ﱗ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          },
+          {
+            "id": 8204,
+            "position": 6,
+            "text": "ﱘ",
+            "code_v2": "ﱘ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          },
+          {
+            "id": 8205,
+            "position": 7,
+            "text": "ﱙ",
+            "code_v2": "ﱙ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          },
+          {
+            "id": 8206,
+            "position": 8,
+            "text": "ﱚ",
+            "code_v2": "ﱚ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          },
+          {
+            "id": 8207,
+            "position": 9,
+            "text": "ﱛ",
+            "code_v2": "ﱛ",
+            "pageNumber": 599,
+            "charType": "word",
+            "surah": 98,
+            "verse": 7
+          },
+          {
+            "id": 8208,
+            "position": 10,
+            "text": "ﱜ",
+            "code_v2": "ﱜ",
+            "pageNumber": 599,
+            "charType": "end",
+            "surah": 98,
+            "verse": 7
+          },
           {
             "id": 9410,
             "position": 1,
@@ -937784,8 +941413,8 @@
         "isCentered": false,
         "lineType": "text",
         "metadata": {
-          "verseId": 6138,
-          "verseKey": "98:8",
+          "verseId": 6137,
+          "verseKey": "98:7",
           "chapterId": 98
         }
       },
@@ -938750,20 +942379,255 @@
     "lines": [
       {
         "lineNumber": 1,
-        "words": [],
-        "isCentered": true,
-        "lineType": "header",
+        "words": [
+          {
+            "id": 7117,
+            "position": 1,
+            "text": "ﱁ",
+            "code_v2": "ﱁ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 6
+          },
+          {
+            "id": 7118,
+            "position": 2,
+            "text": "ﱂ",
+            "code_v2": "ﱂ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 6
+          },
+          {
+            "id": 7119,
+            "position": 3,
+            "text": "ﱃ",
+            "code_v2": "ﱃ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 6
+          },
+          {
+            "id": 7120,
+            "position": 4,
+            "text": "ﱄ",
+            "code_v2": "ﱄ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 6
+          },
+          {
+            "id": 7121,
+            "position": 5,
+            "text": "ﱅ",
+            "code_v2": "ﱅ",
+            "pageNumber": 600,
+            "charType": "end",
+            "surah": 100,
+            "verse": 6
+          },
+          {
+            "id": 8429,
+            "position": 1,
+            "text": "ﱆ",
+            "code_v2": "ﱆ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 7
+          },
+          {
+            "id": 8430,
+            "position": 2,
+            "text": "ﱇ",
+            "code_v2": "ﱇ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 7
+          },
+          {
+            "id": 8431,
+            "position": 3,
+            "text": "ﱈ",
+            "code_v2": "ﱈ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 7
+          },
+          {
+            "id": 8432,
+            "position": 4,
+            "text": "ﱉ",
+            "code_v2": "ﱉ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 7
+          },
+          {
+            "id": 8433,
+            "position": 5,
+            "text": "ﱊ",
+            "code_v2": "ﱊ",
+            "pageNumber": 600,
+            "charType": "end",
+            "surah": 100,
+            "verse": 7
+          },
+          {
+            "id": 9582,
+            "position": 1,
+            "text": "ﱋ",
+            "code_v2": "ﱋ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 8
+          },
+          {
+            "id": 9583,
+            "position": 2,
+            "text": "ﱌ",
+            "code_v2": "ﱌ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 8
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 6152,
+          "verseKey": "100:6",
           "chapterId": 100
-        },
-        "surahNumber": 100
+        }
       },
       {
         "lineNumber": 2,
-        "words": [],
-        "isCentered": true,
-        "lineType": "bismillah",
+        "words": [
+          {
+            "id": 9584,
+            "position": 3,
+            "text": "ﱍ",
+            "code_v2": "ﱍ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 8
+          },
+          {
+            "id": 9585,
+            "position": 4,
+            "text": "ﱎ",
+            "code_v2": "ﱎ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 8
+          },
+          {
+            "id": 9586,
+            "position": 5,
+            "text": "ﱏ",
+            "code_v2": "ﱏ",
+            "pageNumber": 600,
+            "charType": "end",
+            "surah": 100,
+            "verse": 8
+          },
+          {
+            "id": 10714,
+            "position": 1,
+            "text": "ﱐ ﱑ",
+            "code_v2": "ﱐ ﱑ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 9
+          },
+          {
+            "id": 10715,
+            "position": 2,
+            "text": "ﱒ",
+            "code_v2": "ﱒ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 9
+          },
+          {
+            "id": 10716,
+            "position": 3,
+            "text": "ﱓ",
+            "code_v2": "ﱓ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 9
+          },
+          {
+            "id": 10717,
+            "position": 4,
+            "text": "ﱔ",
+            "code_v2": "ﱔ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 9
+          },
+          {
+            "id": 10718,
+            "position": 5,
+            "text": "ﱕ",
+            "code_v2": "ﱕ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 9
+          },
+          {
+            "id": 10719,
+            "position": 6,
+            "text": "ﱖ",
+            "code_v2": "ﱖ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 9
+          },
+          {
+            "id": 10720,
+            "position": 7,
+            "text": "ﱗ",
+            "code_v2": "ﱗ",
+            "pageNumber": 600,
+            "charType": "word",
+            "surah": 100,
+            "verse": 9
+          },
+          {
+            "id": 10721,
+            "position": 8,
+            "text": "ﱘ",
+            "code_v2": "ﱘ",
+            "pageNumber": 600,
+            "charType": "end",
+            "surah": 100,
+            "verse": 9
+          }
+        ],
+        "isCentered": false,
+        "lineType": "text",
         "metadata": {
+          "verseId": 6154,
+          "verseKey": "100:8",
           "chapterId": 100
         }
       },

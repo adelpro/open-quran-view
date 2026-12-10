@@ -1,0 +1,3 @@
+# Page data hashes are documented in docs/guides/data-provenance.md.
+# Pin these files to LF so a checkout reproduces the documented SHA-256 on every platform.
+src/data/pages/*/pages.json text eol=lf

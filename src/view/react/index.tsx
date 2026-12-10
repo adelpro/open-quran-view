@@ -4,6 +4,7 @@ import {
   getBismillahWords,
   loadAyatMarkerFont,
   loadBismillahFont,
+  loadTajweed,
   loadFont,
   loadPage,
   loadSurahNameFont,
@@ -11,6 +12,7 @@ import {
   getSurahFrameUrl,
   type MushafLayout,
   type PageLayout,
+  type TajweedData,
   type Word,
   type WordClickedData,
   type WordLocation,
@@ -52,6 +54,7 @@ export type OpenQuranViewProps = {
   wordHighlightColor?: string;
   verseHighlightColor?: string;
   navigationControls?: boolean;
+  tajweed?: boolean;
   ratio?: boolean | number;
   fit?: "width" | "height";
 };
@@ -74,6 +77,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   wordHighlightColor,
   verseHighlightColor,
   navigationControls = false,
+  tajweed = false,
   fit = "width",
 }: OpenQuranViewProps) => {
   // The official Al-Madinah Mushaf standard medium edition measures ~14x20 cm.
@@ -95,6 +99,8 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   const [observedWidth, setObservedWidth] = useState(0);
   const [observedHeight, setObservedHeight] = useState(0);
   const [bismillahWords, setBismillahWords] = useState<Word[]>([]);
+  const [tajweedData, setTajweedData] = useState<TajweedData | null>(null);
+  const warnedTajweedRef = useRef(false);
   const [isFullscreen, setIsFullscreen] = useState(fullscreen);
   const [showControls, setShowControls] = useState(true);
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -327,6 +333,48 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     getBismillahWords(mushafLayout).then(setBismillahWords);
   }, [mushafLayout]);
 
+  // Tajweed colours are only per-letter when the text is real Uthmani text.
+  // On hafs-v2 every word is a single pre-shaped glyph, so there is nothing to
+  // split; on hafs-v4 the COLRv1 font already paints the same colours, which is
+  // why that layout changes nothing and stays quiet.
+  useEffect(() => {
+    if (!tajweed) {
+      setTajweedData(null);
+      return;
+    }
+
+    if (mushafLayout !== "hafs-unicode") {
+      setTajweedData(null);
+      if (
+        process.env.NODE_ENV !== "production" &&
+        mushafLayout === "hafs-v2" &&
+        !warnedTajweedRef.current
+      ) {
+        warnedTajweedRef.current = true;
+        console.warn(
+          'OpenQuranView: the "tajweed" prop has no effect with mushafLayout="hafs-v2" because each word is a single pre-shaped glyph. Use mushafLayout="hafs-unicode" for per-letter tajweed colours.'
+        );
+      }
+      return;
+    }
+
+    let cancelled = false;
+    loadTajweed()
+      .then((data) => {
+        if (!cancelled) setTajweedData(data);
+      })
+      .catch((error) => {
+        console.warn(
+          "OpenQuranView: failed to load tajweed data; rendering plain text.",
+          error
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tajweed, mushafLayout]);
+
   const handleNextPage = useCallback(async () => {
     const next = currentPage + 1;
     await handleLoadPage(next);
@@ -437,6 +485,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
                   highlightedVerse={highlightedVerse}
                   wordHighlightColor={wordHighlightColor}
                   verseHighlightColor={verseHighlightColor}
+                  tajweedData={tajweedData}
                 />
               );
             })}

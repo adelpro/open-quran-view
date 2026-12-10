@@ -15,6 +15,7 @@ open-quran-view/
 │   │   ├── data-loader.ts        # Data loading with caching
 │   │   ├── font-loader.ts        # Font URL generation
 │   │   ├── lookup.ts             # Navigation & verse lookup
+│   │   ├── tajweed.ts            # Tajweed rule layer + run splitting
 │   │   └── static/               # Generated static assets (v0.2.0+)
 │   │       ├── fonts.ts           # Static font URLs
 │   │       └── data.ts            # Static data URLs
@@ -24,9 +25,12 @@ open-quran-view/
 │   │   │   └── adapter.ts
 │   │   └── web/                  # Web Components
 │   │       └── index.ts
-│   ├── data/                     # Generated data (git-ignored)
+│   ├── data/                     # Generated data, committed
 │   │   ├── pages/                # Page data per layout
 │   │   ├── metadata/             # Surah and juz metadata
+│   │   ├── shared/               # Surah-name font
+│   │   ├── assets/               # Decorative SVGs
+│   │   ├── tajweed/              # Tajweed runs per word
 │   │   └── fonts/                # Font files per layout
 │   ├── core.test.ts              # Test suite
 │   └── test/                     # Test utilities
@@ -68,6 +72,8 @@ src/data/
 ├── metadata/                     # Quran metadata
 │   ├── surahs.json              # 114 surahs
 │   └── juz.json                 # 30 juz (60 entries)
+├── tajweed/
+│   └── tajweed.json             # Per-word tajweed runs (6,173 ayahs)
 └── fonts/                        # Font files (woff2)
     ├── hafs-v2/                  # 604 files
     │   ├── p1.woff2
@@ -282,32 +288,25 @@ const url = getFontUrl('hafs-v2', 1);
 
 ## File Sizes
 
-| Directory | Files | Estimated Size |
-|-----------|-------|----------------|
-| `data/pages/hafs-v2/` | 1 (pages.json) | ~25 MB |
-| `data/pages/hafs-v4/` | 1 (pages.json) | ~25 MB |
-| `data/pages/hafs-unicode/` | 1 (pages.json) | ~15 MB |
-| `data/fonts/hafs-v2/` | 604 | ~25 MB |
-| `data/fonts/hafs-v4/` | 604 | ~30 MB |
-| **Total** | ~1,212 | ~120 MB |
+| Directory | Files | Size |
+|-----------|-------|------|
+| `data/pages/hafs-v2/` | 1 (pages.json) | 22.8 MB |
+| `data/pages/hafs-v4/` | 1 (pages.json), byte-identical to hafs-v2 | 22.8 MB |
+| `data/pages/hafs-unicode/` | 1 (pages.json) | 21.3 MB |
+| `data/fonts/hafs-v2/` | 604 | 97.7 MB |
+| `data/fonts/hafs-v4/` | 604 | 50.7 MB |
+| `data/fonts/hafs-unicode/` | 2 | 2.2 MB |
+| `data/tajweed/` | 1 (tajweed.json) | 1.6 MB |
+| `data/metadata/` + `data/shared/` | 3 | under 1 MB |
+| **Total** | 1,222 | ~220 MB |
 
 ---
 
-## Git Ignore Pattern
+## Committed data
 
-The `data/` directory is git-ignored and should be generated:
+Everything under `src/data/` is committed: 1,222 files, about 220 MB. The root `.gitignore` has no rules for `src/data`, so pages, fonts and metadata are all tracked and shipped inside the package.
 
-```gitignore
-# Generated data
-src/data/pages/*
-!src/data/pages/.gitkeep
-src/data/fonts/*
-!src/data/fonts/.gitkeep
-!src/data/metadata/surahs.json
-!src/data/metadata/juz.json
-```
-
-**Note:** Only `metadata/` files are committed. Pages and fonts are generated.
+That is deliberate. The data is the product, and committing it makes every release reproducible byte for byte: the SHA-256 of each `pages.json` and of the font directories is recorded in [Data Provenance](../guides/data-provenance.md). Regenerating replaces those files in place, so a data change always shows up as a reviewable diff.
 
 ---
 
@@ -322,6 +321,7 @@ See [Data Generation Guide](guides/data-generation.md) for complete scripts refe
 | `download-fonts.ts` | Font files | `fonts/{layout}/p*.woff2` |
 | `generate-static-fonts.ts` | Static URLs | `core/static/fonts.ts` |
 | `generate-static-data.ts` | Static URLs | `core/static/data.ts` |
+| `build-tajweed.ts` | Tajweed runs | `tajweed/tajweed.json` |
 
 ---
 
@@ -345,12 +345,35 @@ See [Data Generation Guide](guides/data-generation.md) for complete scripts refe
 |---------|---------|---------|--------------|
 | Font Type | Glyph | Glyph + Color | Unicode |
 | Uses code_v2 | ✅ Yes | ✅ Yes | ❌ No |
-| Tajweed Colors | ❌ No | ✅ Yes | ❌ No |
+| Tajweed Colors | ❌ No | ✅ Baked into the font | ✅ Opt-in rule layer |
 | Recommended | ✅ Yes | ⚠️ Optional | ❌ Simple only |
 | File Size (pages) | ~25 MB | ~25 MB | ~15 MB |
 | File Size (fonts) | ~25 MB | ~30 MB | N/A |
 
 See [Mushaf Versions Comparison](guides/mushaf-comparison.md) for detailed analysis.
+
+---
+
+## Tajweed Data Format
+
+### File: `src/data/tajweed/tajweed.json`
+
+Built by `scripts/build-tajweed.ts` from the cpfair annotations, in the codepoint space of `hafs-unicode`. Offsets are stored per word, so the renderer never does offset arithmetic.
+
+```typescript
+type TajweedJSON = Record<
+  string,                                // "surah:verse"
+  [position: number, runs: [start: number, end: number, rule: string][]][]
+>;
+```
+
+`start` is inclusive, `end` exclusive, both counting codepoints of that word's `text`. Runs never overlap. Only 6,173 of the 6,236 ayahs carry annotations.
+
+```json
+{
+  "2:5": [[1, [[0, 4, "ghunnah"], [5, 9, "madd_2"]]]]
+}
+```
 
 ---
 

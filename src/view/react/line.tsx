@@ -9,11 +9,13 @@ import {
 import type {
   LineLayout,
   MushafLayout,
+  TajweedData,
   Word,
   WordLayout,
   WordClickedData,
   WordLocation,
 } from "../../core";
+import { buildWordRuns, getTajweedRuns, TAJWEED_COLORS } from "../../core";
 
 type Props = {
   line: LineLayout;
@@ -33,6 +35,7 @@ type Props = {
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  tajweedData?: TajweedData | null;
 };
 
 export default function Line({
@@ -53,6 +56,7 @@ export default function Line({
   highlightedVerse = null,
   wordHighlightColor = "rgba(255, 215, 0, 0.5)",
   verseHighlightColor = "rgba(135, 206, 250, 0.25)",
+  tajweedData = null,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [highlightRange, setHighlightRange] = useState<{
@@ -219,6 +223,18 @@ export default function Line({
           display: "inline-block",
         };
 
+    // Splitting a word into coloured spans is only safe on the layout that
+    // stores real Uthmani text. Runs are clamped at build time, so a missing
+    // entry simply renders the word in the default colour.
+    const tajweedRuns =
+      tajweedData && mushafLayout === "hafs-unicode" && word.charType === "word"
+        ? getTajweedRuns(tajweedData, word.surah, word.verse, word.position)
+        : null;
+    const tajweedSegments =
+      tajweedRuns && tajweedRuns.length > 0
+        ? buildWordRuns(word.text, tajweedRuns)
+        : null;
+
     const highlightStyles: CSSProperties = isVerseHighlighted && !isWordHighlighted
       ? {
           backgroundColor: "transparent",
@@ -257,7 +273,29 @@ export default function Line({
                 : "inherit",
           }}
         >
-          {isAyahEnd ? `﴾${word.verse}﴿` : word.text || `[${word.id}]`}
+          {isAyahEnd ? (
+            `﴾${word.verse}﴿`
+          ) : tajweedSegments ? (
+            // One inline parent keeps every segment in the same inline
+            // formatting context, so Arabic still joins and ligates across
+            // them. Colouring each segment separately would break shaping.
+            <span style={{ display: "inline" }}>
+              {tajweedSegments.map((segment, segmentIndex) => (
+                <span
+                  key={`${segmentIndex}-${segment.rule ?? "plain"}`}
+                  style={
+                    segment.rule
+                      ? { color: TAJWEED_COLORS[segment.rule][theme] }
+                      : undefined
+                  }
+                >
+                  {segment.text}
+                </span>
+              ))}
+            </span>
+          ) : (
+            word.text || `[${word.id}]`
+          )}
         </span>
       </span>
     );

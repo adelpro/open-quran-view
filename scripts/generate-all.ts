@@ -44,6 +44,7 @@ async function main() {
     { name: "Fonts", path: "scripts/download-fonts.ts" },
     { name: "Static Fonts", path: "scripts/generate-static-fonts.ts" },
     { name: "Static Data", path: "scripts/generate-static-data.ts" },
+    { name: "Tajweed", path: "scripts/build-tajweed.ts" },
   ];
 
   try {
