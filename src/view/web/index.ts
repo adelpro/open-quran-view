@@ -188,7 +188,7 @@ export interface OpenQuranViewProps {
 }
 
 export class OpenQuranView extends HTMLElement {
-  private layout: MushafLayout = "hafs-v2";
+  private layout: MushafLayout = "hafs-tanzil-unicode";
   private calculator: ReturnType<typeof createLayoutCalculator> | null = null;
   private currentPage: number = 1;
   private totalPages: number = 604;
@@ -345,7 +345,7 @@ export class OpenQuranView extends HTMLElement {
     const mushafLayout = this.getAttribute(
       "mushaf-layout",
     ) as MushafLayout | null;
-    this.layout = mushafLayout || "hafs-v2";
+    this.layout = mushafLayout || "hafs-tanzil-unicode";
 
     // Reset font loaded state when layout changes so new font sheet is injected
     if (prevLayout !== this.layout) {
@@ -449,10 +449,6 @@ export class OpenQuranView extends HTMLElement {
   }
 
   private async loadFontForPage(layout: MushafLayout, page: number): Promise<void> {
-    if (layout === "hafs-unicode") {
-      await loadFont(layout, page);
-      return;
-    }
     await loadFont(layout, page);
   }
 

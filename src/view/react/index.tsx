@@ -62,7 +62,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   width,
   height,
   theme = "light",
-  mushafLayout = "hafs-v2",
+  mushafLayout = "hafs-tanzil-unicode",
   ratio = true,
   onPageChange,
   onLoad,

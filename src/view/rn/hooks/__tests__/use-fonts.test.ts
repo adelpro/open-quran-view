@@ -18,7 +18,7 @@ vi.mock("../../../../core/font-loader.rn", () => ({
   loadFont: (layout: string, page: number) => loadFont(layout, page),
   loadBismillahFont: (layout: string) => loadBismillahFont(layout),
   loadSurahNameFont: () => loadSurahNameFont(),
-  loadAyatMarkerFont: () => loadAyatMarkerFont(),
+  loadAyatMarkerFont: (layout: string) => loadAyatMarkerFont(layout),
   surahNumberToFontCode: (n: number) => `surah${String(n).padStart(3, "0")}`,
   __resetFontCacheForTests: vi.fn(),
 }));
@@ -41,7 +41,7 @@ describe("useFonts", () => {
     expect(result.current.error).toBeNull();
   });
 
-  it("loads the page, bismillah, and surah-name fonts for hafs-tanzil-unicode", async () => {
+  it("loads the page, bismillah, surah-name and ayah-marker fonts", async () => {
     const { result } = renderHook(() => useFonts("hafs-tanzil-unicode", 1));
 
     await waitFor(() => expect(result.current.ready).toBe(true));
@@ -49,20 +49,9 @@ describe("useFonts", () => {
     expect(loadFont).toHaveBeenCalledWith("hafs-tanzil-unicode", 1);
     expect(loadBismillahFont).toHaveBeenCalledWith("hafs-tanzil-unicode");
     expect(loadSurahNameFont).toHaveBeenCalledTimes(1);
-    // hafs-tanzil-unicode does NOT need loadAyatMarkerFont — the ayah-end glyphs
-    // are part of the per-page QCF font.
-    expect(loadAyatMarkerFont).not.toHaveBeenCalled();
-  });
-
-  it("also loads the AyatMarker for hafs-tanzil-unicode", async () => {
-    const { result } = renderHook(() => useFonts("hafs-tanzil-unicode", 50));
-
-    await waitFor(() => expect(result.current.ready).toBe(true));
-
-    expect(loadFont).toHaveBeenCalledWith("hafs-tanzil-unicode", 50);
-    expect(loadBismillahFont).toHaveBeenCalledWith("hafs-tanzil-unicode");
-    expect(loadSurahNameFont).toHaveBeenCalledTimes(1);
-    expect(loadAyatMarkerFont).toHaveBeenCalledTimes(1);
+    // The ayah-end glyphs are a separate font pack now that no per-page QCF
+    // face carries them.
+    expect(loadAyatMarkerFont).toHaveBeenCalledWith("hafs-tanzil-unicode");
   });
 
   it("re-loads when (layout, page) changes", async () => {

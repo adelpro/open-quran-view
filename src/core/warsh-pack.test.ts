@@ -209,6 +209,21 @@ describe("committed Warsh pack", () => {
     }
     expect(codepoints.size).toBe(62);
 
+    // warsh-text draws both Warsh packs, so its faces are measured against the
+    // union: the printed edition carries marks the QUD corpus does not.
+    const printedDir = join(root, "src/data/packs/text/warsh-madani-print-604/pages");
+    const required = new Set(codepoints);
+    for (const file of readdirSync(printedDir).filter((file) => file.endsWith(".json"))) {
+      const printed = read<Page>(join(printedDir, file));
+      for (const line of printed.lines) {
+        for (const word of line.words) {
+          if (word.charType !== "word") continue;
+          for (const character of Array.from(word.text)) required.add(character);
+        }
+      }
+    }
+    expect(required.size).toBe(67);
+
     expect(fontPack.default).toBe("kfgqpc-warsh");
     expect(fontPack.variants.map((variant) => variant.id)).toEqual([
       "kfgqpc-warsh",
@@ -217,7 +232,7 @@ describe("committed Warsh pack", () => {
       "noto-naskh-arabic",
     ]);
     for (const variant of fontPack.variants) {
-      expect(variant.coverage.required, variant.id).toBe(codepoints.size);
+      expect(variant.coverage.required, variant.id).toBe(required.size);
       expect(variant.coverage.missing, variant.id).toEqual([]);
       expect(variant.selectable, variant.id).toBe(true);
     }

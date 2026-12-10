@@ -29,14 +29,14 @@ describe("usePageData", () => {
   });
 
   it("starts in loading state", () => {
-    const { result } = renderHook(() => usePageData("hafs-v2", 1));
+    const { result } = renderHook(() => usePageData("hafs-tanzil-unicode", 1));
     expect(result.current.loading).toBe(true);
     expect(result.current.data).toBeNull();
     expect(result.current.error).toBeNull();
   });
 
   it("commits data on successful load", async () => {
-    const { result } = renderHook(() => usePageData("hafs-v2", 1));
+    const { result } = renderHook(() => usePageData("hafs-tanzil-unicode", 1));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -46,15 +46,15 @@ describe("usePageData", () => {
 
   it("re-loads when page changes", async () => {
     const { result, rerender } = renderHook(
-      ({ layout, page }: { layout: "hafs-v2" | "hafs-v4"; page: number }) =>
+      ({ layout, page }: { layout: "hafs-tanzil-unicode" | "hafs-madani-unicode"; page: number }) =>
         usePageData(layout, page),
-      { initialProps: { layout: "hafs-v2" as const, page: 1 } },
+      { initialProps: { layout: "hafs-tanzil-unicode" as const, page: 1 } },
     );
 
     await waitFor(() => expect(result.current.data?.pageNumber).toBe(1));
     expect(loadPageMock).toHaveBeenCalledTimes(1);
 
-    rerender({ layout: "hafs-v2", page: 50 });
+    rerender({ layout: "hafs-tanzil-unicode", page: 50 });
     await waitFor(() => expect(result.current.data?.pageNumber).toBe(50));
     expect(loadPageMock).toHaveBeenCalledTimes(2);
   });
@@ -72,13 +72,13 @@ describe("usePageData", () => {
     );
 
     const { result, rerender } = renderHook(
-      ({ layout, page }: { layout: "hafs-v2" | "hafs-v4"; page: number }) =>
+      ({ layout, page }: { layout: "hafs-tanzil-unicode" | "hafs-madani-unicode"; page: number }) =>
         usePageData(layout, page),
-      { initialProps: { layout: "hafs-v2" as const, page: 1 } },
+      { initialProps: { layout: "hafs-tanzil-unicode" as const, page: 1 } },
     );
 
     // Switch page while the first call is still pending.
-    rerender({ layout: "hafs-v2", page: 50 });
+    rerender({ layout: "hafs-tanzil-unicode", page: 50 });
 
     // Wait for the second (default-resolving) call to commit.
     await waitFor(() => expect(result.current.data?.pageNumber).toBe(50));
@@ -98,7 +98,7 @@ describe("usePageData", () => {
       Promise.reject(new Error("page not found")),
     );
 
-    const { result } = renderHook(() => usePageData("hafs-v2", 999));
+    const { result } = renderHook(() => usePageData("hafs-tanzil-unicode", 999));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 

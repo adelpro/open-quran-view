@@ -55,7 +55,7 @@ export async function loadSurahNameFont(): Promise<void> {
 }
 
 export async function loadAyatMarkerFont(
-  layout: MushafLayout = "hafs-unicode",
+  layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<void> {
   const ayah = getLayout(layout)?.fonts.ayah;
   if (!ayah) throw new Error(`No ayah marker font for layout: ${layout}`);
