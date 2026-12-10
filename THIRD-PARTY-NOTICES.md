@@ -25,6 +25,7 @@ Status values:
 | Hafs page text + layout | Quran Foundation Content API v4 | unverified | No licence file found; API terms not captured here |
 | Hafs QCF v2/v4 page fonts | Quran Foundation (`verses.quran.foundation`) | unverified | No licence file found |
 | Hafs Unicode glyph font | DigitalKhatt | declared | SIL OFL 1.1 |
+| Hafs Unicode fallback font | Amiri | declared | SIL OFL 1.1 |
 | Ayah marker glyphs | DigitalKhatt / AyatQuran2-PVKGm | unverified | No licence file found |
 | Surah-name font | not recorded | unverified | No licence file found |
 | Hafs tajweed annotations | cpfair/quran-tajweed | unverified | **No licence at all** — all rights reserved |
@@ -61,6 +62,16 @@ Used for every Hafs page: `word.text_qpc_hafs`, `word.code_v2`,
   (`https://github.com/DigitalKhatt`, OFL-1.1). The committed binary does not
   record the upstream revision it came from; the revision should be pinned the
   next time the font is refreshed.
+
+### Amiri
+
+- `src/data/packs/fonts/hafs-unicode-text/Amiri-Regular.ttf`
+- Upstream: `https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf`
+- SHA-256 `ab391c41…`, 431,116 bytes
+- Status: **declared**, SIL Open Font License 1.1. The licence text is
+  committed beside the font as
+  `src/data/packs/fonts/hafs-unicode-text/OFL.txt`. Unlike the KFGQPC Warsh
+  font below, the OFL permits bundling and modification.
 
 ### AyatQuran2-PVKGm
 

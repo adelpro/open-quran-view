@@ -160,16 +160,19 @@ it("picks the default variant when the requested id is absent", () => {
   expect(() => pickFontVariant(loadManifestSync("hafs-qcf-v2-pages"))).toThrow();
 });
 
-it("covers every codepoint the text pack uses", () => {
+it("offers every complete face and withholds every incomplete one", () => {
   const required = textCodepoints("hafs-madani-604-unicode"); // excludes charType "end"
-  const variants = singleVariants("hafs-unicode-text");
-  for (const variant of variants) {
-    expect(variant.coverage!.required, variant.id).toBe(required.size);
-    expect(variant.coverage!.present, variant.id).toBe(required.size - variant.coverage!.missing.length);
-  }
-  for (const variant of variants.filter(({ selectable }) => selectable !== false)) {
-    expect(variant.coverage!.missing, variant.id).toEqual([]);
-    expect(variant.selectable).not.toBe(false);
+  for (const { id, coverage, selectable } of singleVariants("hafs-unicode-text")) {
+    expect(coverage!.required, id).toBe(required.size);
+    // `selectable` is pinned by value, not by `!== false`: a builder that omits the
+    // flag for complete faces would leave `undefined` there and still read as
+    // selectable to every `!== false` consumer.
+    if (coverage!.missing.length === 0) {
+      expect(selectable, id).toBe(true);
+      expect(coverage!.present, id).toBe(required.size);
+    } else {
+      expect(selectable, id).toBe(false);
+    }
   }
 });
 

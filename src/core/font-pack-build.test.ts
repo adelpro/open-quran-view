@@ -8,6 +8,7 @@ vi.mock("../../scripts/read-font-pack-manifests", () => ({
 
 vi.mock("../../scripts/read-text-pack-pages", () => ({
   assertTextPackPageFiles: vi.fn(),
+  readTextPackPages: () => [],
   readTextPackManifest: () => ({
     totals: { pages: 603, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
   }),
