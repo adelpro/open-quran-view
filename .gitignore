@@ -13,6 +13,7 @@ build/
 .expo/
 
 # Misc
+.superpowers/
 .DS_Store
 *.pem
 
