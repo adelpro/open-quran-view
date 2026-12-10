@@ -47,7 +47,7 @@
 - Delete: `src/data/pages/hafs-v4` (byte-identical to hafs-v2; verified)
 - Modify: `src/registry/types.ts`, `src/registry/layouts.ts`
 - Modify: `src/core/packs.ts`, `src/core/data-loader.ts`, `src/core/lookup.ts`, `src/core/bismillah.ts`, `src/core/index.ts`
-- Modify: `scripts/build-page-chunks.ts`, `scripts/generate-static-data.ts`, `scripts/generate-static-data-rn.ts`, `tsup.config.ts`
+- Modify: `scripts/build-page-chunks.ts`, `scripts/generate-static-data.ts`, `scripts/generate-static-data-rn.ts`, `scripts/fetch-pages.ts`, `scripts/build-tajweed.ts` (see step 4), `scripts/scrape-word-tafseer.ts`, `src/test/setup.ts`, `tsup.config.ts`
 - Test: `src/core/pack.test.ts`
 
 **Interfaces:**
@@ -162,6 +162,13 @@ export const staticData = {
 In `src/core/data-loader.rn.ts`, resolve `staticData.layouts[layout]()`.
 
 In `tsup.config.ts`, copy `src/data/packs` to `dist/data/packs` and stop copying `src/data/pages`.
+
+Phase 1 left four readers pointing at the deleted monolith. Fix them here, in the same commit:
+
+- `scripts/fetch-pages.ts` writes to `src/data/packs/text/<packId>/pages.json`: `hafs-madani-604` for both QCF layouts (mushaf 1 is fetched once) and `hafs-madani-604-unicode` for mushaf 5.
+- `scripts/build-tajweed.ts` reads the 604 files in `src/data/packs/text/hafs-madani-604-unicode/pages/` and concatenates them (same order), instead of `pages.json`.
+- `scripts/scrape-word-tafseer.ts` reads the same chunks for its validation step.
+- `src/test/setup.ts` matches `/pages/` chunk URLs instead of `/pages.json`; keep the fixture shape it returns.
 
 - [ ] **Step 5: Regenerate, test, build**
 

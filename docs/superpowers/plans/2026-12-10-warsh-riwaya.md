@@ -143,7 +143,7 @@ it("builds the printed Warsh pages", () => {
   expect(p1.lines[1].lineType).toBe("bismillah");
 });
 
-it("takes line metadata from the first word, not a marker", async () => {
+it("takes line metadata from the first word, not a marker", () => {
   const page = readPage("warsh-madani-604-unicode", 187); // At-Tawbah: header, no basmala
   expect(page.lines[0].lineType).toBe("header");
   const markerFirst = page.lines.find((l) => l.words[0]?.charType === "end");
@@ -153,8 +153,6 @@ it("takes line metadata from the first word, not a marker", async () => {
       `${firstWord.surah}:${firstWord.verse}`,
     );
   }
-  serveDisk();
-  expect((await getFirstVerseOfPage(1, "warsh-azraq-unicode"))!.verse).toBe(1);
 });
 
 it("keeps word identity and marker text", () => {
@@ -326,6 +324,11 @@ it("uses Warsh verse boundaries", async () => {
 it("does not invent Warsh juz boundaries", async () => {
   expect(await loadJuzs("warsh-6214")).toEqual([]);
 });
+
+it("reads the first verse under a header and bismillah", async () => {
+  serveDisk();
+  expect((await getFirstVerseOfPage(1, "warsh-azraq-unicode"))!.verse).toBe(1);
+});
 ```
 
 - [ ] **Step 2: Run it and confirm it fails**
@@ -358,6 +361,7 @@ git commit -m "feat: add the warsh-azraq-unicode layout"
 - Create: `src/data/packs/tajweed/warsh-phonemizer-3.0.5/{manifest.json,data.json}`
 - Move: `src/data/tajweed/tajweed.json` → `src/data/packs/tajweed/hafs-cpfair/{manifest.json,data.json}`
 - Modify: `src/core/tajweed.test.ts` (imports), `src/view/react/line.tsx`, `src/view/react/index.tsx`, `src/core/index.ts`
+- Modify: `scripts/build-tajweed.ts` (write to `src/data/packs/tajweed/hafs-cpfair/data.json`, update its log line)
 - Test: `src/core/tajweed.test.ts`, `src/core/warsh-tajweed.test.ts`
 
 **Interfaces:**
