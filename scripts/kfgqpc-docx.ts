@@ -24,6 +24,8 @@ export interface KfgqpcWord {
 export interface KfgqpcLine {
   kind: "header" | "bismillah" | "text" | "empty";
   words: KfgqpcWord[];
+  /** The printed text of a header or basmala line. */
+  text?: string;
 }
 
 export interface KfgqpcPage {
@@ -111,7 +113,7 @@ export function parseKfgqpcDocx(
       return;
     }
     if (isHeader(text, centered)) {
-      page.lines.push({ kind: "header", words: [] });
+      page.lines.push({ kind: "header", words: [], text });
       // The first header opens surah 1; each later header opens the next one.
       surah = ++headers;
       ayah = 1;
@@ -119,7 +121,7 @@ export function parseKfgqpcDocx(
       return;
     }
     if (isBasmala(text)) {
-      page.lines.push({ kind: "bismillah", words: [] });
+      page.lines.push({ kind: "bismillah", words: [], text });
       return;
     }
 
