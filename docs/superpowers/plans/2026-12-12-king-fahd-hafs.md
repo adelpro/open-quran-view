@@ -26,7 +26,7 @@
 | Layout id | Text pack | Font pack | Ahkam |
 | --- | --- | --- | --- |
 | `hafs-tanzil-unicode` | `hafs-tanzil-604` | `hafs-text` | cpfair, exact |
-| `hafs-madani-unicode` | `hafs-madani-604` | `hafs-text` | none |
+| `hafs-madani-unicode` | `hafs-madani-print-604` | `hafs-text` | none |
 | `warsh-azraq-qud-unicode` | `warsh-qud-604` | `warsh-text` | QUD, exact |
 | `warsh-azraq-madani-unicode` | `warsh-madani-604` | `warsh-text` | none |
 
@@ -67,7 +67,7 @@
 - [ ] **Step 4: run** — `npx tsx scripts/build-hafs-pack.ts` → 77,429 / 6,236 / 70,085; tests PASS.
 - [ ] **Step 5: commit** — `feat(data): build hafs-tanzil-604 on the King Fahd grid`.
 
-### Task 3: `hafs-madani-604` (printed text, no ahkam)
+### Task 3: `hafs-madani-print-604` (printed text, no ahkam)
 
 **Files:** Extend `scripts/build-hafs-pack.ts` with a `--text=docx` mode; same tests file.
 

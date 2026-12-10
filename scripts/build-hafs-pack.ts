@@ -20,7 +20,9 @@ const DOCX_XML = process.env.TEMP + "/opencode/hafszip/docx/word/document.xml";
 
 const mode = (process.argv.find((a) => a.startsWith("--text=")) ?? "--text=tanzil").split("=")[1];
 const TEXT_MODE = mode === "docx" ? "docx" : "tanzil";
-const PACK = TEXT_MODE === "docx" ? "hafs-madani-604" : "hafs-tanzil-604";
+// `hafs-madani-604` is already the QCF glyph pack; the printed text pack needs
+// its own id until that one is deleted.
+const PACK = TEXT_MODE === "docx" ? "hafs-madani-print-604" : "hafs-tanzil-604";
 const PACK_DIR = join(ROOT, "src/data/packs/text", PACK);
 
 const TANZIL_PIN = {
