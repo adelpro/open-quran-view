@@ -86,7 +86,7 @@ describe("layout registry", () => {
 
   it("gives Warsh its own text pack and printed faces", () => {
     expect(getLayout("warsh-azraq-unicode")!.text.id).toBe(
-      "warsh-madani-604-unicode",
+      "warsh-qud-604",
     );
     expect(getLayout("warsh-azraq-unicode")!.fonts.text.id).toBe("warsh-text");
   });

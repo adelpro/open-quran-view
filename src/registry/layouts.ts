@@ -95,7 +95,7 @@ export const LAYOUTS = {
     ayahSpace: "warsh-6214",
     pageCount: 604,
     ayahCount: 6214,
-    text: { id: "warsh-madani-604-unicode", version: "1.0.0" },
+    text: { id: "warsh-qud-604", version: "1.0.0" },
     fonts: {
       text: { id: "warsh-text", version: "1.0.0", strategy: "single" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },

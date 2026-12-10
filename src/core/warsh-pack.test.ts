@@ -6,7 +6,7 @@ import type { Page, Word } from "./types";
 import { TAJWEED_COLORS, WARSH_AHKAM_GROUPS, wordSegments } from "./word-tajweed";
 
 const root = process.cwd();
-const packDir = join(root, "src/data/packs/text/warsh-madani-604-unicode");
+const packDir = join(root, "src/data/packs/text/warsh-qud-604");
 const fontDir = join(root, "src/data/packs/fonts/warsh-text");
 const layout = getLayout("warsh-azraq-unicode")!;
 
@@ -50,7 +50,7 @@ describe("Warsh layout", () => {
     expect(layout.ayahSpace).toBe("warsh-6214");
     expect(layout.pageCount).toBe(604);
     expect(layout.ayahCount).toBe(6214);
-    expect(layout.text.id).toBe("warsh-madani-604-unicode");
+    expect(layout.text.id).toBe("warsh-qud-604");
     expect(layout.fonts.text.id).toBe("warsh-text");
     expect(layout.fonts.ayah?.id).toBe("ayah-quran-2");
   });
@@ -73,7 +73,7 @@ describe("Warsh layout", () => {
 
 describe("committed Warsh pack", () => {
   it("pins the printed grid and the corpus totals", () => {
-    expect(manifest.pack).toBe("warsh-madani-604-unicode");
+    expect(manifest.pack).toBe("warsh-qud-604");
     expect(manifest.totals).toEqual({
       pages: 604,
       lines: 9046,
@@ -163,7 +163,7 @@ describe("committed Warsh pack", () => {
   });
 
   it("records every chunk hash in provenance", () => {
-    expect(provenance.pack).toBe("warsh-madani-604-unicode");
+    expect(provenance.pack).toBe("warsh-qud-604");
     expect(provenance.generatedBy).toBe("scripts/build-warsh-pack.ts");
     expect(provenance.inputs.map((input) => input.layer)).toEqual([
       "text",

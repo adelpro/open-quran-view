@@ -16,7 +16,8 @@ rebuilt. Licensing status and the reasoning behind it live in
 | `hafs-madani-print-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-tanzil-604` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-uthmani-604` | hafs | default | uthmani | 604 | 6236 | 77429 | 1.0.0 |
-| `warsh-madani-604-unicode` | warsh | azraq | unicode | 604 | 6214 | 77425 | 1.0.0 |
+| `warsh-madani-print-604` | ? | ? | ? | 604 | 6214 | 77425 | 1.0.0 |
+| `warsh-qud-604` | warsh | azraq | unicode | 604 | 6214 | 77425 | 1.0.0 |
 
 ## `hafs-madani-604`
 
@@ -60,7 +61,11 @@ _No sources recorded for this pack yet._
 - **cpfair/quran-tajweed annotations**: per-word ahkam ranges, projected from ayah offsets onto the word spans they cover
 - **Quran Foundation printed-line grid (mushaf 5)**: page, line and word ordinals only; no text taken from the API
 
-## `warsh-madani-604-unicode`
+## `warsh-madani-print-604`
+
+_No sources recorded for this pack yet._
+
+## `warsh-qud-604`
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |

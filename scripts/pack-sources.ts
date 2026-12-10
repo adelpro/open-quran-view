@@ -59,7 +59,20 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
   // The corpus is the QUD phonemizer's normalised King Fahd Warsh text, which
   // records no upstream licence. The pack is built and tested but stays
   // private until that is clarified in writing.
-  "warsh-madani-604-unicode": {
+  "warsh-madani-print-604": {
+    sources: [
+      {
+        layer: "text",
+        name: "King Fahd Warsh V21 printed text",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip",
+        version: "warsh-2.1.zip, UthmanicWarsh V21.docx",
+        sha256: "647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8",
+        license: "King Fahd Complex EULA - printed text",
+        notes: "the printed page exactly; no ahkam layer",
+      },
+    ],
+  },
+  "warsh-qud-604": {
     public: false,
     sources: [
       {

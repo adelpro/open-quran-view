@@ -16,7 +16,7 @@ import { join } from "path";
 import { unzipEntry } from "./zip-entry";
 
 const ROOT = join(import.meta.dirname, "..");
-const PACK = "warsh-madani-604-unicode";
+const PACK = "warsh-qud-604";
 const PACK_DIR = join(ROOT, "src/data/packs/text", PACK);
 /** Pre-fetched pinned inputs; `SCRATCH` is this machine's working directory. */
 const SCRATCH = join(process.env.TEMP ?? "", "opencode/warsh");
