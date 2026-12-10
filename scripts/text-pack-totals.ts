@@ -4,6 +4,7 @@ import type { PackTotals } from "../src/core/packs";
 export const EXPECTED: Record<string, PackTotals | undefined> = {
   "hafs-madani-604": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
   "hafs-madani-604-unicode": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
+  "hafs-madani-604-tajweed": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
 };
 
 export function assertTextPackTotals(packId: string, totals: PackTotals | undefined): void {

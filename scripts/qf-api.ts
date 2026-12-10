@@ -96,6 +96,17 @@ export async function getQfAccessToken({
   return data.access_token;
 }
 
+/** A non-retryable HTTP answer, so callers can react to 401 by re-authenticating. */
+export class QfHttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "QfHttpError";
+  }
+}
+
 export type QfPageRequest = {
   token: string;
   clientId: string;
@@ -131,7 +142,8 @@ export async function fetchQfPage(
 
     if (response.ok) return (await response.json()) as QfPageResponse;
     if (attempt >= 3 || (response.status < 500 && response.status !== 429)) {
-      throw new Error(
+      throw new QfHttpError(
+        response.status,
         `Failed to fetch page ${pageNumber}: ${response.status} ${response.statusText}`,
       );
     }

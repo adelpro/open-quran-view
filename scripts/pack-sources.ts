@@ -1,4 +1,34 @@
+import { existsSync, readFileSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 import type { PackSource } from "../src/core/packs";
+
+const TEXT_PACKS_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "src",
+  "data",
+  "packs",
+  "text",
+);
+
+/**
+ * What `scripts/build-qf-tajweed-pack.ts` recorded about its fetch. The hash
+ * cannot be a constant here: it is a property of the payload, not of the code.
+ */
+type QfProvenance = {
+  endpoint?: string;
+  fetchedAt?: string;
+  payloadSha256?: string;
+  strippedAscii?: { key: string; chars: string[] }[];
+  glyphHints?: Record<string, number>;
+};
+
+function readProvenance(packId: string): QfProvenance | null {
+  const path = join(TEXT_PACKS_DIR, packId, "provenance.json");
+  if (!existsSync(path)) return null;
+  return JSON.parse(readFileSync(path, "utf8")) as QfProvenance;
+}
 
 /**
  * Upstreams behind each page pack. Copied verbatim into every generated
@@ -10,6 +40,9 @@ import type { PackSource } from "../src/core/packs";
  * - `license` is the upstream's stated terms, or `unverified` when the upstream
  *   publishes none. Never claim a licence the upstream does not grant.
  */
+const qfTajweed = readProvenance("hafs-madani-604-tajweed");
+const qfFetched = qfTajweed?.fetchedAt?.slice(0, 10);
+
 export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSource[] }> = {
   "hafs-madani-604": {
     sources: [
@@ -77,6 +110,37 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
           "no licence file at this commit; treated as all rights reserved - see THIRD-PARTY-NOTICES.md",
         notes:
           "Tanzil Uthmani 1.0.2 text (CC BY 3.0) is the alignment base; output src/data/tajweed/tajweed.json",
+      },
+    ],
+  },
+  "hafs-madani-604-tajweed": {
+    // Task B decides the font side; the pack itself is text + ranges only.
+    public: true,
+    sources: [
+      {
+        layer: "text",
+        name: "Quran Foundation Content API v4 (mushaf 1, text_uthmani_tajweed)",
+        url: "https://apis.quran.foundation/content/api/v4/verses/by_page/{page}",
+        version: qfFetched
+          ? `mushaf=1, fetched ${qfFetched}`
+          : "mushaf=1, built by scripts/build-qf-tajweed-pack.ts",
+        sha256: qfTajweed?.payloadSha256,
+        license:
+          "Quran Foundation content terms - see THIRD-PARTY-NOTICES.md",
+        notes:
+          "word.text_uthmani_tajweed is parsed once into text + rule runs, and that same parse writes src/data/tajweed/tajweed-qf.json, so the offsets cannot drift from the page text. sha256 covers the canonical raw payload; the recipe and the fetch date are in provenance.json.",
+      },
+      {
+        layer: "tajweed",
+        name: "Quran Foundation tajweed markup (text_uthmani_tajweed)",
+        url: "https://apis.quran.foundation/content/api/v4/verses/by_page/{page}",
+        version: qfFetched
+          ? `18 rules, profile hafs-qf-v1, fetched ${qfFetched}`
+          : "18 rules, profile hafs-qf-v1",
+        license:
+          "Quran Foundation content terms - see THIRD-PARTY-NOTICES.md",
+        notes:
+          "custom-alef-maksora is a glyph hint, not a reading, and is dropped from the runs. One upstream word (32:3:3) carries a stray '>' inside the field; the build removes that character and records it in provenance.json.",
       },
     ],
   },

@@ -43,6 +43,7 @@ describe("parseQfTajweed", () => {
       ranges: [],
       hints: {},
       stripped: [],
+      depth: 0,
     });
   });
 
@@ -57,6 +58,7 @@ describe("parseQfTajweed", () => {
       "<rule class=madda_normal>ا<rule class=ghunnah>نّ</rule>ب</rule>",
     );
     expect(parsed.text).toBe("انّب");
+    expect(parsed.depth).toBe(2);
     expect(runs(parsed.ranges)).toEqual([
       [0, 1, "madda_normal"],
       [1, 3, "ghunnah"],

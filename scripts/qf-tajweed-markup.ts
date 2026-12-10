@@ -57,6 +57,8 @@ export type ParsedWord = {
   hints: Record<string, number>;
   /** ASCII characters dropped from the text by `stripAscii`. */
   stripped: string[];
+  /** Deepest nesting the word's markup reached (0 for plain text). */
+  depth: number;
 };
 
 export type QfMarkupErrorCode =
@@ -123,6 +125,7 @@ export function parseQfTajweed(
   const hints: Record<string, number> = {};
   const stripped: string[] = [];
   let order = 0;
+  let depth = 0;
   let index = 0;
 
   while (index < raw.length) {
@@ -147,6 +150,7 @@ export function parseQfTajweed(
         throw new QfMarkupError("unknown-rule", `Unknown rule ${rule}`, rule);
       }
       frames.push({ rule, start: chars.length, depth: frames.length + 1, order });
+      depth = Math.max(depth, frames.length);
       order++;
       index = close + 1;
       continue;
@@ -217,7 +221,7 @@ export function parseQfTajweed(
 
   const ranges = flatten(chars.length, closed);
   validateParsedWord(text, ranges);
-  return { text, ranges, hints, stripped };
+  return { text, ranges, hints, stripped, depth };
 }
 
 /**

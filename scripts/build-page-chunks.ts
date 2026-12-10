@@ -43,6 +43,7 @@ import type {
   PackTotals,
 } from "../src/core/packs";
 import { listLayouts } from "../src/registry/layouts";
+import { computeTotals } from "./pack-totals";
 import { PACK_SOURCES } from "./pack-sources";
 import { assertTextPackTotals } from "./text-pack-totals";
 
@@ -61,30 +62,6 @@ const sha256 = (buffer: Buffer | string) =>
   createHash("sha256").update(buffer).digest("hex");
 
 const chunkPath = (page: number) => `pages/${String(page).padStart(3, "0")}.json`;
-
-function isTextLine(line: { lineType?: string }): boolean {
-  return (line.lineType ?? "text") === "text";
-}
-
-function computeTotals(pages: Page[]): PackTotals {
-  let lines = 0;
-  let textLines = 0;
-  let words = 0;
-  let ayahs = 0;
-  for (const page of pages) {
-    for (const line of page.lines) {
-      lines++;
-      if (isTextLine(line)) textLines++;
-      for (const word of line.words) {
-        // Ayah markers are word entries in the data but not words; the docs
-        // count 77,429 words + 6,236 markers, so keep that split explicit.
-        if (word.charType === "end") ayahs++;
-        else words++;
-      }
-    }
-  }
-  return { pages: pages.length, lines, textLines, words, ayahs };
-}
 
 function buildIndex(pages: Page[]): PackIndex {
   const versePages: Record<string, number> = {};
