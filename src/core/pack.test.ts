@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "fs";
 import { createHash } from "crypto";
 import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LAYOUT_IDS, getLayout, getLayoutPageCount, listLayouts } from "../registry";
+import { LAYOUT_IDS, getLayout, getLayoutPageCount, listLayouts, requireLayout } from "../registry";
 import { serveDisk } from "../test/serve-disk";
 import { clearBismillahCache, getBismillahWords } from "./bismillah";
 import {
@@ -74,39 +74,34 @@ describe("layout registry", () => {
     expect(LAYOUT_IDS).toEqual([
       "hafs-tanzil-unicode",
       "hafs-madani-unicode",
-      "hafs-tanzil-unicode",
-      "hafs-tanzil-unicode",
       "warsh-azraq-qud-unicode",
+      "warsh-azraq-madani-unicode",
     ]);
-    expect(getLayout("hafs-tanzil-unicode")?.encoding).toBe("qcf-v2");
-    expect(getLayout("hafs-tanzil-unicode")?.encoding).toBe("unicode");
-    expect(getLayout("hafs-tanzil-unicode")?.encoding).toBe("uthmani");
-    expect(getLayout("warsh-azraq-qud-unicode")?.riwaya).toBe("warsh");
+    for (const id of LAYOUT_IDS) {
+      const layout = getLayout(id)!;
+      expect(layout.encoding, id).toBe("unicode");
+      expect(layout.textEdition.length, id).toBeGreaterThan(0);
+    }
+    expect(() => requireLayout("hafs-v2")).toThrow(/Unknown mushaf layout/);
   });
 
-  it("gives Warsh its own text pack and printed faces", () => {
-    expect(getLayout("warsh-azraq-qud-unicode")!.text.id).toBe(
-      "warsh-qud-604",
-    );
-    expect(getLayout("warsh-azraq-qud-unicode")!.fonts.text.id).toBe("warsh-text");
-  });
-
-  it("gives the Uthmani layout its own text pack and the shared faces", () => {
+  it("pairs each edition with its own text pack and the printed faces", () => {
     expect(getLayout("hafs-tanzil-unicode")!.text.id).toBe("hafs-tanzil-604");
+    expect(getLayout("hafs-madani-unicode")!.text.id).toBe("hafs-madani-print-604");
+    expect(getLayout("warsh-azraq-qud-unicode")!.text.id).toBe("warsh-qud-604");
+    expect(getLayout("warsh-azraq-madani-unicode")!.text.id).toBe("warsh-madani-print-604");
     expect(getLayout("hafs-tanzil-unicode")!.fonts.text.id).toBe("hafs-text");
-  });
-
-  it("points both QCF layouts at one text pack", () => {
-    expect(getLayout("hafs-tanzil-unicode")!.text.id).toBe("hafs-tanzil-604");
-    expect(getLayout("hafs-madani-unicode")!.text.id).toBe("hafs-tanzil-604");
+    expect(getLayout("warsh-azraq-qud-unicode")!.fonts.text.id).toBe("warsh-text");
     expect(getTextPackBaseUrl("hafs-tanzil-604")).toMatch(
       /\/src\/data\/packs\/text\/hafs-tanzil-604\/$/,
     );
   });
 
-  it("points the open-face layout at the printed Unicode pack", () => {
-    expect(getLayout("hafs-tanzil-unicode")!.text.id).toBe("hafs-madani-print-604");
-    expect(getLayout("hafs-tanzil-unicode")!.tajweed).toBeUndefined();
+  it("ships no per-page layout and no ahkam switch", () => {
+    for (const id of LAYOUT_IDS) {
+      expect(getLayout(id)!.fonts.text.strategy, id).toBe("single");
+      expect((getLayout(id) as { tajweed?: unknown }).tajweed, id).toBeUndefined();
+    }
   });
 
   it("falls back to a sane page count for an unknown layout", () => {
@@ -133,7 +128,8 @@ describe("pack artifacts", () => {
       expect(manifest.pack).toBe(descriptor.text.id);
       // The Warsh corpus has no licence, so that pack is built but not
       // published. Everything Hafs ships.
-      expect(manifest.public).toBe(descriptor.riwaya === "hafs");
+      // The QUD corpus has no licence, so its pack is built but not published.
+      expect(manifest.public).toBe(!descriptor.textEdition.startsWith("qud"));
       expect(manifest.format).toBe(1);
       expect(manifest.pages).toHaveLength(descriptor.pageCount);
       expect(manifest.totals.pages).toBe(descriptor.pageCount);
@@ -159,7 +155,8 @@ describe("pack artifacts", () => {
   it("builds URLs from the pack root", () => {
     const base = getPackBaseUrl("hafs-tanzil-unicode");
     expect(base.endsWith("/")).toBe(true);
-    expect(getPackBaseUrl("hafs-madani-unicode")).toBe(base);
+    // Each edition has its own pack, so the roots differ.
+    expect(getPackBaseUrl("hafs-madani-unicode")).not.toBe(base);
     expect(getPageChunkUrl("hafs-tanzil-unicode", 7)).toBe(base + "pages/007.json");
     expect(getPageChunkUrl("hafs-tanzil-unicode", 604)).toBe(base + "pages/604.json");
   });
@@ -191,9 +188,9 @@ describe("chunk loader", () => {
     expect((globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
 
-  it("memoises a page across layouts sharing the text pack", async () => {
+  it("memoises a page inside a layout", async () => {
     serveDisk();
-    await Promise.all([loadPage("hafs-tanzil-unicode", 10), loadPage("hafs-madani-unicode", 10)]);
+    await loadPage("hafs-tanzil-unicode", 10);
     await loadPage("hafs-tanzil-unicode", 10);
     expect((globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
@@ -316,7 +313,7 @@ describe("data base URL", () => {
     expect(await loadPackManifest("hafs-madani-unicode")).not.toBe(manifest);
     expect(await getBismillahWords("hafs-madani-unicode")).not.toBe(words);
     const calls = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls;
-    const root = "https://cdn.example/src/data/packs/text/hafs-tanzil-604/";
+    const root = "https://cdn.example/src/data/packs/text/hafs-madani-print-604/";
     expect(calls.slice(3).map(([url]) => url)).toEqual([
       root + "index.json",
       root + "manifest.json",
