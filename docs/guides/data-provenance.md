@@ -4,7 +4,14 @@
 
 `open-quran-view` ships three Hafs page layouts. All three describe the same 604-page mushaf and the same 6,236 ayahs; they differ only in how the text is encoded and which font renders it. This page records the upstreams, the pinned revisions, the SHA-256 of every committed file, and the checks behind the accuracy claim.
 
-Last verified: **2026-12-09**.
+Last verified: **2026-12-10**.
+
+> **Page packs (2026-12-10).** A layout's page data now ships as a pack
+> (`manifest.json`, `index.json`, `pages/NNN.json`) instead of one
+> `pages.json`. The monolith hashes below are still the record of the bytes the
+> packs were split from, and each chunk's SHA-256 is now recorded in its pack's
+> `manifest.json`. See
+> [Package layout](../architecture/package-layout.md).
 
 ---
 
@@ -24,9 +31,9 @@ Committed output, measured 2026-12-09:
 | `hafs-v4` | 604 | 9,028 | 8,820 | 77,429 | 6,236 | 6,236 | 22,811,186 | `8b39143beba830d0dce52b7b7a2cd37b5323ef51b804de7c54be60e91693b237` |
 | `hafs-unicode` | 604 | 9,028 | 8,820 | 77,429 | 6,236 | 6,236 | 21,303,785 | `68c5232f7b0a787d5092a65bc36c056c868267dc0079f90b9372d4845fbbfafe` |
 
-All SHA-256 values here are computed over the git blob content, which is LF. `.gitattributes` pins `src/data/pages/*/pages.json` to `eol=lf`, so a fresh checkout reproduces these bytes on any platform.
+All SHA-256 values here are computed over the git blob content, which is LF. `.gitattributes` pins the page packs to `eol=lf`, so a fresh checkout reproduces these bytes on any platform. The hashes in the table are the monolith hashes; run `npx tsx scripts/build-page-chunks.ts --check` to verify the current chunks against their manifests.
 
-`hafs-v2/pages.json` and `hafs-v4/pages.json` are byte-identical, as they have been at every commit that touched them: the two layouts share one page dataset and differ only by which font renders it. The remaining 208 line records are 96 `header` and 112 `bismillah` lines, which carry no words.
+`hafs-v2` and `hafs-v4` carry byte-identical page data, as they have at every commit that touched it: the two layouts share one page dataset and differ only by which font renders it. The remaining 208 line records are 96 `header` and 112 `bismillah` lines, which carry no words.
 
 Pages 1 and 2 are flagged `isVerticallyCentered`; the rest follow the mushaf grid.
 
@@ -114,7 +121,7 @@ The DigitalKhatt binary was added in commit `d1c9bcd` without a recorded upstrea
 
 ---
 
-## 3. How `pages.json` is built
+## 3. How the page bytes are built
 
 `scripts/fetch-pages.ts` performs, per mushaf:
 
@@ -223,14 +230,14 @@ Since both page fonts render the same printed Madinah page, and the repository's
 yarn generate:pages
 ```
 
-That issues 1,208 requests (604 pages for mushaf 1, 604 for mushaf 5), writes the three `pages.json` files under `src/data/pages/`, and needs no other input.
+That issues 1,208 requests (604 pages for mushaf 1, 604 for mushaf 5) and writes three `pages.json` files under `src/data/pages/`. `npx tsx scripts/build-page-chunks.ts` then splits them into the committed packs and removes the monoliths.
 
 To re-check the claims:
 
 1. Re-download the Tanzil text and the annotation JSON, and compare the SHA-256 values in sections 2.2 and 2.3. If they differ, the offsets are stale.
 2. For each of the 6,236 ayahs, concatenate its `charType: "word"` entries in `position` order from `hafs-unicode`.
 3. Apply V1 to V4 from section 4 with the reduction given there and the basmala shift from 4.2.
-4. Compare the three `pages.json` hashes with section 1.
+4. Compare each pack's source hash, printed by `scripts/build-page-chunks.ts`, with section 1, then run `--check` to verify every chunk against its manifest.
 
 Expected output on a correct build: 6,236 ayahs present, 6,233 letter-identical, 3 aligned by DP, 0 partial alignments, 6,233 token-count matches after removing `۩` (12 raw differences, section 4.3), 60,057 transferred annotations, 136,582 coloured codepoints, and 805 ligature boundaries.
 

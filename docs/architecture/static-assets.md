@@ -60,10 +60,10 @@ The package imports from `core/static/` URLs, which are now correctly resolved:
 
 ```typescript
 import { getFontUrl } from 'open-quran-view/core/static/fonts';
-import { getPagesUrl } from 'open-quran-view/core/static/data';
+import { getPackBaseUrl } from 'open-quran-view/core/static/data';
 
 const fontUrl = getFontUrl('hafs-v2', 1);
-const pagesUrl = getPagesUrl('hafs-v2');
+const packRoot = getPackBaseUrl('hafs-v2'); // <packRoot>pages/001.json
 ```
 
 ## Generated Files
@@ -88,8 +88,8 @@ export function getUnicodeFontUrl(type: "digitalkhatt" | "ayatquran"): string
 
 ```typescript
 export const staticData = {
-  pages: {
-    "hafs-unicode": "...",
+  packs: {
+    "hafs-unicode": "...", // pack root, always ends in a slash
     "hafs-v2": "...",
     "hafs-v4": "...",
   },
@@ -102,7 +102,8 @@ export const staticData = {
   },
 };
 
-export function getPagesUrl(layout: string): string
+export function getPackBaseUrl(layout: string): string
+export function getPagesUrl(layout: string): string // alias of getPackBaseUrl
 export function getMetadataUrl(type: "surahs" | "juz"): string
 export function getSurahNameFontUrl(): string
 ```

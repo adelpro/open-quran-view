@@ -62,13 +62,13 @@ open-quran-view/
 
 ```
 src/data/
-├── pages/                        # Quran page data
-│   ├── hafs-v2/
-│   │   └── pages.json           # 604 pages (QCF V2)
-│   ├── hafs-v4/
-│   │   └── pages.json           # 604 pages (QCF V4 Tajweed)
-│   └── hafs-unicode/
-│       └── pages.json           # 604 pages (Unicode)
+├── pages/                        # Quran page packs
+│   ├── hafs-v2/                  # QCF V2
+│   │   ├── manifest.json        # pack id, totals, per-file sha256, sources
+│   │   ├── index.json           # verse -> page lookup, surah page spans
+│   │   └── pages/               # 604 chunks: 001.json ... 604.json
+│   ├── hafs-v4/                  # QCF V4 Tajweed
+│   └── hafs-unicode/             # Unicode
 ├── metadata/                     # Quran metadata
 │   ├── surahs.json              # 114 surahs
 │   └── juz.json                 # 30 juz (60 entries)
@@ -89,12 +89,24 @@ src/data/
 
 ## Pages Data Format
 
-### File: `src/data/pages/{layout}/pages.json`
+A pack is a directory, not a single file. See
+[Package layout](package-layout.md) for the full contract.
 
-**Structure:** Array of 604 Page objects
+```text
+src/data/pages/{layout}/
+  manifest.json   pack id, version, totals, per-file sha256, sources
+  index.json      pageCount, ayahCount, versePages, ayahEndPages, surahs
+  pages/001.json  one Page object per file
+  pages/002.json
+  ...
+```
+
+### File: `src/data/pages/{layout}/pages/{NNN}.json`
+
+**Structure:** one Page object
 
 ```typescript
-type PagesJSON = Page[];
+type PageChunk = Page;
 ```
 
 ### Page Object
@@ -290,9 +302,9 @@ const url = getFontUrl('hafs-v2', 1);
 
 | Directory | Files | Size |
 |-----------|-------|------|
-| `data/pages/hafs-v2/` | 1 (pages.json) | 22.8 MB |
-| `data/pages/hafs-v4/` | 1 (pages.json), byte-identical to hafs-v2 | 22.8 MB |
-| `data/pages/hafs-unicode/` | 1 (pages.json) | 21.3 MB |
+| `data/pages/hafs-v2/` | 606 (manifest + index + 604 chunks) | 22.8 MB |
+| `data/pages/hafs-v4/` | 606, byte-identical content to hafs-v2 | 22.8 MB |
+| `data/pages/hafs-unicode/` | 606 | 21.3 MB |
 | `data/fonts/hafs-v2/` | 604 | 97.7 MB |
 | `data/fonts/hafs-v4/` | 604 | 50.7 MB |
 | `data/fonts/hafs-unicode/` | 2 | 2.2 MB |
@@ -306,7 +318,7 @@ const url = getFontUrl('hafs-v2', 1);
 
 Everything under `src/data/` is committed: 1,222 files, about 220 MB. The root `.gitignore` has no rules for `src/data`, so pages, fonts and metadata are all tracked and shipped inside the package.
 
-That is deliberate. The data is the product, and committing it makes every release reproducible byte for byte: the SHA-256 of each `pages.json` and of the font directories is recorded in [Data Provenance](../guides/data-provenance.md). Regenerating replaces those files in place, so a data change always shows up as a reviewable diff.
+That is deliberate. The data is the product, and committing it makes every release reproducible byte for byte: each pack's `manifest.json` records the SHA-256 of every chunk and of `index.json`, and the upstream sources travel with it. See [Data Provenance](../guides/data-provenance.md). Regenerating replaces those files in place, so a data change always shows up as a reviewable diff.
 
 ---
 
@@ -317,7 +329,8 @@ See [Data Generation Guide](guides/data-generation.md) for complete scripts refe
 | Script | Generates | Output |
 |--------|-----------|--------|
 | `fetch-metadata.ts` | Surahs, Juz | `metadata/surahs.json`, `metadata/juz.json` |
-| `fetch-pages.ts` | Page data | `pages/{layout}/pages.json` |
+| `fetch-pages.ts` | Raw page data | `pages/{layout}/pages.json` (input) |
+| `build-page-chunks.ts` | Page packs | `pages/{layout}/{manifest,index}.json` + `pages/` |
 | `download-fonts.ts` | Font files | `fonts/{layout}/p*.woff2` |
 | `generate-static-fonts.ts` | Static URLs | `core/static/fonts.ts` |
 | `generate-static-data.ts` | Static URLs | `core/static/data.ts` |

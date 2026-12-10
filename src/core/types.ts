@@ -1,5 +1,13 @@
-export type MushafLayout = "hafs-v2" | "hafs-v4" | "hafs-unicode";
+import type { LayoutId } from "../registry/ids";
 
+/**
+ * A compiled mushaf layout. Derived from the registry so adding a layout is a
+ * compile-time event and every exhaustive switch gets revisited.
+ */
+export type MushafLayout = LayoutId;
+
+/** @deprecated Layout metadata lives in `src/registry`. Kept for the legacy
+ * adapter, which reads its own folder-based data. */
 export type Riwaya = "hafs-digitalkhatt";
 
 export type CharType = "word" | "end" | "pause" | "rub" | "sajdah";

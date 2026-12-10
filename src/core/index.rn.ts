@@ -8,6 +8,29 @@
 export * from "./types";
 
 export {
+  LAYOUT_IDS,
+  LAYOUTS,
+  isLayoutId,
+  listLayouts,
+  getLayout,
+  requireLayout,
+  getLayoutPageCount,
+  isTextLayout,
+  usesGlobalFont,
+  getTextFontFamily,
+  hasTajweedData,
+  type AyahSpace,
+  type Encoding,
+  type FontStrategy,
+  type LayoutDescriptor,
+  type LayoutId,
+  type PackRef,
+  type PrintEdition,
+  type TajweedStrategy,
+  type Tariq,
+} from "../registry";
+
+export {
   getPageForVerse,
   getVerseLocation,
   getNavigation,
@@ -17,7 +40,7 @@ export {
   getWordLocation,
   type VerseLocation,
   type NavigationInfo,
-} from "./lookup";
+} from "./lookup.rn";
 
 export {
   createLayoutCalculator,
@@ -31,7 +54,12 @@ export {
 export { getBismillahWords, clearBismillahCache } from "./bismillah";
 
 // RN-specific loaders and statics:
-export { getPagesJson, getPageFromJson } from "./data-loader.rn";
+export {
+  getPagesJson,
+  getPageFromJson,
+  getPackIndexFromJson,
+  clearPageCache,
+} from "./data-loader.rn";
 
 export {
   loadFont,

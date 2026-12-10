@@ -41,10 +41,13 @@ async function main() {
   const scripts = [
     { name: "Metadata", path: "scripts/fetch-metadata.ts" },
     { name: "Pages", path: "scripts/fetch-pages.ts" },
+    { name: "Page Packs", path: "scripts/build-page-chunks.ts" },
     { name: "Fonts", path: "scripts/download-fonts.ts" },
+    { name: "Tajweed", path: "scripts/build-tajweed.ts" },
     { name: "Static Fonts", path: "scripts/generate-static-fonts.ts" },
     { name: "Static Data", path: "scripts/generate-static-data.ts" },
-    { name: "Tajweed", path: "scripts/build-tajweed.ts" },
+    { name: "Static Fonts (RN)", path: "scripts/generate-static-fonts-rn.ts" },
+    { name: "Static Data (RN)", path: "scripts/generate-static-data-rn.ts" },
   ];
 
   try {

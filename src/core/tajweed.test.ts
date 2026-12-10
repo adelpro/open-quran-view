@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { readFileSync } from "fs";
+import { readdirSync, readFileSync } from "fs";
 import { resolve } from "path";
 import type { Mock } from "vitest";
 import {
@@ -134,12 +134,14 @@ describe("committed tajweed data", () => {
   const tajweed = JSON.parse(
     readFileSync(resolve(root, "src/data/tajweed/tajweed.json"), "utf8"),
   ) as Record<string, [number, TajweedRun[]][]>;
-  const pages = JSON.parse(
-    readFileSync(
-      resolve(root, "src/data/pages/hafs-unicode/pages.json"),
-      "utf8",
-    ),
-  ) as {
+  // Packs are chunked one file per page (see docs/architecture/package-layout.md).
+  const pagesDir = resolve(root, "src/data/pages/hafs-unicode/pages");
+  const pages = readdirSync(pagesDir)
+    .filter((file) => file.endsWith(".json"))
+    .sort()
+    .map(
+      (file) => JSON.parse(readFileSync(resolve(pagesDir, file), "utf8")),
+    ) as {
     lines: {
       words: {
         surah: number;

@@ -96,10 +96,32 @@ yarn generate:pages
 
 ```
 src/data/pages/
-├── hafs-v2/pages.json       # 604 pages with QCF v2 glyph codes
-├── hafs-v4/pages.json       # 604 pages with QCF v4 glyph codes
-└── hafs-unicode/pages.json  # 604 pages with Unicode text
+├── hafs-v2/pages.json       # transient input, removed by the pack builder
+├── hafs-v4/pages.json
+└── hafs-unicode/pages.json
 ```
+
+### build-page-chunks.ts
+
+Splits each `pages.json` into one file per page and writes the pack's index and
+manifest, then removes the monolith.
+
+```bash
+yarn generate:packs
+```
+
+**Output:**
+
+```
+src/data/pages/hafs-v2/
+├── manifest.json   # pack id, totals, per-file sha256, upstream sources
+├── index.json      # verse -> page, surah page spans
+└── pages/          # 604 chunks, ~2 KB gzip each
+```
+
+It asserts the page/line/word/ayah counts before writing, so a data change
+cannot slip through unnoticed. See
+[Package layout](../architecture/package-layout.md) for the full contract.
 
 ### Step 3: Download Fonts
 
@@ -160,7 +182,7 @@ tsx scripts/fetch-pages.ts
 3. For each Mushaf (1, 5):
    - Fetches all 604 pages
    - Transforms API response to internal page format
-   - Saves to `src/data/pages/{layout}/pages.json`
+   - Saves to `src/data/pages/{layout}/pages.json` (input for `build-page-chunks.ts`)
 
 ### download-fonts.ts
 
@@ -220,7 +242,8 @@ tsx scripts/build-tajweed.ts
 yarn generate:tajweed
 ```
 
-It reads `src/data/pages/hafs-unicode/pages.json`, so run `fetch-pages.ts` first. See [Data Provenance](data-provenance.md#7-the-tajweed-layer) for the transfer rules and expected numbers.
+It reads the `hafs-unicode` page data, so run `fetch-pages.ts` (or restore the
+committed `pages/` chunks) first. See [Data Provenance](data-provenance.md#7-the-tajweed-layer) for the transfer rules and expected numbers.
 
 ---
 
@@ -238,6 +261,11 @@ This runs:
 
 1. `generate-static-fonts.ts` → `src/core/static/fonts.ts`
 2. `generate-static-data.ts` → `src/core/static/data.ts`
+3. `generate-static-fonts-rn.ts` → `src/core/static/fonts.rn.ts`
+4. `generate-static-data-rn.ts` → `src/core/static/data.rn.ts`
+
+The data generators read the committed page packs, so run
+`yarn generate:packs` first if the page data changed.
 
 ### Generated Files
 
@@ -263,8 +291,10 @@ export function getFontUrl(layout: MushafLayout, page: number): string {
 
 ```typescript
 export const staticData = {
-  pages: {
-    "hafs-v2": new URL("../../data/pages/hafs-v2/pages.json", import.meta.url).href,
+  packs: {
+    // Pack root: <base>/pages/NNN.json, <base>/index.json, <base>/manifest.json
+    "hafs-v2": new URL("../../data/pages/hafs-v2/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
     // ...
   },
   metadata: {
@@ -272,6 +302,8 @@ export const staticData = {
     juz: new URL("../../data/metadata/juz.json", import.meta.url).href,
   },
 } as const;
+
+export function getPackBaseUrl(layout: string): string
 ```
 
 ---

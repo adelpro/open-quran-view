@@ -119,10 +119,12 @@ export function getFontUrl(layout: MushafLayout, page: number): string {
 
 ```typescript
 export const staticData = {
-  pages: {
-    "hafs-v2": new URL("../../data/pages/hafs-v2/pages.json", import.meta.url).href,
-    "hafs-v4": new URL("../../data/pages/hafs-v4/pages.json", import.meta.url).href,
-    "hafs-unicode": new URL("../../data/pages/hafs-unicode/pages.json", import.meta.url).href,
+  packs: {
+    // Pack root; pages live at <root>pages/NNN.json
+    "hafs-v2": new URL("../../data/pages/hafs-v2/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
+    "hafs-v4": "…",
+    "hafs-unicode": "…",
   },
   metadata: {
     surahs: new URL("../../data/metadata/surahs.json", import.meta.url).href,
@@ -130,8 +132,8 @@ export const staticData = {
   },
 } as const;
 
-export function getPagesUrl(layout: string): string {
-  return staticData.pages[layout];
+export function getPackBaseUrl(layout: string): string {
+  return staticData.packs[layout];
 }
 
 export function getMetadataUrl(type: "surahs" | "juz"): string {

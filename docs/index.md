@@ -11,11 +11,13 @@ High-performance universal Quran rendering library using Quran Foundation API.
 ```
 docs/
 ├── index.md                    # This file
+├── data-sources.md             # GENERATED: per-layout sources, versions, hashes
 ├── api/
 │   └── views.md               # Views module API reference
 ├── architecture/
 │   ├── open-quran-view-journey.md  # From idea to production story
 │   ├── data-structure.md      # Data structures & file formats
+│   ├── package-layout.md      # Layout registry, packs, delivery, add-a-layout
 │   └── static-assets.md       # Static assets architecture (v0.2.0+)
 └── guides/
     ├── simple-guide.md        # Simple integration guide (NEW)

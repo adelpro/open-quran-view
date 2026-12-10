@@ -1,60 +1,107 @@
-import type { Page, Surah, Juz, MushafLayout } from "./types";
-import { getPagesUrl, getMetadataUrl } from "./static/data";
+import type { Juz, MushafLayout, Page, Surah } from "./types";
+import { getMetadataUrl } from "./static/data";
+import { getLayoutPageCount } from "../registry/layouts";
+import { clearPackCache, getPageChunkUrl, parsePageResponse } from "./packs";
 
-type PagesCache = Record<MushafLayout, Page[] | null>;
 type MetadataCache = {
   surahs: Surah[] | null;
   juzs: Juz[] | null;
 };
 
-let pagesCache: PagesCache = {
-  "hafs-v2": null,
-  "hafs-v4": null,
-  "hafs-unicode": null,
-};
+const pageCache = new Map<string, Page>();
+const pageInflight = new Map<string, Promise<Page | null>>();
 
 let metadataCache: MetadataCache = {
   surahs: null,
   juzs: null,
 };
 
-export async function loadPages(
-  layout: MushafLayout,
-  pageNumber?: number,
-): Promise<Page | Page[] | null> {
-  if (pagesCache[layout] === null) {
-    const pagesUrl = getPagesUrl(layout);
-    const response = await fetch(pagesUrl);
-    if (!response.ok) {
-      throw new Error(
-        `Failed to load pages from ${pagesUrl}: ${response.status} ${response.statusText}`,
-      );
-    }
-    pagesCache[layout] = await response.json();
-  }
-
-  const pages = pagesCache[layout]!;
-
-  if (pageNumber !== undefined) {
-    const pageIndex = pageNumber - 1;
-    if (pageIndex < 0 || pageIndex >= pages.length) {
-      return null;
-    }
-    return pages[pageIndex];
-  }
-
-  return pages;
+function cacheKey(layout: string, page: number): string {
+  return `${layout}:${page}`;
 }
 
+/**
+ * Loads one page from its pack chunk. Bounds come from the layout registry, so
+ * a layout with a different page count needs no change here.
+ */
 export async function loadPage(
   layout: MushafLayout,
   pageNumber: number,
 ): Promise<Page | null> {
-  return (await loadPages(layout, pageNumber)) as Page | null;
+  const pageCount = getLayoutPageCount(layout);
+  if (!Number.isInteger(pageNumber)) return null;
+  if (pageNumber < 1 || pageNumber > pageCount) return null;
+
+  const key = cacheKey(layout, pageNumber);
+  const cached = pageCache.get(key);
+  if (cached) return cached;
+
+  const inflight = pageInflight.get(key);
+  if (inflight) return inflight;
+
+  const url = getPageChunkUrl(layout, pageNumber);
+  const pending = (async (): Promise<Page | null> => {
+    const response = await fetch(url);
+    if (response.status === 404) return null;
+    if (!response.ok) {
+      throw new Error(
+        `Failed to load page ${pageNumber} for ${layout} from ${url}: ` +
+          `${response.status} ${response.statusText}`,
+      );
+    }
+    const page = await parsePageResponse(response, layout, pageNumber);
+    pageCache.set(key, page);
+    return page;
+  })();
+
+  pageInflight.set(key, pending);
+  try {
+    return await pending;
+  } finally {
+    pageInflight.delete(key);
+  }
 }
 
-export async function loadAllPages(layout: MushafLayout): Promise<Page[]> {
-  return (await loadPages(layout)) as Page[];
+/**
+ * Backwards-compatible wrapper. With a page number it behaves like
+ * {@link loadPage}; without one it loads the whole pack.
+ */
+export async function loadPages(
+  layout: MushafLayout,
+  pageNumber?: number,
+): Promise<Page | Page[] | null> {
+  if (pageNumber !== undefined) return loadPage(layout, pageNumber);
+  return loadAllPages(layout);
+}
+
+const DEFAULT_CONCURRENCY = 8;
+
+/**
+ * Loads every page of a layout with bounded concurrency. Prefer `loadPage` or
+ * `getPageForVerse` (which reads `index.json`); this is for callers that
+ * genuinely need the whole mushaf in memory.
+ */
+export async function loadAllPages(
+  layout: MushafLayout,
+  concurrency: number = DEFAULT_CONCURRENCY,
+): Promise<Page[]> {
+  const pageCount = getLayoutPageCount(layout);
+  const pages = new Array<Page | undefined>(pageCount);
+  const workers = Math.max(1, Math.min(concurrency, pageCount));
+  let next = 1;
+
+  const worker = async (): Promise<void> => {
+    for (;;) {
+      const pageNumber = next++;
+      if (pageNumber > pageCount) return;
+      const page = await loadPage(layout, pageNumber);
+      if (page) pages[pageNumber - 1] = page;
+    }
+  };
+
+  await Promise.all(Array.from({ length: workers }, worker));
+
+  return pages.filter((page): page is Page => page !== undefined);
 }
 
 export async function loadSurahs(): Promise<Surah[]> {
@@ -107,16 +154,22 @@ export async function getSurahByPage(
 
 export function clearCache(layout?: MushafLayout): void {
   if (layout) {
-    pagesCache[layout] = null;
-  } else {
-    pagesCache = {
-      "hafs-v2": null,
-      "hafs-v4": null,
-      "hafs-unicode": null,
-    };
-    metadataCache = {
-      surahs: null,
-      juzs: null,
-    };
+    const prefix = `${layout}:`;
+    for (const key of pageCache.keys()) {
+      if (key.startsWith(prefix)) pageCache.delete(key);
+    }
+    for (const key of pageInflight.keys()) {
+      if (key.startsWith(prefix)) pageInflight.delete(key);
+    }
+    clearPackCache(layout);
+    return;
   }
+
+  pageCache.clear();
+  pageInflight.clear();
+  clearPackCache();
+  metadataCache = {
+    surahs: null,
+    juzs: null,
+  };
 }

@@ -1,30 +1,24 @@
-import type { Page, Surah, MushafLayout, Word } from "./types";
-import { loadPage, loadAllPages, getSurahByPage } from "./data-loader";
+import type { MushafLayout, Page, Surah } from "./types";
+import { loadPage, loadAllPages, getSurahByPage, getSurah } from "./data-loader";
+import { loadPackIndex } from "./packs";
+import { getLayoutPageCount } from "../registry/layouts";
+import {
+  findVerseLine,
+  firstVerseLocation,
+  lastVerseLocation,
+  wordLocation,
+  type NavigationInfo,
+  type VerseLocation,
+} from "./lookup-shared";
 
-export type VerseLocation = {
-  surah: number;
-  verse: number;
-  pageNumber: number;
-  lineNumber: number;
-  wordPosition: number;
-};
+export type { NavigationInfo, VerseLocation } from "./lookup-shared";
 
-export type NavigationInfo = {
-  prevPage: number | null;
-  nextPage: number | null;
-  currentSurah: Surah | null;
-  surahStartPage: number;
-  surahEndPage: number;
-};
-
-function parseVerseKeyFromLine(line: { metadata: { verseKey: string } }): {
-  surah: number;
-  verse: number;
-} {
-  const [surah, verse] = line.metadata.verseKey.split(":").map(Number);
-  return { surah, verse };
-}
-
+/**
+ * Finds the page a verse starts on.
+ *
+ * Uses the pack's `index.json` (`surah:verse` -> page) so only one page is
+ * fetched. Falls back to a full scan for a pack that ships no index.
+ */
 export async function getPageForVerse(
   verseKey: string,
   layout: MushafLayout = "hafs-v2",
@@ -35,27 +29,53 @@ export async function getPageForVerse(
     return { page: null, verseLocation: null };
   }
 
-  const pages = await loadAllPages(layout);
+  const index = await loadPackIndex(layout);
 
-  for (const page of pages) {
-    for (const line of page.lines) {
-      const { surah, verse: lineVerse } = parseVerseKeyFromLine(line);
-      if (surah === chapter && lineVerse === verse) {
-        const firstWord = line.words[0];
-        const verseLocation: VerseLocation = {
-          surah: chapter,
-          verse,
-          pageNumber: page.pageNumber,
-          lineNumber: line.lineNumber,
-          wordPosition: firstWord?.position ?? 0,
+  if (!index) {
+    const pages = await loadAllPages(layout);
+    for (const page of pages) {
+      const hit = findVerseLine(page, chapter, verse);
+      if (hit) {
+        return {
+          page,
+          verseLocation: {
+            surah: chapter,
+            verse,
+            pageNumber: page.pageNumber,
+            lineNumber: hit.line.lineNumber,
+            wordPosition: hit.wordPosition,
+          },
         };
-
-        return { page, verseLocation };
       }
     }
+    return { page: null, verseLocation: null };
   }
 
-  return { page: null, verseLocation: null };
+  const pageNumber = index.versePages[verseKey];
+  if (pageNumber === undefined) {
+    return { page: null, verseLocation: null };
+  }
+
+  const page = await loadPage(layout, pageNumber);
+  if (!page) {
+    return { page: null, verseLocation: null };
+  }
+
+  const hit = findVerseLine(page, chapter, verse);
+  if (!hit) {
+    return { page, verseLocation: null };
+  }
+
+  return {
+    page,
+    verseLocation: {
+      surah: chapter,
+      verse,
+      pageNumber: page.pageNumber,
+      lineNumber: hit.line.lineNumber,
+      wordPosition: hit.wordPosition,
+    },
+  };
 }
 
 export async function getVerseLocation(
@@ -70,24 +90,41 @@ export async function getVerseLocation(
   return verseLocation;
 }
 
+/**
+ * Page neighbours and the current surah's page span.
+ *
+ * The page count and surah spans come from the layout's own pack, so a layout
+ * with a different division (or ayah space) is correct without a special case.
+ * Shared metadata is only a fallback for packs without `index.json`.
+ */
 export async function getNavigation(
   pageNumber: number,
   layout: MushafLayout = "hafs-v2",
 ): Promise<NavigationInfo> {
-  const pages = await loadAllPages(layout);
-  const totalPages = pages.length;
+  const totalPages = getLayoutPageCount(layout);
 
   const prevPage = pageNumber > 1 ? pageNumber - 1 : null;
   const nextPage = pageNumber < totalPages ? pageNumber + 1 : null;
 
-  const currentSurah = await getSurahByPage(pageNumber);
+  const index = await loadPackIndex(layout);
+  const range = index?.surahs.find(
+    (surah) => pageNumber >= surah.startPage && pageNumber <= surah.endPage,
+  );
 
+  let currentSurah: Surah | null = null;
   let surahStartPage = pageNumber;
   let surahEndPage = pageNumber;
 
-  if (currentSurah) {
-    surahStartPage = currentSurah.pages[0];
-    surahEndPage = currentSurah.pages[1];
+  if (range) {
+    currentSurah = await getSurah(range.surah);
+    surahStartPage = range.startPage;
+    surahEndPage = range.endPage;
+  } else {
+    currentSurah = await getSurahByPage(pageNumber);
+    if (currentSurah) {
+      surahStartPage = currentSurah.pages[0];
+      surahEndPage = currentSurah.pages[1];
+    }
   }
 
   return {
@@ -101,8 +138,13 @@ export async function getNavigation(
 
 export async function getPageRangeForSurah(
   surahId: number,
+  layout: MushafLayout = "hafs-v2",
 ): Promise<[number, number] | null> {
-  const surah = await import("./data-loader").then((m) => m.getSurah(surahId));
+  const index = await loadPackIndex(layout);
+  const range = index?.surahs.find((surah) => surah.surah === surahId);
+  if (range) return [range.startPage, range.endPage];
+
+  const surah = await getSurah(surahId);
   return surah ? (surah.pages as [number, number]) : null;
 }
 
@@ -111,26 +153,7 @@ export async function getFirstVerseOfPage(
   layout: MushafLayout = "hafs-v2",
 ): Promise<VerseLocation | null> {
   const page = await loadPage(layout, pageNumber);
-  if (!page || page.lines.length === 0) {
-    return null;
-  }
-
-  const firstLine = page.lines[0];
-  const firstWord = firstLine.words[0];
-
-  if (!firstWord) {
-    return null;
-  }
-
-  const { surah, verse } = parseVerseKeyFromLine(firstLine);
-
-  return {
-    surah,
-    verse,
-    pageNumber,
-    lineNumber: firstLine.lineNumber,
-    wordPosition: firstWord.position,
-  };
+  return page ? firstVerseLocation(page) : null;
 }
 
 export async function getLastVerseOfPage(
@@ -138,50 +161,12 @@ export async function getLastVerseOfPage(
   layout: MushafLayout = "hafs-v2",
 ): Promise<VerseLocation | null> {
   const page = await loadPage(layout, pageNumber);
-  if (!page || page.lines.length === 0) {
-    return null;
-  }
-
-  const lastLine = page.lines[page.lines.length - 1];
-  const endWord = lastLine.words.filter((w) => w.charType === "end")[0];
-  const lastWord = lastLine.words[lastLine.words.length - 1];
-
-  const word = endWord || lastWord;
-  if (!word) {
-    return null;
-  }
-
-  const { surah, verse } = parseVerseKeyFromLine(lastLine);
-
-  return {
-    surah,
-    verse,
-    pageNumber,
-    lineNumber: lastLine.lineNumber,
-    wordPosition: word.position,
-  };
+  return page ? lastVerseLocation(page) : null;
 }
 
 export function getWordLocation(
-  word: Word,
+  word: Parameters<typeof wordLocation>[0],
   verseKey?: string,
 ): VerseLocation {
-  if (verseKey) {
-    const [surah, verse] = verseKey.split(":").map(Number);
-    return {
-      surah,
-      verse,
-      pageNumber: word.pageNumber,
-      lineNumber: 0,
-      wordPosition: word.position,
-    };
-  }
-
-  return {
-    surah: 0,
-    verse: 0,
-    pageNumber: word.pageNumber,
-    lineNumber: 0,
-    wordPosition: word.position,
-  };
+  return wordLocation(word, verseKey);
 }
