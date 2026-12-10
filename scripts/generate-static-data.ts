@@ -32,19 +32,13 @@ function generateData(): string {
   output += `// docs/architecture/package-layout.md).\n\n`;
   output += `import { getTextPackId } from "../../registry/layouts";\n\n`;
   const fontPacks = readFontPackManifests();
-  // Keep the manifest URL explicit so the bundler can emit it as its own asset.
+  // Keep manifests as files: an inline data URL has no parent directory.
   output += `const fontPackManifests = {\n`;
   for (const { pack } of fontPacks) {
-    output += `  "${pack}": new URL("../../data/packs/fonts/${pack}/manifest.json", import.meta.url).href,\n`;
+    output += `  "${pack}": new URL("../../data/packs/fonts/${pack}/manifest.json?no-inline", import.meta.url)\n`;
+    output += `    .href.replace(/\\?no-inline$/, ""),\n`;
   }
   output += `} as const;\n\n`;
-  output += `const fontPackDir = "../../data/packs/fonts/";\n\n`;
-  output += `function fontPackRoot(packId: keyof typeof fontPackManifests): string {\n`;
-  output += `  const url = fontPackManifests[packId];\n`;
-  output += `  return url.endsWith("/manifest.json")\n`;
-  output += `    ? new URL("./", url).href\n`;
-  output += `    : new URL(fontPackDir + packId + "/", import.meta.url).href;\n`;
-  output += `}\n\n`;
   output += `export const staticData = {\n`;
   let hasAssets = false;
   let hasTajweed = false;
@@ -68,7 +62,7 @@ function generateData(): string {
   output += `  },\n`;
   output += `  fontPacks: {\n`;
   for (const { pack } of fontPacks) {
-    output += `    "${pack}": fontPackRoot("${pack}"),\n`;
+    output += `    "${pack}": new URL("./", fontPackManifests["${pack}"]).href,\n`;
   }
   output += `  },\n`;
   output += `  fontPackManifests,\n`;

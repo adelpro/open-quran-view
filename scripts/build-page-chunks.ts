@@ -40,9 +40,11 @@ import type {
   PackIndex,
   PackManifest,
   PackSurahRange,
+  PackTotals,
 } from "../src/core/packs";
 import { listLayouts } from "../src/registry/layouts";
 import { PACK_SOURCES } from "./pack-sources";
+import { assertTextPackTotals } from "./text-pack-totals";
 
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 const TEXT_PACKS_DIR = join(ROOT, "src/data/packs/text");
@@ -55,20 +57,6 @@ const keepSource = args.includes("--keep");
 const refreshSources = args.includes("--sources");
 const only = args.filter((arg) => !arg.startsWith("--"));
 
-type Totals = {
-  pages: number;
-  lines: number;
-  textLines: number;
-  words: number;
-  ayahs: number;
-};
-
-/** Counts that must not move silently. Update them in the same commit as the data. */
-const EXPECTED: Record<string, Totals> = {
-  "hafs-madani-604": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
-  "hafs-madani-604-unicode": { pages: 604, lines: 9028, textLines: 8820, words: 77429, ayahs: 6236 },
-};
-
 const sha256 = (buffer: Buffer | string) =>
   createHash("sha256").update(buffer).digest("hex");
 
@@ -78,7 +66,7 @@ function isTextLine(line: { lineType?: string }): boolean {
   return (line.lineType ?? "text") === "text";
 }
 
-function computeTotals(pages: Page[]): Totals {
+function computeTotals(pages: Page[]): PackTotals {
   let lines = 0;
   let textLines = 0;
   let words = 0;
@@ -150,17 +138,7 @@ function validate(packId: string, pages: Page[]): void {
     }
   });
 
-  const expected = EXPECTED[packId];
-  if (!expected) return;
-  const totals = computeTotals(pages);
-  for (const key of Object.keys(expected) as (keyof Totals)[]) {
-    if (totals[key] !== expected[key]) {
-      throw new Error(
-        `${packId}: expected ${key}=${expected[key]}, found ${totals[key]}. ` +
-          "Update EXPECTED in scripts/build-page-chunks.ts together with the data.",
-      );
-    }
-  }
+  assertTextPackTotals(packId, computeTotals(pages));
 }
 
 function fileRecord(path: string, buffer: Buffer | string): PackFile {

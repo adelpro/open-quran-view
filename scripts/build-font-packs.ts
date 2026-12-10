@@ -1,16 +1,17 @@
-import { createHash } from "crypto";
-import { readFileSync, readdirSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "fs";
 import { join } from "path";
 import { pickFontVariant, type FontPackManifest } from "../src/core/font-packs.shared";
 import { listLayouts } from "../src/registry/layouts";
 import type { FontRef } from "../src/registry/types";
+import { fontReceipt, fontSha256, readFontSource } from "./font-provenance";
 import { FONT_SOURCES } from "./font-sources";
-import { FONT_PACKS_DIR } from "./read-font-pack-manifests";
-import { readTextPackManifest } from "./read-text-pack-pages";
+import { FONT_PACKS_DIR, readFontPackManifest } from "./read-font-pack-manifests";
+import { assertTextPackPageFiles, readTextPackManifest } from "./read-text-pack-pages";
+import { assertTextPackTotals, EXPECTED } from "./text-pack-totals";
 
 function fileInfo(pack: string, file: string) {
   const bytes = readFileSync(join(FONT_PACKS_DIR, pack, file));
-  return { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length };
+  return { sha256: fontSha256(bytes), bytes: bytes.length };
 }
 
 function buildManifest(ref: FontRef, role: "text" | "ayah", pages: number): FontPackManifest {
@@ -32,22 +33,37 @@ function buildManifest(ref: FontRef, role: "text" | "ayah", pages: number): Font
     pickFontVariant(manifest);
     return manifest;
   }
+  const previous = existsSync(join(FONT_PACKS_DIR, pack, "manifest.json"))
+    ? readFontPackManifest(pack)
+    : undefined;
+  const priorFiles = new Map(
+    previous?.strategy === "per-page" ? previous.files.map((file) => [file.file, file]) : [],
+  );
   const files = (["web", "rn"] as const).flatMap((platform) =>
     Array.from({ length: pages }, (_, index) => {
       const page = index + 1;
       const file = source.files[platform](page);
-      return { page, platform, file, ...fileInfo(pack, file) };
+      const info = fileInfo(pack, file);
+      const origin = readFontSource(fontReceipt(pack, file), info.sha256, priorFiles.get(file));
+      return { page, platform, file, ...info, source: origin };
     }),
   );
   return { ...base, strategy: source.strategy, files };
 }
 
 const manifests = new Map<string, FontPackManifest>();
-for (const layout of listLayouts()) {
+const layouts = listLayouts().map((layout) => {
+  const expected = EXPECTED[layout.text.id];
+  if (!expected) throw new Error(`No expected text pack totals for ${layout.text.id}`);
+  assertTextPackTotals(layout.text.id, readTextPackManifest(layout.text.id).totals);
+  assertTextPackPageFiles(layout.text.id, expected.pages);
+  return { ...layout, pages: expected.pages };
+});
+
+for (const layout of layouts) {
   const { text, ayah } = layout.fonts;
-  const pages = readTextPackManifest(layout.text.id).totals.pages;
-  manifests.set(text.id, buildManifest(text, "text", pages));
-  if (ayah) manifests.set(ayah.id, buildManifest({ ...ayah, strategy: "single" }, "ayah", pages));
+  manifests.set(text.id, buildManifest(text, "text", layout.pages));
+  if (ayah) manifests.set(ayah.id, buildManifest({ ...ayah, strategy: "single" }, "ayah", layout.pages));
 }
 
 for (const dir of readdirSync(FONT_PACKS_DIR, { withFileTypes: true })) {

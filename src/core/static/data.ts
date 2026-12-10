@@ -7,20 +7,15 @@
 import { getTextPackId } from "../../registry/layouts";
 
 const fontPackManifests = {
-  "ayah-quran-2": new URL("../../data/packs/fonts/ayah-quran-2/manifest.json", import.meta.url).href,
-  "hafs-qcf-v2-pages": new URL("../../data/packs/fonts/hafs-qcf-v2-pages/manifest.json", import.meta.url).href,
-  "hafs-qcf-v4-pages": new URL("../../data/packs/fonts/hafs-qcf-v4-pages/manifest.json", import.meta.url).href,
-  "hafs-unicode-text": new URL("../../data/packs/fonts/hafs-unicode-text/manifest.json", import.meta.url).href,
+  "ayah-quran-2": new URL("../../data/packs/fonts/ayah-quran-2/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
+  "hafs-qcf-v2-pages": new URL("../../data/packs/fonts/hafs-qcf-v2-pages/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
+  "hafs-qcf-v4-pages": new URL("../../data/packs/fonts/hafs-qcf-v4-pages/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
+  "hafs-unicode-text": new URL("../../data/packs/fonts/hafs-unicode-text/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
 } as const;
-
-const fontPackDir = "../../data/packs/fonts/";
-
-function fontPackRoot(packId: keyof typeof fontPackManifests): string {
-  const url = fontPackManifests[packId];
-  return url.endsWith("/manifest.json")
-    ? new URL("./", url).href
-    : new URL(fontPackDir + packId + "/", import.meta.url).href;
-}
 
 export const staticData = {
   textPacks: {
@@ -34,10 +29,10 @@ export const staticData = {
     "hafs-madani-604-unicode": 604,
   },
   fontPacks: {
-    "ayah-quran-2": fontPackRoot("ayah-quran-2"),
-    "hafs-qcf-v2-pages": fontPackRoot("hafs-qcf-v2-pages"),
-    "hafs-qcf-v4-pages": fontPackRoot("hafs-qcf-v4-pages"),
-    "hafs-unicode-text": fontPackRoot("hafs-unicode-text"),
+    "ayah-quran-2": new URL("./", fontPackManifests["ayah-quran-2"]).href,
+    "hafs-qcf-v2-pages": new URL("./", fontPackManifests["hafs-qcf-v2-pages"]).href,
+    "hafs-qcf-v4-pages": new URL("./", fontPackManifests["hafs-qcf-v4-pages"]).href,
+    "hafs-unicode-text": new URL("./", fontPackManifests["hafs-unicode-text"]).href,
   },
   fontPackManifests,
   tajweedPacks: {},

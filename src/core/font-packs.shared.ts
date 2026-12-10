@@ -29,6 +29,7 @@ export type FontPackManifest = FontPackBase &
           page: number;
           platform: "web" | "rn";
           file: string;
+          source: string;
           sha256: string;
           bytes: number;
         }[];

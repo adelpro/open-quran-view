@@ -49,13 +49,14 @@ Used for every Hafs page: `word.text_qpc_hafs`, `word.code_v2`,
 
 - v2: `https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p{N}.woff2`
 - v4: `https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p{N}.woff2`
-- Committed as `src/data/fonts/hafs-v2`, `hafs-v4` (woff2) and their `-ttf`
-  conversions.
+- Committed in `src/data/packs/fonts/hafs-qcf-v2-pages/` and
+  `src/data/packs/fonts/hafs-qcf-v4-pages/` (`web/` for WOFF2, `rn/`
+  for TTF). Each manifest records the provenance of the shipped files.
 - Status: **unverified**. No licence file accompanies the fonts.
 
 ### DigitalKhatt
 
-- `src/data/fonts/hafs-unicode/digitalkhatt.otf`
+- `src/data/packs/fonts/hafs-unicode-text/digitalkhatt-madina.otf`
 - Status: **declared**, SIL Open Font License 1.1
   (`https://github.com/DigitalKhatt`, OFL-1.1). The committed binary does not
   record the upstream revision it came from; the revision should be pinned the
@@ -63,7 +64,7 @@ Used for every Hafs page: `word.text_qpc_hafs`, `word.code_v2`,
 
 ### AyatQuran2-PVKGm
 
-- `src/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf`
+- `src/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf`
 - Status: **unverified**. Origin and licence not recorded.
 
 ### Surah-name font

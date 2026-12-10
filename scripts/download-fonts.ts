@@ -1,135 +1,83 @@
-import { writeFileSync, mkdirSync, existsSync, statSync } from "fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "fs";
 import { join } from "path";
+import { fontReceipt, recordFontSource } from "./font-provenance";
+import { fontSourceUrl, QCF_FONT_SOURCES } from "./font-sources";
 import { FONT_PACKS_DIR } from "./read-font-pack-manifests";
 
-const FONT_BASE = "https://verses.quran.foundation/fonts/quran/hafs";
+const PARALLELISM = 8;
+type QcfSource = (typeof QCF_FONT_SOURCES)[keyof typeof QCF_FONT_SOURCES];
 
-// Each layout: [label, woff2SubPath, ttfSubPath]
-// Download the web and RN formats into their font pack directories.
-const LAYOUTS: Array<{
-  version: "v2" | "v4";
-  woff2SubPath: string;
-  ttfSubPath: string;
-  outputDirWoff2: string;
-  outputDirTtf: string;
-}> = [
-  {
-    version: "v2",
-    woff2SubPath: "v2/woff2",
-    ttfSubPath: "v2/ttf",
-    outputDirWoff2: join(FONT_PACKS_DIR, "hafs-qcf-v2-pages", "web"),
-    outputDirTtf: join(FONT_PACKS_DIR, "hafs-qcf-v2-pages", "rn"),
-  },
-  {
-    version: "v4",
-    woff2SubPath: "v4/colrv1/woff2",
-    ttfSubPath: "v4/colrv1/ttf",
-    outputDirWoff2: join(FONT_PACKS_DIR, "hafs-qcf-v4-pages", "web"),
-    outputDirTtf: join(FONT_PACKS_DIR, "hafs-qcf-v4-pages", "rn"),
-  },
-];
-
-async function downloadFile(url: string, outputPath: string): Promise<boolean> {
+async function downloadFile(
+  url: string,
+  outputPath: string,
+  receipt: string,
+): Promise<boolean> {
   try {
     const response = await fetch(url);
     if (!response.ok) return false;
-    const buffer = await response.arrayBuffer();
-    writeFileSync(outputPath, Buffer.from(buffer));
+    const bytes = Buffer.from(await response.arrayBuffer());
+    recordFontSource(receipt, bytes, url);
+    writeFileSync(outputPath, bytes);
     return true;
   } catch {
     return false;
   }
 }
 
-const PARALLELISM = 8;
-
 async function downloadPageFonts(
-  version: "v2" | "v4",
-  format: "woff2" | "ttf",
-  subPath: string,
-  outputDir: string,
+  pack: string,
+  source: QcfSource,
+  platform: "web" | "rn",
 ): Promise<void> {
   let downloaded = 0;
   let skipped = 0;
   let failed = 0;
-  mkdirSync(outputDir, { recursive: true });
+  mkdirSync(join(FONT_PACKS_DIR, pack, platform), { recursive: true });
 
-  // Build the full job list up front, marking which are cached vs new.
-  type Job = { page: number; url: string; outputPath: string; needsFetch: boolean };
-  const jobs: Job[] = [];
-  for (let page = 1; page <= 604; page++) {
-    const outputPath = join(outputDir, `p${page}.${format}`);
-    const url = `${FONT_BASE}/${subPath}/p${page}.${format}`;
+  const jobs = Array.from({ length: 604 }, (_, index) => {
+    const page = index + 1;
+    const file = source.files[platform](page);
+    const outputPath = join(FONT_PACKS_DIR, pack, file);
+    const url = fontSourceUrl(source.upstream[platform], page);
+    const receipt = fontReceipt(pack, file);
     const needsFetch = !(existsSync(outputPath) && statSync(outputPath).size > 0);
-    jobs.push({ page, url, outputPath, needsFetch });
-  }
-  skipped = jobs.filter((j) => !j.needsFetch).length;
+    return { url, outputPath, receipt, needsFetch };
+  });
+  skipped = jobs.filter((job) => !job.needsFetch).length;
 
-  // Simple worker pool: pull a job off the queue, fetch, repeat.
-  let nextIdx = 0;
+  let nextIndex = 0;
   let lastReported = 0;
-  const total = jobs.length;
-
   async function worker(): Promise<void> {
-    while (true) {
-      const idx = nextIdx++;
-      if (idx >= jobs.length) return;
-      const job = jobs[idx];
+    while (nextIndex < jobs.length) {
+      const job = jobs[nextIndex++];
       if (!job.needsFetch) continue;
-      const success = await downloadFile(job.url, job.outputPath);
+      const success = await downloadFile(job.url, job.outputPath, job.receipt);
       if (success) downloaded++;
       else failed++;
 
-      // Update progress every ~16 jobs (cheap, low-frequency).
       const done = downloaded + failed;
-      if (done - lastReported >= 16 || idx === jobs.length - 1) {
+      if (done - lastReported >= 16) {
         lastReported = done;
         process.stdout.write(
-          `\r  Downloading QCF ${version.toUpperCase()} ${format.toUpperCase()}: ${done}/${total - skipped} (${downloaded} new, ${skipped} cached, ${failed} failed)`,
+          `\r  Downloading ${pack}/${platform}: ${done}/${jobs.length - skipped} (${downloaded} new, ${skipped} cached, ${failed} failed)`,
         );
       }
     }
   }
 
-  const workers = Array.from({ length: PARALLELISM }, () => worker());
-  await Promise.all(workers);
-
-  console.log(
-    `\n  ✅ ${format.toUpperCase()} v${version}: ${downloaded} new, ${skipped} cached, ${failed} failed`,
-  );
+  await Promise.all(Array.from({ length: PARALLELISM }, () => worker()));
+  console.log(`\n  ${pack}/${platform}: ${downloaded} new, ${skipped} cached, ${failed} failed`);
 }
 
-async function main() {
-  console.log("🚀 Starting font downloads...\n");
-  console.log("Note: QCF V2 and V4 fonts require 604 downloads each.");
-  console.log("Downloading both WOFF2 (web) and TTF (React Native).\n");
-
-  try {
-    for (const layout of LAYOUTS) {
-      // Web: WOFF2 (existing behavior)
-      await downloadPageFonts(
-        layout.version,
-        "woff2",
-        layout.woff2SubPath,
-        layout.outputDirWoff2,
-      );
-      console.log();
-      // React Native: TTF (new in Phase 3 of the rn-view-v2 rollout)
-      await downloadPageFonts(
-        layout.version,
-        "ttf",
-        layout.ttfSubPath,
-        layout.outputDirTtf,
-      );
-      console.log();
-    }
-
-    console.log("✨ Font download complete!");
-    console.log("\n⚠️  Note: These fonts are large (~80MB total for both formats).");
-  } catch (error) {
-    console.error("\n❌ Error:", error);
-    process.exit(1);
+async function main(): Promise<void> {
+  console.log("Downloading WOFF2 (web) and TTF (React Native) page fonts.");
+  for (const [pack, source] of Object.entries(QCF_FONT_SOURCES)) {
+    await downloadPageFonts(pack, source, "web");
+    await downloadPageFonts(pack, source, "rn");
   }
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

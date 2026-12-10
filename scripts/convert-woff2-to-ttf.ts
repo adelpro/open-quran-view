@@ -12,27 +12,50 @@ import { existsSync, statSync, writeFileSync, mkdirSync, readdirSync } from "fs"
 import { join } from "path";
 import path from "path";
 import wawoff2 from "wawoff2";
-import { FONT_PACKS_DIR } from "./read-font-pack-manifests";
+import { fontReceipt, fontSha256, readFontSource, recordFontSource } from "./font-provenance";
+import { QCF_FONT_SOURCES } from "./font-sources";
+import { FONT_PACKS_DIR, readFontPackManifest } from "./read-font-pack-manifests";
 
 const PARALLELISM = 8;
 
-type Pair = { src: string; dst: string };
+type Pack = keyof typeof QCF_FONT_SOURCES;
+type Pair = {
+  src: string;
+  dst: string;
+  srcReceipt: string;
+  dstReceipt: string;
+  previous?: { sha256: string; source: string };
+};
 
-function listPairs(layoutIn: string, layoutOut: string): Pair[] {
-  const srcDir = join(FONT_PACKS_DIR, layoutIn);
+function listPairs(pack: Pack): Pair[] {
+  const srcDir = join(FONT_PACKS_DIR, pack, "web");
   if (!existsSync(srcDir)) {
     throw new Error(`Source directory missing: ${srcDir}`);
   }
-  const dstDir = join(FONT_PACKS_DIR, layoutOut);
+  const dstDir = join(FONT_PACKS_DIR, pack, "rn");
   mkdirSync(dstDir, { recursive: true });
+
+  const previous = existsSync(join(FONT_PACKS_DIR, pack, "manifest.json"))
+    ? readFontPackManifest(pack)
+    : undefined;
+  const webFiles = new Map(
+    previous?.strategy === "per-page"
+      ? previous.files.filter((file) => file.platform === "web").map((file) => [file.page, file])
+      : [],
+  );
+  const source = QCF_FONT_SOURCES[pack];
 
   return readdirSync(srcDir)
     .filter((name) => /^p\d+\.woff2$/i.test(name))
     .map((name) => {
-      const page = name.replace(/\.woff2$/i, "");
+      const page = Number(name.slice(1, -6));
+      const file = source.files.rn(page);
       return {
         src: join(srcDir, name),
-        dst: join(dstDir, `${page}.ttf`),
+        dst: join(FONT_PACKS_DIR, pack, file),
+        srcReceipt: fontReceipt(pack, `web/${name}`),
+        dstReceipt: fontReceipt(pack, file),
+        previous: webFiles.get(page),
       };
     })
     .sort((a, b) => a.dst.localeCompare(b.dst));
@@ -42,8 +65,10 @@ async function convertOne(pair: Pair): Promise<"ok" | "skipped" | "fail"> {
   if (existsSync(pair.dst) && statSync(pair.dst).size > 0) return "skipped";
   try {
     const woff2 = await import("node:fs/promises").then((m) => m.readFile(pair.src));
-    const ttf = await wawoff2.decompress(woff2);
-    writeFileSync(pair.dst, Buffer.from(ttf));
+    const source = readFontSource(pair.srcReceipt, fontSha256(woff2), pair.previous);
+    const ttf = Buffer.from(await wawoff2.decompress(woff2));
+    recordFontSource(pair.dstReceipt, ttf, `converted from ${source} (wawoff2)`);
+    writeFileSync(pair.dst, ttf);
     return "ok";
   } catch (err) {
     console.error(`  ❌ ${path.basename(pair.src)}: ${(err as Error).message}`);
@@ -51,8 +76,8 @@ async function convertOne(pair: Pair): Promise<"ok" | "skipped" | "fail"> {
   }
 }
 
-async function convertLayout(layoutIn: string, layoutOut: string): Promise<void> {
-  const pairs = listPairs(layoutIn, layoutOut);
+async function convertLayout(pack: Pack): Promise<void> {
+  const pairs = listPairs(pack);
   const total = pairs.length;
   let ok = 0;
   let skipped = 0;
@@ -73,7 +98,7 @@ async function convertLayout(layoutIn: string, layoutOut: string): Promise<void>
       if (done - lastReported >= 16 || idx === pairs.length - 1) {
         lastReported = done;
         process.stdout.write(
-          `\r  Converting ${layoutIn} → ${layoutOut}: ${done}/${total - skipped} (${ok} new, ${skipped} cached, ${fail} failed)`,
+          `\r  Converting ${pack}: ${done}/${total - skipped} (${ok} new, ${skipped} cached, ${fail} failed)`,
         );
       }
     }
@@ -83,16 +108,16 @@ async function convertLayout(layoutIn: string, layoutOut: string): Promise<void>
   await Promise.all(workers);
 
   console.log(
-    `\n  ✅ ${layoutOut}: ${ok} new, ${skipped} cached, ${fail} failed`,
+    `\n  ✅ ${pack}: ${ok} new, ${skipped} cached, ${fail} failed`,
   );
 }
 
 async function main() {
   console.log("🚀 Converting WOFF2 → TTF locally using wawoff2...\n");
   try {
-    await convertLayout("hafs-qcf-v2-pages/web", "hafs-qcf-v2-pages/rn");
+    await convertLayout("hafs-qcf-v2-pages");
     console.log();
-    await convertLayout("hafs-qcf-v4-pages/web", "hafs-qcf-v4-pages/rn");
+    await convertLayout("hafs-qcf-v4-pages");
     console.log("\n✨ WOFF2 → TTF conversion complete!");
   } catch (err) {
     console.error("\n❌ Error:", err);

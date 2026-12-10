@@ -69,6 +69,19 @@ it("lists all 604 pages for both platforms in each per-page pack", () => {
   }
 });
 
+it("records the source of each page font", () => {
+  for (const packId of ["hafs-qcf-v2-pages", "hafs-qcf-v4-pages"]) {
+    const manifest = loadManifestSync(packId);
+    if (manifest.strategy !== "per-page") throw new Error(`${packId} is not per-page`);
+    for (const { platform, file, source } of manifest.files) {
+      const expected = platform === "web"
+        ? /^https:\/\/.+\.woff2$/
+        : /^(https:\/\/.+\.ttf|converted from https:\/\/.+\.woff2 \(.+\))$/;
+      expect(source, file).toMatch(expected);
+    }
+  }
+});
+
 it("resolves per-page URLs through the layout's font pack", () => {
   expect(getFontUrl("hafs-v2", 1)).toMatch(/\/hafs-qcf-v2-pages\/web\/p1\.woff2$/);
   expect(getFontUrl("hafs-v4", 604)).toMatch(/\/hafs-qcf-v4-pages\/web\/p604\.woff2$/);
@@ -87,6 +100,29 @@ it("loads the manifest for the requested pack version", async () => {
   await expect(loadFontPack({ id: "missing", version: "1.0.0" })).resolves.toBeNull();
   expect(fetch).toHaveBeenCalledExactlyOnceWith(
     `${getFontPackBaseUrl(ref.id)}manifest.json`,
+  );
+});
+
+it("resolves the pack root and relative font URLs beside a fingerprinted manifest", async () => {
+  const NativeURL = URL;
+  const fingerprinted = "https://example.com/app/assets/manifest-A1B2.json";
+  vi.resetModules();
+  vi.stubGlobal("URL", class extends NativeURL {
+    constructor(url: string | URL, base?: string | URL) {
+      super(
+        /\/hafs-qcf-v2-pages\/manifest\.json(?:\?.*)?$/.test(String(url))
+          ? fingerprinted
+          : url,
+        base,
+      );
+    }
+  });
+
+  const { getFontPackBaseUrl } = await import("./font-packs");
+  const root = getFontPackBaseUrl("hafs-qcf-v2-pages");
+  expect(root).toBe("https://example.com/app/assets/");
+  expect(new NativeURL("web/p1.woff2", root).href).toBe(
+    "https://example.com/app/assets/web/p1.woff2",
   );
 });
 
