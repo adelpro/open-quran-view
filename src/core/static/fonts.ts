@@ -1217,7 +1217,9 @@ export const staticFonts = {
     604: new URL("../../data/packs/fonts/hafs-qcf-v4-pages/web/p604.woff2", import.meta.url).href,
   },
   "hafs-unicode-text": {
-    "digitalkhatt-madina": new URL("../../data/packs/fonts/hafs-unicode-text/digitalkhatt-madina.otf", import.meta.url).href,
     "amiri": new URL("../../data/packs/fonts/hafs-unicode-text/Amiri-Regular.ttf", import.meta.url).href,
+    "scheherazade-new": new URL("../../data/packs/fonts/hafs-unicode-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
+    "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-unicode-text/NotoNaskhArabic.ttf", import.meta.url).href,
+    "kfgqpc-hafs": new URL("../../data/packs/fonts/hafs-unicode-text/UthmanicHafs.otf", import.meta.url).href,
   },
 } as const;

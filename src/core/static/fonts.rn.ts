@@ -1218,8 +1218,10 @@ export const staticFonts = {
     604: () => require("../../data/packs/fonts/hafs-qcf-v4-pages/rn/p604.ttf"),
   },
   "hafs-unicode-text": {
-    "digitalkhatt-madina": () => require("../../data/packs/fonts/hafs-unicode-text/digitalkhatt-madina.otf"),
     "amiri": () => require("../../data/packs/fonts/hafs-unicode-text/Amiri-Regular.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/hafs-unicode-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-unicode-text/NotoNaskhArabic.ttf"),
+    "kfgqpc-hafs": () => require("../../data/packs/fonts/hafs-unicode-text/UthmanicHafs.otf"),
   },
 } as const;
 

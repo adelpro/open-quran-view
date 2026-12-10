@@ -10,15 +10,26 @@ type PageFontSource = {
   sources: PackSource[];
 };
 type PinnedFont = {
+  /** Direct file URL, or an npm-style .tgz when `archive` is set. */
   url: string;
+  /** Entry to extract from the .tgz before hashing (`package/arabic.otf`). */
+  archive?: { path: string };
   sha256: string;
   bytes: number;
-  licenseUrl: string;
-  licenseSha256: string;
-  licenseBytes: number;
+  /** Redistributable licence text. Absent when the upstream ships none. */
+  licenseUrl?: string;
+  licenseSha256?: string;
+  licenseBytes?: number;
+};
+type CommittedOnly = {
+  url?: never;
+  archive?: never;
+  licenseUrl?: never;
+  licenseSha256?: never;
+  licenseBytes?: never;
 };
 type SingleFontSource = Omit<FontVariant, "bytes" | "sha256" | "coverage" | "selectable"> &
-  (PinnedFont | { url?: never });
+  (PinnedFont | CommittedOnly);
 
 type FontPackSource =
   | PageFontSource
@@ -109,39 +120,89 @@ const AMIRI = {
   licenseBytes: 4389,
 } satisfies SingleFontSource;
 
+const SCHEHERAZADE = {
+  id: "scheherazade-new",
+  label: "Scheherazade New",
+  family: "Scheherazade New",
+  file: "ScheherazadeNew-Regular.ttf",
+  format: "ttf",
+  url: "https://raw.githubusercontent.com/google/fonts/main/ofl/scheherazadenew/ScheherazadeNew-Regular.ttf",
+  sha256: "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3",
+  bytes: 331504,
+  license: "OFL-1.1",
+  licenseUrl: "https://raw.githubusercontent.com/google/fonts/main/ofl/scheherazadenew/OFL.txt",
+  licenseSha256: "5b9fd21ce2377fc542debebd9edfe1c48f2d3525e78a2a8abdba4a0ec3280163",
+  licenseBytes: 4495,
+} satisfies SingleFontSource;
+
+const NOTO_NASKH = {
+  id: "noto-naskh-arabic",
+  label: "Noto Naskh Arabic",
+  family: "Noto Naskh Arabic",
+  // The variable file is what google/fonts publishes for this family; it is
+  // committed under a static name because that is what the loader serves.
+  file: "NotoNaskhArabic.ttf",
+  format: "ttf",
+  url: "https://raw.githubusercontent.com/google/fonts/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf",
+  sha256: "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+  bytes: 307592,
+  license: "OFL-1.1",
+  licenseUrl: "https://raw.githubusercontent.com/google/fonts/main/ofl/notonaskharabic/OFL.txt",
+  licenseSha256: "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af",
+  licenseBytes: 4382,
+} satisfies SingleFontSource;
+
+/**
+ * The complex's own EULA permits use, copying and distribution of the
+ * unmodified font and forbids modification, subsetting, conversion and sale.
+ * It is not a redistributable licence file, so the terms are quoted in
+ * THIRD-PARTY-NOTICES.md and no `licenses/` text is committed for this face.
+ */
+const KFGQPC_HAFS = {
+  id: "kfgqpc-hafs",
+  label: "KFGQPC Uthmanic Script HAFS",
+  family: "KFGQPC Hafs",
+  file: "UthmanicHafs.otf",
+  format: "otf",
+  url: "https://registry.npmjs.org/kfgqpc-uthmanic-script-hafs-regular/-/kfgqpc-uthmanic-script-hafs-regular-1.0.0.tgz",
+  archive: { path: "package/arabic.otf" },
+  sha256: "59e20b2403687a67854fd199861abed3528068c035d2689898465d5faf39bb31",
+  bytes: 246428,
+  license: "KFGQPC EULA (use and unmodified distribution only)",
+} satisfies SingleFontSource;
+
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
   ...QCF_FONT_SOURCES,
   "hafs-unicode-text": {
     strategy: "single",
     role: "text",
-    default: "digitalkhatt-madina",
-    variants: [{
-      id: "digitalkhatt-madina",
-      label: "DigitalKhatt Madina",
-      family: "DigitalKhatt",
-      file: "digitalkhatt-madina.otf",
-      format: "otf",
-      license: "OFL-1.1",
-    }, AMIRI],
-    sources: [{
-      layer: "font",
-      name: "DigitalKhatt",
-      url: "https://github.com/DigitalKhatt",
-      version: "committed binary, upstream revision not recorded (commit d1c9bcd)",
-      license: "OFL-1.1",
-    }, {
-      layer: "font",
-      name: AMIRI.label,
-      url: AMIRI.url,
-      sha256: AMIRI.sha256,
-      license: AMIRI.license,
-    }, {
-      layer: "font",
-      name: "Amiri (OFL text)",
-      url: AMIRI.licenseUrl,
-      sha256: AMIRI.licenseSha256,
-      license: AMIRI.license,
-    }],
+    default: "amiri",
+    variants: [AMIRI, SCHEHERAZADE, NOTO_NASKH, KFGQPC_HAFS],
+    sources: [
+      ...[AMIRI, SCHEHERAZADE, NOTO_NASKH, KFGQPC_HAFS].map((face) => ({
+        layer: "font" as const,
+        name: face.label,
+        url: face.url,
+        version: `committed binary, sha256 ${face.sha256}`,
+        sha256: face.sha256,
+        license: face.license,
+      })),
+      {
+        layer: "font" as const,
+        name: "Amiri / Scheherazade New / Noto Naskh Arabic (OFL text)",
+        url: "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/OFL.txt",
+        license: "OFL-1.1",
+        notes: "Each face's OFL text is committed beside it in licenses/.",
+      },
+      {
+        layer: "font" as const,
+        name: "KFGQPC Uthmanic Script HAFS (EULA)",
+        url: "https://fonts.qurancomplex.gov.sa",
+        license: "KFGQPC EULA (use and unmodified distribution only)",
+        notes:
+          "No licence file is redistributable. The .tgz in the variant URL mirrors arabicfonts.net; package/arabic.otf is the face.",
+      },
+    ],
   },
   "ayah-quran-2": {
     strategy: "single",

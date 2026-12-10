@@ -4,7 +4,7 @@ type DefaultFont = { id: string; family: string };
 
 const defaults: Record<string, DefaultFont | undefined> = {
   "ayah-quran-2": {"id":"ayat-quran-2","family":"AyatMarker"},
-  "hafs-unicode-text": {"id":"digitalkhatt-madina","family":"DigitalKhatt"},
+  "hafs-unicode-text": {"id":"amiri","family":"Amiri"},
 };
 
 export function getDefaultFontVariant(packId: string): DefaultFont {

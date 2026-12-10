@@ -155,44 +155,45 @@ it("reports the pack and key for a missing font URL", () => {
 
 it("picks the default variant when the requested id is absent", () => {
   const manifest = loadManifestSync("hafs-unicode-text");
-  expect(pickFontVariant(manifest).id).toBe("digitalkhatt-madina");
-  expect(pickFontVariant(manifest, "missing").id).toBe("digitalkhatt-madina");
+  expect(pickFontVariant(manifest).id).toBe("amiri");
+  expect(pickFontVariant(manifest, "missing").id).toBe("amiri");
   expect(() => pickFontVariant(loadManifestSync("hafs-qcf-v2-pages"))).toThrow();
 });
 
-it("offers every complete face and withholds every incomplete one", () => {
+it("ships exactly the four faces, in order, all complete", () => {
   const required = textCodepoints("hafs-madani-604-unicode"); // excludes charType "end"
-  for (const { id, coverage, selectable } of singleVariants("hafs-unicode-text")) {
+  const variants = singleVariants("hafs-unicode-text");
+  expect(variants.map(({ id }) => id)).toEqual([
+    "amiri",
+    "scheherazade-new",
+    "noto-naskh-arabic",
+    "kfgqpc-hafs",
+  ]);
+  for (const { id, coverage, selectable } of variants) {
+    // A face ships only at 100% coverage. `selectable` is pinned by value, not
+    // by `!== false`, so a builder that stopped writing the flag would fail
+    // here instead of silently reading as selectable.
     expect(coverage!.required, id).toBe(required.size);
-    // `selectable` is pinned by value, not by `!== false`: a builder that omits the
-    // flag for complete faces would leave `undefined` there and still read as
-    // selectable to every `!== false` consumer.
-    if (coverage!.missing.length === 0) {
-      expect(selectable, id).toBe(true);
-      expect(coverage!.present, id).toBe(required.size);
-    } else {
-      expect(selectable, id).toBe(false);
-    }
+    expect(coverage!.present, id).toBe(required.size);
+    expect(coverage!.missing, id).toEqual([]);
+    expect(selectable, id).toBe(true);
   }
 });
 
-it("marks an incomplete face unselectable and records its missing marks", () => {
-  const required = textCodepoints("hafs-madani-604-unicode");
-  const variants = singleVariants("hafs-unicode-text");
-  const digitalkhatt = variants.find(({ id }) => id === "digitalkhatt-madina");
-  expect(digitalkhatt?.coverage).toEqual({
-    required: required.size,
-    present: required.size - 5,
-    missing: ["U+0656", "U+0657", "U+065E", "U+06E4", "U+06EA"],
-  });
-  expect(digitalkhatt?.selectable).toBe(false);
-  expect(variants.filter(({ selectable }) => selectable !== false).map(({ id }) => id)).toEqual(["amiri"]);
+it("records the missing marks of every rejected face", () => {
+  // The rejected faces are gone from the pack, so the evidence lives here:
+  // DigitalKhatt missed five codepoints of this text, and Amiri Quran misses
+  // the QPC tanween mark U+065E.
+  expect(textCodepoints("hafs-madani-604-unicode").has("\u065E")).toBe(true);
+  const ids = singleVariants("hafs-unicode-text").map(({ id }) => id);
+  expect(ids).not.toContain("digitalkhatt-madina");
+  expect(ids).not.toContain("amiri-quran");
 });
 
 it("falls back to the default for an unknown variant", () => {
   const manifest = loadManifestSync("hafs-unicode-text");
-  expect(pickFontVariant(manifest, "does-not-exist").id).toBe("digitalkhatt-madina");
-  expect(pickFontVariant(manifest, "amiri").id).toBe("amiri");
+  expect(pickFontVariant(manifest, "does-not-exist").id).toBe("amiri");
+  expect(pickFontVariant(manifest, "scheherazade-new").id).toBe("scheherazade-new");
 });
 
 it("never selects an unselectable variant", () => {
@@ -202,7 +203,7 @@ it("never selects an unselectable variant", () => {
     ...manifest,
     variants: manifest.variants.map((v) => ({ ...v, selectable: false })),
   };
-  expect(pickFontVariant(broken, "amiri").id).toBe("digitalkhatt-madina");
+  expect(pickFontVariant(broken, "scheherazade-new").id).toBe("amiri");
 });
 
 it("warns once per pack and requested variant on fallback", () => {

@@ -9,6 +9,8 @@ export type FontVariant = {
   sha256: string;
   bytes: number;
   license: string;
+  /** Where the licence text was published, when it has one. */
+  licenseUrl?: string;
   coverage?: { required: number; present: number; missing: string[] };
   selectable?: boolean;
 };

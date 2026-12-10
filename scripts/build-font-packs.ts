@@ -1,8 +1,9 @@
 import { randomUUID } from "crypto";
+import { gunzipSync } from "zlib";
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "fs";
 import { join } from "path";
 import * as opentypeCmap from "opentype.js/src/tables/cmap.js";
-import { pickFontVariant, type FontPackManifest, type FontVariant } from "../src/core/font-packs.shared";
+import type { FontPackManifest, FontVariant } from "../src/core/font-packs.shared";
 import { listLayouts } from "../src/registry/layouts";
 import type { FontRef } from "../src/registry/types";
 import { fontReceipt, fontSha256, readFontSource } from "./font-provenance";
@@ -27,12 +28,40 @@ async function downloadFile(url: string): Promise<Buffer> {
   return Buffer.from(await response.arrayBuffer());
 }
 
-async function readPinnedFile(
-  path: string,
-  pin: { url: string; sha256: string; bytes: number },
-): Promise<Buffer> {
+/** Reads one entry out of an uncompressed tar, without a dependency. */
+function tarEntry(archive: Buffer, entry: string): Buffer {
+  const tar = gunzipSync(archive);
+  let offset = 0;
+  while (offset + 512 <= tar.length) {
+    const rawName = tar.toString("utf8", offset, offset + 100);
+    const name = rawName.replace(/\0.*$/, "").replace(/^\.\//, "");
+    if (!name) break;
+    const size = parseInt(tar.toString("ascii", offset + 124, offset + 136).trim() || "0", 8);
+    const start = offset + 512;
+    if (name === entry) return tar.subarray(start, start + size);
+    offset = start + Math.ceil(size / 512) * 512;
+  }
+  throw new Error(`Archive does not contain ${entry}`);
+}
+
+async function downloadPinned(pin: PinnedFont): Promise<Buffer> {
+  const archive = await downloadFile(pin.url);
+  return pin.archive ? tarEntry(archive, pin.archive.path) : archive;
+}
+
+type PinnedFont = {
+  url: string;
+  archive?: { path: string };
+  sha256: string;
+  bytes: number;
+  licenseUrl?: string;
+  licenseSha256?: string;
+  licenseBytes?: number;
+};
+
+async function readPinnedFile(path: string, pin: PinnedFont): Promise<Buffer> {
   const exists = existsSync(path);
-  const file = exists ? readFileSync(path) : await downloadFile(pin.url);
+  const file = exists ? readFileSync(path) : await downloadPinned(pin);
   const { sha256, bytes } = fileInfo(file);
   if (sha256 !== pin.sha256 || bytes !== pin.bytes) {
     throw new Error(`${path}: expected SHA-256 ${pin.sha256} (${pin.bytes} bytes), got ${sha256} (${bytes} bytes)`);
@@ -63,8 +92,9 @@ function wordCodepoints(packId: string): Set<number> {
 }
 
 function readGlyphIndices(font: Buffer): Record<number, number | undefined> {
-  // OpenType.js 1.x cannot parse DigitalKhatt's CFF2 outlines. Read its cmap
-  // directly from the SFNT table directory; coverage does not use outlines.
+  // Coverage only needs the character map, and OpenType.js 1.x cannot parse
+  // every outline format (CFF2 in particular). Read the cmap directly from the
+  // SFNT table directory instead of loading the whole font.
   const data = new DataView(font.buffer, font.byteOffset, font.byteLength);
   const tableCount = data.getUint16(4);
   for (let index = 0; index < tableCount; index++) {
@@ -107,16 +137,22 @@ async function buildManifest(
       const { id, label, family, file, format, license } = variant;
       const path = join(dir, file);
       const font = variant.url === undefined ? readFileSync(path) : await readPinnedFile(path, variant);
-      if (variant.url !== undefined) {
-        await readPinnedFile(join(dir, "OFL.txt"), {
+      let licenseUrl: string | undefined;
+      if (variant.licenseUrl) {
+        const { licenseSha256, licenseBytes } = variant;
+        if (!licenseSha256 || !licenseBytes) {
+          throw new Error(`${id}: a licence URL is declared but its file is not pinned`);
+        }
+        await readPinnedFile(join(dir, "licenses", `${id}-OFL.txt`), {
           url: variant.licenseUrl,
-          sha256: variant.licenseSha256,
-          bytes: variant.licenseBytes,
+          sha256: licenseSha256,
+          bytes: licenseBytes,
         });
+        licenseUrl = variant.licenseUrl;
       }
       const coverage = codepoints && fontCoverage(font, codepoints);
       variants.push({
-        id, label, family, file, format, license, ...fileInfo(font),
+        id, label, family, file, format, license, ...(licenseUrl && { licenseUrl }), ...fileInfo(font),
         ...(coverage && { coverage, selectable: coverage.missing.length === 0 }),
       });
     }
@@ -127,21 +163,20 @@ async function buildManifest(
       default: source.default,
       variants,
     };
-    // A pack must ship at least one face that renders every word codepoint.
-    // The default face may still have gaps (the committed DigitalKhatt Madina
-    // predates this text pack and the web stack falls back per glyph), so a
-    // deficient default is reported rather than fatal.
-    const selectable = variants.filter((variant) => variant.selectable !== false);
-    if (selectable.length === 0) {
-      throw new Error(`${pack}: no variant covers every codepoint the text pack uses`);
-    }
-    const defaultVariant = pickFontVariant(manifest);
-    if (defaultVariant.selectable === false) {
-      console.warn(
-        `${pack}: default variant ${defaultVariant.id} is missing ` +
-          `${defaultVariant.coverage?.missing.join(", ")}; ` +
-          `${selectable.map((variant) => variant.id).join(", ")} is selectable`,
+    // A face ships only when it renders 100% of the text it will draw. There
+    // is no "unselectable" fallback: a gap means the face is not shipped.
+    // Missing a glyph is silent at runtime - the browser substitutes another
+    // typeface per character - so the build is the only place this can fail.
+    const gaps = variants.filter((variant) => (variant.coverage?.missing.length ?? 0) > 0);
+    if (role === "text" && gaps.length > 0) {
+      throw new Error(
+        `${pack}: ${gaps
+          .map((variant) => `${variant.id} is missing ${variant.coverage!.missing.join(", ")}`)
+          .join("; ")} against ${textPackId}`,
       );
+    }
+    if (variants.every((variant) => variant.selectable === false)) {
+      throw new Error(`${pack}: no variant covers every codepoint the text pack uses`);
     }
     return manifest;
   }
