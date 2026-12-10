@@ -11,6 +11,14 @@ const STATIC_OUT = join(PROJECT_ROOT, "src/core/static");
 // one, so it is pinned by name instead of picked by directory listing.
 const SURAH_FRAME = "surah-frame-wikipedia.svg";
 
+// Profile id -> dataset file. A profile is named in a layout descriptor; the
+// file name is a historical detail, so the mapping is explicit rather than
+// derived. Add a row when a new tajweed dataset ships.
+const TAJWEED_PROFILES = [
+  { profile: "hafs-cpfair-v1", file: "tajweed.json" },
+  { profile: "hafs-qf-v1", file: "tajweed-qf.json" },
+] as const;
+
 function isDir(path: string): boolean {
   return existsSync(path) && statSync(path).isDirectory();
 }
@@ -100,8 +108,15 @@ function generateData(): string {
     hasAssets = true;
   }
 
-  if (existsSync(join(DATA_SRC, "tajweed", "tajweed.json"))) {
-    output += `  tajweed: new URL("../../data/tajweed/tajweed.json", import.meta.url).href,\n`;
+  const tajweedProfiles = TAJWEED_PROFILES.filter(({ file }) =>
+    existsSync(join(DATA_SRC, "tajweed", file)),
+  );
+  if (tajweedProfiles.length > 0) {
+    output += `  tajweedProfiles: {\n`;
+    for (const { profile, file } of tajweedProfiles) {
+      output += `    "${profile}": new URL("../../data/tajweed/${file}", import.meta.url).href,\n`;
+    }
+    output += `  },\n`;
     hasTajweed = true;
   }
 
@@ -150,9 +165,10 @@ function generateData(): string {
   output += `}\n`;
 
   if (hasTajweed) {
-    output += `\nexport function getTajweedUrl(): string {\n`;
-    output += `  const url = staticData.tajweed;\n`;
-    output += `  if (!url) throw new Error("Tajweed data not found");\n`;
+    output += `\nexport function getTajweedUrl(profile: string): string {\n`;
+    output += `  const profiles: Record<string, string | undefined> = staticData.tajweedProfiles;\n`;
+    output += `  const url = profiles[profile];\n`;
+    output += `  if (typeof url !== "string") throw new Error(\`Tajweed profile not found: \${profile}\`);\n`;
     output += `  return url;\n`;
     output += `}\n`;
   }

@@ -49,12 +49,12 @@ export const LAYOUTS = {
     ayahSpace: "hafs-6236",
     pageCount: 604,
     ayahCount: 6236,
-    text: { id: "hafs-madani-604-unicode", version: "1.0.0" },
+    text: { id: "hafs-madani-604-tajweed", version: "1.0.0" },
     fonts: {
       text: { id: "hafs-unicode-text", version: "1.0.0", strategy: "single" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
-    tajweed: { kind: "data", profile: "hafs-cpfair-v1" },
+    tajweed: { kind: "data", profile: "hafs-qf-v1" },
     platforms: { web: true, rn: true },
   },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
@@ -103,4 +103,10 @@ export function usesGlobalFont(id: string): boolean {
 /** True when the opt-in tajweed layer has per-letter data to apply. */
 export function hasTajweedData(id: string): boolean {
   return getLayout(id)?.tajweed?.kind === "data";
+}
+
+/** The dataset a layout's tajweed layer reads, or null when it has none. */
+export function getTajweedProfile(id: string): string | null {
+  const tajweed = getLayout(id)?.tajweed;
+  return tajweed?.kind === "data" ? tajweed.profile : null;
 }

@@ -100,9 +100,24 @@ describe("tajweed palette", () => {
     }
   });
 
-  it("lists the eighteen rules the annotation file uses", () => {
-    expect(TAJWEED_RULES).toHaveLength(18);
-    expect(new Set(TAJWEED_RULES).size).toBe(18);
+  it("lists every rule id the two profiles use", () => {
+    // 18 cpfair ids + 16 Quran Foundation ids that are spelled differently;
+    // ghunnah and iqlab are shared, so the union is 34.
+    expect(TAJWEED_RULES).toHaveLength(34);
+    expect(new Set(TAJWEED_RULES).size).toBe(34);
+    for (const rule of [
+      "ham_wasl",
+      "madda_normal",
+      "madda_permissible",
+      "madda_necessary",
+      "idgham_wo_ghunnah",
+      "ikhafa",
+      "qalaqah",
+      "laam_shamsiyah",
+      "slnt",
+    ]) {
+      expect(TAJWEED_RULES).toContain(rule);
+    }
   });
 });
 
@@ -127,6 +142,23 @@ describe("loadTajweed", () => {
       Promise.resolve({ ok: false, status: 404, statusText: "Not Found" }),
     );
     await expect(loadTajweed()).rejects.toThrow(/tajweed/i);
+  });
+
+  it("loads and caches each profile separately", async () => {
+    const qf = await loadTajweed("hafs-qf-v1");
+    const cpfair = await loadTajweed("hafs-cpfair-v1");
+    expect(qf).not.toBe(cpfair);
+    expect(await loadTajweed("hafs-qf-v1")).toBe(qf);
+
+    const urls = (globalThis.fetch as Mock).mock.calls.map((call) =>
+      String(call[0]),
+    );
+    expect(urls.filter((url) => url.endsWith("tajweed-qf.json"))).toHaveLength(1);
+    expect(urls.filter((url) => url.endsWith("/tajweed.json"))).toHaveLength(1);
+  });
+
+  it("reports an unknown profile instead of falling back", async () => {
+    await expect(loadTajweed("nope-v1")).rejects.toThrow(/profile/i);
   });
 });
 
@@ -193,5 +225,117 @@ describe("committed tajweed data", () => {
     // a word join, because cross-word rules such as madd_munfasil span two
     // words. Nothing renders on a space, so the file stores 119,176.
     expect(coloured).toBe(119176);
+  });
+});
+describe("committed QF tajweed data", () => {
+  const root = resolve(process.cwd());
+  const tajweed = JSON.parse(
+    readFileSync(resolve(root, "src/data/tajweed/tajweed-qf.json"), "utf8"),
+  ) as Record<string, [number, TajweedRun[]][]>;
+  const packDir = resolve(root, "src/data/packs/text/hafs-madani-604-tajweed");
+  const packIndex = JSON.parse(
+    readFileSync(resolve(packDir, "index.json"), "utf8"),
+  ) as { ayahCount: number };
+  const pages = readdirSync(resolve(packDir, "pages"))
+    .filter((file) => file.endsWith(".json"))
+    .sort()
+    .map(
+      (file) =>
+        JSON.parse(readFileSync(resolve(packDir, "pages", file), "utf8")) as Page,
+    );
+
+  const wordTexts = new Map<string, string>();
+  const wordCount = new Map<string, number>();
+  for (const page of pages) {
+    for (const line of page.lines) {
+      for (const word of line.words) {
+        const key = `${word.surah}:${word.verse}`;
+        if (word.charType === "end") continue;
+        wordTexts.set(`${key}:${word.position}`, word.text);
+        wordCount.set(key, (wordCount.get(key) ?? 0) + 1);
+      }
+    }
+  }
+
+  it("covers 6,173 of the pack's 6,236 ayahs", () => {
+    expect(packIndex.ayahCount).toBe(6236);
+    // 63 ayahs carry no rule at all upstream, so the file stores only the
+    // annotated ones - the same 6,173 the cpfair profile covers.
+    expect(Object.keys(tajweed).length).toBe(6173);
+  });
+
+  it("keys every word position that exists in the pack", { timeout: 60_000 }, () => {
+    for (const [key, words] of Object.entries(tajweed)) {
+      expect(key).toMatch(/^\d+:\d+$/);
+      expect(wordCount.get(key)).toBeGreaterThan(0);
+      const positions = words.map(([position]) => position);
+      expect(positions).toEqual([...positions].sort((a, b) => a - b));
+      for (const [position] of words) {
+        expect(wordTexts.has(`${key}:${position}`)).toBe(true);
+      }
+    }
+  });
+
+  it("keeps every run inside its word and non-overlapping", { timeout: 60_000 }, () => {
+    let coloured = 0;
+    for (const [key, words] of Object.entries(tajweed)) {
+      for (const [position, runs] of words) {
+        const text = wordTexts.get(`${key}:${position}`);
+        expect(text, `missing word ${key}:${position}`).toBeDefined();
+        const length = Array.from(text!).length;
+        let cursor = 0;
+        for (const [start, end, rule] of runs) {
+          expect(TAJWEED_RULES).toContain(rule);
+          expect(start).toBeGreaterThanOrEqual(cursor);
+          expect(end).toBeGreaterThan(start);
+          expect(end).toBeLessThanOrEqual(length);
+          cursor = end;
+          coloured += end - start;
+        }
+      }
+    }
+    // Flattened runs cover 117,179 codepoints; nested rules are counted once.
+    expect(coloured).toBe(117179);
+  });
+
+  it("matches the upstream runs for 2:7 word 9", () => {
+    expect(wordTexts.get("2:7:9")).toBe("غِشَـٰوَةٌ‌ۖ");
+    expect(tajweed["2:7"]).toContainEqual([
+      9,
+      [
+        [4, 6, "madda_normal"],
+        [8, 12, "idgham_ghunnah"],
+      ],
+    ]);
+  });
+
+  it("keeps the sanitised 32:3:3 word free of ASCII", () => {
+    const text = wordTexts.get("32:3:3");
+    expect(text).toBe("ٱفۡتَرَٮٰهُ‌ۚ");
+    expect([...text].every((char) => char.codePointAt(0)! > 0x7f)).toBe(true);
+    expect(tajweed["32:3"]).toContainEqual([3, [[0, 1, "ham_wasl"]]]);
+  });
+
+  it("allows exactly the two upstream boxes that contain a space", { timeout: 60_000 }, () => {
+    // The API returns two printed words inside one word box for these two
+    // positions. The space is upstream text, not a defect (the QPC pack has the
+    // same box for 37:130), so it is kept verbatim; every other ASCII is
+    // either rejected or explicitly pinned in the builder.
+    const spaced = [...wordTexts.entries()]
+      .filter(([, text]) => text.includes(" "))
+      .map(([key]) => key)
+      .sort();
+    expect(spaced).toEqual(["37:130:3", "8:6:11"]);
+  });
+
+  it("only uses ids from the shared inventory", { timeout: 60_000 }, () => {
+    const seen = new Set<string>();
+    for (const words of Object.values(tajweed)) {
+      for (const [, runs] of words) {
+        for (const [, , rule] of runs) seen.add(rule);
+      }
+    }
+    expect(seen.size).toBe(18);
+    for (const rule of seen) expect(TAJWEED_RULES).toContain(rule);
   });
 });

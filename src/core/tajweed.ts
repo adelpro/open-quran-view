@@ -1,8 +1,13 @@
 import { getTajweedUrl } from "./static/data";
 
 /**
- * The tajweed rules produced by `scripts/build-tajweed.ts` from the
- * cpfair/quran-tajweed annotations. Order is stable; do not reorder.
+ * Every rule id either tajweed profile can emit.
+ *
+ * The first eighteen come from `scripts/build-tajweed.ts` (cpfair, profile
+ * `hafs-cpfair-v1`); the rest are the source ids of the Quran Foundation
+ * `text_uthmani_tajweed` field (profile `hafs-qf-v1`,
+ * `scripts/build-qf-tajweed-pack.ts`). Both profiles name the same readings,
+ * so the palette maps each pair to one colour. Order is stable; do not reorder.
  */
 export const TAJWEED_RULES = [
   "hamzat_wasl",
@@ -23,6 +28,23 @@ export const TAJWEED_RULES = [
   "qalqalah",
   "lam_shamsiyyah",
   "silent",
+  // Quran Foundation ids (`text_uthmani_tajweed`).
+  "ham_wasl",
+  "madda_normal",
+  "madda_permissible",
+  "madda_obligatory_mottasel",
+  "madda_obligatory_monfasel",
+  "madda_necessary",
+  "idgham_ghunnah",
+  "idgham_wo_ghunnah",
+  "idgham_shafawi",
+  "idgham_mutajanisayn",
+  "idgham_mutaqaribayn",
+  "ikhafa",
+  "ikhafa_shafawi",
+  "qalaqah",
+  "laam_shamsiyah",
+  "slnt",
 ] as const;
 
 export type TajweedRule = (typeof TAJWEED_RULES)[number];
@@ -65,40 +87,75 @@ export const TAJWEED_COLORS: Record<TajweedRule, { light: string; dark: string }
   qalqalah: { light: "#b91c1c", dark: "#fca5a5" },
   lam_shamsiyyah: { light: "#8b5e34", dark: "#e7c9a9" },
   silent: { light: "#94a3b8", dark: "#8b93a7" },
+  // Quran Foundation ids. Each one is the same reading as a cpfair id above,
+  // so it reuses that colour; renaming a profile must not change the palette.
+  ham_wasl: { light: "#64748b", dark: "#94a3b8" },
+  madda_normal: { light: "#c2410c", dark: "#fdba74" },
+  madda_permissible: { light: "#a16207", dark: "#fde047" },
+  madda_obligatory_mottasel: { light: "#d97706", dark: "#fbbf24" },
+  madda_obligatory_monfasel: { light: "#b45309", dark: "#fcd34d" },
+  madda_necessary: { light: "#7c2d12", dark: "#fed7aa" },
+  idgham_ghunnah: { light: "#0f766e", dark: "#2dd4bf" },
+  idgham_wo_ghunnah: { light: "#6d28d9", dark: "#c4b5fd" },
+  idgham_shafawi: { light: "#7e22ce", dark: "#d8b4fe" },
+  idgham_mutajanisayn: { light: "#9333ea", dark: "#e9d5ff" },
+  idgham_mutaqaribayn: { light: "#a21caf", dark: "#f5d0fe" },
+  ikhafa: { light: "#0e7490", dark: "#67e8f9" },
+  ikhafa_shafawi: { light: "#0369a1", dark: "#7dd3fc" },
+  qalaqah: { light: "#b91c1c", dark: "#fca5a5" },
+  laam_shamsiyah: { light: "#8b5e34", dark: "#e7c9a9" },
+  slnt: { light: "#94a3b8", dark: "#8b93a7" },
 };
 
-let cache: TajweedData | null = null;
-let inflight: Promise<TajweedData> | null = null;
+/** The cpfair dataset, kept as the default for callers that predate profiles. */
+export const DEFAULT_TAJWEED_PROFILE = "hafs-cpfair-v1";
 
-export async function loadTajweed(): Promise<TajweedData> {
-  if (cache) return cache;
-  if (inflight) return inflight;
+const cache = new Map<string, TajweedData>();
+const inflight = new Map<string, Promise<TajweedData>>();
 
-  inflight = (async () => {
-    const url = getTajweedUrl();
+/**
+ * Loads one profile's dataset and caches it per profile. Two layouts with
+ * different profiles never share data, so offsets cannot be applied to the
+ * wrong page text.
+ */
+export async function loadTajweed(
+  profile: string = DEFAULT_TAJWEED_PROFILE,
+): Promise<TajweedData> {
+  const cached = cache.get(profile);
+  if (cached) return cached;
+  const pending = inflight.get(profile);
+  if (pending) return pending;
+
+  const request = (async () => {
+    const url = getTajweedUrl(profile);
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(
-        `Failed to load tajweed data from ${url}: ${response.status} ${response.statusText}`,
+        `Failed to load the ${profile} tajweed data from ${url}: ${response.status} ${response.statusText}`,
       );
     }
-    const data = (await response.json()) as TajweedData;
-    cache = data;
-    inflight = null;
-    return data;
+    return (await response.json()) as TajweedData;
   })();
+  inflight.set(profile, request);
 
   try {
-    return await inflight;
-  } catch (error) {
-    inflight = null;
-    throw error;
+    const data = await request;
+    cache.set(profile, data);
+    return data;
+  } finally {
+    inflight.delete(profile);
   }
 }
 
-export function clearTajweedCache(): void {
-  cache = null;
-  inflight = null;
+/** Clears one profile, or every profile when called without an argument. */
+export function clearTajweedCache(profile?: string): void {
+  if (profile === undefined) {
+    cache.clear();
+    inflight.clear();
+    return;
+  }
+  cache.delete(profile);
+  inflight.delete(profile);
 }
 
 export function getTajweedRuns(

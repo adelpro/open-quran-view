@@ -12,7 +12,8 @@ rebuilt. Licensing status and the reasoning behind it live in
 | Pack | Riwaya | Tariq | Encoding | Pages | Ayahs | Words | Version |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hafs-madani-604` | hafs | default | qcf-v2, qcf-v4 | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-madani-604-unicode` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-madani-604-tajweed` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-madani-604-unicode` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
 
 ## `hafs-madani-604`
 
@@ -25,6 +26,16 @@ rebuilt. Licensing status and the reasoning behind it live in
 - **Quran Foundation Content API v4 (mushaf 1)**: word.code_v2 + word.text_qpc_hafs + line_number/page_number/position. Shared by hafs-v2 and hafs-v4.
 - **QCF V2 page fonts**: Not part of the page pack; shipped under src/data/fonts/hafs-v2
 - **QCF V4 COLRv1 page fonts**: Colours are painted by the font; the tajweed prop is a no-op
+
+## `hafs-madani-604-tajweed`
+
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| text | Quran Foundation Content API v4 (mushaf 1, text_uthmani_tajweed) `sha256:6a536556ece1…` | mushaf=1, fetched 2026-12-10 | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
+| tajweed | Quran Foundation tajweed markup (text_uthmani_tajweed) | 18 rules, profile hafs-qf-v1, fetched 2026-12-10 | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
+
+- **Quran Foundation Content API v4 (mushaf 1, text_uthmani_tajweed)**: word.text_uthmani_tajweed is parsed once into text + rule runs, and that same parse writes src/data/tajweed/tajweed-qf.json, so the offsets cannot drift from the page text. sha256 covers the canonical raw payload; the recipe and the fetch date are in provenance.json.
+- **Quran Foundation tajweed markup (text_uthmani_tajweed)**: custom-alef-maksora is a glyph hint, not a reading, and is dropped from the runs. One upstream word (32:3:3) carries a stray '>' inside the field; the build removes that character and records it in provenance.json.
 
 ## `hafs-madani-604-unicode`
 

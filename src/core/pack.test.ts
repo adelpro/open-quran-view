@@ -79,10 +79,17 @@ describe("layout registry", () => {
   it("points both QCF layouts at one text pack", () => {
     expect(getLayout("hafs-v2")!.text.id).toBe("hafs-madani-604");
     expect(getLayout("hafs-v4")!.text.id).toBe("hafs-madani-604");
-    expect(getLayout("hafs-unicode")!.text.id).toBe("hafs-madani-604-unicode");
     expect(getTextPackBaseUrl("hafs-madani-604")).toMatch(
       /\/src\/data\/packs\/text\/hafs-madani-604\/$/,
     );
+  });
+
+  it("gives the open-face layout its own encoding and ahkam pack", () => {
+    expect(getLayout("hafs-unicode")!.text.id).toBe("hafs-madani-604-tajweed");
+    expect(getLayout("hafs-unicode")!.tajweed).toEqual({
+      kind: "data",
+      profile: "hafs-qf-v1",
+    });
   });
 
   it("falls back to a sane page count for an unknown layout", () => {

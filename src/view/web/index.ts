@@ -7,6 +7,7 @@ import {
   surahNumberToFontCode,
   createLayoutCalculator,
   loadTajweed,
+  getTajweedProfile,
   getTajweedRuns,
   buildWordRuns,
   TAJWEED_COLORS,
@@ -436,7 +437,9 @@ export class OpenQuranView extends HTMLElement {
     }
     if (this.tajweedData) return;
     try {
-      this.tajweedData = await loadTajweed();
+      this.tajweedData = await loadTajweed(
+        getTajweedProfile(this.layout) ?? undefined,
+      );
     } catch (error) {
       this.tajweedData = null;
       console.warn(

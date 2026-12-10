@@ -21,11 +21,14 @@ export const staticData = {
   textPacks: {
     "hafs-madani-604": new URL("../../data/packs/text/hafs-madani-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
+    "hafs-madani-604-tajweed": new URL("../../data/packs/text/hafs-madani-604-tajweed/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
     "hafs-madani-604-unicode": new URL("../../data/packs/text/hafs-madani-604-unicode/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
   },
   textPackPageCounts: {
     "hafs-madani-604": 604,
+    "hafs-madani-604-tajweed": 604,
     "hafs-madani-604-unicode": 604,
   },
   fontPackManifests,
@@ -44,7 +47,10 @@ export const staticData = {
       import.meta.url,
     ).href,
   },
-  tajweed: new URL("../../data/tajweed/tajweed.json", import.meta.url).href,
+  tajweedProfiles: {
+    "hafs-cpfair-v1": new URL("../../data/tajweed/tajweed.json", import.meta.url).href,
+    "hafs-qf-v1": new URL("../../data/tajweed/tajweed-qf.json", import.meta.url).href,
+  },
 } as const;
 
 export type StaticData = typeof staticData;
@@ -97,9 +103,10 @@ export function getSurahNameFontUrl(): string {
   return url;
 }
 
-export function getTajweedUrl(): string {
-  const url = staticData.tajweed;
-  if (!url) throw new Error("Tajweed data not found");
+export function getTajweedUrl(profile: string): string {
+  const profiles: Record<string, string | undefined> = staticData.tajweedProfiles;
+  const url = profiles[profile];
+  if (typeof url !== "string") throw new Error(`Tajweed profile not found: ${profile}`);
   return url;
 }
 

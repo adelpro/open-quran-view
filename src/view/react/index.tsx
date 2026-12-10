@@ -5,6 +5,7 @@ import {
   loadAyatMarkerFont,
   loadBismillahFont,
   loadTajweed,
+  getTajweedProfile,
   loadFont,
   loadPage,
   loadSurahNameFont,
@@ -359,7 +360,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     }
 
     let cancelled = false;
-    loadTajweed()
+    loadTajweed(getTajweedProfile(mushafLayout) ?? undefined)
       .then((data) => {
         if (!cancelled) setTajweedData(data);
       })
