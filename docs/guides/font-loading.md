@@ -1,4 +1,4 @@
-# Font Loading Strategy
+﻿# Font Loading Strategy
 
 > Guide for understanding font loading in open-quran-view, including the v0.2.0+ static assets system.
 
@@ -25,10 +25,10 @@ open-quran-view uses a **static assets system** (v0.2.0+) to reliably load fonts
 
 ### Key Benefits
 
-- ✅ Works in local development and published packages
-- ✅ No external plugins required
-- ✅ Type-safe font and data URLs
-- ✅ Compatible with any bundler
+- âœ… Works in local development and published packages
+- âœ… No external plugins required
+- âœ… Type-safe font and data URLs
+- âœ… Compatible with any bundler
 
 ---
 
@@ -39,7 +39,7 @@ open-quran-view uses a **static assets system** (v0.2.0+) to reliably load fonts
 The original implementation constructed URLs at runtime:
 
 ```typescript
-// ❌ Problematic approach (pre-v0.2.0)
+// âŒ Problematic approach (pre-v0.2.0)
 const fontUrl = new URL("../data/fonts/hafs-v2/p1.woff2", import.meta.url).href;
 const response = await fetch(fontUrl);
 ```
@@ -48,9 +48,9 @@ const response = await fetch(fontUrl);
 
 | Scenario | Behavior | Result |
 |----------|----------|--------|
-| **workspace: protocol** | Vite intercepts requests during dev | ✅ Works locally |
-| **Published to npm** | Files in `node_modules` are inaccessible | ❌ Fails |
-| **file:// URLs** | Browsers block HTTP requests to local files | ❌ Fails |
+| **workspace: protocol** | Vite intercepts requests during dev | âœ… Works locally |
+| **Published to npm** | Files in `node_modules` are inaccessible | âŒ Fails |
+| **file:// URLs** | Browsers block HTTP requests to local files | âŒ Fails |
 
 ### Error Observed
 
@@ -69,23 +69,23 @@ The v0.2.0 release introduced a **static assets system** that pre-generates all 
 ### How It Works
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Build Time (generate-static-*)               │
-│                                                                 │
-│  1. Scan src/data/fonts/ for all font files                    │
-│  2. Scan src/data/pages/ and src/data/metadata/                │
-│  3. Generate TypeScript files with static URL constants         │
-│  4. Output to src/core/static/                                  │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Runtime (import.meta.url)                    │
-│                                                                 │
-│  1. Consumer imports static assets                              │
-│  2. import.meta.url is resolved by the bundler                  │
-│  3. fetch() receives correct URL                                │
-└─────────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                    Build Time (generate-static-*)               â”‚
+â”‚                                                                 â”‚
+â”‚  1. Scan src/data/fonts/ for all font files                    â”‚
+â”‚  2. Scan src/data/pages/ and src/data/metadata/                â”‚
+â”‚  3. Generate TypeScript files with static URL constants         â”‚
+â”‚  4. Output to src/core/static/                                  â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                    Runtime (import.meta.url)                    â”‚
+â”‚                                                                 â”‚
+â”‚  1. Consumer imports static assets                              â”‚
+â”‚  2. import.meta.url is resolved by the bundler                  â”‚
+â”‚  3. fetch() receives correct URL                                â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
@@ -123,8 +123,8 @@ export const staticData = {
     // Pack root; pages live at <root>pages/NNN.json
     "hafs-v2": new URL("../../data/pages/hafs-v2/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
-    "hafs-v4": "…",
-    "hafs-unicode": "…",
+    "hafs-v4": "â€¦",
+    "hafs-unicode": "â€¦",
   },
   metadata: {
     surahs: new URL("../../data/metadata/surahs.json", import.meta.url).href,
@@ -205,18 +205,18 @@ After running `yarn build`, the static assets are included in the package:
 
 ```
 dist/
-├── core/
-│   └── static/
-│       ├── fonts.js    # Static font URLs
-│       └── data.js     # Static data URLs
-├── data/
-│   ├── fonts/
-│   │   └── hafs-v2/p1.woff2...
-│   └── pages/
-│       └── hafs-v2/pages.json
-└── view/
-    ├── react/index.js
-    └── web/index.js
+â”œâ”€â”€ core/
+â”‚   â””â”€â”€ static/
+â”‚       â”œâ”€â”€ fonts.js    # Static font URLs
+â”‚       â””â”€â”€ data.js     # Static data URLs
+â”œâ”€â”€ data/
+â”‚   â”œâ”€â”€ fonts/
+â”‚   â”‚   â””â”€â”€ hafs-v2/p1.woff2...
+â”‚   â””â”€â”€ pages/
+â”‚       â””â”€â”€ hafs-v2/pages.json
+â””â”€â”€ view/
+    â”œâ”€â”€ react/index.js
+    â””â”€â”€ web/index.js
 ```
 
 ## Per-Page Fonts (QCF V2 / V4) vs. Single Font (`hafs-unicode`)
@@ -225,18 +225,20 @@ The three mushaf layouts ship very different asset shapes, determined entirely b
 
 | Layout | Mushaf ID | Font source | API asset shape |
 | --- | --- | --- | --- |
-| `hafs-v2` | 1 | QCF V2 (Madinah Mushaf) | **604 per-page TTFs** — `…/v2/woff2/p{PAGE}.woff2` |
-| `hafs-v4` | 19 | QCF V4 (Tajweed, COLRv1) | **604 per-page TTFs** — `…/v4/colrv1/woff2/p{PAGE}.woff2` |
-| `hafs-unicode` | 5 | KFGQPC Uthmanic Hafs (real Unicode Arabic) | **Single TTF** — `…/uthmanic_hafs/UthmanicHafs1Ver18.woff2` |
+| `hafs-v2` | 1 | QCF V2 (Madinah Mushaf) | **604 per-page TTFs** â€” `â€¦/v2/woff2/p{PAGE}.woff2` |
+| `hafs-v4` | 19 | QCF V4 (Tajweed, COLRv1) | **604 per-page TTFs** â€” `â€¦/v4/colrv1/woff2/p{PAGE}.woff2` |
+| `hafs-unicode` | 5 | KFGQPC Uthmanic Hafs (real Unicode Arabic) | **Single TTF** â€” `â€¦/uthmanic_hafs/UthmanicHafs1Ver18.woff2` |
 
-**Why per-page for QCF V2 / V4?** Each page font contains only that page's glyphs, encoded in the **Unicode Private Use Area (PUA)**. The QCF fonts were designed this way to match the printed Madinah Mushaf exactly — every page is a self-contained glyph set, ~40 KB instead of ~15 MB for a unified font. The Quran Foundation only ever publishes them per-page; there is no single-file V2 or V4 download. The codebase preserves that design at the consumer side (see `src/core/static/fonts.rn.ts` for RN, `src/core/static/fonts.ts` for web).
+**Why per-page for QCF V2 / V4?** Each page font contains only that page's glyphs, encoded in the **Unicode Private Use Area (PUA)**. The QCF fonts were designed this way to match the printed Madinah Mushaf exactly â€” every page is a self-contained glyph set, ~40 KB instead of ~15 MB for a unified font. The Quran Foundation only ever publishes them per-page; there is no single-file V2 or V4 download. The codebase preserves that design at the consumer side (see `src/core/static/fonts.rn.ts` for RN, `src/core/static/fonts.ts` for web).
 
-**`hafs-unicode` is the single-file layout.** It uses real Unicode Arabic text (no PUA), so one TTF covers the entire Mushaf. The codebase already treats it as a 2-font special case in both the web and RN loaders ([src/core/font-loader.ts:52-75](src/core/font-loader.ts#L52-L75), [src/core/font-loader.rn.ts:55-59](src/core/font-loader.rn.ts#L55-L59)): `digitalkhatt.otf` for the Quran text and `AyatQuran2-PVKGm.ttf` for ayah-end markers, both loaded once at startup.
+**`hafs-unicode` is the single-file layout.** It uses real Unicode Arabic text (no PUA), so one font covers the entire Mushaf. The web and RN loaders treat it as a two-part special case ([src/core/font-loader.ts](src/core/font-loader.ts), [src/core/font-loader.rn.ts](src/core/font-loader.rn.ts)): one face for the Quran text and `AyatQuran2-PVKGm.ttf` for ayah-end markers, both loaded once at startup.
+
+**Font choice changed on 2026-12-12.** The layout used to render with DigitalKhatt Madina. That face is written for the Tanzil/Uthmani encoding while the page text is QPC Hafs, so it silently substituted another typeface for 6,670 mark positions per mushaf. It is being removed from the variant list; the text now comes from the Quran Foundation tajweed field and renders with faces that cover it completely (Amiri by default, with Amiri Quran, Scheherazade New, Noto Naskh and KFGQPC Uthmanic Hafs as alternatives). The exact binaries, hashes and measurements are in [Font Compatibility](font-compatibility.md).
 
 **Trade-off.** QCF V2 / V4 give pixel-perfect Madinah Mushaf rendering with tajweed coloring (V4 uses COLRv1). `hafs-unicode` gives selectable, copy-pasteable Unicode Arabic with KFGQPC glyph quality. Choose by use case:
 
-- Visual QA against the printed Mushaf → `hafs-v2` or `hafs-v4`
-- Selectable text / smaller bundle / faster cold start → `hafs-unicode`
+- Visual QA against the printed Mushaf â†’ `hafs-v2` or `hafs-v4`
+- Selectable text / smaller bundle / faster cold start â†’ `hafs-unicode`
 
 ---
 
@@ -257,9 +259,9 @@ For RN consumers, QCF V2 / V4's 604 per-page TTFs would balloon the initial JS b
 },
 ```
 
-**Why `new Function` and not `eval`?** Metro (≥ 0.81, the Expo SDK 53 default) has a static analyzer that **scans string literals passed to `eval` for `require()` calls** and walks those paths even when part of the argument is runtime-built. `eval('require("…/p' + num + '.ttf")')` is treated as 604 discoverable requires because Metro can see the `"…/p"` + `".ttf"` prefix pattern. Metro **does not decompile the body of a `Function` constructed via the `Function` constructor**, so wrapping `require` in `new Function("p", "return require(p);")` defeats the static analyzer entirely. Only the TTF for the page actually rendered enters the dependency graph.
+**Why `new Function` and not `eval`?** Metro (â‰¥ 0.81, the Expo SDK 53 default) has a static analyzer that **scans string literals passed to `eval` for `require()` calls** and walks those paths even when part of the argument is runtime-built. `eval('require("â€¦/p' + num + '.ttf")')` is treated as 604 discoverable requires because Metro can see the `"â€¦/p"` + `".ttf"` prefix pattern. Metro **does not decompile the body of a `Function` constructed via the `Function` constructor**, so wrapping `require` in `new Function("p", "return require(p);")` defeats the static analyzer entirely. Only the TTF for the page actually rendered enters the dependency graph.
 
-This is the only known pattern that works against modern Metro. If you ever switch to a different bundler (webpack, vite, …) the same shape works because none of them decompile `Function` constructor bodies either.
+This is the only known pattern that works against modern Metro. If you ever switch to a different bundler (webpack, vite, â€¦) the same shape works because none of them decompile `Function` constructor bodies either.
 
 ---
 
@@ -304,4 +306,6 @@ yarn build
 - [Static Assets Architecture](architecture/static-assets.md) - Detailed technical documentation
 - [Data Structure](architecture/data-structure.md) - File formats and structure
 - [Data Generation Guide](guides/data-generation.md) - How to generate data and fonts
+- [Font Compatibility](guides/font-compatibility.md) - Per-font coverage, why DigitalKhatt was rejected
 - [Mushaf Comparison](guides/mushaf-comparison.md) - Choosing Mushaf layouts
+
