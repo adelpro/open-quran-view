@@ -323,13 +323,13 @@ git commit -m "refactor: ship fonts as manifest-backed packs"
 
 **Files:**
 - Modify: `scripts/build-font-packs.ts`, `scripts/font-sources.ts`
-- Create: `src/data/packs/fonts/amiri-quran/OFL.txt`
+- Create: `src/data/packs/fonts/hafs-unicode-text/Amiri-Regular.ttf` and `OFL.txt` (downloaded and verified by the builder)
 - Modify: `src/registry/layouts.ts` (only if a default variant id changes)
 - Test: `src/core/font-packs.test.ts`
 
 **Interfaces:**
 - Consumes: `FontPackManifest`, `FontVariant`, `pickFontVariant`.
-- Produces: `FontVariant.coverage` and `selectable`; `pickFontVariant(manifest, requested)` returns `manifest.default` for an unknown id and records the warning once.
+- Produces: `FontVariant.coverage` and `selectable`; `pickFontVariant(manifest, requested)` returns `manifest.default` for an unknown id **or an unselectable variant**, and records the warning once.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -348,11 +348,20 @@ it("falls back to the default for an unknown variant", () => {
   expect(pickFontVariant(manifest, "does-not-exist").id).toBe("digitalkhatt-madina");
   expect(pickFontVariant(manifest, "amiri").id).toBe("amiri");
 });
+
+it("never selects an unselectable variant", () => {
+  const manifest = loadManifestSync("hafs-unicode-text");
+  const broken = {
+    ...manifest,
+    variants: manifest.variants.map((v) => ({ ...v, selectable: false })),
+  };
+  expect(pickFontVariant(broken, "amiri").id).toBe("digitalkhatt-madina");
+});
 ```
 
 - [ ] **Step 2: Run it and confirm it fails**
 
-Expected: FAIL — no `coverage`, no `amiri-quran`.
+Expected: FAIL — no `coverage`, no `amiri` variant.
 
 - [ ] **Step 3: Add the Amiri source and the coverage pass**
 
