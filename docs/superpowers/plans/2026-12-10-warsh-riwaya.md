@@ -15,7 +15,7 @@
 1. **Upstream is a pinned commit, not a branch.** open-tarteel `origin/develop` at `4f4cb7af7dc10be21b6c86e29f6337914f863c19`.
 2. **Inputs are vendored** under `src/data/upstream/warsh/` (~3.8 MB) so `build-warsh-pack.ts` needs no network and no second checkout. The fetch step is the only networked task.
 3. **Basmala comes from the printed mushaf**, not from 1:1 (Warsh 1:1 has no basmala; `b: 0` on every ayah). Extract the `basmala` rows from the pinned DOCX once, assert all 113 are the same, and commit the four words.
-4. **Warsh offers the same three faces as open-tarteel**: `kfgqpc-warsh` (printed Warsh, default), `digitalkhatt-madina` (printed Madinah), and `amiri` (reference Naskh). In open-tarteel the Hafs picker is `amiri | digitalkhatt` and the Warsh picker adds `warsh`; here both layouts use the one `fontVariant` mechanism. Ayah markers reuse the existing marker face: marker words carry Arabic-Indic digits and are drawn with `AyatMarker`, exactly as `hafs-unicode` does.
+4. **Warsh uses only Warsh-capable faces**: `kfgqpc-warsh` (printed Warsh, default) and `amiri` (reference Naskh). This matches open-tarteel's pickers: Hafs is `amiri | digitalkhatt`, Warsh is `amiri | warsh`. **DigitalKhatt Madina is Hafs-only.** Its glyph set and shaping target Hafs Uthmani text; the Warsh corpus uses a different orthography and vowel structure (`اِ۬لْحَمْدُ`, Warsh-specific marks), so a Hafs-designed face is the wrong font even if it happens to contain the codepoints. Ayah markers reuse the existing marker face: marker words carry Arabic-Indic digits and are drawn with `AyatMarker`, exactly as `hafs-unicode` does.
 5. **Warsh juz is not shipped.** There is no authoritative Warsh juz table in the pinned inputs; `loadJuzs("warsh-6214")` returns `[]` with one warning rather than answering with Hafs boundaries.
 6. **The pack is not publishable yet.** The corpus has no recorded licence, so every Warsh pack manifest carries `"public": false`.
 
@@ -213,30 +213,28 @@ git commit -m "feat: build the Warsh text pack"
 
 ---
 
-### Task 9: Warsh font pack with three faces
+### Task 9: Warsh font pack with two Warsh-capable faces
 
 **Files:**
-- Create: `src/data/packs/fonts/warsh-text/{manifest.json,kfgqpc-warsh.ttf,digitalkhatt-madina.otf,Amiri-Regular.ttf,OFL.txt}`
+- Create: `src/data/packs/fonts/warsh-text/{manifest.json,kfgqpc-warsh.ttf,Amiri-Regular.ttf,OFL.txt}`
 - Modify: `scripts/font-sources.ts`, `scripts/build-font-packs.ts`, `scripts/generate-static-fonts*.ts`
 - Test: `src/core/font-packs.test.ts`
 
 **Interfaces:**
 - Consumes: Task 7's font bytes; `FontPackManifest` (`strategy: "single"`, `role: "text"`).
-- Produces: pack `warsh-text` with three variants, in this order:
+- Produces: pack `warsh-text` with exactly two variants, in this order:
   - `kfgqpc-warsh` (default) — family `KFGQPCWarsh`, `ttf`, SHA-256 `WARSH_FONT_SHA256`, KFGQPC EULA, `public: false`.
-  - `digitalkhatt-madina` — family `DigitalKhatt`, `otf`, SHA-256 `1df4fbe15aeba013a7ce7fcc89cddba1e5ba3798e451dca7aec7bdd53b442aae`, OFL-1.1.
   - `amiri` — family `Amiri`, `ttf`, SHA-256 `ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7`, OFL-1.1.
   - Every variant's `coverage.required` is the Warsh text pack's codepoint count (62) and `missing` is `[]`.
+  - **Do not add `digitalkhatt-madina`.** It is Hafs-only by design, not by coverage.
 
 - [ ] **Step 1: Write the failing test**
 
 ```ts
-it("offers the three open-tarteel faces for Warsh", () => {
+it("offers only Warsh-capable faces", () => {
   const manifest = loadManifestSync("warsh-text");
   expect(manifest.default).toBe("kfgqpc-warsh");
-  expect(manifest.variants.map((v) => v.id)).toEqual([
-    "kfgqpc-warsh", "digitalkhatt-madina", "amiri",
-  ]);
+  expect(manifest.variants.map((v) => v.id)).toEqual(["kfgqpc-warsh", "amiri"]);
   const warsh = manifest.variants[0];
   expect(warsh).toMatchObject({ family: "KFGQPCWarsh", format: "ttf" });
   expect(warsh.sha256).toBe(WARSH_FONT_SHA256);
@@ -244,6 +242,11 @@ it("offers the three open-tarteel faces for Warsh", () => {
     expect(variant.coverage).toEqual({ required: 62, present: 62, missing: [] });
     expect(existsSync(packFile("warsh-text", variant.file))).toBe(true);
   }
+});
+
+it("refuses the Hafs face on Warsh", () => {
+  const manifest = loadManifestSync("warsh-text");
+  expect(pickFontVariant(manifest, "digitalkhatt-madina").id).toBe("kfgqpc-warsh");
 });
 ```
 
@@ -253,10 +256,11 @@ Expected: FAIL — no `warsh-text` pack.
 
 - [ ] **Step 3: Declare the pack and let the builder hash it**
 
-Add three source entries under pack `warsh-text`, role `text`, `public: false`:
+Add two source entries under pack `warsh-text`, role `text`, `public: false`:
 - `kfgqpc-warsh`: copy from `src/data/upstream/warsh/`; never convert it. Write the EULA text next to it if the ZIP ships one; otherwise the manifest links `https://fonts.qurancomplex.gov.sa` and `THIRD-PARTY-NOTICES.md` carries the terms.
-- `digitalkhatt-madina`: same bytes as `hafs-unicode-text`'s default; copy them into this pack (a pack cannot reference another pack).
 - `amiri`: download `https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf` (431,116 bytes) and `OFL.txt`; verify both pinned SHAs.
+
+DigitalKhatt Madina stays out of this pack. Its glyph set is built for Hafs Uthmani text; the Warsh corpus has a different orthography and mark set, so it is not a Warsh face regardless of its cmap.
 
 Coverage is computed against the Warsh text pack's `charType === "word"` codepoints. If a face is missing a codepoint it is marked `selectable: false` and the build fails only if it is the default.
 
@@ -266,7 +270,7 @@ Coverage is computed against the Warsh text pack's `charType === "word"` codepoi
 npx tsx scripts/build-font-packs.ts
 npx vitest run src/core/font-packs.test.ts && npx eslint src && npx tsup
 git add -A
-git commit -m "feat: three Warsh text faces (KFGQPC, DigitalKhatt, Amiri)"
+git commit -m "feat: two Warsh text faces (KFGQPC, Amiri)"
 ```
 
 ---
