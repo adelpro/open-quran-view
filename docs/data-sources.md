@@ -12,8 +12,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 | Pack | Riwaya | Tariq | Encoding | Pages | Ayahs | Words | Version |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hafs-madani-604` | hafs | default | qcf-v2, qcf-v4 | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-madani-604-tajweed` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
-| `hafs-madani-604-unicode` | ? | ? | ? | 604 | 6236 | 77429 | 1.0.0 |
+| `hafs-madani-604-unicode` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 
 ## `hafs-madani-604`
 
@@ -27,26 +26,12 @@ rebuilt. Licensing status and the reasoning behind it live in
 - **QCF V2 page fonts**: Not part of the page pack; shipped under src/data/fonts/hafs-v2
 - **QCF V4 COLRv1 page fonts**: Colours are painted by the font; the tajweed prop is a no-op
 
-## `hafs-madani-604-tajweed`
-
-| Layer | Source | Version | Licence | Link |
-| --- | --- | --- | --- | --- |
-| text | Quran Foundation Content API v4 (mushaf 1, text_uthmani_tajweed) `sha256:6a536556ece1…` | mushaf=1, fetched 2026-12-10 | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
-| tajweed | Quran Foundation tajweed markup (text_uthmani_tajweed) | 18 rules, profile hafs-qf-v1, fetched 2026-12-10 | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
-
-- **Quran Foundation Content API v4 (mushaf 1, text_uthmani_tajweed)**: word.text_uthmani_tajweed is parsed once into text + rule runs, and that same parse writes src/data/tajweed/tajweed-qf.json, so the offsets cannot drift from the page text. sha256 covers the canonical raw payload; the recipe and the fetch date are in provenance.json.
-- **Quran Foundation tajweed markup (text_uthmani_tajweed)**: custom-alef-maksora is a glyph hint, not a reading, and is dropped from the runs. One upstream word (32:3:3) carries a stray '>' inside the field; the build removes that character and records it in provenance.json.
-
 ## `hafs-madani-604-unicode`
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
 | text | Quran Foundation Content API v4 (mushaf 5, QPC Hafs) | mushaf=5, fetched 2026-12-09 | Quran Foundation content terms - see THIRD-PARTY-NOTICES.md | <https://apis.quran.foundation/content/api/v4/verses/by_page/{page}> |
-| font | DigitalKhatt | committed binary, upstream revision not recorded (commit d1c9bcd) | OFL-1.1 | <https://github.com/DigitalKhatt> |
 | font | AyatQuran2-PVKGm (ayah marker glyphs) | committed binary, upstream revision not recorded | unverified | <https://github.com/adelpro/open-quran-view/blob/main/src/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf> |
-| tajweed | cpfair/quran-tajweed annotations `sha256:151d616ad37a…` | commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737 | no licence file at this commit; treated as all rights reserved - see THIRD-PARTY-NOTICES.md | <https://github.com/cpfair/quran-tajweed> |
 
 - **Quran Foundation Content API v4 (mushaf 5, QPC Hafs)**: word.text_qpc_hafs
-- **DigitalKhatt**: src/data/fonts/hafs-unicode/digitalkhatt.otf
-- **AyatQuran2-PVKGm (ayah marker glyphs)**: src/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf
-- **cpfair/quran-tajweed annotations**: Tanzil Uthmani 1.0.2 text (CC BY 3.0) is the alignment base; output src/data/tajweed/tajweed.json
+- **AyatQuran2-PVKGm (ayah marker glyphs)**: src/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf. Word faces are recorded in the hafs-unicode-text pack.

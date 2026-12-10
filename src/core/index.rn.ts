@@ -18,8 +18,6 @@ export {
   isTextLayout,
   usesGlobalFont,
   getTextFontFamily,
-  hasTajweedData,
-  getTajweedProfile,
   type AyahSpace,
   type Encoding,
   type FontRef,

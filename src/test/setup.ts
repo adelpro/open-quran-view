@@ -144,14 +144,6 @@ function setupFetchMocks() {
       );
     }
 
-    if (/\/tajweed[^/]*\.json$/.test(url)) {
-      return Promise.resolve(
-        createMockResponse({
-          "1:1": [[1, [[0, 2, "hamzat_wasl"]]]],
-        }),
-      );
-    }
-
     if (url.includes("/surahs.json")) {
       return Promise.resolve(createMockResponse(mockSurahsData));
     }

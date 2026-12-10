@@ -10,8 +10,6 @@ export {
   getLayoutPageCount,
   isTextLayout,
   usesGlobalFont,
-  hasTajweedData,
-  getTajweedProfile,
 } from "./layouts";
 export type {
   AyahSpace,

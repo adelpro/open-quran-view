@@ -3652,28 +3652,11 @@
     },
     {
       "layer": "font",
-      "name": "DigitalKhatt",
-      "url": "https://github.com/DigitalKhatt",
-      "version": "committed binary, upstream revision not recorded (commit d1c9bcd)",
-      "license": "OFL-1.1",
-      "notes": "src/data/fonts/hafs-unicode/digitalkhatt.otf"
-    },
-    {
-      "layer": "font",
       "name": "AyatQuran2-PVKGm (ayah marker glyphs)",
       "url": "https://github.com/adelpro/open-quran-view/blob/main/src/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf",
       "version": "committed binary, upstream revision not recorded",
       "license": "unverified",
-      "notes": "src/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf"
-    },
-    {
-      "layer": "tajweed",
-      "name": "cpfair/quran-tajweed annotations",
-      "url": "https://github.com/cpfair/quran-tajweed",
-      "version": "commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737",
-      "sha256": "151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67",
-      "license": "no licence file at this commit; treated as all rights reserved - see THIRD-PARTY-NOTICES.md",
-      "notes": "Tanzil Uthmani 1.0.2 text (CC BY 3.0) is the alignment base; output src/data/tajweed/tajweed.json"
+      "notes": "src/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf. Word faces are recorded in the hafs-unicode-text pack."
     }
   ],
   "public": true

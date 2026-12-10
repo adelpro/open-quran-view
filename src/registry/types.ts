@@ -32,11 +32,15 @@ export type AyahSpace =
   | "warsh-6214"
   | (string & {});
 
-export type TajweedStrategy =
-  /** Per-letter annotations loaded from a dataset at runtime. */
-  | { kind: "data"; profile: string }
-  /** Colours are painted by the font itself (COLRv1); the prop is a no-op. */
-  | { kind: "baked"; profile: string };
+/**
+ * How a layout's colour is produced. There is no data-driven layer any more:
+ * a layout either paints colour with its own COLRv1 font or ships none.
+ */
+export type TajweedStrategy = {
+  /** Colours are painted by the font itself (COLRv1). */
+  kind: "baked";
+  profile: string;
+};
 
 export type PackRef = {
   /** Pack identifier, stable across versions. */
@@ -57,7 +61,7 @@ export type LayoutDescriptor = {
   ayahCount: number;
   text: PackRef;
   fonts: { text: FontRef; ayah?: PackRef };
-  /** Absent when the layout ships no tajweed layer at all. */
+  /** Absent when the layout ships no colour at all. Never a data layer. */
   tajweed?: TajweedStrategy;
   platforms: { web: boolean; rn: boolean };
 };

@@ -14,7 +14,7 @@ export type FontsState = {
 
 /**
  * Loads every font needed to render a given (layout, page) combination:
- *   - loadFont(layout, page)        → per-page QCF or DigitalKhatt
+ *   - loadFont(layout, page)        → per-page QCF or the single text face
  *   - loadBismillahFont(layout)     → page 1's font for hafs-{v2,v4}
  *   - loadSurahNameFont()           → surah-name display font
  *   - loadAyatMarkerFont()          → for hafs-unicode only (no-op for v2/v4)

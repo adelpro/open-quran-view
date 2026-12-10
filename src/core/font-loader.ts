@@ -75,10 +75,6 @@ export async function loadSurahNameFont(): Promise<void> {
   });
 }
 
-export async function loadDigitalKhattFont(): Promise<void> {
-  return loadSingleFont(unicodeFonts.text);
-}
-
 export async function loadAyatMarkerFont(): Promise<void> {
   return loadSingleFont(unicodeFonts.ayah);
 }

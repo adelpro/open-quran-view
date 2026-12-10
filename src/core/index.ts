@@ -47,8 +47,6 @@ export {
   isTextLayout,
   usesGlobalFont,
   getTextFontFamily,
-  hasTajweedData,
-  getTajweedProfile,
   type AyahSpace,
   type Encoding,
   type FontRef,
@@ -78,7 +76,7 @@ export {
   getFontBuffer,
 } from "./font-loader";
 
-export { getPackBaseUrl, getPagesUrl, getSurahFrameUrl, getTajweedPackBaseUrl } from "./static/data";
+export { getPackBaseUrl, getPagesUrl, getSurahFrameUrl } from "./static/data";
 
 export {
   createLayoutCalculator,
@@ -102,17 +100,3 @@ export {
 } from "./lookup";
 
 export { getBismillahWords, clearBismillahCache } from "./bismillah";
-
-export {
-  loadTajweed,
-  clearTajweedCache,
-  getTajweedRuns,
-  buildWordRuns,
-  TAJWEED_RULES,
-  TAJWEED_COLORS,
-  type TajweedRule,
-  type TajweedRun,
-  type TajweedWord,
-  type TajweedData,
-  type TajweedSegment,
-} from "./tajweed";

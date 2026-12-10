@@ -71,7 +71,6 @@ function generateDataRn(): string {
     `export const staticData = {\n` +
     `  textPacks: {\n${blocks.join("\n")}\n  },\n` +
     `  fontPacks: {\n${fontPacks.join("\n")}\n  },\n` +
-    `  tajweedPacks: {},\n` +
     `  layouts: {\n${layoutThunks.join("\n")}\n  },\n` +
     `} as const;\n\n` +
     `export type StaticDataRn = typeof staticData;\n`

@@ -34,7 +34,6 @@
     "lint": "eslint src",
     "test": "vitest",
     "generate:all": "tsx scripts/generate-all.ts",
-    "generate:tajweed": "tsx scripts/build-tajweed.ts",
     "generate:pages": "tsx scripts/fetch-pages.ts",
     "generate:packs": "tsx scripts/build-page-chunks.ts",
     "generate:font-packs": "tsx scripts/build-font-packs.ts",

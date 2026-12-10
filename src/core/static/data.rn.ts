@@ -2440,7 +2440,6 @@ export const staticData = {
     "hafs-qcf-v4-pages": () => require("../../data/packs/fonts/hafs-qcf-v4-pages/manifest.json"),
     "hafs-unicode-text": () => require("../../data/packs/fonts/hafs-unicode-text/manifest.json"),
   },
-  tajweedPacks: {},
   layouts: {
     "hafs-v2": () => staticData.textPacks["hafs-madani-604"],
     "hafs-v4": () => staticData.textPacks["hafs-madani-604"],

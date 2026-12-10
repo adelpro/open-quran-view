@@ -19,7 +19,7 @@ const familyFor = (
   isAyahEnd: boolean,
 ): string => {
   if (isAyahEnd) return "AyatMarker";
-  if (layout === "hafs-unicode") return "DigitalKhatt";
+  if (layout === "hafs-unicode") return "Amiri";
   return `QuranFont-${layout}-p${pageNumber}`;
 };
 

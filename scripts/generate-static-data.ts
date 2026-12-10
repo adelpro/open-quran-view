@@ -11,14 +11,6 @@ const STATIC_OUT = join(PROJECT_ROOT, "src/core/static");
 // one, so it is pinned by name instead of picked by directory listing.
 const SURAH_FRAME = "surah-frame-wikipedia.svg";
 
-// Profile id -> dataset file. A profile is named in a layout descriptor; the
-// file name is a historical detail, so the mapping is explicit rather than
-// derived. Add a row when a new tajweed dataset ships.
-const TAJWEED_PROFILES = [
-  { profile: "hafs-cpfair-v1", file: "tajweed.json" },
-  { profile: "hafs-qf-v1", file: "tajweed-qf.json" },
-] as const;
-
 function isDir(path: string): boolean {
   return existsSync(path) && statSync(path).isDirectory();
 }
@@ -49,7 +41,6 @@ function generateData(): string {
   output += `} as const;\n\n`;
   output += `export const staticData = {\n`;
   let hasAssets = false;
-  let hasTajweed = false;
 
   const packIds = isDir(TEXT_PACKS_SRC)
     ? readdirSync(TEXT_PACKS_SRC).filter(hasPack).sort()
@@ -69,7 +60,6 @@ function generateData(): string {
   }
   output += `  },\n`;
   output += `  fontPackManifests,\n`;
-  output += `  tajweedPacks: {},\n`;
 
   if (isDir(join(DATA_SRC, "metadata"))) {
     output += `  metadata: {\n`;
@@ -108,18 +98,6 @@ function generateData(): string {
     hasAssets = true;
   }
 
-  const tajweedProfiles = TAJWEED_PROFILES.filter(({ file }) =>
-    existsSync(join(DATA_SRC, "tajweed", file)),
-  );
-  if (tajweedProfiles.length > 0) {
-    output += `  tajweedProfiles: {\n`;
-    for (const { profile, file } of tajweedProfiles) {
-      output += `    "${profile}": new URL("../../data/tajweed/${file}", import.meta.url).href,\n`;
-    }
-    output += `  },\n`;
-    hasTajweed = true;
-  }
-
   output += `} as const;\n\n`;
   output += `export type StaticData = typeof staticData;\n\n`;
   output += `/** Root URL of a text pack, always ending in a slash. */\n`;
@@ -127,13 +105,6 @@ function generateData(): string {
   output += `  const packs: Record<string, string | undefined> = staticData.textPacks;\n`;
   output += `  const url = packs[packId];\n`;
   output += `  if (typeof url !== "string") throw new Error(\`Data pack not found: \${packId}\`);\n`;
-  output += `  return url;\n`;
-  output += `}\n\n`;
-  output += `/** Root URL of a tajweed pack, always ending in a slash. */\n`;
-  output += `export function getTajweedPackBaseUrl(packId: string): string {\n`;
-  output += `  const packs: Record<string, string | undefined> = staticData.tajweedPacks;\n`;
-  output += `  const url = packs[packId];\n`;
-  output += `  if (typeof url !== "string") throw new Error(\`Tajweed pack not found: \${packId}\`);\n`;
   output += `  return url;\n`;
   output += `}\n\n`;
   output += `export function getPackBaseUrl(layout: string): string {\n`;
@@ -163,15 +134,6 @@ function generateData(): string {
   output += `  if (!url) throw new Error(\`Surah name font not found\`);\n`;
   output += `  return url;\n`;
   output += `}\n`;
-
-  if (hasTajweed) {
-    output += `\nexport function getTajweedUrl(profile: string): string {\n`;
-    output += `  const profiles: Record<string, string | undefined> = staticData.tajweedProfiles;\n`;
-    output += `  const url = profiles[profile];\n`;
-    output += `  if (typeof url !== "string") throw new Error(\`Tajweed profile not found: \${profile}\`);\n`;
-    output += `  return url;\n`;
-    output += `}\n`;
-  }
 
   if (hasAssets) {
     output += `\nexport function getSurahFrameUrl(): string {\n`;

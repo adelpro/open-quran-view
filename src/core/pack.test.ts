@@ -84,12 +84,9 @@ describe("layout registry", () => {
     );
   });
 
-  it("gives the open-face layout its own encoding and ahkam pack", () => {
-    expect(getLayout("hafs-unicode")!.text.id).toBe("hafs-madani-604-tajweed");
-    expect(getLayout("hafs-unicode")!.tajweed).toEqual({
-      kind: "data",
-      profile: "hafs-qf-v1",
-    });
+  it("points the open-face layout at the printed Unicode pack", () => {
+    expect(getLayout("hafs-unicode")!.text.id).toBe("hafs-madani-604-unicode");
+    expect(getLayout("hafs-unicode")!.tajweed).toBeUndefined();
   });
 
   it("falls back to a sane page count for an unknown layout", () => {
@@ -105,6 +102,8 @@ describe("pack artifacts", () => {
     expect(existsSync(join(root, "packs/text/hafs-madani-604-unicode/pages/604.json"))).toBe(true);
   });
 
+  // These two tests hash ~1,800 files; the 5 s default is not enough on a
+  // cold cache or a busy disk.
   it("ships a manifest, an index and one chunk per page", () => {
     for (const layout of LAYOUT_IDS) {
       const manifest = manifestOf(layout);
@@ -122,7 +121,7 @@ describe("pack artifacts", () => {
       expect(index.surahs).toHaveLength(114);
       expect(existsSync(packFile(layout, "pages.json"))).toBe(false);
     }
-  });
+  }, 30_000);
 
   it("matches every recorded SHA-256", () => {
     for (const layout of LAYOUT_IDS) {
@@ -133,7 +132,7 @@ describe("pack artifacts", () => {
         expect(buffer.byteLength).toBe(file.bytes);
       }
     }
-  });
+  }, 30_000);
 
   it("builds URLs from the pack root", () => {
     const base = getPackBaseUrl("hafs-v2");
