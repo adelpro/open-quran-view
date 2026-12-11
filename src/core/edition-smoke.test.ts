@@ -35,7 +35,7 @@ describe("one rendered page per layout", () => {
       }
 
       const annotated = words.filter((word) => (word.tajweed?.length ?? 0) > 0);
-      if (descriptor.textEdition.startsWith("kfgqpc")) {
+      if (descriptor.text.id.includes("-print-")) {
         // The printed editions store characters only; nothing to colour.
         expect(annotated, layout).toEqual([]);
         return;

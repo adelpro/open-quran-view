@@ -28,7 +28,11 @@ interface OpenQuranViewProps {
   width: number;
   height: number;
   theme: "light" | "dark";
-  mushafLayout?: "hafs-v2" | "hafs-v4" | "hafs-unicode";
+  mushafLayout?:
+    | "hafs-tanzil-unicode"
+    | "hafs-madani-unicode"
+    | "warsh-azraq-qud-unicode"
+    | "warsh-azraq-madani-unicode";
   onPageChange?: (page: number) => void;
   onWordClick?: (word: { id: number; surahNumber?: number; ayahNumber?: number }) => void;
   onLoad?: (layout: unknown) => void;
@@ -39,6 +43,7 @@ interface OpenQuranViewProps {
 
 | Value | Description |
 |-------|-------------|
-| `hafs-v2` | Hafs (QCF V2) |
-| `hafs-v4` | Hafs with Tajweed (QCF V4) |
-| `hafs-unicode` | Hafs Unicode |
+| `hafs-tanzil-unicode` | Hafs, Tanzil text with cpfair ahkam (default) |
+| `hafs-madani-unicode` | Hafs, the printed King Fahd page, no ahkam |
+| `warsh-azraq-qud-unicode` | Warsh, QUD corpus with QUD ahkam |
+| `warsh-azraq-madani-unicode` | Warsh, the printed King Fahd page, no ahkam |

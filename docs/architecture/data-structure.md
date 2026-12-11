@@ -306,7 +306,7 @@ That is deliberate. The data is the product, and committing it makes every relea
 
 ## Data Generation Scripts
 
-See [Data Generation Guide](guides/data-generation.md) for complete scripts reference:
+See [Data Generation Guide](../guides/data-generation.md) for complete scripts reference:
 
 | Script | Generates | Output |
 |--------|-----------|--------|
@@ -416,5 +416,5 @@ const url = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
 ## Related Documentation
 
 - [Static Assets Architecture](static-assets.md) - How static URLs are generated
-- [Data Generation Guide](guides/data-generation.md) - Script usage and examples
-- [Mushaf Comparison](guides/mushaf-comparison.md) - Choosing the right Mushaf layout
+- [Data Generation Guide](../guides/data-generation.md) - Script usage and examples
+- [Mushaf Comparison](../guides/mushaf-comparison.md) - Choosing the right Mushaf layout

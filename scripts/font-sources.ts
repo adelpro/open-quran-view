@@ -152,7 +152,7 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
         sha256: "57e48b5ac7bd7c17fb1f727853376dc9fd01e49d7cfad4dc851981991159cca1",
         license: "KFGQPC EULA (use and unmodified distribution only)",
         notes:
-          "Committed unmodified: the EULA forbids conversion, subsetting and sale, so no WOFF2 and no per-page faces. The face covers all 62 codepoints the Warsh text uses.",
+          "Committed unmodified: the EULA forbids conversion, subsetting and sale, so no WOFF2 and no per-page faces. The faces cover every codepoint of both Warsh packs (67).",
       },
       ...[AMIRI, SCHEHERAZADE, NOTO_NASKH].map((face) => ({
         layer: "font" as const,
