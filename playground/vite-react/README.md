@@ -6,19 +6,22 @@ This playground demonstrates the `OpenQuranView` React component with full TypeS
 
 ```bash
 # From the project root
-pnpm playground:react
-
-# Or directly in this directory
-pnpm install
-pnpm dev
+yarn playground:setup   # installs and builds the library once
+yarn playground:react   # vite dev; predev copies the text packs
 ```
+
+The dev/prebuild scripts copy `dist/data/packs/text` into `public/data/packs/text`
+and `src/main.tsx` calls `setDataBaseUrl("/data/packs/text")`. Vite hashes the
+package's `new URL(..., import.meta.url)` manifest paths, so without the copy a
+production build cannot reach the page chunks (dev still works by serving the
+linked package directly).
 
 ## Features
 
 - React 18 with TypeScript
 - Vite for fast development
 - Hot Module Replacement (HMR)
-- Workspace dependency resolution (`open-quran-view: workspace:*`)
+- Workspace dependency resolution (`open-quran-view: link:../..`)
 
 ## Component Props
 

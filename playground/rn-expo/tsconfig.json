@@ -9,11 +9,7 @@
     "target": "ES2022",
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "paths": {
-      "open-quran-view": ["../../index.ts"],
-      "open-quran-view/*": ["../../*"]
-    }
+    "resolveJsonModule": true
   },
   "include": ["./**/*.ts", "./**/*.tsx"]
 }

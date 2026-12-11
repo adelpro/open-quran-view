@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "sync:data": "node ../sync-quran-data.mjs",
+    "dev": "node ../sync-quran-data.mjs && vite",
+    "build": "node ../sync-quran-data.mjs && tsc -b && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

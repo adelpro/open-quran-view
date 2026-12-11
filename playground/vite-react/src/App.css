@@ -351,7 +351,8 @@
   padding: 12px;
   border-radius: var(--radius-md);
   font-family:
-    "DigitalKhatt", "Amiri", system-ui, sans-serif;
+    "KFGQPC Hafs V3", "Amiri", "Scheherazade New", "Noto Naskh Arabic",
+    system-ui, sans-serif;
 }
 
 .tafseer-text {

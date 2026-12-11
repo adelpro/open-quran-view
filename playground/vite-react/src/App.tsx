@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { OpenQuranView } from "open-quran-view/view";
 import type { MushafLayout, WordClickedData } from "open-quran-view/view/react";
-import quranWordsData from "../data/tafseers/quran-words.json";
 import type {
   WordMap,
   WordTafseer,
@@ -11,8 +10,6 @@ import type {
 import type { WordLocation } from "open-quran-view/view/react";
 import { TafseerDialog } from "./components/TafseerDialog";
 import "./App.css";
-
-const quranWords = quranWordsData as WordMap;
 
 const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
   { value: "hafs-tanzil-unicode", label: "Hafs Uthmani (ahkam)" },
@@ -39,6 +36,20 @@ function App() {
     verse: number;
   } | null>(null);
   const [highlightedWords, setHighlightedWords] = useState<WordLocation[]>([]);
+  const [quranWords, setQuranWords] = useState<WordMap>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/data/tafseers/quran-words.json")
+      .then((response) => response.json())
+      .then((data: WordMap) => {
+        if (!cancelled) setQuranWords(data);
+      })
+      .catch(console.error);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -113,7 +124,7 @@ function App() {
       }
       return;
     }
-  }, []);
+  }, [quranWords]);
 
   const closeTafseerDialog = useCallback(() => {
     setSelectedTafseer(null);

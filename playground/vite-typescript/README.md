@@ -6,12 +6,15 @@ This playground demonstrates the `OpenQuranView` Web Component with pure TypeScr
 
 ```bash
 # From the project root
-pnpm playground:web
-
-# Or directly in this directory
-pnpm install
-pnpm dev
+yarn playground:setup   # installs and builds the library once
+yarn playground:web     # vite dev; predev copies the text packs
 ```
+
+The dev/prebuild scripts copy `dist/data/packs/text` into `public/data/packs/text`
+and `main.ts` calls `setDataBaseUrl("/data/packs/text")`. Vite hashes the
+package's `new URL(..., import.meta.url)` manifest paths, so without the copy a
+production build cannot reach the page chunks (dev still works by serving the
+linked package directly).
 
 ## Features
 
@@ -19,7 +22,7 @@ pnpm dev
 - Web Component custom element (`<open-quran-view>`)
 - Vite for fast development
 - Hot Module Replacement (HMR)
-- Workspace dependency resolution (`open-quran-view: workspace:*`)
+- Workspace dependency resolution (`open-quran-view: link:../..`)
 
 ## Usage Example
 

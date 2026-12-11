@@ -11,6 +11,7 @@ declare global {
 }
 
 import { registerOpenQuranView } from "open-quran-view/view/web";
+import { setDataBaseUrl } from "open-quran-view/core";
 
 interface WordTafseer {
   text: string;
@@ -26,6 +27,9 @@ interface VerseTafseer {
 }
 
 type WordMap = Record<string, WordTafseer | VerseTafseer>;
+
+// Vite hashes the package's manifest URLs, so serve the copied packs instead.
+setDataBaseUrl("/data/packs/text");
 
 registerOpenQuranView();
 
