@@ -1,0 +1,82 @@
+{
+  "source": "1:1",
+  "words": [
+    {
+      "id": 1,
+      "position": 1,
+      "text": "بِسْمِ",
+      "pageNumber": 1,
+      "charType": "word",
+      "surah": 1,
+      "verse": 1
+    },
+    {
+      "id": 2,
+      "position": 2,
+      "text": "ٱللَّهِ",
+      "pageNumber": 1,
+      "charType": "word",
+      "surah": 1,
+      "verse": 1,
+      "tajweed": [
+        [
+          0,
+          1,
+          "hamzat_wasl"
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "position": 3,
+      "text": "ٱلرَّحْمَٰنِ",
+      "pageNumber": 1,
+      "charType": "word",
+      "surah": 1,
+      "verse": 1,
+      "tajweed": [
+        [
+          0,
+          1,
+          "hamzat_wasl"
+        ],
+        [
+          1,
+          2,
+          "lam_shamsiyyah"
+        ],
+        [
+          9,
+          10,
+          "madd_2"
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "position": 4,
+      "text": "ٱلرَّحِيمِ",
+      "pageNumber": 1,
+      "charType": "word",
+      "surah": 1,
+      "verse": 1,
+      "tajweed": [
+        [
+          0,
+          1,
+          "hamzat_wasl"
+        ],
+        [
+          1,
+          2,
+          "lam_shamsiyyah"
+        ],
+        [
+          7,
+          8,
+          "madd_246"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "repository": "quran-ws/quran-assets",
+  "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+  "license": {
+    "id": "LicenseRef-KFGQPC",
+    "status": "confirmed",
+    "terms": "Scan-derived tracings of King Fahd Complex mushaf pages. Reuse and republication permitted; printing is not.",
+    "url": "https://github.com/quran-ws/docs/blob/main/content/en/licensing.md"
+  },
+  "files": [
+    {
+      "asset": "ayah-markers",
+      "style": "mushaf-douri",
+      "file": "mushaf-douri/ayah-marker.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/ayah-markers/mushaf-douri/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "24b47d86f9d7bcd16ad0b093c859eadbdbe5d15cfeea60a5435f4319084fe623",
+      "bytes": 11905
+    },
+    {
+      "asset": "surah-headers",
+      "style": "mushaf-douri",
+      "file": "mushaf-douri/surah-header.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/surah-headers/mushaf-douri/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "e86848a3f551fe7735c8e001c8f3ace9190859d4773a60f85ad3e3355efde662",
+      "bytes": 34853
+    },
+    {
+      "asset": "ayah-markers",
+      "style": "mushaf-hafs-adi",
+      "file": "mushaf-hafs-adi/ayah-marker.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/ayah-markers/mushaf-hafs-adi/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "dffebcff05f8a16ffb5b629f97700454de4f6cb26938e479f06295a183738284",
+      "bytes": 10323
+    },
+    {
+      "asset": "surah-headers",
+      "style": "mushaf-hafs-adi",
+      "file": "mushaf-hafs-adi/surah-header.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/surah-headers/mushaf-hafs-adi/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "35df75f8c32ede56876da1472ad832048cae7f44c17c9edbbe52063b5ff6d81a",
+      "bytes": 33259
+    },
+    {
+      "asset": "ayah-markers",
+      "style": "mushaf-hafs-madinah-kabir",
+      "file": "mushaf-hafs-madinah-kabir/ayah-marker.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/ayah-markers/mushaf-hafs-madinah-kabir/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "6463c1f1c8eb94ab2ad48ba88ede8b6cbd24ffa3a57b6f7815f6f642477e5531",
+      "bytes": 9711
+    },
+    {
+      "asset": "surah-headers",
+      "style": "mushaf-hafs-madinah-kabir",
+      "file": "mushaf-hafs-madinah-kabir/surah-header.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/surah-headers/mushaf-hafs-madinah-kabir/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "a91b7d075411e1824659d2ff8c971be4941aa18ba5f535d327fb32eac5f76ee7",
+      "bytes": 51612
+    },
+    {
+      "asset": "ayah-markers",
+      "style": "mushaf-hafs-madinah-mumtaza",
+      "file": "mushaf-hafs-madinah-mumtaza/ayah-marker.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/ayah-markers/mushaf-hafs-madinah-mumtaza/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "560e4027397f67d588783d8fcfaf98015b20934c9419d88a4645d734a69f5225",
+      "bytes": 9467
+    },
+    {
+      "asset": "surah-headers",
+      "style": "mushaf-hafs-madinah-mumtaza",
+      "file": "mushaf-hafs-madinah-mumtaza/surah-header.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/surah-headers/mushaf-hafs-madinah-mumtaza/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "25a676a119df9088cad17a2d97f0bfb97ce2844753c6fbcf1caa9483c5b43e03",
+      "bytes": 38128
+    },
+    {
+      "asset": "ayah-markers",
+      "style": "mushaf-qalon",
+      "file": "mushaf-qalon/ayah-marker.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/ayah-markers/mushaf-qalon/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "c1f49ddbebc035eb7b347c58cb20ecac786909e6580026d90cbf5a61dcfcfa1e",
+      "bytes": 6258
+    },
+    {
+      "asset": "surah-headers",
+      "style": "mushaf-qalon",
+      "file": "mushaf-qalon/surah-header.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/surah-headers/mushaf-qalon/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "ecddacbfd1c1c1643479b19543748f670cc19857d335bd23f139622919e8d884",
+      "bytes": 26846
+    },
+    {
+      "asset": "ayah-markers",
+      "style": "mushaf-shubah",
+      "file": "mushaf-shubah/ayah-marker.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/ayah-markers/mushaf-shubah/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "532ac58fa69bf8e2fe5f15c44f6f0ab0cd19ab0f4cf8210507e92cbd7e146363",
+      "bytes": 11409
+    },
+    {
+      "asset": "surah-headers",
+      "style": "mushaf-shubah",
+      "file": "mushaf-shubah/surah-header.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/surah-headers/mushaf-shubah/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "20fc29548f61a74feed25457d2fbd8010e7805660221c1021a17418e9b53c09f",
+      "bytes": 34508
+    },
+    {
+      "asset": "ayah-markers",
+      "style": "mushaf-sousi",
+      "file": "mushaf-sousi/ayah-marker.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/ayah-markers/mushaf-sousi/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "7c681c70d7dcb42293558e0870f3f1da4719a33f38dcb5cca770698abbfaf8b5",
+      "bytes": 10430
+    },
+    {
+      "asset": "surah-headers",
+      "style": "mushaf-sousi",
+      "file": "mushaf-sousi/surah-header.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/surah-headers/mushaf-sousi/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "6bfd0bcf095ef237800a745086d654fb04ce682d1e3fd4e99c905398d9248dd0",
+      "bytes": 31639
+    },
+    {
+      "asset": "ayah-markers",
+      "style": "mushaf-warsh",
+      "file": "mushaf-warsh/ayah-marker.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/ayah-markers/mushaf-warsh/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "f111c532411dfabee461af3317b79ea9f0d83d359fb75c112872851085b13cb7",
+      "bytes": 11190
+    },
+    {
+      "asset": "surah-headers",
+      "style": "mushaf-warsh",
+      "file": "mushaf-warsh/surah-header.svg",
+      "upstream": "https://raw.githubusercontent.com/quran-ws/quran-assets/078b087f927d210bf3ad6e588e73d2e388358123/assets/surah-headers/mushaf-warsh/color.svg",
+      "commit": "078b087f927d210bf3ad6e588e73d2e388358123",
+      "sha256": "60a6d1a360fc501019187574eb437ffd144bb82dcb80a4e4995fd14451cede7e",
+      "bytes": 27526
+    }
+  ]
+}

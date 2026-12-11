@@ -154,12 +154,14 @@ for (const page of docx.pages) {
   for (const line of page.lines) {
     lineNumber++;
     if (line.kind === "header") {
-      const surahNumber = line.words.length ? 0 : outLines.filter((l) => l.lineType === "header").length + 1;
+      // The parser counts headers across the whole book; counting them per
+      // page would label every header that opens a page as surah 1.
+      const surahNumber = line.surah ?? 0;
       outLines.push({ lineNumber, words: [], isCentered: true, lineType: "header", metadata: { chapterId: surahNumber }, surahNumber });
       continue;
     }
     if (line.kind === "bismillah") {
-      const chapterId = outLines.filter((l) => l.lineType === "header").length + 1;
+      const chapterId = line.surah ?? 1;
       outLines.push({ lineNumber, words: [], isCentered: true, lineType: "bismillah", metadata: { chapterId } });
       continue;
     }

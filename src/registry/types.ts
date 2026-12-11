@@ -50,6 +50,18 @@ export type PackRef = {
 
 export type FontRef = PackRef & { strategy: "per-page" | "single" };
 
+/**
+ * A vendored mushaf ornament: the SVG plus the geometry its live text needs.
+ * Geometry is in the SVG's own viewBox units.
+ */
+export type OrnamentAsset = {
+  url: string;
+  /** viewBox width and height. */
+  viewBox: readonly [width: number, height: number];
+  /** x, y, width and height of the transparent slot live text sits in. */
+  slot: readonly [x: number, y: number, width: number, height: number];
+};
+
 export type LayoutDescriptor = {
   id: LayoutId;
   riwaya: Riwaya;
@@ -57,6 +69,11 @@ export type LayoutDescriptor = {
   encoding: Encoding;
   /** Which published text this layout carries; the encoding is only `unicode`. */
   textEdition: string;
+  /**
+   * Which printed mushaf's ornaments this layout draws. A style name from
+   * quran-ws/quran-assets, e.g. `mushaf-hafs-madinah-mumtaza`.
+   */
+  ornamentStyle: string;
   print: PrintEdition;
   ayahSpace: AyahSpace;
   pageCount: number;

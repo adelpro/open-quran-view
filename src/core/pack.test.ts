@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync } from "fs";
 import { createHash } from "crypto";
 import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +25,10 @@ import {
 } from "./packs";
 import { getPackBaseUrl } from "./static/data";
 import type { PackIndex, PackManifest } from "./packs";
-import type { Page } from "./types";
+import type { Line, Page } from "./types";
+
+/** Pack page chunks carry the header's surah number on the line. */
+type PackedLine = Line & { surahNumber?: number };
 
 const SHA = (buffer: Buffer) => createHash("sha256").update(buffer).digest("hex");
 
@@ -316,7 +319,7 @@ describe("data base URL", () => {
     expect(calls.slice(3).map(([url]) => url)).toEqual([
       root + "index.json",
       root + "manifest.json",
-      root + "pages/001.json",
+      root + "bismillah.json",
     ]);
   });
 
@@ -337,13 +340,34 @@ describe("data base URL", () => {
 });
 
 describe("bismillah cache", () => {
-  it("retries after a missing first page", async () => {
+  it("falls back to 1:1 when the pack has no bismillah file", async () => {
     serveDisk();
     const fetch = globalThis.fetch as unknown as ReturnType<typeof vi.fn>;
+    // First attempt is bismillah.json; the fallback reads page 1.
     fetch.mockResolvedValueOnce(new Response("not found", { status: 404 }));
-    await expect(getBismillahWords("hafs-tanzil-unicode")).resolves.toEqual([]);
+    await expect(getBismillahWords("hafs-tanzil-unicode")).resolves.toHaveLength(4);
     await expect(getBismillahWords("hafs-tanzil-unicode")).resolves.toHaveLength(4);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("serves the printed basmala for Warsh, not 1:1", async () => {
+    serveDisk();
+    const words = await getBismillahWords("warsh-azraq-qud-unicode");
+    const text = words.map((word) => word.text).join(" ");
+    // The Warsh print opens with the basmala, not Al-Fatiha's "الحمد لله".
+    expect(text.startsWith("بِس")).toBe(true);
+    expect(text).not.toContain("حَمْدُ");
+
+    const page = await loadPage("warsh-azraq-qud-unicode", 1);
+    const ayahOne = (page?.lines ?? [])
+      .flatMap((line) => line.words)
+      .filter(
+        (word) =>
+          word.surah === 1 && word.verse === 1 && word.charType === "word",
+      )
+      .slice(0, 4)
+      .map((word) => word.text);
+    expect(words.map((word) => word.text)).not.toEqual(ayahOne);
   });
 
   it("does not restore bismillah words from a request cleared in flight", async () => {
@@ -356,5 +380,44 @@ describe("bismillah cache", () => {
 
     await expect(getBismillahWords("hafs-madani-unicode")).resolves.toHaveLength(4);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("pack headers and basmala", () => {
+  it("labels every surah header with the surah it opens", () => {
+    for (const layout of LAYOUT_IDS) {
+      const dir = packFile(layout, "pages");
+      for (const file of readdirSync(dir)) {
+        const page = JSON.parse(
+          readFileSync(join(dir, file), "utf8"),
+        ) as { pageNumber: number; lines: PackedLine[] };
+        page.lines.forEach((line, index) => {
+          if (line.lineType !== "header") return;
+          const next = page.lines
+            .slice(index + 1)
+            .find((candidate) => candidate.metadata?.chapterId || candidate.words.length);
+          const owner =
+            next?.metadata?.chapterId ?? next?.words[0]?.surah;
+          expect(
+            line.surahNumber,
+            `${layout} page ${page.pageNumber}`,
+          ).toBe(owner);
+        });
+      }
+    }
+  });
+
+  it("ships a four-word basmala in every pack", () => {
+    for (const layout of LAYOUT_IDS) {
+      const file = JSON.parse(
+        readFileSync(packFile(layout, "bismillah.json"), "utf8"),
+      ) as { words: { text: string; surah: number; verse: number }[] };
+      expect(file.words, layout).toHaveLength(4);
+      expect(file.words[0].text.startsWith("بِس")).toBe(true);
+      for (const word of file.words) {
+        expect(word.surah).toBe(1);
+        expect(word.verse).toBe(1);
+      }
+    }
   });
 });

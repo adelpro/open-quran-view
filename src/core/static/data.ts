@@ -5,6 +5,7 @@
 // docs/architecture/package-layout.md).
 
 import { getTextPackId } from "../../registry/layouts";
+import type { OrnamentAsset } from "../../registry/types";
 
 const fontPackManifests = {
   "ayah-quran-2": new URL("../../data/packs/fonts/ayah-quran-2/manifest.json?no-inline", import.meta.url)
@@ -35,6 +36,7 @@ export const staticData = {
   fontPackManifests,
   metadata: {
     juz: new URL("../../data/metadata/juz.json", import.meta.url).href,
+    provenance: new URL("../../data/metadata/provenance.json", import.meta.url).href,
     surahs: new URL("../../data/metadata/surahs.json", import.meta.url).href,
   },
   shared: {
@@ -46,6 +48,40 @@ export const staticData = {
       "../../data/assets/surah-frame-wikipedia.svg",
       import.meta.url,
     ).href,
+  },
+  ornaments: {
+    "mushaf-douri": {
+      ayahMarker: { url: new URL("../../data/assets/quran-assets/mushaf-douri/ayah-marker.svg", import.meta.url).href, viewBox: [77.143, 100], slot: [13.9286, 34.2857, 49.2857, 32.1429] },
+      surahHeader: { url: new URL("../../data/assets/quran-assets/mushaf-douri/surah-header.svg", import.meta.url).href, viewBox: [857.714, 100], slot: [235.7143, 10.2857, 386.5714, 79.7143] },
+    },
+    "mushaf-hafs-adi": {
+      ayahMarker: { url: new URL("../../data/assets/quran-assets/mushaf-hafs-adi/ayah-marker.svg", import.meta.url).href, viewBox: [76.14, 100], slot: [13.6842, 33.6842, 49.4737, 32.6316] },
+      surahHeader: { url: new URL("../../data/assets/quran-assets/mushaf-hafs-adi/surah-header.svg", import.meta.url).href, viewBox: [872.674, 100], slot: [239.8256, 9.593, 393.314, 81.1047] },
+    },
+    "mushaf-hafs-madinah-kabir": {
+      ayahMarker: { url: new URL("../../data/assets/quran-assets/mushaf-hafs-madinah-kabir/ayah-marker.svg", import.meta.url).href, viewBox: [76.754, 100], slot: [13.1579, 34.2105, 50, 31.5789] },
+      surahHeader: { url: new URL("../../data/assets/quran-assets/mushaf-hafs-madinah-kabir/surah-header.svg", import.meta.url).href, viewBox: [811.409, 100], slot: [234.5638, 13.0872, 342.2819, 74.4966] },
+    },
+    "mushaf-hafs-madinah-mumtaza": {
+      ayahMarker: { url: new URL("../../data/assets/quran-assets/mushaf-hafs-madinah-mumtaza/ayah-marker.svg", import.meta.url).href, viewBox: [76.699, 100], slot: [12.6214, 33.0097, 50.4854, 33.9806] },
+      surahHeader: { url: new URL("../../data/assets/quran-assets/mushaf-hafs-madinah-mumtaza/surah-header.svg", import.meta.url).href, viewBox: [854.688, 100], slot: [256.25, 7.8125, 342.1875, 83.5938] },
+    },
+    "mushaf-qalon": {
+      ayahMarker: { url: new URL("../../data/assets/quran-assets/mushaf-qalon/ayah-marker.svg", import.meta.url).href, viewBox: [73.162, 100], slot: [13.2353, 23.1618, 46.3235, 54.0441] },
+      surahHeader: { url: new URL("../../data/assets/quran-assets/mushaf-qalon/surah-header.svg", import.meta.url).href, viewBox: [863.429, 100], slot: [180.8571, 8.5714, 501.4286, 83.1429] },
+    },
+    "mushaf-shubah": {
+      ayahMarker: { url: new URL("../../data/assets/quran-assets/mushaf-shubah/ayah-marker.svg", import.meta.url).href, viewBox: [76.409, 100], slot: [13.7324, 33.8028, 49.6479, 32.7465] },
+      surahHeader: { url: new URL("../../data/assets/quran-assets/mushaf-shubah/surah-header.svg", import.meta.url).href, viewBox: [872.674, 100], slot: [239.8256, 8.7209, 393.314, 82.8488] },
+    },
+    "mushaf-sousi": {
+      ayahMarker: { url: new URL("../../data/assets/quran-assets/mushaf-sousi/ayah-marker.svg", import.meta.url).href, viewBox: [77.113, 100], slot: [13.7324, 32.7465, 49.6479, 34.8592] },
+      surahHeader: { url: new URL("../../data/assets/quran-assets/mushaf-sousi/surah-header.svg", import.meta.url).href, viewBox: [782.54, 100], slot: [226.1905, 9.5238, 330.9524, 80.9524] },
+    },
+    "mushaf-warsh": {
+      ayahMarker: { url: new URL("../../data/assets/quran-assets/mushaf-warsh/ayah-marker.svg", import.meta.url).href, viewBox: [72.043, 100], slot: [12.9032, 22.5806, 46.2366, 54.8387] },
+      surahHeader: { url: new URL("../../data/assets/quran-assets/mushaf-warsh/surah-header.svg", import.meta.url).href, viewBox: [863.429, 100], slot: [180.8571, 8.5714, 501.4286, 83.1429] },
+    },
   },
 } as const;
 
@@ -95,4 +131,25 @@ export function getSurahFrameUrl(): string {
   const url = staticData.assets?.surahFrame;
   if (!url) throw new Error(`Surah frame SVG not found`);
   return url;
+}
+
+type OrnamentMap = Record<
+  string,
+  { ayahMarker: OrnamentAsset; surahHeader: OrnamentAsset }
+>;
+
+/** The vendored ayah marker for a layout's ornament style. */
+export function getAyahMarker(
+  style: string,
+): OrnamentAsset | undefined {
+  const ornaments = staticData.ornaments as OrnamentMap;
+  return ornaments[style]?.ayahMarker;
+}
+
+/** The vendored surah-header ornament for a layout's ornament style. */
+export function getSurahHeader(
+  style: string,
+): OrnamentAsset | undefined {
+  const ornaments = staticData.ornaments as OrnamentMap;
+  return ornaments[style]?.surahHeader;
 }

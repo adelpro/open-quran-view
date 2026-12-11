@@ -63,7 +63,22 @@ function App() {
 | `highlightedVerse` | `{ surah: number, verse: number } \| null` | `null` | Verse to highlight (line background) |
 | `wordHighlightColor` | `string` | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
 | `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
+| `ornamentStyle` | `"auto" \| OrnamentStyle \| "none"` | `"auto"` | Decoration set for ayah markers and surah headers. `auto` uses the layout's printed mushaf; `none` draws plain text |
+| `numberingSystem` | `"auto" \| "arab" \| "arabext" \| "latn"` | `"auto"` | Digits for ayah numbers. `auto` follows the host locale through `Intl.NumberFormat` |
 | `className` | string | - | CSS class for container |
+
+### Decorations
+
+Ayah markers and surah headers are SVGs traced from printed mushafs and
+vendored from [quran-ws/quran-assets](https://github.com/quran-ws/quran-assets).
+`ornamentStyle="auto"` picks the set of the layout's own mushaf; a consumer can
+pin another set to theme the page, or `"none"` to fall back to plain text.
+`listOrnamentStyles()` from `open-quran-view/core` returns the eight styles
+(`mushaf-hafs-madinah-mumtaza`, `mushaf-warsh`, `mushaf-qalon`, …) for a picker.
+
+Ayah numbers are drawn into the marker's transparent slot with
+`formatVerseNumber`, so `numberingSystem="auto"` shows `٢٤` for a reader whose
+system locale is Arabic and `24` for an English one.
 
 ### Colouring
 
@@ -169,6 +184,8 @@ registerOpenQuranView();
 | `highlighted-verse` | string | `undefined` | JSON string of `{ surah: number, verse: number }` |
 | `word-highlight-color` | string | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
 | `verse-highlight-color` | string | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
+| `ornament-style` | string | `"auto"` | Decoration set (`auto`, a style id, or `none`) |
+| `numbering-system` | string | `"auto"` | Ayah digits (`auto`, `arab`, `arabext`, `latn`) |
 
 ### Events
 

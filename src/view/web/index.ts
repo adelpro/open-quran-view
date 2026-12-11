@@ -1,18 +1,32 @@
 import {
+  formatVerseNumber,
+  getAyahMarker,
   getBismillahWords,
+  getSurahHeader,
   loadPage,
   loadFont,
+  loadSurahs,
   loadSurahNameFont,
   loadAyatMarkerFont,
   surahNumberToFontCode,
   createLayoutCalculator,
   type MushafLayout,
+  type NumberingSystem,
+  type OrnamentAsset,
+  type OrnamentChoice,
   type PageLayout,
+  type Surah,
   type Word,
   type WordLocation,
 } from "../../core";
 import { wordSegments } from "../../core/word-tajweed";
-import { getLayout, getTextFontStack, usesGlobalFont } from "../../registry";
+import {
+  getLayout,
+  getOrnamentStyle,
+  getTextFontStack,
+  usesGlobalFont,
+  type OrnamentStyle,
+} from "../../registry";
 
 const STYLES = `
   :host {
@@ -79,9 +93,9 @@ const STYLES = `
     border-radius: 4px;
     transition: background 0.2s;
     font-size: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    /* Inline, not flex: flex children get their own text-shaping context,
+       which breaks Arabic joining once a word is split into ahkam runs. */
+    display: inline-block;
     vertical-align: middle;
     flex-shrink: 0;
   }
@@ -209,6 +223,9 @@ export class OpenQuranView extends HTMLElement {
   private wordHighlightColor: string = "rgba(255, 215, 0, 0.5)";
   private verseHighlightColor: string = "rgba(135, 206, 250, 0.25)";
   private showNavigation: boolean = false;
+  private ornamentStyle: OrnamentChoice = "auto";
+  private numberingSystem: NumberingSystem = "auto";
+  private surahs: Surah[] = [];
 
   static get observedAttributes(): string[] {
     return [
@@ -222,6 +239,8 @@ export class OpenQuranView extends HTMLElement {
       "word-highlight-color",
       "verse-highlight-color",
       "navigation-controls",
+      "ornament-style",
+      "numbering-system",
     ];
   }
 
@@ -298,6 +317,14 @@ export class OpenQuranView extends HTMLElement {
         this.showNavigation = newValue === "true";
         this.nav.style.display = this.showNavigation ? "flex" : "none";
         break;
+      case "ornament-style":
+        this.ornamentStyle = (newValue as OrnamentChoice) || "auto";
+        this.renderPage();
+        break;
+      case "numbering-system":
+        this.numberingSystem = (newValue as NumberingSystem) || "auto";
+        this.renderPage();
+        break;
     }
   }
 
@@ -346,6 +373,11 @@ export class OpenQuranView extends HTMLElement {
       "mushaf-layout",
     ) as MushafLayout | null;
     this.layout = mushafLayout || "hafs-tanzil-unicode";
+    this.ornamentStyle =
+      (this.getAttribute("ornament-style") as OrnamentChoice) || this.ornamentStyle;
+    this.numberingSystem =
+      (this.getAttribute("numbering-system") as NumberingSystem) ||
+      this.numberingSystem;
 
     // Reset font loaded state when layout changes so new font sheet is injected
     if (prevLayout !== this.layout) {
@@ -373,6 +405,7 @@ export class OpenQuranView extends HTMLElement {
 
     await this.loadFont();
 
+    this.surahs = await loadSurahs().catch(() => [] as Surah[]);
     this.bismillahWords = await getBismillahWords(this.layout);
 
     try {
@@ -427,7 +460,7 @@ export class OpenQuranView extends HTMLElement {
           font-family: ${textStack} !important;
         }
         .quran-word.ayah-end {
-          font-family: "AyatMarker", "Amiri", system-ui !important;
+          font-family: ${textStack} !important;
         }
         .quran-surah-name {
           font-family: "SurahNameFont", system-ui, -apple-system, sans-serif !important;
@@ -529,6 +562,105 @@ export class OpenQuranView extends HTMLElement {
     }
   }
 
+  private ornamentStyleId(): OrnamentStyle | undefined {
+    if (this.ornamentStyle === "none") return undefined;
+    if (this.ornamentStyle === "auto") return getOrnamentStyle(this.layout);
+    return this.ornamentStyle;
+  }
+
+  private ayahMarkerAsset(): OrnamentAsset | undefined {
+    const style = this.ornamentStyleId();
+    return style ? getAyahMarker(style) : undefined;
+  }
+
+  private surahHeaderAsset(): OrnamentAsset | undefined {
+    const style = this.ornamentStyleId();
+    return style ? getSurahHeader(style) : undefined;
+  }
+
+  private surahNameFor(surahNumber?: number): string {
+    if (!surahNumber) return "";
+    return this.surahs.find((surah) => surah.id === surahNumber)?.nameArabic ?? "";
+  }
+
+  private slotCss(
+    asset: OrnamentAsset,
+    inset: number,
+    fontSize: number,
+    color: string,
+  ): string {
+    const [viewWidth, viewHeight] = asset.viewBox;
+    const [x, y, width, height] = asset.slot;
+    const grow = (size: number) => size * (1 - inset * 2);
+    return (
+      `position:absolute;` +
+      `left:${((x + width * inset) / viewWidth) * 100}%;` +
+      `top:${((y + height * inset) / viewHeight) * 100}%;` +
+      `width:${(grow(width) / viewWidth) * 100}%;` +
+      `height:${(grow(height) / viewHeight) * 100}%;` +
+      `display:flex;align-items:center;justify-content:center;` +
+      `direction:rtl;color:${color};font-size:${fontSize}px;line-height:1;`
+    );
+  }
+
+  private createAyahMarker(
+    asset: OrnamentAsset,
+    verse: number,
+    height: number,
+    color: string,
+  ): HTMLElement {
+    const [viewWidth, viewHeight] = asset.viewBox;
+    const wrap = document.createElement("span");
+    wrap.style.cssText =
+      `position:relative;display:inline-block;` +
+      `width:${height * (viewWidth / viewHeight)}px;height:${height}px;` +
+      `flex-shrink:0;`;
+
+    const image = document.createElement("img");
+    image.src = asset.url;
+    image.alt = "";
+    image.decoding = "async";
+    image.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;display:block;";
+
+    const label = document.createElement("span");
+    label.textContent = formatVerseNumber(verse, this.numberingSystem);
+    const slotHeight = (asset.slot[3] / viewHeight) * height;
+    label.style.cssText =
+      this.slotCss(asset, 0.06, slotHeight * 0.78, color) +
+      "font-family:inherit;";
+
+    wrap.append(image, label);
+    return wrap;
+  }
+
+  private createSurahHeader(
+    asset: OrnamentAsset,
+    surahNumber: number | undefined,
+    height: number,
+  ): HTMLElement {
+    const [, viewHeight] = asset.viewBox;
+    const wrap = document.createElement("span");
+    wrap.style.cssText = `position:relative;display:block;width:100%;height:${height}px;`;
+
+    const image = document.createElement("img");
+    image.src = asset.url;
+    image.alt = "";
+    image.decoding = "async";
+    image.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;display:block;";
+
+    const label = document.createElement("span");
+    label.textContent = this.surahNameFor(surahNumber);
+    const slotHeight = (asset.slot[3] / viewHeight) * height;
+    label.style.cssText =
+      this.slotCss(asset, 0.05, slotHeight * 0.62, "#25313d") +
+      `font-family:${getTextFontStack(this.layout)};white-space:nowrap;`;
+
+    wrap.append(image, label);
+    return wrap;
+  }
+
   private async renderLayout(pageLayout: PageLayout): Promise<void> {
     this.content.innerHTML = "";
     const ahkamPrecedence = getLayout(this.layout)?.ahkamPrecedence;
@@ -563,28 +695,35 @@ export class OpenQuranView extends HTMLElement {
       lineEl.appendChild(highlightSegment);
 
       if (line.lineType === "header") {
-        const headerFontSize = Math.min(42, Math.max(16, lineHeight - 10));
-        const headerLineHeight = Math.max(12, lineHeight - 4);
-
-        const surahEl = document.createElement("div");
-        surahEl.className = "quran-surah-name";
-        surahEl.style.cssText = `
-          color: ${surahColor}; 
-          border: 2px solid ${surahColor};
-          height: ${lineHeight}px;
-          line-height: ${headerLineHeight}px;
-          font-size: ${headerFontSize}px;
-          margin: 0;
-          padding-block: 0;
-        `;
-
-        if (line.surahNumber) {
-          surahEl.textContent = surahNumberToFontCode(line.surahNumber);
+        const ornament = this.surahHeaderAsset();
+        if (ornament) {
+          lineEl.appendChild(
+            this.createSurahHeader(ornament, line.surahNumber, lineHeight),
+          );
         } else {
-          surahEl.textContent = `surah000`;
-        }
+          const headerFontSize = Math.min(42, Math.max(16, lineHeight - 10));
+          const headerLineHeight = Math.max(12, lineHeight - 4);
 
-        lineEl.appendChild(surahEl);
+          const surahEl = document.createElement("div");
+          surahEl.className = "quran-surah-name";
+          surahEl.style.cssText = `
+            color: ${surahColor};
+            border: 2px solid ${surahColor};
+            height: ${lineHeight}px;
+            line-height: ${headerLineHeight}px;
+            font-size: ${headerFontSize}px;
+            margin: 0;
+            padding-block: 0;
+          `;
+
+          if (line.surahNumber) {
+            surahEl.textContent = surahNumberToFontCode(line.surahNumber);
+          } else {
+            surahEl.textContent = `surah000`;
+          }
+
+          lineEl.appendChild(surahEl);
+        }
       } else if (line.lineType === "bismillah") {
         const lineContent = document.createElement("div");
         lineContent.className = "quran-line-content";
@@ -650,9 +789,19 @@ export class OpenQuranView extends HTMLElement {
 
           if (isEndMarker) {
             wordEl.classList.add("ayah-end");
-            wordEl.textContent = word.text || `﴾${word.verse}﴿`;
+            const marker = this.ayahMarkerAsset();
+            if (marker) {
+              wordEl.appendChild(
+                this.createAyahMarker(marker, word.verse, lineHeight, wordColor),
+              );
+            } else {
+              wordEl.textContent = `﴾${formatVerseNumber(
+                word.verse,
+                this.numberingSystem,
+              )}﴿`;
+            }
             wordEl.style.cssText = `
-              font-family: "AyatMarker", "Amiri", system-ui;
+              font-family: ${getTextFontStack(this.layout)};
               color: ${wordColor};
               height: ${lineHeight}px;
               line-height: ${lineHeight}px;

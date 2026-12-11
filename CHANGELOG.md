@@ -5,6 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [Unreleased]
+
+### Fixed
+
+- **Ahkam words keep their Arabic shaping.** The coloured runs were rendered
+  inside a flex container, and each flex item is a separate shaping context,
+  so a word split by ahkam ranges came out as disconnected glyphs with wrong
+  widths (the collisions seen on `hafs-tanzil-unicode` and
+  `warsh-azraq-qud-unicode`). Runs now flow inline in the React view and the
+  web component; a regression test pins it.
+- **Ayah markers no longer add horizontal space.** The 8px side margins are
+  gone; the ornament carries its own breathing room.
+- **Hafs surah headers were all labelled Al-Fatiha.** The pack builder counted
+  headers per page instead of per book, so every header that opened a page got
+  surah number 1. The parser now records the surah a header opens, and all 114
+  headers in both Hafs packs are relabelled.
+- **Warsh drew Al-Fatiha's opening as its basmala.** The view guessed the
+  basmala from 1:1, but Warsh 1:1 is "الحمد لله". Every pack now ships
+  `bismillah.json`; the Warsh builders take the printed basmala from the
+  mushaf, so page 2 shows "بِسْمِ اِ۬للَّهِ …" under the Baqarah header instead
+  of Fatiha text.
+
+### Added
+
+- **Printed-mushaf ornaments.** Ayah markers and surah headers are now SVG
+  tracings from [quran-ws/quran-assets](https://github.com/quran-ws/quran-assets)
+  (eight styles, vendored at a pinned commit). `ornamentStyle` / the
+  `ornament-style` attribute pick a set (`auto` matches the layout, `none`
+  falls back to text), and `listOrnamentStyles()` feeds a picker.
+- **Locale-aware ayah numbers.** `numberingSystem` / `numbering-system`
+  (`auto` by default) formats the number through `Intl.NumberFormat`, so the
+  digits follow the reader's system locale.
+
 ## [0.8.0] - 2026-12-10
 
 ### Breaking

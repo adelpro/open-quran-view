@@ -4,18 +4,25 @@ import { getDefaultFontVariant } from "../core/static/font-defaults";
 export { LAYOUT_IDS, isLayoutId, type LayoutId } from "./ids";
 export {
   LAYOUTS,
+  ORNAMENT_STYLES,
   getLayout,
   requireLayout,
   listLayouts,
   getLayoutPageCount,
   isTextLayout,
   usesGlobalFont,
+  getOrnamentStyle,
+  isOrnamentStyle,
+  listOrnamentStyles,
+  type OrnamentChoice,
+  type OrnamentStyle,
 } from "./layouts";
 export type {
   AyahSpace,
   Encoding,
   FontRef,
   LayoutDescriptor,
+  OrnamentAsset,
   PackRef,
   PrintEdition,
   Riwaya,

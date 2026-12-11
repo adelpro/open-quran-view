@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./word-tajweed";
+export { formatVerseNumber, type NumberingSystem } from "./verse-number";
 
 export {
   loadPages,
@@ -48,11 +49,18 @@ export {
   isTextLayout,
   usesGlobalFont,
   getTextFontFamily,
+  getOrnamentStyle,
+  isOrnamentStyle,
+  listOrnamentStyles,
+  ORNAMENT_STYLES,
+  type OrnamentChoice,
+  type OrnamentStyle,
   type AyahSpace,
   type Encoding,
   type FontRef,
   type LayoutDescriptor,
   type LayoutId,
+  type OrnamentAsset,
   type PackRef,
   type PrintEdition,
   type TajweedStrategy,
@@ -77,7 +85,13 @@ export {
   getFontBuffer,
 } from "./font-loader";
 
-export { getPackBaseUrl, getPagesUrl, getSurahFrameUrl } from "./static/data";
+export {
+  getPackBaseUrl,
+  getPagesUrl,
+  getSurahFrameUrl,
+  getAyahMarker,
+  getSurahHeader,
+} from "./static/data";
 
 export {
   createLayoutCalculator,

@@ -28,6 +28,21 @@ const fail = (m) => { throw new Error(m); };
 if (!existsSync(XML)) fail("missing the extracted Warsh DOCX");
 
 const docx = parseKfgqpcDocx(readFileSync(XML, "utf8"), { markers: "digits" });
+// Warsh 1:1 has no basmala; the printed line supplies it (four words, all
+// pages identical once the trailing waqf sign is dropped).
+const BASMALA = (() => {
+  const texts = new Set<string>();
+  for (const page of docx.pages) {
+    for (const line of page.lines) {
+      if (line.kind !== "bismillah" || !line.text) continue;
+      texts.add(line.text.trim().replace(/[\u06D6-\u06ED]+$/u, "").trim());
+    }
+  }
+  if (texts.size !== 1) fail(`${texts.size} basmala variants`);
+  const tokens = [...texts][0].split(/\s+/u);
+  if (tokens.length !== 4) fail(`basmala: ${tokens.length} words`);
+  return tokens;
+})();
 const printed = docx.pages
   .flatMap((p) => p.lines)
   .flatMap((l) => l.words)
@@ -60,6 +75,25 @@ if (ayahs !== 6214) fail(`expected 6214 ayat, got ${ayahs}`);
 console.log(JSON.stringify({ pages: pages.length, words, ayahs }, null, 1));
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "pages.json"), JSON.stringify(pages));
+writeFileSync(
+  join(OUT, "bismillah.json"),
+  JSON.stringify(
+    {
+      source: "printed-basmala",
+      words: BASMALA.map((text, index) => ({
+        id: -(index + 1),
+        position: index + 1,
+        text,
+        pageNumber: 1,
+        charType: "word",
+        surah: 1,
+        verse: 1,
+      })),
+    },
+    null,
+    2,
+  ),
+);
 execFileSync("npx", ["tsx", "scripts/build-page-chunks.ts", PACK], { cwd: ROOT, stdio: "inherit", shell: true });
 writeFileSync(join(OUT, "provenance.json"), JSON.stringify({
   pack: PACK,

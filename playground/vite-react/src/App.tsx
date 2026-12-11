@@ -1,6 +1,12 @@
 import { useState, useCallback, useEffect } from "react";
 import { OpenQuranView } from "open-quran-view/view";
-import type { MushafLayout, WordClickedData } from "open-quran-view/view/react";
+import { listOrnamentStyles } from "open-quran-view/core";
+import type {
+  MushafLayout,
+  NumberingSystem,
+  OrnamentChoice,
+  WordClickedData,
+} from "open-quran-view/view/react";
 import type {
   WordMap,
   WordTafseer,
@@ -10,6 +16,35 @@ import type {
 import type { WordLocation } from "open-quran-view/view/react";
 import { TafseerDialog } from "./components/TafseerDialog";
 import "./App.css";
+
+const SYSTEM_NUMBERING = (() => {
+  try {
+    return new Intl.NumberFormat().resolvedOptions().numberingSystem ?? "latn";
+  } catch {
+    return "latn";
+  }
+})();
+
+const SYSTEM_SAMPLE = (() => {
+  try {
+    return new Intl.NumberFormat().format(24);
+  } catch {
+    return "24";
+  }
+})();
+
+// The system option resolves to one of the explicit systems; listing both
+// would put two identical choices in the picker.
+const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
+  { value: "auto", label: `Numbers: system (${SYSTEM_SAMPLE})` },
+  ...(
+    [
+      { value: "arab", label: "Numbers: ١٢٣" },
+      { value: "arabext", label: "Numbers: ۱۲۳" },
+      { value: "latn", label: "Numbers: 123" },
+    ] as { value: NumberingSystem; label: string }[]
+  ).filter((option) => option.value !== SYSTEM_NUMBERING),
+];
 
 const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
   { value: "hafs-tanzil-unicode", label: "Hafs Uthmani (ahkam)" },
@@ -27,6 +62,9 @@ function App() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [mushafLayout, setMushafLayout] =
     useState<MushafLayout>("hafs-tanzil-unicode");
+  const [ornamentStyle, setOrnamentStyle] = useState<OrnamentChoice>("auto");
+  const [numberingSystem, setNumberingSystem] =
+    useState<NumberingSystem>("auto");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedTafseer, setSelectedTafseer] =
@@ -190,6 +228,36 @@ function App() {
                   </option>
                 ))}
               </select>
+              <select
+                value={ornamentStyle}
+                onChange={(e) =>
+                  setOrnamentStyle(e.target.value as OrnamentChoice)
+                }
+                className={`select ${theme}`}
+                title="Decoration set"
+              >
+                <option value="auto">Ornaments: match layout</option>
+                <option value="none">Ornaments: none</option>
+                {listOrnamentStyles().map((style) => (
+                  <option key={style.id} value={style.id}>
+                    Ornaments: {style.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={numberingSystem}
+                onChange={(e) =>
+                  setNumberingSystem(e.target.value as NumberingSystem)
+                }
+                className={`select ${theme}`}
+                title="Ayah number digits"
+              >
+                {NUMBER_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
               <button
                 onClick={() =>
                   setTheme((prev) => (prev === "light" ? "dark" : "light"))
@@ -253,6 +321,38 @@ function App() {
                   </option>
                 ))}
               </select>
+              <select
+                value={ornamentStyle}
+                onChange={(e) => {
+                  setOrnamentStyle(e.target.value as OrnamentChoice);
+                  closeMobileMenu();
+                }}
+                className={`select ${theme}`}
+                title="Decoration set"
+              >
+                <option value="auto">Ornaments: match layout</option>
+                <option value="none">Ornaments: none</option>
+                {listOrnamentStyles().map((style) => (
+                  <option key={style.id} value={style.id}>
+                    Ornaments: {style.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={numberingSystem}
+                onChange={(e) => {
+                  setNumberingSystem(e.target.value as NumberingSystem);
+                  closeMobileMenu();
+                }}
+                className={`select ${theme}`}
+                title="Ayah number digits"
+              >
+                {NUMBER_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
               <button
                 onClick={() => {
                   setTheme((prev) => (prev === "light" ? "dark" : "light"));
@@ -310,6 +410,8 @@ function App() {
           theme={theme}
           fit="height"
           mushafLayout={mushafLayout}
+          ornamentStyle={ornamentStyle}
+          numberingSystem={numberingSystem}
           onPageChange={handlePageChange}
           onWordClick={handleWordClick}
           onLoad={handleLoad}

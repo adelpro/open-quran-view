@@ -189,6 +189,23 @@ function buildPack(packId: string): void {
   writeFileSync(indexPath, indexBuffer);
   writeFileSync(manifestPath, manifestBuffer);
 
+  // The basmala is pack data, not a guess from 1:1: Warsh 1:1 has no basmala.
+  // A pack that knows its own (the Warsh builders write it first) keeps it.
+  const bismillahPath = join(dir, "bismillah.json");
+  if (!existsSync(bismillahPath)) {
+    const pageOne = pages.find((page) => page.pageNumber === 1);
+    const words = (pageOne?.lines ?? [])
+      .flatMap((line) => line.words)
+      .filter((word) => word.surah === 1 && word.verse === 1 && word.charType === "word")
+      .slice(0, 4);
+    if (words.length === 4) {
+      writeFileSync(
+        bismillahPath,
+        JSON.stringify({ source: "1:1", words }, null, 2),
+      );
+    }
+  }
+
   if (!keepSource) rmSync(sourcePath);
 
   console.log(

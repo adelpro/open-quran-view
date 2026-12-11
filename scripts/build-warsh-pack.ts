@@ -309,6 +309,23 @@ if (counts.text !== LAYOUT.textLines) fail(`layout text lines ${counts.text}`);
 const lineRecords = counts.header + counts.bismillah + counts.text;
 if (lineRecords !== LAYOUT.lineRecords) fail(`layout line records ${lineRecords}`);
 
+// Warsh 1:1 is not the basmala, so the corpus cannot supply it. The printed
+// mushaf can: every basmala row is the same four words, apart from a trailing
+// waqf sign the renderer does not want.
+const BASMALA = (() => {
+  const texts = new Set<string>();
+  for (const rows of rawPages) {
+    for (const row of rows) {
+      if (row.kind !== "bismillah") continue;
+      texts.add(row.text.trim().replace(/[\u06D6-\u06ED]+$/u, "").trim());
+    }
+  }
+  if (texts.size !== 1) fail(`layout: ${texts.size} basmala variants`);
+  const tokens = [...texts][0].split(/\s+/u);
+  if (tokens.length !== 4) fail(`basmala: ${tokens.length} words`);
+  return tokens;
+})();
+
 // --- tokens -> [surah, ayah, ordinal]
 const digitsOf = (value: string): number =>
   Number([...value].map((digit) => "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(digit)).join(""));
@@ -531,6 +548,25 @@ for (const [pageIndex, rows] of rawPages.entries()) {
 // --- write
 mkdirSync(PACK_DIR, { recursive: true });
 writeFileSync(join(PACK_DIR, "pages.json"), JSON.stringify(pages));
+writeFileSync(
+  join(PACK_DIR, "bismillah.json"),
+  JSON.stringify(
+    {
+      source: "printed-basmala",
+      words: BASMALA.map((text, index) => ({
+        id: -(index + 1),
+        position: index + 1,
+        text,
+        pageNumber: 1,
+        charType: "word",
+        surah: 1,
+        verse: 1,
+      })),
+    },
+    null,
+    2,
+  ),
+);
 execFileSync("npx", ["tsx", "scripts/build-page-chunks.ts", PACK], {
   cwd: ROOT,
   stdio: "inherit",

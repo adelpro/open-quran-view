@@ -2,7 +2,7 @@
   "pack": "warsh-qud-604",
   "version": "1.0.0",
   "generatedBy": "scripts/build-warsh-pack.ts",
-  "generatedAt": "2026-12-10T18:09:03.114Z",
+  "generatedAt": "2026-12-11T12:01:07.456Z",
   "inputs": [
     {
       "id": "text",

@@ -26,6 +26,12 @@ export interface KfgqpcLine {
   words: KfgqpcWord[];
   /** The printed text of a header or basmala line. */
   text?: string;
+  /**
+   * The surah a header opens, or the surah a basmala belongs to. The parser
+   * counts headers across the whole book, so a header at the top of a page
+   * still knows its own number.
+   */
+  surah?: number;
 }
 
 export interface KfgqpcPage {
@@ -113,15 +119,15 @@ export function parseKfgqpcDocx(
       return;
     }
     if (isHeader(text, centered)) {
-      page.lines.push({ kind: "header", words: [], text });
       // The first header opens surah 1; each later header opens the next one.
       surah = ++headers;
+      page.lines.push({ kind: "header", words: [], text, surah });
       ayah = 1;
       ordinal = 0;
       return;
     }
     if (isBasmala(text)) {
-      page.lines.push({ kind: "bismillah", words: [], text });
+      page.lines.push({ kind: "bismillah", words: [], text, surah });
       return;
     }
 

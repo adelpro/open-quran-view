@@ -10,6 +10,8 @@ import {
   surahNumberToFontCode,
   getSurahFrameUrl,
   type MushafLayout,
+  type NumberingSystem,
+  type OrnamentChoice,
   type PageLayout,
   type Word,
   type WordClickedData,
@@ -31,6 +33,9 @@ const CENTERED_PAGES_HORIZONTAL_SET = new Set<number>(
 
 export type {
   MushafLayout,
+  NumberingSystem,
+  OrnamentChoice,
+  OrnamentStyle,
   PageLayout,
   WordClickedData,
   WordLocation,
@@ -55,6 +60,10 @@ export type OpenQuranViewProps = {
   navigationControls?: boolean;
   ratio?: boolean | number;
   fit?: "width" | "height";
+  /** Decoration set for the ayah markers and surah headers. */
+  ornamentStyle?: OrnamentChoice;
+  /** Digits used for ayah numbers; `auto` follows the system locale. */
+  numberingSystem?: NumberingSystem;
 };
 
 export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
@@ -76,6 +85,8 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   verseHighlightColor,
   navigationControls = false,
   fit = "width",
+  ornamentStyle = "auto",
+  numberingSystem = "auto",
 }: OpenQuranViewProps) => {
   // The official Al-Madinah Mushaf standard medium edition measures ~14x20 cm.
   // 14 / 20 = 0.7, giving a ratio of 1:1.43.
@@ -438,6 +449,8 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
                   highlightedVerse={highlightedVerse}
                   wordHighlightColor={wordHighlightColor}
                   verseHighlightColor={verseHighlightColor}
+                  ornamentStyle={ornamentStyle}
+                  numberingSystem={numberingSystem}
                 />
               );
             })}

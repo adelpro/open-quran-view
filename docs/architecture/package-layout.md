@@ -98,8 +98,14 @@ src/data/packs/text/hafs-tanzil-604/
   manifest.json          pack id, version, public, totals, per-file sha256, sources
   index.json             pageCount, ayahCount, versePages, ayahEndPages, surahs
   provenance.json        inputs with pins; outputs with chunk hashes
+  bismillah.json         the four basmala words for this pack
   pages/001.json … pages/604.json
 ```
+
+`bismillah.json` exists because the basmala is not always 1:1: Warsh opens
+Al-Fatiha with "الحمد لله", so each pack records its own basmala. Hafs packs
+take it from 1:1; the Warsh builders take the printed line, asserting that all
+113 basmala lines are identical.
 
 `pages.json` is not shipped. It is the builder's intermediate and is removed by
 `scripts/build-page-chunks.ts` for four reasons: the first paint must not wait

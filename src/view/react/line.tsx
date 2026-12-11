@@ -6,16 +6,28 @@ import {
   useRef,
   useState,
 } from "react";
-import type {
-  LineLayout,
-  MushafLayout,
-  Word,
-  WordLayout,
-  WordClickedData,
-  WordLocation,
+import {
+  formatVerseNumber,
+  getAyahMarker,
+  getSurahHeader,
+  type LineLayout,
+  type MushafLayout,
+  type NumberingSystem,
+  type OrnamentChoice,
+  type Word,
+  type WordLayout,
+  type WordClickedData,
+  type WordLocation,
 } from "../../core";
 import { wordSegments } from "../../core/word-tajweed";
-import { getLayout, getTextFontStack, usesGlobalFont } from "../../registry";
+import {
+  getLayout,
+  getOrnamentStyle,
+  getTextFontStack,
+  usesGlobalFont,
+  type OrnamentStyle,
+} from "../../registry";
+import { AyahMarkerOrnament, SurahHeaderOrnament } from "./ornaments";
 
 type Props = {
   line: LineLayout;
@@ -30,6 +42,10 @@ type Props = {
   getSurahFrameUrl: () => string;
   paddingLeft: number;
   paddingRight: number;
+  /** Which decoration set to draw; \`auto\` follows the layout. */
+  ornamentStyle?: OrnamentChoice;
+  /** Which digits ayah numbers use; \`auto\` follows the system locale. */
+  numberingSystem?: NumberingSystem;
   onWordClick?: (word: WordClickedData) => void;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
@@ -55,10 +71,24 @@ export default function Line({
   highlightedVerse = null,
   wordHighlightColor = "rgba(255, 215, 0, 0.5)",
   verseHighlightColor = "rgba(135, 206, 250, 0.25)",
+  ornamentStyle = "auto",
+  numberingSystem = "auto",
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textFontStack = getTextFontStack(mushafLayout);
   const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
+  const resolvedOrnamentStyle: OrnamentStyle | undefined =
+    ornamentStyle === "none"
+      ? undefined
+      : ornamentStyle === "auto"
+        ? getOrnamentStyle(mushafLayout)
+        : ornamentStyle;
+  const ayahMarker = resolvedOrnamentStyle
+    ? getAyahMarker(resolvedOrnamentStyle)
+    : undefined;
+  const surahHeader = resolvedOrnamentStyle
+    ? getSurahHeader(resolvedOrnamentStyle)
+    : undefined;
   const [highlightRange, setHighlightRange] = useState<{
     left: number;
     width: number;
@@ -154,7 +184,7 @@ export default function Line({
   };
 
   const getWordStyle = (isAyahEnd: boolean): CSSProperties => ({
-    fontFamily: isAyahEnd ? '"AyatMarker", "Amiri", system-ui' : textFontStack,
+    fontFamily: textFontStack,
     fontSize: fontSizeWord,
     color: theme === "dark" ? "#fff" : "#34495e",
     display: "inline-flex",
@@ -166,7 +196,9 @@ export default function Line({
     width: "auto",
     cursor: "pointer",
     padding: isAyahEnd ? "0px" : "1px 4px",
-    margin: isAyahEnd ? "0px 8px" : "0px",
+    // The ornament already carries its own breathing room inside its box;
+    // extra margins read as a hole in the line.
+    margin: "0px",
     borderRadius: 4,
     transition: "background 0.2s",
     flexShrink: 1,
@@ -245,11 +277,12 @@ export default function Line({
       >
         <span
           style={{
-            // Fixes issues where the font might overlap adjacent words
+            // Fixes issues where the font might overlap adjacent words.
+            // Deliberately inline, not a flex container: flex items are
+            // separate shaping contexts, and the ahkam runs would then be
+            // shaped letter-by-letter instead of as one Arabic word.
             whiteSpace: "nowrap",
             fontSize: isTarget ? fontSizeWord * 0.9 : fontSizeWord,
-            display: "inline-flex",
-            alignItems: "center",
             fontFamily: isAyahEnd
               ? undefined
               : usesGlobalFont(mushafLayout)
@@ -258,7 +291,16 @@ export default function Line({
           }}
         >
           {isAyahEnd ? (
-            `﴾${word.verse}﴿`
+            ayahMarker ? (
+              <AyahMarkerOrnament
+                asset={ayahMarker}
+                number={formatVerseNumber(word.verse, numberingSystem)}
+                height={lineHeight}
+                color={theme === "dark" ? "#f5f5f5" : "#33465b"}
+              />
+            ) : (
+              `﴾${formatVerseNumber(word.verse, numberingSystem)}﴿`
+            )
           ) : word.tajweed && word.tajweed.length > 0 ? (
             wordSegments(word, ahkamPrecedence).map((segment, segmentIndex) => (
               <span
@@ -370,35 +412,45 @@ export default function Line({
       )}
 
       {line.lineType === "header" ? (
-        <span
-          style={{
-            position: "relative",
-            width: "100%",
-            height: "auto",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundImage: `url(${getSurahFrameUrl()})`,
-            backgroundSize: "100% 100%",
-          }}
-        >
+        surahHeader ? (
+          <SurahHeaderOrnament
+            asset={surahHeader}
+            surahNumber={line.surahNumber}
+            height={lineHeight}
+            fontFamily={textFontStack}
+            color="#25313d"
+          />
+        ) : (
           <span
             style={{
               position: "relative",
-              zIndex: 1,
-              fontSize: fontSizeSurahHeader,
-              fontWeight: "bold",
-              color: theme === "dark" ? "#2c3e50" : "#2c3e50",
-              fontFamily:
-                '"SurahNameFont", system-ui, -apple-system, sans-serif',
-              textAlign: "center",
+              width: "100%",
+              height: "auto",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundImage: `url(${getSurahFrameUrl()})`,
+              backgroundSize: "100% 100%",
             }}
           >
-            {line.surahNumber
-              ? surahNumberToFontCode(line.surahNumber)
-              : "surah000"}
+            <span
+              style={{
+                position: "relative",
+                zIndex: 1,
+                fontSize: fontSizeSurahHeader,
+                fontWeight: "bold",
+                color: theme === "dark" ? "#2c3e50" : "#2c3e50",
+                fontFamily:
+                  '"SurahNameFont", system-ui, -apple-system, sans-serif',
+                textAlign: "center",
+              }}
+            >
+              {line.surahNumber
+                ? surahNumberToFontCode(line.surahNumber)
+                : "surah000"}
+            </span>
           </span>
-        </span>
+        )
       ) : line.lineType === "bismillah" ? (
         <div style={wordContainerStyle}>
           {bismillahWords.map(renderBismillahWord)}

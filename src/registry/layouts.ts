@@ -19,6 +19,7 @@ export const LAYOUTS = {
     tariq: "default",
     encoding: "unicode",
     textEdition: "tanzil-uthmani-1.0.2",
+    ornamentStyle: "mushaf-hafs-madinah-mumtaza",
     print: "madani-604",
     ayahSpace: "hafs-6236",
     pageCount: 604,
@@ -41,6 +42,7 @@ export const LAYOUTS = {
     tariq: "default",
     encoding: "unicode",
     textEdition: "kfgqpc-hafs-v30",
+    ornamentStyle: "mushaf-hafs-madinah-mumtaza",
     print: "madani-604",
     ayahSpace: "hafs-6236",
     pageCount: 604,
@@ -67,6 +69,7 @@ export const LAYOUTS = {
     tariq: "azraq",
     encoding: "unicode",
     textEdition: "qud-phonemizer-3.0.5",
+    ornamentStyle: "mushaf-warsh",
     print: "madani-604",
     ayahSpace: "warsh-6214",
     pageCount: 604,
@@ -95,6 +98,7 @@ export const LAYOUTS = {
     tariq: "azraq",
     encoding: "unicode",
     textEdition: "kfgqpc-warsh-v21",
+    ornamentStyle: "mushaf-warsh",
     print: "madani-604",
     ayahSpace: "warsh-6214",
     pageCount: 604,
@@ -109,6 +113,40 @@ export const LAYOUTS = {
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;
+
+/**
+ * Decoration sets vendored from quran-ws/quran-assets: an ayah marker and a
+ * surah-header ornament traced from each printed mushaf. A layout starts with
+ * the set of the mushaf it ships, and a consumer may pick another.
+ */
+export const ORNAMENT_STYLES = [
+  { id: "mushaf-hafs-madinah-mumtaza", label: "Madinah (Mumtaza)", riwaya: "hafs" },
+  { id: "mushaf-hafs-madinah-kabir", label: "Madinah (Kabir)", riwaya: "hafs" },
+  { id: "mushaf-hafs-adi", label: "Hafs (al-'Adi)", riwaya: "hafs" },
+  { id: "mushaf-warsh", label: "Warsh", riwaya: "warsh" },
+  { id: "mushaf-qalon", label: "Qalun", riwaya: "qalun" },
+  { id: "mushaf-douri", label: "al-Duri", riwaya: "douri" },
+  { id: "mushaf-sousi", label: "al-Susi", riwaya: "sousi" },
+  { id: "mushaf-shubah", label: "Shu'bah", riwaya: "shoubah" },
+] as const;
+
+export type OrnamentStyle = (typeof ORNAMENT_STYLES)[number]["id"];
+
+export type OrnamentChoice = OrnamentStyle | "auto" | "none";
+
+export function isOrnamentStyle(value: string): value is OrnamentStyle {
+  return ORNAMENT_STYLES.some((style) => style.id === value);
+}
+
+export function listOrnamentStyles(): readonly (typeof ORNAMENT_STYLES)[number][] {
+  return ORNAMENT_STYLES;
+}
+
+/** Resolves a layout's `auto` decoration to a concrete style, if it has one. */
+export function getOrnamentStyle(layout: string): OrnamentStyle | undefined {
+  const style = getLayout(layout)?.ornamentStyle;
+  return style && isOrnamentStyle(style) ? style : undefined;
+}
 
 export function listLayouts(): LayoutDescriptor[] {
   return LAYOUT_IDS.map((id) => LAYOUTS[id] as LayoutDescriptor);

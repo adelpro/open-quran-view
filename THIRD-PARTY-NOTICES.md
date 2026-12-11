@@ -33,6 +33,7 @@ Status values:
 | Alternative faces | Amiri, Scheherazade New, Noto Naskh Arabic | declared | SIL OFL 1.1 |
 | Ayah-marker face | AyatQuran2-PVKGm | unverified | name table says "Typeface (c) (free). <1445>. All Rights Reserved"; origin quranb1og.blogspot.com; shipped by project decision 2026-12-11 |
 | Surah-name face | not recorded | unverified | origin and licence not recorded |
+| Mushaf ornaments (ayah markers, surah headers) | quran-ws/quran-assets | restricted | scan-derived KFGQPC tracings: reuse and republication permitted, printing not |
 
 ## The two licence positions
 
@@ -117,6 +118,21 @@ Unlike the KFGQPC faces, the OFL permits bundling and modification.
 - `surah-name-v4` — `src/data/shared/`. Origin and licence not recorded:
   **unverified**.
 
+### Mushaf ornaments
+
+`src/data/assets/quran-assets/` holds eight printed-mushaf decoration sets
+(ayah marker + surah header, `color.svg` variant), vendored from
+[quran-ws/quran-assets](https://github.com/quran-ws/quran-assets) at commit
+`078b087f927d210bf3ad6e588e73d2e388358123`. They are tracings of pages printed
+by the King Fahd Glorious Qur'an Printing Complex; that complex permits reuse
+and republication for any purpose other than printing. The SVGs ship
+unmodified, and `src/data/assets/quran-assets/sources.json` records the
+upstream path, commit, sha256 and licence for each file. The library draws the
+verse number and the surah name as live text into the SVG's transparent slot;
+it never edits the tracer.
+
+`scripts/fetch-quran-assets.ts` re-downloads the set at the pinned commit.
+
 ### Removed layers
 
 The Quran Foundation page data and QCF page fonts, and the DigitalKhatt face,
@@ -137,3 +153,6 @@ completely; the measurements are in
    written permission.
 5. Every pack's `manifest.json` repeats its own source list, so a consumer can
    audit one downloaded pack without reading this file.
+6. The scanned ornaments may be reused and republished, but not printed. Keep
+   the per-file record in `src/data/assets/quran-assets/sources.json` when
+   redistributing them.

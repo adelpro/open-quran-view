@@ -20,7 +20,7 @@ src/
 │   │   └── fonts/        # three font packs
 │   ├── metadata/         # surahs, juz and their provenance
 │   ├── shared/           # surah-name face
-│   └── assets/           # frame SVG
+│   └── assets/           # quran-assets ornaments + legacy frame SVG
 └── scripts/
     └── generate-static-*.ts
 ```
@@ -60,6 +60,13 @@ export const staticData = {
   metadata: { juz: "<url>", surahs: "<url>" },
   shared: { surahname: "<url>" },
   assets: { surahFrame: "<url>" },
+  ornaments: {
+    "mushaf-hafs-madinah-mumtaza": {
+      ayahMarker: { url: "<url>", viewBox: [76.699, 100], slot: [12.62, 33.0, 50.49, 33.98] },
+      surahHeader: { url: "<url>", viewBox: [854.688, 100], slot: [256.25, 7.81, 342.19, 83.59] },
+    },
+    // one entry per vendored printed-mushaf style
+  },
 } as const;
 
 export function getTextPackBaseUrl(packId: string): string;
@@ -69,7 +76,14 @@ export function getPagesUrl(layout: string): string; // alias of getPackBaseUrl
 export function getMetadataUrl(type: "surahs" | "juz"): string;
 export function getSurahNameFontUrl(): string;
 export function getSurahFrameUrl(): string;
+export function getAyahMarker(style: string): OrnamentAsset | undefined;
+export function getSurahHeader(style: string): OrnamentAsset | undefined;
 ```
+
+The ornament entries are read from the SVGs themselves: the generator takes
+`viewBox` and `data-slot` so the renderer can place live text (the ayah number,
+the surah name) without hard-coding geometry. A style with no directory is
+simply absent, and `getAyahMarker` / `getSurahHeader` return `undefined`.
 
 The Vite gotcha is why the generator points at a real file and strips its name:
 `new URL(x, import.meta.url)` is rewritten by Vite in dev, and a bare directory
@@ -103,6 +117,7 @@ inlined into `dist/view/rn/index.js`.
 | `yarn generate:static:data` | Writes `data.ts` and `data.rn.ts` |
 | `yarn generate:static` | Runs all four generators |
 | `yarn generate:font-packs` | Rebuilds font manifests before the static maps |
+| `npx tsx scripts/fetch-quran-assets.ts` | Re-vendors the pinned quran-assets ornaments |
 
 ## Build output
 
@@ -138,3 +153,4 @@ exists. `tsup` copies the packs on every build.
 - [`scripts/generate-static-fonts.ts`](../../scripts/generate-static-fonts.ts)
 - [`scripts/generate-static-data.ts`](../../scripts/generate-static-data.ts)
 - [`src/core/static/data.ts`](../../src/core/static/data.ts)
+- [`scripts/fetch-quran-assets.ts`](../../scripts/fetch-quran-assets.ts)
