@@ -144,6 +144,7 @@ export const NavigationControls: React.FC<NavigationControlsProps> = ({
               fontSize: fontSizeNav,
               outline: "none",
               fontFamily: "system-ui, -apple-system, sans-serif",
+              direction: "ltr",
             }}
           />
         </form>
@@ -164,6 +165,7 @@ export const NavigationControls: React.FC<NavigationControlsProps> = ({
             fontFamily: "system-ui, -apple-system, sans-serif",
             fontWeight: 500,
             whiteSpace: "nowrap",
+            direction: "ltr",
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.background =
