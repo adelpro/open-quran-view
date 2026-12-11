@@ -129,8 +129,9 @@ for verse → page lookup.
 [data-sources.md](../data-sources.md). `totals` is asserted against `EXPECTED`
 in `scripts/text-pack-totals.ts`.
 
-`public` is `false` for `warsh-qud-604` until the corpus licence is written
-down; the pack is still built and tested.
+Every shipped pack is `public: true`. `warsh-qud-604` was released on
+2026-12-11 under the QUD repository's MIT licence, with the unrecorded upstream
+corpus licence stated in its manifest.
 
 ### `index.json`
 

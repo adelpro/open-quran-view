@@ -14,7 +14,7 @@
       "words": 77425,
       "ayahs": 6214,
       "codepoints": 62,
-      "license": "unverified - QUD records no upstream licence for this corpus",
+      "license": "MIT for the QUD repository and its normalised corpus (LICENSE, Copyright 2025 QUD3); the upstream King Fahd corpus URL and licence were not recorded (corpus_sources/warsh/README.md); shipped by project decision 2026-12-11",
       "licenseUrl": "https://github.com/QUD-Technologies/quranic-phonemizer"
     },
     {

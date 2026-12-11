@@ -181,7 +181,8 @@ against the manifest.
 
 ## Future roadmap
 
-- Resolve the QUD corpus licence so `warsh-qud-604` can be public.
+- Record the upstream licence of the King Fahd Warsh corpus (the QUD repository
+  itself is MIT and the pack ships).
 - Add the remaining riwayat (Qalun, Douri, Sousi) as data plus descriptors.
 - Publish a Flutter or Swift adapter on the same packs.
 

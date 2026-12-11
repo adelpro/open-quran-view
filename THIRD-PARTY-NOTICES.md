@@ -27,11 +27,11 @@ Status values:
 | Hafs face (KFGQPC Hafs V30) | King Fahd Complex | restricted | EULA: no modify, subset, convert or sell |
 | Warsh face (KFGQPC Warsh V21) | King Fahd Complex | restricted | EULA: no modify, subset, convert or sell |
 | Hafs text | Tanzil Uthmani 1.0.2 (cpfair's copy) | declared | CC BY 3.0 with Tanzil terms |
-| Hafs ahkam | cpfair/quran-tajweed | unverified | no licence file upstream; shipped by project decision 2026-12-12 |
-| Warsh text | QUD corpus | unverified | no licence recorded; pack stays `public: false` |
+| Hafs ahkam | cpfair/quran-tajweed | declared | CC BY 4.0 (stated in the README); attribution required |
+| Warsh text | QUD corpus (normalised) | declared | MIT (`LICENSE`, Copyright 2025 QUD3); the upstream King Fahd corpus URL and licence are unrecorded in the QUD repository |
 | Warsh ahkam | QUD phonemizer 3.0.5 | declared | MIT |
 | Alternative faces | Amiri, Scheherazade New, Noto Naskh Arabic | declared | SIL OFL 1.1 |
-| Ayah-marker face | AyatQuran2-PVKGm | unverified | origin and licence not recorded |
+| Ayah-marker face | AyatQuran2-PVKGm | unverified | name table says "Typeface (c) (free). <1445>. All Rights Reserved"; origin quranb1og.blogspot.com; shipped by project decision 2026-12-11 |
 | Surah-name face | not recorded | unverified | origin and licence not recorded |
 
 ## The two licence positions
@@ -41,11 +41,14 @@ Status values:
    conversion and sale. So the TTFs are committed as published: no WOFF2, no
    subset, no per-page faces. The alternative faces are OFL and ship with their
    licence texts.
-2. **Two corpora have no licence.** cpfair/quran-tajweed publishes none, and
-   the QUD Warsh corpus records none. The Hafs ahkam ship because the project
-   decided to carry them; the Warsh corpus pack is built and tested but marked
-   `public: false` and gated on a written clarification. Do not republish
-   either as a standalone dataset.
+2. **Two corpora are declared; one source is not.** cpfair/quran-tajweed
+   states CC BY 4.0 in its README, so the Hafs ahkam ship with attribution.
+   The QUD repository is MIT and covers its normalised Warsh corpus, but the
+   upstream King Fahd corpus it was built from carries no recorded URL or
+   licence. The project owner released the Warsh pack on 2026-12-11 with that
+   fact recorded in its manifest; do not republish the corpus as a standalone
+   dataset. Do not redistribute `ayah-quran-2` outside this package: its own
+   name table asserts all rights reserved.
 
 ## Details
 
@@ -81,15 +84,20 @@ Status values:
 - Annotations SHA-256
   `151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67`.
 - Output: `word.tajweed` ranges in `hafs-tanzil-604` (70,085 ranges).
-- Status: **unverified**. The repository carries no licence file. This is the
-  strictest unverified layer: do not republish the annotations as a dataset.
+- Status: **declared**, CC BY 4.0: the repository README states "This data file
+  is licensed under a Creative Commons Attribution 4.0 International License".
+  Keep the attribution when redistributing.
 
 ### QUD Warsh corpus and phonemizer
 
 - Corpus blob `bf2da89a…`, text `c6526730…`.
 - Ahkam file `52af8dd1…` (LF-normalised), phonemizer 3.0.5, al-Azraq.
-- Status: corpus **unverified**; phonemizer **declared MIT**. Only the derived
-  rule set ships, not phonemizer code. `warsh-qud-604` is `public: false`.
+- Status: `LICENSE` is MIT (Copyright 2025 QUD3) and covers the repository's
+  normalised corpus; the phonemizer is MIT too. The upstream file is described
+  in `corpus_sources/warsh/README.md` as King Fahd Complex data "version 2",
+  but that document says the PR "did not record its upstream URL or license".
+  `warsh-qud-604` ships under MIT with that limitation recorded; only the
+  derived rule set ships, not phonemizer code.
 
 ### Alternative faces
 
@@ -102,7 +110,10 @@ Unlike the KFGQPC faces, the OFL permits bundling and modification.
 ### Ayah-marker and surah-name faces
 
 - `ayah-quran-2` — `src/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf`.
-  Origin and licence not recorded: **unverified**.
+  Its name table reads "Typeface (c) (free). <1445>. All Rights Reserved" and
+  names quranb1og.blogspot.com; no licence text exists. **Unverified**: the
+  package ships it by project decision 2026-12-11, and it must not be
+  redistributed outside the package without the designer's permission.
 - `surah-name-v4` — `src/data/shared/`. Origin and licence not recorded:
   **unverified**.
 
@@ -115,12 +126,14 @@ completely; the measurements are in
 
 ## What this means for releases
 
-1. Hafs packs (`hafs-tanzil-604`, `hafs-madani-print-604`) and the
-   `hafs-madani-print-604`-based metadata may ship.
-2. `warsh-qud-604` stays `public: false` until the QUD corpus licence is
-   resolved in writing; the printed Warsh pack may ship because its text comes
-   from the King Fahd DOCX.
-3. Do not convert or subset a KFGQPC face, or publish one as WOFF2, without
+1. All four text packs ship: `hafs-tanzil-604`, `hafs-madani-print-604`,
+   `warsh-qud-604` (released by project decision 2026-12-11) and
+   `warsh-madani-print-604`.
+2. cpfair ahkam are CC BY 4.0: keep the attribution in any redistribution.
+3. The QUD corpus is MIT for the repository's normalised text; the upstream
+   King Fahd source has no recorded licence. Do not republish the corpus as a
+   standalone dataset.
+4. Do not convert or subset a KFGQPC face, or publish one as WOFF2, without
    written permission.
-4. Every pack's `manifest.json` repeats its own source list, so a consumer can
+5. Every pack's `manifest.json` repeats its own source list, so a consumer can
    audit one downloaded pack without reading this file.

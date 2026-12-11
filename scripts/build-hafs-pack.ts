@@ -32,7 +32,7 @@ const TANZIL_PIN = {
 const TAJWEED_PIN = {
   url: "https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json",
   sha256: "151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67",
-  license: "unverified - no licence file upstream; included by project decision 2026-12-12",
+  license: "CC BY 4.0 - declared in the cpfair/quran-tajweed README; attribution required",
 };
 const GRID_PIN = {
   url: "https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",

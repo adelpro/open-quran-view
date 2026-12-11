@@ -17,7 +17,7 @@ that draws them.
 | Words | 77,429 | 77,429 | 77,425 | 77,425 |
 | Ahkam ranges | 70,085 | — | 50,083 | — |
 | Printed lines | 9,046 | 9,046 | 9,046 | 9,046 |
-| Public pack | yes | yes | no (corpus licence unverified) | yes |
+| Public pack | yes | yes | yes (MIT; upstream licence unrecorded) | yes |
 
 ## When to choose which
 

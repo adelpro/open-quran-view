@@ -86,8 +86,8 @@ describe("committed Warsh pack", () => {
     expect(wordEntries.filter((word) => word.charType === "end")).toHaveLength(6214);
   });
 
-  it("stays private until the corpus licence is resolved", () => {
-    expect(manifest.public).toBe(false);
+  it("ships publicly by project decision 2026-12-11", () => {
+    expect(manifest.public).toBe(true);
   });
 
   it("carries a header per surah and a basmala on every surah but At-Tawbah", () => {

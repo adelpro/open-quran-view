@@ -181,14 +181,15 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
       family: "AyatMarker",
       file: "ayat-quran-2.ttf",
       format: "ttf",
-      license: "unverified",
+      license: "unverified - all rights reserved in the font name table; shipped by project decision 2026-12-11",
     }],
     sources: [{
       layer: "font",
       name: "AyatQuran2-PVKGm (ayah marker glyphs)",
       url: "https://github.com/adelpro/open-quran-view/blob/aae624a71c5e4b0b4cb780ec851f5ac6b6591532/src/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf",
       version: "committed binary, upstream revision not recorded",
-      license: "unverified",
+      license:
+        "unverified: the name table says 'Typeface (c) (free). <1445>. All Rights Reserved' beside quranb1og.blogspot.com; shipped by project decision 2026-12-11",
     }],
   },
 };

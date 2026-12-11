@@ -51,7 +51,7 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
         url: "https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json",
         version: "commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737",
         sha256: "151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67",
-        license: "unverified - no licence file upstream; included by project decision 2026-12-12",
+        license: "CC BY 4.0 - declared in the cpfair/quran-tajweed README; attribution required",
         notes: "70,085 ranges projected onto word spans",
       },
     ],
@@ -73,7 +73,6 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
     ],
   },
   "warsh-qud-604": {
-    public: false,
     sources: [
       {
         layer: "text",
@@ -81,13 +80,14 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
         url: "https://api.github.com/repos/QUD-Technologies/quranic-phonemizer/git/blobs/bf2da89a116deed3caf32b8a62f085b1252e945d",
         version: "QUD blob bf2da89a116deed3caf32b8a62f085b1252e945d",
         sha256: "c65267308a52de126376c0fa9a3e1e04532e090c7eb578cc3d78c074f4b4302d",
-        license: "unverified - QUD records no upstream licence for this corpus",
+        license:
+          "MIT for the QUD repository and its normalised corpus (LICENSE, Copyright 2025 QUD3); the upstream King Fahd corpus URL and licence were not recorded (corpus_sources/warsh/README.md); shipped by project decision 2026-12-11",
         notes:
-          "6,214 ayat, 77,425 words, 62 codepoints, no basmala tokens. Word text only; the pack is private until the licence is resolved.",
+          "6,214 ayat, 77,425 words, 62 codepoints, no basmala tokens. Word text only; the ahkam layer is MIT.",
       },
       {
         layer: "tajweed",
-        name: "quranic-phonemizer 3.0.5 Warsh ahkam",
+        name: "quranic-phonemizer 3.0.5 Warsh ahkam (MIT)",
         url: "https://github.com/QUD-Technologies/quranic-phonemizer",
         version: "3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b",
         sha256: "52af8dd130d4ea90e6c2a4f34a1cc9cea6d826b93de008f291ddbdbc1a71846f",

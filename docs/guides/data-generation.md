@@ -69,8 +69,8 @@ npx tsx scripts/build-page-chunks.ts --keep      # convert but keep pages.json
 For each pack it writes `manifest.json`, `index.json` and
 `pages/001.json … pages/604.json`, then regenerates
 [docs/data-sources.md](../data-sources.md) from `scripts/pack-sources.ts`.
-`public` comes from `pack-sources.ts`; the QUD pack stays `false` until its
-corpus licence is resolved.
+`public` comes from `pack-sources.ts`; every pack is public, and the QUD
+pack's manifest states the exact licence position.
 
 ## Gates
 

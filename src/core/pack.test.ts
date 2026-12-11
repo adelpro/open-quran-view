@@ -126,10 +126,9 @@ describe("pack artifacts", () => {
       const descriptor = getLayout(layout)!;
 
       expect(manifest.pack).toBe(descriptor.text.id);
-      // The Warsh corpus has no licence, so that pack is built but not
-      // published. Everything Hafs ships.
-      // The QUD corpus has no licence, so its pack is built but not published.
-      expect(manifest.public).toBe(!descriptor.textEdition.startsWith("qud"));
+      // Every edition ships: the QUD corpus is released by project decision
+      // 2026-12-11, with its licence position recorded in the manifest.
+      expect(manifest.public).toBe(true);
       expect(manifest.format).toBe(1);
       expect(manifest.pages).toHaveLength(descriptor.pageCount);
       expect(manifest.totals.pages).toBe(descriptor.pageCount);

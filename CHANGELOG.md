@@ -42,7 +42,7 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
   `textEdition` field naming its published text.
 - Text packs on the King Fahd grid: `hafs-tanzil-604` (Tanzil + cpfair,
   70,085 exact ahkam ranges), `hafs-madani-print-604` (printed text),
-  `warsh-qud-604` (QUD, 50,083 ranges, `public: false`) and
+  `warsh-qud-604` (QUD, 50,083 ranges) and
   `warsh-madani-print-604`.
 - Font packs: `hafs-text` (KFGQPC Hafs V30 default, Amiri, Scheherazade New,
   Noto Naskh Arabic; 75/75 codepoints), `warsh-text` (KFGQPC Warsh V21
@@ -65,8 +65,11 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 - KFGQPC faces ship unmodified; the EULA forbids conversion, subsetting and
   sale, so there is no WOFF2.
-- cpfair ahkam have no upstream licence; QUD's corpus has none either, so
-  `warsh-qud-604` stays private. See `THIRD-PARTY-NOTICES.md`.
+- cpfair ahkam are CC BY 4.0 (declared in its README). The QUD repository is
+  MIT for its normalised corpus; the upstream King Fahd source has no recorded
+  licence, and all four packs ship by project decision 2026-12-11. The
+  ayah-marker font's name table asserts all rights reserved. See
+  `THIRD-PARTY-NOTICES.md`.
 
 ## [0.7.0] - 2026-XX-XX
 

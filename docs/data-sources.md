@@ -30,7 +30,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 | --- | --- | --- | --- | --- |
 | layout | King Fahd Hafs V30 printed layout `sha256:6e54d8811c82…` | hafs-3.0.zip, KFGQPC Hafs V30.docx | King Fahd Complex EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip> |
 | text | Tanzil Quran Text (Uthmani), cpfair's copy `sha256:abe6447a5d29…` | Tanzil Uthmani 1.0.2, pinned by SHA-256 | CC-BY-3.0 with Tanzil terms | <https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt> |
-| tajweed | cpfair/quran-tajweed annotations `sha256:151d616ad37a…` | commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737 | unverified - no licence file upstream; included by project decision 2026-12-12 | <https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json> |
+| tajweed | cpfair/quran-tajweed annotations `sha256:151d616ad37a…` | commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737 | CC BY 4.0 - declared in the cpfair/quran-tajweed README; attribution required | <https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json> |
 
 - **King Fahd Hafs V30 printed layout**: 604 pages, 9,046 line records, 8,820 text lines, 114 headers, 112 basmala lines
 - **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the string the ahkam ranges are offsets into
@@ -48,10 +48,10 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq) `sha256:c65267308a52…` | QUD blob bf2da89a116deed3caf32b8a62f085b1252e945d | unverified - QUD records no upstream licence for this corpus | <https://api.github.com/repos/QUD-Technologies/quranic-phonemizer/git/blobs/bf2da89a116deed3caf32b8a62f085b1252e945d> |
-| tajweed | quranic-phonemizer 3.0.5 Warsh ahkam `sha256:52af8dd130d4…` | 3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b | MIT | <https://github.com/QUD-Technologies/quranic-phonemizer> |
+| text | King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq) `sha256:c65267308a52…` | QUD blob bf2da89a116deed3caf32b8a62f085b1252e945d | MIT for the QUD repository and its normalised corpus (LICENSE, Copyright 2025 QUD3); the upstream King Fahd corpus URL and licence were not recorded (corpus_sources/warsh/README.md); shipped by project decision 2026-12-11 | <https://api.github.com/repos/QUD-Technologies/quranic-phonemizer/git/blobs/bf2da89a116deed3caf32b8a62f085b1252e945d> |
+| tajweed | quranic-phonemizer 3.0.5 Warsh ahkam (MIT) `sha256:52af8dd130d4…` | 3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b | MIT | <https://github.com/QUD-Technologies/quranic-phonemizer> |
 | layout | KFGQPC Madina Warsh printed lines (UthmanicWarsh V21.docx) `sha256:45ee1b4f5310…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - free use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
 
-- **King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq)**: 6,214 ayat, 77,425 words, 62 codepoints, no basmala tokens. Word text only; the pack is private until the licence is resolved.
-- **quranic-phonemizer 3.0.5 Warsh ahkam**: 50,083 per-codepoint ranges over 6,136 ayat, 31 rules, projected onto the word spans they cover. The digest is of the LF-normalised file.
+- **King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq)**: 6,214 ayat, 77,425 words, 62 codepoints, no basmala tokens. Word text only; the ahkam layer is MIT.
+- **quranic-phonemizer 3.0.5 Warsh ahkam (MIT)**: 50,083 per-codepoint ranges over 6,136 ayat, 31 rules, projected onto the word spans they cover. The digest is of the LF-normalised file.
 - **KFGQPC Madina Warsh printed lines (UthmanicWarsh V21.docx)**: Word and page breaks only; no text is taken from the DOCX. 604 pages, 8,819 text lines, 114 surah headers, 113 basmala lines.
