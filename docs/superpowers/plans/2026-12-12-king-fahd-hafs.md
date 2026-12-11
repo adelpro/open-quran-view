@@ -17,13 +17,14 @@
 | 1. DOCX parser | **done** — `bdf4b39` |
 | 2. `hafs-tanzil-604` | **done** — `0f49c08` |
 | 3. `hafs-madani-print-604` | **done** — `e807aee` (id is `hafs-madani-print-604`, not `hafs-madani-604`: that id is the QCF glyph pack) |
-| 4. Warsh rename + printed pack | **half done** — structure parses (`07a42ee`), but the Warsh print marks ayahs with a bare digit token and mislabels ~52 surahs. Build the printed pack from the **existing `warsh-madani-604-unicode` coordinates**, swapping only the text per ordinal; do not trust the DOCX markers. |
-| 5. `hafs-text` font pack | not started |
-| 6. Registry (four layouts, `textEdition`) | not started |
-| 7. Delete the QF packs | not started |
-| 8. Delete the QF code, credentials, metadata | not started |
-| 9. Docs and release note | not started |
-| 10. Whole-branch verification | not started |
+| 4. Warsh rename + printed pack | **done** — `afad0fd` (the printed pack takes its ayah boundaries from the existing Warsh coordinates) |
+| 5. `hafs-text` font pack | **done** — `19bec65` |
+| 6. Registry (four layouts, `textEdition`) | **done** — `1e12cd6`; stale defaults and tests finished in `1c67934` (6b) |
+| 7. Delete the QF packs | **done** — `6297604` |
+| 8. Delete the QF code, credentials, metadata | **done** — `9ceb967` |
+| 9. Docs and release note | **done** — `e0ebc86` |
+| 10. Whole-branch verification | **done** — `1b04577` |
+| 11. Final branch review | **done** — see the ledger's review lines |
 
 Known measurements to reuse: Hafs grid 604 / 9,046 / 114 / 112 / 8,820; Warsh grid 604 / 9,046 / 114 / 113 / 8,819; Hafs totals 77,429 words / 6,236 ayat / 70,085 ranges; Warsh totals 77,425 / 6,214 / 50,083.
 
