@@ -27,7 +27,12 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 100vh;
+  /* A definite viewport height: dvh tracks the visible area as mobile browser
+     chrome shows/hides, and the viewer's own height:100% can resolve against
+     it instead of the page growing with its content. */
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   background: var(--color-bg-light);
   transition: background 0.3s;
   border-radius: 0;

@@ -174,12 +174,84 @@
         .tafseer-close:hover {
             background: #333;
         }
+
+        /* Phones: a full-screen shell. The demo chrome is compact and the
+           viewer takes every remaining pixel, the way a mushaf app does. */
+        @media (max-width: 767px) {
+            html,
+            body {
+                height: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+
+            h1 {
+                margin: 10px 14px 0;
+                font-size: clamp(15px, 4.6vw, 20px);
+            }
+
+            .subtitle {
+                display: none;
+            }
+
+            .container {
+                flex: 1;
+                min-height: 0;
+                gap: 8px;
+                width: 100%;
+                padding: 8px 12px 10px;
+            }
+
+            /* One swipeable row keeps the chrome out of the mushaf's way. */
+            .controls {
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                width: 100%;
+                gap: 6px;
+                padding-bottom: 4px;
+                font-size: 12px;
+            }
+
+            .controls > * {
+                flex: 0 0 auto;
+            }
+
+            .controls select,
+            .controls button {
+                padding: 6px 8px;
+                font-size: 12px;
+            }
+
+            #word-info {
+                min-width: 0;
+                max-width: 100%;
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+
+            open-quran-view {
+                flex: 1;
+                min-height: 0;
+                width: 100%;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h1>Open Quran View - Web Component Demo</h1>
+        <h1>Open Quran View <span class="subtitle">- Web Component Demo</span></h1>
 
         <div class="controls">
             <label>
@@ -202,6 +274,23 @@
                     <option value="warsh-azraq-madani-unicode">Warsh (printed page)</option>
                 </select>
             </label>
+            <label>
+                Font:
+                <select id="font-select"></select>
+            </label>
+            <label>
+                Ornaments:
+                <select id="ornament-select"></select>
+            </label>
+            <label>
+                Numbers:
+                <select id="numbering-select">
+                    <option value="auto">System</option>
+                    <option value="arabext">Eastern Arabic (۱۲۳)</option>
+                    <option value="arab">Arabic-Indic (١٢٣)</option>
+                    <option value="latn">Latin (123)</option>
+                </select>
+            </label>
             <button id="go-btn">Go</button>
             <button id="prev-btn">Previous</button>
             <button id="next-btn">Next</button>
@@ -214,7 +303,7 @@
 
         <div id="word-info">Click on a word to see details</div>
 
-        <open-quran-view id="quran-viewer" page="1" mushaf-layout="hafs-tanzil-unicode" width="600" height="850" theme="light">
+        <open-quran-view id="quran-viewer" page="1" mushaf-layout="hafs-tanzil-unicode" theme="light">
         </open-quran-view>
 
         <dialog id="tafseer-dialog" class="tafseer-dialog">

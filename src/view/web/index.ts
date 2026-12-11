@@ -34,9 +34,21 @@ import {
 
 const BASE_WORD_FONT_SIZE = 24;
 
+/** Printed mushaf proportion (Al-Madinah standard edition, ~14x20 cm). */
+const MUSHAF_RATIO = 0.7;
+
+/**
+ * How the page fills the element: `height` and `width` keep the printed
+ * mushaf ratio and centre the page in the element; `fill` uses the whole
+ * element box, so a phone gets an edge-to-edge page like a native mushaf app.
+ */
+type FitMode = "height" | "width" | "fill";
+
 const STYLES = `
   :host {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
     overflow: hidden;
     font-family: system-ui, -apple-system, sans-serif;
@@ -207,6 +219,12 @@ export interface OpenQuranViewProps {
   theme?: "light" | "dark";
   /** Text face id; see `listFontVariants(layout)`. */
   fontVariant?: string;
+  /**
+   * How the page fills the element when `width`/`height` are absent:
+   * `height` (default) and `width` keep the printed mushaf ratio and centre
+   * the page, `fill` uses the whole element box (full-screen phone layout).
+   */
+  fit?: FitMode;
 }
 
 export class OpenQuranView extends HTMLElement {
@@ -235,6 +253,8 @@ export class OpenQuranView extends HTMLElement {
   private ornamentStyle: OrnamentChoice = "auto";
   private numberingSystem: NumberingSystem = "auto";
   private surahs: Surah[] = [];
+  private fit: FitMode = "height";
+  private resizeObserver: ResizeObserver | null = null;
 
   static get observedAttributes(): string[] {
     return [
@@ -251,6 +271,7 @@ export class OpenQuranView extends HTMLElement {
       "ornament-style",
       "numbering-system",
       "font-variant",
+      "fit",
     ];
   }
 
@@ -272,10 +293,13 @@ export class OpenQuranView extends HTMLElement {
   }
 
   connectedCallback(): void {
+    this.observeResize();
     this.initialize();
   }
 
   disconnectedCallback(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     this.calculator = null;
   }
 
@@ -336,6 +360,7 @@ export class OpenQuranView extends HTMLElement {
         this.renderPage();
         break;
       case "font-variant":
+      case "fit":
         this.initialize();
         break;
     }
@@ -404,18 +429,10 @@ export class OpenQuranView extends HTMLElement {
       this.fontLoaded = false;
     }
 
-    const width = widthAttr ? parseInt(widthAttr, 10) : 600;
-    const height = heightAttr
-      ? parseInt(heightAttr, 10)
-      : this.clientHeight || 850;
+    const fitAttr = this.getAttribute("fit");
+    this.fit = fitAttr === "fill" || fitAttr === "width" ? fitAttr : "height";
 
-    this.container.style.width = widthAttr ? `${width}px` : "100%";
-    this.container.style.height = heightAttr ? `${height}px` : "100%";
-
-    this.calculator = createLayoutCalculator({
-      pageWidth: widthAttr ? width : height * 0.7,
-      pageHeight: height,
-    });
+    this.applyPageSize(this.pageSize(widthAttr, heightAttr));
 
     this.updateTheme(theme);
 
@@ -432,30 +449,82 @@ export class OpenQuranView extends HTMLElement {
       this.loading.textContent = "فشل في تحميل البيانات";
       console.error("Failed to initialize:", error);
     }
+  }
 
-    if (!heightAttr) {
-      const resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          const rect = entry.contentRect;
-          if (rect.height > 0) {
-            let newHeight = rect.height;
-            let newWidth = widthAttr ? width : newHeight * 0.7;
+  /**
+   * One observer for the element's life. It reads the attributes on each
+   * callback instead of a closure, so overlapping async re-initialises cannot
+   * resurrect a stale size.
+   */
+  private observeResize(): void {
+    if (this.resizeObserver) return;
+    this.resizeObserver = new ResizeObserver(() => {
+      if (this.clientHeight <= 0) return;
+      this.applyPageSize(
+        this.pageSize(
+          this.getAttribute("width"),
+          this.getAttribute("height"),
+        ),
+      );
+      this.renderPage();
+    });
+    this.resizeObserver.observe(this);
+  }
 
-            if (!widthAttr && rect.width > 0 && newHeight * 0.7 > rect.width) {
-              newHeight = rect.width / 0.7;
-              newWidth = rect.width;
-            }
+  /**
+   * The page box to lay out. An explicit width/height is used as-is, the way
+   * the attributes always behaved; otherwise the element's CSS box decides.
+   */
+  private pageSize(
+    widthAttr: string | null,
+    heightAttr: string | null,
+    boxWidth = this.clientWidth,
+    boxHeight = this.clientHeight,
+  ): { pageWidth: number; pageHeight: number } {
+    const width = widthAttr ? parseInt(widthAttr, 10) : 0;
+    const height = heightAttr ? parseInt(heightAttr, 10) : 0;
 
-            this.calculator = createLayoutCalculator({
-              pageWidth: newWidth,
-              pageHeight: newHeight,
-            });
-            this.renderPage();
-          }
-        }
-      });
-      resizeObserver.observe(this);
+    if (widthAttr && heightAttr) {
+      return { pageWidth: width, pageHeight: height };
     }
+    if (widthAttr) {
+      return { pageWidth: width, pageHeight: width / MUSHAF_RATIO };
+    }
+    if (heightAttr) {
+      return { pageWidth: height * MUSHAF_RATIO, pageHeight: height };
+    }
+
+    const availableWidth = boxWidth || 600;
+    const availableHeight = boxHeight || 850;
+
+    if (this.fit === "fill") {
+      return { pageWidth: availableWidth, pageHeight: availableHeight };
+    }
+
+    if (this.fit === "width") {
+      const widthFitHeight = availableWidth / MUSHAF_RATIO;
+      return widthFitHeight <= availableHeight
+        ? { pageWidth: availableWidth, pageHeight: widthFitHeight }
+        : {
+            pageWidth: availableHeight * MUSHAF_RATIO,
+            pageHeight: availableHeight,
+          };
+    }
+
+    const heightFitWidth = availableHeight * MUSHAF_RATIO;
+    return heightFitWidth <= availableWidth
+      ? { pageWidth: heightFitWidth, pageHeight: availableHeight }
+      : { pageWidth: availableWidth, pageHeight: availableWidth / MUSHAF_RATIO };
+  }
+
+  /** Set the page box and the calculator that lays the text out in it. */
+  private applyPageSize(page: {
+    pageWidth: number;
+    pageHeight: number;
+  }): void {
+    this.container.style.width = `${page.pageWidth}px`;
+    this.container.style.height = `${page.pageHeight}px`;
+    this.calculator = createLayoutCalculator(page);
   }
 
   /** The CSS stack word text should use for the current layout and face. */

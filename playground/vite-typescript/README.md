@@ -51,6 +51,7 @@ viewer.addEventListener("wordclick", (e) => {
 | `mushaf-layout` | string | Text edition (e.g., "hafs-tanzil-unicode") |
 | `width` | string | Viewer width in pixels |
 | `height` | string | Viewer height in pixels |
+| `fit` | "height" \| "width" \| "fill" | How the page fills the element when width/height are absent. `fill` is edge-to-edge, used for phones |
 | `theme` | "light" \| "dark" | Color theme |
 
 ## Events

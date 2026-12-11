@@ -4,10 +4,17 @@ import type { SelectedTafseer } from "../types/tafseer";
 type Props = {
   selectedTafseer: SelectedTafseer | null;
   theme: "light" | "dark";
+  /** Face the viewer draws the page with, so the word matches the page. */
+  fontFamily?: string;
   onClose: () => void;
 };
 
-export function TafseerDialog({ selectedTafseer, theme, onClose }: Props) {
+export function TafseerDialog({
+  selectedTafseer,
+  theme,
+  fontFamily,
+  onClose,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -42,7 +49,12 @@ export function TafseerDialog({ selectedTafseer, theme, onClose }: Props) {
             <span className="tafseer-verse">آية {selectedTafseer.verse}</span>
           </div>
           {selectedTafseer.text && (
-            <div className="tafseer-word">{selectedTafseer.text}</div>
+            <div
+              className="tafseer-word"
+              style={fontFamily ? { fontFamily } : undefined}
+            >
+              {selectedTafseer.text}
+            </div>
           )}
           <div className="tafseer-text">{selectedTafseer.tafseer}</div>
           <div className="tafseer-actions">

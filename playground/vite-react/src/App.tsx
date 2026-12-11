@@ -1,7 +1,8 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { OpenQuranView } from "open-quran-view/view";
 import {
   defaultFontVariant,
+  getTextFontStack,
   listFontVariants,
   listOrnamentStyles,
 } from "open-quran-view/core";
@@ -66,8 +67,13 @@ function App() {
   // The select always shows a concrete face: the layout's own choice until the
   // reader picks another one. Switching layout drops the override.
   const selectedVariant = fontVariant ?? defaultFontVariant(mushafLayout);
+  // The dialog shows the word as it is drawn on the page, so it must use the
+  // same face; KFGQPC encodes some Uthmani marks as placeholder glyphs.
+  const textFontStack = getTextFontStack(mushafLayout, selectedVariant);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [fillViewport, setFillViewport] = useState(false);
+  const viewerRef = useRef<HTMLDivElement>(null);
   const [selectedTafseer, setSelectedTafseer] =
     useState<SelectedTafseer | null>(null);
   const [highlightedVerse, setHighlightedVerse] = useState<{
@@ -97,6 +103,22 @@ function App() {
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // Fill the screen only when the box is at least as tall as the printed page
+  // (0.7). A wider box cannot show more text at the same line count, so the
+  // surplus width would land between the words as space-between padding.
+  useEffect(() => {
+    const el = viewerRef.current;
+    if (!el) return;
+    const update = () => {
+      const { width, height } = el.getBoundingClientRect();
+      setFillViewport(width > 0 && height > 0 && width / height <= 0.75);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -158,7 +180,10 @@ function App() {
           verse: wordTafseer.verse,
           surah: wordTafseer.surah,
           position: word.position,
-          text: wordTafseer.text,
+          // The dataset's `text` is a mark-stripped key, and stripping marks
+          // also drops U+0670 superscript alef ("معدودت"). Show the word the
+          // page actually renders instead.
+          text: word.text || wordTafseer.text,
         });
       }
       return;
@@ -431,14 +456,18 @@ function App() {
         )}
       </header>
 
-      <div className="viewer-container">
+      <div className="viewer-container" ref={viewerRef}>
         {/* width, default to full container width 
             height, default to 70% of width (to maintain typical mushaf aspect ratio)        
         */}
         <OpenQuranView
           page={page}
           theme={theme}
-          fit="height"
+          // Tall/narrow boxes (phones) fill, the way a phone mushaf app does.
+          // Wider boxes keep the print ratio and centre the page instead of
+          // stretching the words apart.
+          ratio={fillViewport ? false : undefined}
+          fit={fillViewport ? "width" : "height"}
           mushafLayout={mushafLayout}
           ornamentStyle={ornamentStyle}
           numberingSystem={numberingSystem}
@@ -455,6 +484,7 @@ function App() {
       <TafseerDialog
         selectedTafseer={selectedTafseer}
         theme={theme}
+        fontFamily={textFontStack}
         onClose={closeTafseerDialog}
       />
     </div>

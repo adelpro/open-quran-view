@@ -23,10 +23,10 @@ export type WordMap = Record<string, WordObj | VerseObj>;
 export const removeTashkeel = (text: string): string =>
   text
     .replace(/\u0671/g, "\u0627")
-    .replace(
-      /[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06FC]/g,
-      "",
-    );
+    // U+0670 is written instead of a full alif in Uthmani text ("معدودٰت");
+    // deleting it as a mark would lose the alif altogether.
+    .replace(/\u0670/g, "\u0627")
+    .replace(/[\u064B-\u065F\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06FC]/g, "");
 
 /* normalize Arabic text for comparison/keys */
 export const normalizeArabic = (text: string): string => {

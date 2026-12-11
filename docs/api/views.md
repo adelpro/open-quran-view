@@ -201,8 +201,7 @@ registerOpenQuranView();
   width="600"
   height="850"
   theme="light"
-  ratio="true"
-  fit="width"
+  fit="height"
 ></open-quran-view>
 ```
 
@@ -214,8 +213,7 @@ registerOpenQuranView();
 | `mushaf-layout` | string | `"hafs-tanzil-unicode"` | Mushaf layout |
 | `width` | string | _(optional)_ | Component width in pixels. If provided alone, height is derived from the mushaf ratio |
 | `height` | string | _(optional)_ | Component height in pixels. If provided alone, width is derived from the mushaf ratio |
-| `ratio` | string | `"true"` | Aspect ratio behavior. `"true"` (default) uses mushaf ratio. `"false"` disables derivation. A number (e.g., `"0.8"`) overrides the ratio |
-| `fit` | string | `"width"` | Which dimension to fill when neither width nor height provided. `"width"` fills width and derives height. `"height"` fills height and derives width |
+| `fit` | string | `"height"` | How the page fills the element when neither `width` nor `height` is set. `"height"` derives the width from the box height and `"width"` derives the height from the box width, both keeping the mushaf ratio and centring the page. `"fill"` uses the whole box, edge to edge on a phone |
 | `theme` | string | `"light"` | Color theme (`light` or `dark`) |
 | `highlighted-words` | string | `undefined` | JSON string of `WordLocation[]` |
 | `highlighted-verse` | string | `undefined` | JSON string of `{ surah: number, verse: number }` |
