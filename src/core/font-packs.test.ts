@@ -134,7 +134,9 @@ it("picks the default variant when the requested id is absent", () => {
   expect(pickFontVariant(manifest, "missing").id).toBe("kfgqpc-hafs-v30");
 });
 
-it("ships exactly the four faces, in order, all complete", () => {
+// Reads every word of both Hafs packs to build the union; on a cold disk that
+// exceeds the 5 s default, so pin the same budget the other pack tests use.
+it("ships exactly the four faces, in order, all complete", { timeout: 30_000 }, () => {
   // hafs-text draws two text packs, so its faces are measured against
   // the union: covering only the pack of the last layout that named it would
   // hide the marks the other one needs.
