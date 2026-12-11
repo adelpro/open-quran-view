@@ -39,11 +39,9 @@ async function main() {
   console.log("🚀 Generating all Quran data...\n");
 
   const scripts = [
-    { name: "Metadata", path: "scripts/fetch-metadata.ts" },
-    { name: "Pages", path: "scripts/fetch-pages.ts" },
+    { name: "Metadata", path: "scripts/build-metadata.ts" },
     { name: "Page Packs", path: "scripts/build-page-chunks.ts" },
-    { name: "Fonts", path: "scripts/download-fonts.ts" },
-    { name: "Tajweed", path: "scripts/build-tajweed.ts" },
+    { name: "Font Packs", path: "scripts/build-font-packs.ts" },
     { name: "Static Fonts", path: "scripts/generate-static-fonts.ts" },
     { name: "Static Data", path: "scripts/generate-static-data.ts" },
     { name: "Static Fonts (RN)", path: "scripts/generate-static-fonts-rn.ts" },

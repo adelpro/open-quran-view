@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./word-tajweed";
 
 export {
   loadPages,
@@ -17,6 +18,9 @@ export {
   getDataIntegrity,
   setDataBaseUrl,
   getDataBaseUrl,
+  getTextPackBaseUrl,
+  getTextPackId,
+  getTextPackPageCount,
   getPageChunkUrl,
   getPackIndexUrl,
   getPackManifestUrl,
@@ -44,10 +48,9 @@ export {
   isTextLayout,
   usesGlobalFont,
   getTextFontFamily,
-  hasTajweedData,
   type AyahSpace,
   type Encoding,
-  type FontStrategy,
+  type FontRef,
   type LayoutDescriptor,
   type LayoutId,
   type PackRef,
@@ -55,6 +58,14 @@ export {
   type TajweedStrategy,
   type Tariq,
 } from "../registry";
+
+export {
+  getFontFileUrl,
+  loadFontPack,
+  pickFontVariant,
+  type FontPackManifest,
+  type FontVariant,
+} from "./font-packs";
 
 export {
   loadFont,
@@ -90,17 +101,3 @@ export {
 } from "./lookup";
 
 export { getBismillahWords, clearBismillahCache } from "./bismillah";
-
-export {
-  loadTajweed,
-  clearTajweedCache,
-  getTajweedRuns,
-  buildWordRuns,
-  TAJWEED_RULES,
-  TAJWEED_COLORS,
-  type TajweedRule,
-  type TajweedRun,
-  type TajweedWord,
-  type TajweedData,
-  type TajweedSegment,
-} from "./tajweed";

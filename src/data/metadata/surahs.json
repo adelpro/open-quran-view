@@ -49,8 +49,8 @@
       76
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Family of Imran"
+      "languageName": "arabic",
+      "name": "سورة آل عمران"
     }
   },
   {
@@ -67,8 +67,8 @@
       106
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Women"
+      "languageName": "arabic",
+      "name": "سورة النساء"
     }
   },
   {
@@ -85,8 +85,8 @@
       127
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Table Spread"
+      "languageName": "arabic",
+      "name": "سورة المائدة"
     }
   },
   {
@@ -103,8 +103,8 @@
       150
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Cattle"
+      "languageName": "arabic",
+      "name": "سورة الأنعام"
     }
   },
   {
@@ -121,8 +121,8 @@
       176
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Heights"
+      "languageName": "arabic",
+      "name": "سورة الأعراف"
     }
   },
   {
@@ -139,8 +139,8 @@
       186
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Spoils of War"
+      "languageName": "arabic",
+      "name": "سورة الأنفال"
     }
   },
   {
@@ -157,8 +157,8 @@
       207
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Repentance"
+      "languageName": "arabic",
+      "name": "سورة التوبة"
     }
   },
   {
@@ -175,8 +175,8 @@
       221
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Jonah"
+      "languageName": "arabic",
+      "name": "سورة يونس"
     }
   },
   {
@@ -193,8 +193,8 @@
       235
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Hud"
+      "languageName": "arabic",
+      "name": "سورة هود"
     }
   },
   {
@@ -211,8 +211,8 @@
       248
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Joseph"
+      "languageName": "arabic",
+      "name": "سورة يوسف"
     }
   },
   {
@@ -229,15 +229,15 @@
       255
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Thunder"
+      "languageName": "arabic",
+      "name": "سورة الرعد"
     }
   },
   {
     "id": 14,
     "nameSimple": "Ibrahim",
     "nameComplex": "Ibrāhīm",
-    "nameArabic": "ابراهيم",
+    "nameArabic": "إبراهيم",
     "versesCount": 52,
     "revelationPlace": "makkah",
     "revelationOrder": 72,
@@ -247,8 +247,8 @@
       261
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Abraham"
+      "languageName": "arabic",
+      "name": "سورة إبراهيم"
     }
   },
   {
@@ -265,8 +265,8 @@
       267
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Rocky Tract"
+      "languageName": "arabic",
+      "name": "سورة الحجر"
     }
   },
   {
@@ -283,8 +283,8 @@
       281
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Bee"
+      "languageName": "arabic",
+      "name": "سورة النحل"
     }
   },
   {
@@ -301,8 +301,8 @@
       293
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Night Journey"
+      "languageName": "arabic",
+      "name": "سورة الإسراء"
     }
   },
   {
@@ -319,8 +319,8 @@
       304
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Cave"
+      "languageName": "arabic",
+      "name": "سورة الكهف"
     }
   },
   {
@@ -337,8 +337,8 @@
       312
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Mary"
+      "languageName": "arabic",
+      "name": "سورة مريم"
     }
   },
   {
@@ -355,8 +355,8 @@
       321
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Ta-Ha"
+      "languageName": "arabic",
+      "name": "سورة طه"
     }
   },
   {
@@ -373,8 +373,8 @@
       331
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Prophets"
+      "languageName": "arabic",
+      "name": "سورة الأنبياء"
     }
   },
   {
@@ -391,8 +391,8 @@
       341
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Pilgrimage"
+      "languageName": "arabic",
+      "name": "سورة الحج"
     }
   },
   {
@@ -409,8 +409,8 @@
       349
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Believers"
+      "languageName": "arabic",
+      "name": "سورة المؤمنون"
     }
   },
   {
@@ -427,8 +427,8 @@
       359
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Light"
+      "languageName": "arabic",
+      "name": "سورة النور"
     }
   },
   {
@@ -445,8 +445,8 @@
       366
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Criterion"
+      "languageName": "arabic",
+      "name": "سورة الفرقان"
     }
   },
   {
@@ -463,8 +463,8 @@
       376
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Poets"
+      "languageName": "arabic",
+      "name": "سورة الشعراء"
     }
   },
   {
@@ -481,8 +481,8 @@
       385
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Ant"
+      "languageName": "arabic",
+      "name": "سورة النمل"
     }
   },
   {
@@ -499,8 +499,8 @@
       396
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Stories"
+      "languageName": "arabic",
+      "name": "سورة القصص"
     }
   },
   {
@@ -517,8 +517,8 @@
       404
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Spider"
+      "languageName": "arabic",
+      "name": "سورة العنكبوت"
     }
   },
   {
@@ -535,8 +535,8 @@
       410
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Romans"
+      "languageName": "arabic",
+      "name": "سورة الروم"
     }
   },
   {
@@ -553,8 +553,8 @@
       414
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Luqman"
+      "languageName": "arabic",
+      "name": "سورة لقمان"
     }
   },
   {
@@ -571,8 +571,8 @@
       417
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Prostration"
+      "languageName": "arabic",
+      "name": "سورة السجدة"
     }
   },
   {
@@ -589,8 +589,8 @@
       427
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Combined Forces"
+      "languageName": "arabic",
+      "name": "سورة الأحزاب"
     }
   },
   {
@@ -607,8 +607,8 @@
       434
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Sheba"
+      "languageName": "arabic",
+      "name": "سورة سبإ"
     }
   },
   {
@@ -625,15 +625,15 @@
       440
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Originator"
+      "languageName": "arabic",
+      "name": "سورة فاطر"
     }
   },
   {
     "id": 36,
     "nameSimple": "Ya-Sin",
     "nameComplex": "Yā-Sīn",
-    "nameArabic": "يس",
+    "nameArabic": "يسٓ",
     "versesCount": 83,
     "revelationPlace": "makkah",
     "revelationOrder": 41,
@@ -643,8 +643,8 @@
       445
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Ya Sin"
+      "languageName": "arabic",
+      "name": "سورة يسٓ"
     }
   },
   {
@@ -661,15 +661,15 @@
       452
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Those who set the Ranks"
+      "languageName": "arabic",
+      "name": "سورة الصافات"
     }
   },
   {
     "id": 38,
     "nameSimple": "Sad",
     "nameComplex": "Şād",
-    "nameArabic": "ص",
+    "nameArabic": "صٓ",
     "versesCount": 88,
     "revelationPlace": "makkah",
     "revelationOrder": 38,
@@ -679,8 +679,8 @@
       458
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Letter \"Saad\""
+      "languageName": "arabic",
+      "name": "سورة صٓ"
     }
   },
   {
@@ -697,8 +697,8 @@
       467
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Troops"
+      "languageName": "arabic",
+      "name": "سورة الزمر"
     }
   },
   {
@@ -715,8 +715,8 @@
       476
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Forgiver"
+      "languageName": "arabic",
+      "name": "سورة غافر"
     }
   },
   {
@@ -733,8 +733,8 @@
       482
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Explained in Detail"
+      "languageName": "arabic",
+      "name": "سورة فصلت"
     }
   },
   {
@@ -751,8 +751,8 @@
       489
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Consultation"
+      "languageName": "arabic",
+      "name": "سورة الشورى"
     }
   },
   {
@@ -769,8 +769,8 @@
       495
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Ornaments of Gold"
+      "languageName": "arabic",
+      "name": "سورة الزخرف"
     }
   },
   {
@@ -787,8 +787,8 @@
       498
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Smoke"
+      "languageName": "arabic",
+      "name": "سورة الدخان"
     }
   },
   {
@@ -805,8 +805,8 @@
       502
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Crouching"
+      "languageName": "arabic",
+      "name": "سورة الجاثية"
     }
   },
   {
@@ -823,8 +823,8 @@
       506
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Wind-Curved Sandhills"
+      "languageName": "arabic",
+      "name": "سورة الأحقاف"
     }
   },
   {
@@ -841,8 +841,8 @@
       510
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Muhammad"
+      "languageName": "arabic",
+      "name": "سورة محمد"
     }
   },
   {
@@ -859,8 +859,8 @@
       515
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Victory"
+      "languageName": "arabic",
+      "name": "سورة الفتح"
     }
   },
   {
@@ -877,15 +877,15 @@
       517
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Rooms"
+      "languageName": "arabic",
+      "name": "سورة الحجرات"
     }
   },
   {
     "id": 50,
     "nameSimple": "Qaf",
     "nameComplex": "Qāf",
-    "nameArabic": "ق",
+    "nameArabic": "قٓ",
     "versesCount": 45,
     "revelationPlace": "makkah",
     "revelationOrder": 34,
@@ -895,8 +895,8 @@
       520
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Letter \"Qaf\""
+      "languageName": "arabic",
+      "name": "سورة قٓ"
     }
   },
   {
@@ -913,8 +913,8 @@
       523
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Winnowing Winds"
+      "languageName": "arabic",
+      "name": "سورة الذاريات"
     }
   },
   {
@@ -931,8 +931,8 @@
       525
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Mount"
+      "languageName": "arabic",
+      "name": "سورة الطور"
     }
   },
   {
@@ -949,8 +949,8 @@
       528
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Star"
+      "languageName": "arabic",
+      "name": "سورة النجم"
     }
   },
   {
@@ -967,8 +967,8 @@
       531
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Moon"
+      "languageName": "arabic",
+      "name": "سورة القمر"
     }
   },
   {
@@ -985,8 +985,8 @@
       534
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Beneficent"
+      "languageName": "arabic",
+      "name": "سورة الرحمن"
     }
   },
   {
@@ -1003,8 +1003,8 @@
       537
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Inevitable"
+      "languageName": "arabic",
+      "name": "سورة الواقعة"
     }
   },
   {
@@ -1021,8 +1021,8 @@
       541
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Iron"
+      "languageName": "arabic",
+      "name": "سورة الحديد"
     }
   },
   {
@@ -1039,8 +1039,8 @@
       545
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Pleading Woman"
+      "languageName": "arabic",
+      "name": "سورة المجادلة"
     }
   },
   {
@@ -1057,8 +1057,8 @@
       548
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Exile"
+      "languageName": "arabic",
+      "name": "سورة الحشر"
     }
   },
   {
@@ -1075,8 +1075,8 @@
       551
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "She that is to be examined"
+      "languageName": "arabic",
+      "name": "سورة الممتحنة"
     }
   },
   {
@@ -1093,8 +1093,8 @@
       552
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Ranks"
+      "languageName": "arabic",
+      "name": "سورة الصف"
     }
   },
   {
@@ -1111,8 +1111,8 @@
       554
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Congregation, Friday"
+      "languageName": "arabic",
+      "name": "سورة الجمعة"
     }
   },
   {
@@ -1129,8 +1129,8 @@
       555
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Hypocrites"
+      "languageName": "arabic",
+      "name": "سورة المنافقون"
     }
   },
   {
@@ -1147,8 +1147,8 @@
       557
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Mutual Disillusion"
+      "languageName": "arabic",
+      "name": "سورة التغابن"
     }
   },
   {
@@ -1165,8 +1165,8 @@
       559
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Divorce"
+      "languageName": "arabic",
+      "name": "سورة الطلاق"
     }
   },
   {
@@ -1183,8 +1183,8 @@
       561
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Prohibition"
+      "languageName": "arabic",
+      "name": "سورة التحريم"
     }
   },
   {
@@ -1201,8 +1201,8 @@
       564
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Sovereignty"
+      "languageName": "arabic",
+      "name": "سورة الملك"
     }
   },
   {
@@ -1219,8 +1219,8 @@
       566
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Pen"
+      "languageName": "arabic",
+      "name": "سورة القلم"
     }
   },
   {
@@ -1237,8 +1237,8 @@
       568
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Reality"
+      "languageName": "arabic",
+      "name": "سورة الحاقة"
     }
   },
   {
@@ -1255,8 +1255,8 @@
       570
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Ascending Stairways"
+      "languageName": "arabic",
+      "name": "سورة المعارج"
     }
   },
   {
@@ -1273,8 +1273,8 @@
       571
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Noah"
+      "languageName": "arabic",
+      "name": "سورة نوح"
     }
   },
   {
@@ -1291,8 +1291,8 @@
       573
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Jinn"
+      "languageName": "arabic",
+      "name": "سورة الجن"
     }
   },
   {
@@ -1309,8 +1309,8 @@
       575
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Enshrouded One"
+      "languageName": "arabic",
+      "name": "سورة المزمل"
     }
   },
   {
@@ -1327,8 +1327,8 @@
       577
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Cloaked One"
+      "languageName": "arabic",
+      "name": "سورة المدثر"
     }
   },
   {
@@ -1345,15 +1345,15 @@
       578
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Resurrection"
+      "languageName": "arabic",
+      "name": "سورة القيامة"
     }
   },
   {
     "id": 76,
     "nameSimple": "Al-Insan",
     "nameComplex": "Al-'Insān",
-    "nameArabic": "الانسان",
+    "nameArabic": "الإنسان",
     "versesCount": 31,
     "revelationPlace": "madinah",
     "revelationOrder": 98,
@@ -1363,8 +1363,8 @@
       580
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Man"
+      "languageName": "arabic",
+      "name": "سورة الإنسان"
     }
   },
   {
@@ -1381,8 +1381,8 @@
       581
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Emissaries"
+      "languageName": "arabic",
+      "name": "سورة المرسلات"
     }
   },
   {
@@ -1399,8 +1399,8 @@
       583
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Tidings"
+      "languageName": "arabic",
+      "name": "سورة النبإ"
     }
   },
   {
@@ -1417,8 +1417,8 @@
       584
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Those who drag forth"
+      "languageName": "arabic",
+      "name": "سورة النازعات"
     }
   },
   {
@@ -1432,11 +1432,11 @@
     "bismillahPre": true,
     "pages": [
       585,
-      585
+      586
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "He Frowned"
+      "languageName": "arabic",
+      "name": "سورة عبس"
     }
   },
   {
@@ -1453,15 +1453,15 @@
       586
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Overthrowing"
+      "languageName": "arabic",
+      "name": "سورة التكوير"
     }
   },
   {
     "id": 82,
     "nameSimple": "Al-Infitar",
     "nameComplex": "Al-'Infiţār",
-    "nameArabic": "الإنفطار",
+    "nameArabic": "الانفطار",
     "versesCount": 19,
     "revelationPlace": "makkah",
     "revelationOrder": 82,
@@ -1471,8 +1471,8 @@
       587
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Cleaving"
+      "languageName": "arabic",
+      "name": "سورة الانفطار"
     }
   },
   {
@@ -1489,26 +1489,26 @@
       589
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Defrauding"
+      "languageName": "arabic",
+      "name": "سورة المطففين"
     }
   },
   {
     "id": 84,
     "nameSimple": "Al-Inshiqaq",
     "nameComplex": "Al-'Inshiqāq",
-    "nameArabic": "الإنشقاق",
+    "nameArabic": "الانشقاق",
     "versesCount": 25,
     "revelationPlace": "makkah",
     "revelationOrder": 83,
     "bismillahPre": true,
     "pages": [
       589,
-      589
+      590
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Sundering"
+      "languageName": "arabic",
+      "name": "سورة الانشقاق"
     }
   },
   {
@@ -1525,8 +1525,8 @@
       590
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Mansions of the Stars"
+      "languageName": "arabic",
+      "name": "سورة البروج"
     }
   },
   {
@@ -1543,8 +1543,8 @@
       591
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Nightcommer"
+      "languageName": "arabic",
+      "name": "سورة الطارق"
     }
   },
   {
@@ -1561,8 +1561,8 @@
       592
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Most High"
+      "languageName": "arabic",
+      "name": "سورة الأعلى"
     }
   },
   {
@@ -1576,11 +1576,11 @@
     "bismillahPre": true,
     "pages": [
       592,
-      592
+      593
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Overwhelming"
+      "languageName": "arabic",
+      "name": "سورة الغاشية"
     }
   },
   {
@@ -1597,8 +1597,8 @@
       594
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Dawn"
+      "languageName": "arabic",
+      "name": "سورة الفجر"
     }
   },
   {
@@ -1612,11 +1612,11 @@
     "bismillahPre": true,
     "pages": [
       594,
-      594
+      595
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The City"
+      "languageName": "arabic",
+      "name": "سورة البلد"
     }
   },
   {
@@ -1633,8 +1633,8 @@
       595
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Sun"
+      "languageName": "arabic",
+      "name": "سورة الشمس"
     }
   },
   {
@@ -1651,8 +1651,8 @@
       596
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Night"
+      "languageName": "arabic",
+      "name": "سورة الليل"
     }
   },
   {
@@ -1669,8 +1669,8 @@
       596
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Morning Hours"
+      "languageName": "arabic",
+      "name": "سورة الضحى"
     }
   },
   {
@@ -1684,11 +1684,11 @@
     "bismillahPre": true,
     "pages": [
       596,
-      596
+      597
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Relief"
+      "languageName": "arabic",
+      "name": "سورة الشرح"
     }
   },
   {
@@ -1705,8 +1705,8 @@
       597
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Fig"
+      "languageName": "arabic",
+      "name": "سورة التين"
     }
   },
   {
@@ -1720,11 +1720,11 @@
     "bismillahPre": true,
     "pages": [
       597,
-      597
+      598
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Clot"
+      "languageName": "arabic",
+      "name": "سورة العلق"
     }
   },
   {
@@ -1741,8 +1741,8 @@
       598
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Power"
+      "languageName": "arabic",
+      "name": "سورة القدر"
     }
   },
   {
@@ -1759,8 +1759,8 @@
       599
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Clear Proof"
+      "languageName": "arabic",
+      "name": "سورة البينة"
     }
   },
   {
@@ -1777,8 +1777,8 @@
       599
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Earthquake"
+      "languageName": "arabic",
+      "name": "سورة الزلزلة"
     }
   },
   {
@@ -1795,8 +1795,8 @@
       600
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Courser"
+      "languageName": "arabic",
+      "name": "سورة العاديات"
     }
   },
   {
@@ -1813,8 +1813,8 @@
       600
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Calamity"
+      "languageName": "arabic",
+      "name": "سورة القارعة"
     }
   },
   {
@@ -1831,8 +1831,8 @@
       600
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Rivalry in world increase"
+      "languageName": "arabic",
+      "name": "سورة التكاثر"
     }
   },
   {
@@ -1849,8 +1849,8 @@
       601
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Declining Day"
+      "languageName": "arabic",
+      "name": "سورة العصر"
     }
   },
   {
@@ -1867,8 +1867,8 @@
       601
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Traducer"
+      "languageName": "arabic",
+      "name": "سورة الهمزة"
     }
   },
   {
@@ -1885,8 +1885,8 @@
       601
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Elephant"
+      "languageName": "arabic",
+      "name": "سورة الفيل"
     }
   },
   {
@@ -1903,8 +1903,8 @@
       602
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Quraysh"
+      "languageName": "arabic",
+      "name": "سورة قريش"
     }
   },
   {
@@ -1921,8 +1921,8 @@
       602
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Small kindnesses"
+      "languageName": "arabic",
+      "name": "سورة الماعون"
     }
   },
   {
@@ -1939,8 +1939,8 @@
       602
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Abundance"
+      "languageName": "arabic",
+      "name": "سورة الكوثر"
     }
   },
   {
@@ -1957,8 +1957,8 @@
       603
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Disbelievers"
+      "languageName": "arabic",
+      "name": "سورة الكافرون"
     }
   },
   {
@@ -1975,8 +1975,8 @@
       603
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Divine Support"
+      "languageName": "arabic",
+      "name": "سورة النصر"
     }
   },
   {
@@ -1993,8 +1993,8 @@
       603
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Palm Fiber"
+      "languageName": "arabic",
+      "name": "سورة المسد"
     }
   },
   {
@@ -2011,8 +2011,8 @@
       604
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Sincerity"
+      "languageName": "arabic",
+      "name": "سورة الإخلاص"
     }
   },
   {
@@ -2029,8 +2029,8 @@
       604
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "The Daybreak"
+      "languageName": "arabic",
+      "name": "سورة الفلق"
     }
   },
   {
@@ -2047,8 +2047,8 @@
       604
     ],
     "translatedName": {
-      "languageName": "english",
-      "name": "Mankind"
+      "languageName": "arabic",
+      "name": "سورة الناس"
     }
   }
 ]

@@ -9,16 +9,12 @@ import {
 } from "fs";
 import { join } from "path";
 
-const FONTS_SRC = "src/data/fonts";
-const FONTS_DIST = "dist/data/fonts";
 const SHARED_SRC = "src/data/shared";
 const SHARED_DIST = "dist/data/shared";
-const PAGES_SRC = "src/data/pages";
-const PAGES_DIST = "dist/data/pages";
+const PACKS_SRC = "src/data/packs";
+const PACKS_DIST = "dist/data/packs";
 const METADATA_SRC = "src/data/metadata";
 const METADATA_DIST = "dist/data/metadata";
-const TAJWEED_SRC = "src/data/tajweed";
-const TAJWEED_DIST = "dist/data/tajweed";
 const STATIC_SRC = "src/core/static";
 const STATIC_DIST = "dist/core/static";
 const ASSETS_SRC = "src/data/assets";
@@ -27,26 +23,6 @@ const VIEW_REACT_SRC = "src/view/react";
 const VIEW_REACT_DIST = "dist/view/react";
 const GLYPH_PATHS_SRC = "src/data/glyph-paths";
 const GLYPH_PATHS_DIST = "dist/data/glyph-paths";
-
-function copyFonts() {
-  if (existsSync(FONTS_SRC)) {
-    mkdirSync(FONTS_DIST, { recursive: true });
-    copyDir(FONTS_SRC, FONTS_DIST);
-  }
-}
-
-// RN-only: copy the TTF directories (hafs-v2-ttf/, hafs-v4-ttf/) into
-// dist/data/fonts/ so the published package contains the assets Metro
-// will resolve from src/core/static/fonts.rn.ts (after tsup compiles it).
-function copyTtfFonts() {
-  for (const dir of ["hafs-v2-ttf", "hafs-v4-ttf"]) {
-    const src = join(FONTS_SRC, dir);
-    if (existsSync(src)) {
-      const dst = join(FONTS_DIST, dir);
-      copyDir(src, dst);
-    }
-  }
-}
 
 // RN-only: copy the .rn.ts static modules to dist/view/rn/static/ so
 // that the `import { staticData } from "./static/data.rn"` line in
@@ -76,17 +52,6 @@ function copyRnStaticModules() {
   }
 }
 
-// RN-only: copy the surah-name TTF alongside the existing WOFF2 in
-// dist/data/shared/ so the expo-font plugin in the consumer's app.json
-// can register it (see Phase 7).
-function copySurahNameTtf() {
-  const src = join(SHARED_SRC, "surah-name-v4.ttf");
-  if (existsSync(src)) {
-    mkdirSync(SHARED_DIST, { recursive: true });
-    copyFileSync(src, join(SHARED_DIST, "surah-name-v4.ttf"));
-  }
-}
-
 function copySharedData() {
   if (existsSync(SHARED_SRC)) {
     mkdirSync(SHARED_DIST, { recursive: true });
@@ -95,20 +60,13 @@ function copySharedData() {
 }
 
 function copyData() {
-  if (existsSync(PAGES_SRC)) {
-    mkdirSync(PAGES_DIST, { recursive: true });
-    copyDir(PAGES_SRC, PAGES_DIST);
+  if (existsSync(PACKS_SRC)) {
+    mkdirSync(PACKS_DIST, { recursive: true });
+    copyDir(PACKS_SRC, PACKS_DIST);
   }
   if (existsSync(METADATA_SRC)) {
     mkdirSync(METADATA_DIST, { recursive: true });
     copyDir(METADATA_SRC, METADATA_DIST);
-  }
-}
-
-function copyTajweed() {
-  if (existsSync(TAJWEED_SRC)) {
-    mkdirSync(TAJWEED_DIST, { recursive: true });
-    copyDir(TAJWEED_SRC, TAJWEED_DIST);
   }
 }
 
@@ -188,7 +146,7 @@ export default defineConfig({
   // treat those extensions as `empty` (i.e. don't load them at all
   // — the require() call is left for Metro to resolve at runtime in
   // the consumer's app). The actual assets are still copied to
-  // dist/data/ by copyData / copyTtfFonts in onSuccess.
+  // dist/data/ by copyData and copySharedData in onSuccess.
   loader: {
     ".ttf": "empty",
     ".otf": "empty",
@@ -203,17 +161,13 @@ export default defineConfig({
     // TTF / OTF / JSON assets. Those calls are resolved by Metro in the
     // consumer's app at runtime; tsup must NOT follow them, otherwise
     // the whole fonts.rn.ts (with 1208 .ttf require() calls) and
-    // data.rn.ts (with three pages.json require() calls) gets inlined
+    // data.rn.ts (with one require() call per text chunk) gets inlined
     // into dist/view/rn/index.js, bloating it from KBs to 70+ MB.
     /static\/(fonts|data)\.rn/,
   ],
   onSuccess: async () => {
-    copyFonts();
-    copyTtfFonts();
-    copySurahNameTtf();
     copySharedData();
     copyData();
-    copyTajweed();
     copyAssets();
     copyStatic();
     copyRnStaticModules();

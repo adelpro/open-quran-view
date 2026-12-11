@@ -1,6 +1,6 @@
 {
   "name": "open-quran-view",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Universal, cross-platform Quran component library for high-fidelity Mushaf rendering.",
   "type": "module",
   "main": "./dist/view/react/index.js",
@@ -34,14 +34,11 @@
     "lint": "eslint src",
     "test": "vitest",
     "generate:all": "tsx scripts/generate-all.ts",
-    "generate:tajweed": "tsx scripts/build-tajweed.ts",
-    "generate:pages": "tsx scripts/fetch-pages.ts",
     "generate:packs": "tsx scripts/build-page-chunks.ts",
-    "generate:metadata": "tsx scripts/fetch-metadata.ts",
-    "generate:fonts": "tsx scripts/download-fonts.ts",
+    "generate:font-packs": "tsx scripts/build-font-packs.ts",
+    "generate:metadata": "tsx scripts/build-metadata.ts",
     "generate:static:fonts": "tsx scripts/generate-static-fonts.ts",
     "generate:static:data": "tsx scripts/generate-static-data.ts",
-    "convert:woff2-to-ttf": "tsx scripts/convert-woff2-to-ttf.ts",
     "generate:static:fonts:rn": "tsx scripts/generate-static-fonts-rn.ts",
     "generate:static:data:rn": "tsx scripts/generate-static-data-rn.ts",
     "generate:static": "yarn generate:static:fonts && yarn generate:static:data && yarn generate:static:fonts:rn && yarn generate:static:data:rn",
@@ -53,6 +50,7 @@
     "playground:web": "yarn workspace vite-typescript dev",
     "playground:rn": "yarn workspace rn-expo start",
     "clean": "rimraf --glob node_modules dist playground/*/node_modules playground/*/dist playground/*/.expo playground/rn-expo/android playground/rn-expo/ios",
+    "prepublishOnly": "tsx scripts/check-publish-gate.ts",
     "publish": "npm publish"
   },
   "workspaces": [
@@ -66,7 +64,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
-    "@quranjs/api": "^2.0.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

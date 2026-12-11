@@ -17,8 +17,13 @@ import { clearCache } from "./core/data-loader";
 describe("Core Types", () => {
   describe("MushafLayout", () => {
     it("should accept valid layout values", () => {
-      const layouts: MushafLayout[] = ["hafs-v2", "hafs-v4", "hafs-unicode"];
-      expect(layouts).toHaveLength(3);
+      const layouts: MushafLayout[] = [
+        "hafs-tanzil-unicode",
+        "hafs-madani-unicode",
+        "warsh-azraq-qud-unicode",
+        "warsh-azraq-madani-unicode",
+      ];
+      expect(layouts).toHaveLength(4);
     });
   });
 

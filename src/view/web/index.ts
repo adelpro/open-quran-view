@@ -6,16 +6,13 @@ import {
   loadAyatMarkerFont,
   surahNumberToFontCode,
   createLayoutCalculator,
-  loadTajweed,
-  getTajweedRuns,
-  buildWordRuns,
-  TAJWEED_COLORS,
-  type TajweedData,
   type MushafLayout,
   type PageLayout,
   type Word,
   type WordLocation,
 } from "../../core";
+import { wordSegments } from "../../core/word-tajweed";
+import { getLayout, getTextFontStack, usesGlobalFont } from "../../registry";
 
 const STYLES = `
   :host {
@@ -191,7 +188,7 @@ export interface OpenQuranViewProps {
 }
 
 export class OpenQuranView extends HTMLElement {
-  private layout: MushafLayout = "hafs-v2";
+  private layout: MushafLayout = "hafs-tanzil-unicode";
   private calculator: ReturnType<typeof createLayoutCalculator> | null = null;
   private currentPage: number = 1;
   private totalPages: number = 604;
@@ -212,8 +209,6 @@ export class OpenQuranView extends HTMLElement {
   private wordHighlightColor: string = "rgba(255, 215, 0, 0.5)";
   private verseHighlightColor: string = "rgba(135, 206, 250, 0.25)";
   private showNavigation: boolean = false;
-  private tajweed: boolean = false;
-  private tajweedData: TajweedData | null = null;
 
   static get observedAttributes(): string[] {
     return [
@@ -227,7 +222,6 @@ export class OpenQuranView extends HTMLElement {
       "word-highlight-color",
       "verse-highlight-color",
       "navigation-controls",
-      "tajweed",
     ];
   }
 
@@ -304,10 +298,6 @@ export class OpenQuranView extends HTMLElement {
         this.showNavigation = newValue === "true";
         this.nav.style.display = this.showNavigation ? "flex" : "none";
         break;
-      case "tajweed":
-        this.tajweed = newValue === "true";
-        this.initialize();
-        break;
     }
   }
 
@@ -355,7 +345,7 @@ export class OpenQuranView extends HTMLElement {
     const mushafLayout = this.getAttribute(
       "mushaf-layout",
     ) as MushafLayout | null;
-    this.layout = mushafLayout || "hafs-v2";
+    this.layout = mushafLayout || "hafs-tanzil-unicode";
 
     // Reset font loaded state when layout changes so new font sheet is injected
     if (prevLayout !== this.layout) {
@@ -384,7 +374,6 @@ export class OpenQuranView extends HTMLElement {
     await this.loadFont();
 
     this.bismillahWords = await getBismillahWords(this.layout);
-    await this.ensureTajweed();
 
     try {
       this.updatePageDisplay();
@@ -420,50 +409,25 @@ export class OpenQuranView extends HTMLElement {
     }
   }
 
-  private async ensureTajweed(): Promise<void> {
-    if (!this.tajweed) {
-      this.tajweedData = null;
-      return;
-    }
-    if (this.layout !== "hafs-unicode") {
-      this.tajweedData = null;
-      if (this.layout === "hafs-v2") {
-        console.warn(
-          'OpenQuranView: the "tajweed" attribute has no effect with mushaf-layout="hafs-v2" because each word is a single pre-shaped glyph. Use mushaf-layout="hafs-unicode" for per-letter tajweed colours.',
-        );
-      }
-      return;
-    }
-    if (this.tajweedData) return;
-    try {
-      this.tajweedData = await loadTajweed();
-    } catch (error) {
-      this.tajweedData = null;
-      console.warn(
-        "OpenQuranView: failed to load tajweed data; rendering plain text.",
-        error,
-      );
-    }
-  }
-
   private async loadFont(): Promise<void> {
     if (this.fontLoaded) return;
 
     await loadFont(this.layout, this.currentPage);
     await loadSurahNameFont();
-    if (this.layout === "hafs-unicode") {
-      await loadAyatMarkerFont();
+    if (getLayout(this.layout)?.fonts.ayah) {
+      await loadAyatMarkerFont(this.layout);
     }
 
     this.fontFaceSheet = document.createElement("style");
-    if (this.layout === "hafs-unicode") {
-      // For unicode layout: use DigitalKhatt for words, SurahNameFont for headers
+    if (usesGlobalFont(this.layout)) {
+      // One global face draws the words; SurahNameFont draws the headers.
+      const textStack = getTextFontStack(this.layout);
       this.fontFaceSheet.textContent = `
         .quran-word {
-          font-family: "DigitalKhatt", "Scheherazade New", "Amiri", system-ui, -apple-system, sans-serif !important;
+          font-family: ${textStack} !important;
         }
         .quran-word.ayah-end {
-          font-family: "AyatMarker", "DigitalKhatt", system-ui !important;
+          font-family: "AyatMarker", "Amiri", system-ui !important;
         }
         .quran-surah-name {
           font-family: "SurahNameFont", system-ui, -apple-system, sans-serif !important;
@@ -485,10 +449,6 @@ export class OpenQuranView extends HTMLElement {
   }
 
   private async loadFontForPage(layout: MushafLayout, page: number): Promise<void> {
-    if (layout === "hafs-unicode") {
-      await loadFont(layout, page);
-      return;
-    }
     await loadFont(layout, page);
   }
 
@@ -571,6 +531,7 @@ export class OpenQuranView extends HTMLElement {
 
   private async renderLayout(pageLayout: PageLayout): Promise<void> {
     this.content.innerHTML = "";
+    const ahkamPrecedence = getLayout(this.layout)?.ahkamPrecedence;
 
     const CENTERED_PAGES_HORIZONTAL_SET = new Set<number>([
       1, 2, 602, 603, 604,
@@ -640,11 +601,7 @@ export class OpenQuranView extends HTMLElement {
 
           wordEl.textContent = word.text || `[${word.id}]`;
           wordEl.style.cssText = `
-            font-family: ${
-              this.layout === "hafs-unicode"
-                ? '"DigitalKhatt", "Scheherazade New", "Amiri", system-ui, -apple-system, sans-serif'
-                : '"QuranFont", system-ui, -apple-system, sans-serif'
-            };
+            font-family: ${getTextFontStack(this.layout)};
             color: ${wordColor};
             height: ${lineHeight}px;
             line-height: ${lineHeight}px;
@@ -689,57 +646,32 @@ export class OpenQuranView extends HTMLElement {
           wordEl.dataset.position = String(word.position);
 
           const isEndMarker =
-            word.charType === "end" && this.layout === "hafs-unicode";
+            word.charType === "end" && usesGlobalFont(this.layout);
 
           if (isEndMarker) {
             wordEl.classList.add("ayah-end");
             wordEl.textContent = word.text || `﴾${word.verse}﴿`;
             wordEl.style.cssText = `
-              font-family: "AyatMarker", "DigitalKhatt", system-ui;
+              font-family: "AyatMarker", "Amiri", system-ui;
               color: ${wordColor};
               height: ${lineHeight}px;
               line-height: ${lineHeight}px;
             `;
           } else {
             wordEl.style.cssText = `
-              font-family: ${
-                this.layout === "hafs-unicode"
-                  ? '"DigitalKhatt", "Scheherazade New", "Amiri", system-ui, -apple-system, sans-serif'
-                  : '"QuranFont", system-ui, -apple-system, sans-serif'
-              };
+              font-family: ${getTextFontStack(this.layout)};
               color: ${wordColor};
               height: ${lineHeight}px;
               line-height: ${lineHeight}px;
             `;
 
-            const runs =
-              this.tajweedData &&
-              this.layout === "hafs-unicode" &&
-              word.charType === "word"
-                ? getTajweedRuns(
-                    this.tajweedData,
-                    word.surah,
-                    word.verse,
-                    word.position,
-                  )
-                : null;
-
-            if (runs && runs.length > 0) {
-              // A single inline wrapper keeps all segments inside one inline
-              // formatting context; as direct children of the flex word box
-              // they would each become a flex item and stop joining.
-              const wrapper = document.createElement("span");
-              wrapper.style.display = "inline";
-              for (const segment of buildWordRuns(word.text, runs)) {
+            if (word.tajweed && word.tajweed.length > 0) {
+              for (const segment of wordSegments(word, ahkamPrecedence)) {
                 const segmentEl = document.createElement("span");
+                if (segment.color) segmentEl.style.color = segment.color;
                 segmentEl.textContent = segment.text;
-                if (segment.rule) {
-                  segmentEl.style.color =
-                    TAJWEED_COLORS[segment.rule][theme];
-                }
-                wrapper.appendChild(segmentEl);
+                wordEl.appendChild(segmentEl);
               }
-              wordEl.appendChild(wrapper);
             } else {
               wordEl.textContent = word.text || `[${word.id}]`;
             }

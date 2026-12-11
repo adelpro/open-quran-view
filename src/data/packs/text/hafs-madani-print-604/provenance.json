@@ -1,0 +1,23 @@
+{
+  "pack": "hafs-madani-print-604",
+  "version": "1.0.0",
+  "generatedBy": "scripts/build-hafs-pack.ts",
+  "generatedAt": "2026-12-10T20:22:20.594Z",
+  "inputs": [
+    {
+      "id": "layout",
+      "layer": "layout",
+      "url": "https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+      "sha256": "6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676",
+      "license": "King Fahd Complex EULA - layout coordinates only"
+    },
+    {
+      "id": "text",
+      "layer": "text",
+      "url": "https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+      "sha256": "6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676",
+      "license": "King Fahd Complex EULA - layout coordinates only",
+      "notes": "printed DOCX text, no ahkam"
+    }
+  ]
+}

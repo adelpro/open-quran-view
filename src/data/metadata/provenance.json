@@ -1,0 +1,28 @@
+{
+  "pack": "metadata",
+  "generatedBy": "scripts/build-metadata.ts",
+  "inputs": [
+    {
+      "id": "headers",
+      "layer": "layout",
+      "url": "https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+      "sha256": "6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676",
+      "license": "King Fahd Complex EULA - printed text and layout",
+      "notes": "the 114 surah header lines; nameArabic and translatedName come from here"
+    },
+    {
+      "id": "index",
+      "layer": "layout",
+      "path": "src/data/packs/text/hafs-tanzil-604/index.json",
+      "sha256": "3bb73110f558ab6be1280fe5cdb225cba2e75c52f49e6cf7bc9a41c53b7ba7aa",
+      "notes": "startPage, endPage and ayahCount per surah"
+    }
+  ],
+  "staticFields": [
+    "nameSimple",
+    "nameComplex",
+    "revelationPlace",
+    "revelationOrder"
+  ],
+  "note": "Page spans and ayah counts are derived from the shipped pack. nameSimple, nameComplex, revelationPlace and revelationOrder are committed facts carried from the previous metadata set, not fetched at build or run time. juz.json is the committed 30-juz table. No API is consulted."
+}

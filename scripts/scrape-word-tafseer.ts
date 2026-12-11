@@ -1,6 +1,7 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { writeFileSync, readFileSync, mkdirSync } from "fs";
+import { writeFileSync, mkdirSync } from "fs";
+import { readTextPackPages } from "./read-text-pack-pages";
 
 /* simple data shapes */
 interface WordObj {
@@ -207,41 +208,25 @@ async function mergeWordMap(key: string, aggregated: WordMap) {
   }
 }
 
-/* validate aggregated map against pages.json */
+/* validate aggregated map against the Quran page chunks */
 async function testItWithPages(aggregated: WordMap) {
-  const pages = JSON.parse(
-    readFileSync("../src/data/pages/hafs-unicode/pages.json", "utf8"),
-  );
-  let poss = 1;
-  let last_sura_number = 1;
-
-  for (let i = 0; i < pages.length; i++) {
-    const lines = pages[i]["lines"];
-    for (let j = 0; j < lines.length; j++) {
-      if (lines[j]["lineType"] != "text") continue;
-
-      const words = lines[j]["words"];
-      for (let k = 0; k < words.length; k++) {
-        const verseNumber = words[k]["verse"];
-        if (last_sura_number != verseNumber) {
-          poss = 1;
-          last_sura_number = verseNumber;
+  const pages = readTextPackPages("hafs-madani-604-unicode");
+  for (const page of pages) {
+    for (const line of page.lines) {
+      if (line.lineType !== "text") continue;
+      for (const word of line.words) {
+        if (word.charType !== "word") continue;
+        const key = `${word.surah}:${word.verse}:${word.position}`;
+        if (!(key in aggregated)) {
+          console.log("Error key not found:", key);
+          continue;
         }
-        if (words[k]["charType"] === "word") {
-          const key = `${words[k]["surah"]}:${words[k]["verse"]}:${words[k]["position"]}`;
-          if (!(key in aggregated)) {
-            console.log("Error key not found:", key);
-            continue;
-          }
-          const aggregatedText = (<WordObj>aggregated[key]).text;
-          const pagesText = normalizeArabic(words[k]["text"]);
-          if (aggregatedText != pagesText) {
-            console.log(
-              `Warning: not same words ${pagesText} , ${aggregatedText} with key ${key}`,
-            );
-          }
-        } else {
-          words[k]["tafseerKey"] = `${words[k]["surah"]}:${words[k]["verse"]}`;
+        const aggregatedText = (aggregated[key] as WordObj).text;
+        const pagesText = normalizeArabic(word.text);
+        if (aggregatedText !== pagesText) {
+          console.log(
+            `Warning: not same words ${pagesText} , ${aggregatedText} with key ${key}`,
+          );
         }
       }
     }

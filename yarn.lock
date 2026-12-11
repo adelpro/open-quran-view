@@ -2282,15 +2282,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@quranjs/api@npm:^2.0.0":
-  version: 2.1.0
-  resolution: "@quranjs/api@npm:2.1.0"
-  dependencies:
-    humps: "npm:^2.0.1"
-  checksum: 10c0/fc9c681e4178f0b05d9612c40380e9918192ca1a68590fd05d2e20d74a0ceedeb39a1c651748df39e74b42ff018f848f16897edaa94d4d81a05aba4563a954df
-  languageName: node
-  linkType: hard
-
 "@react-native/assets-registry@npm:0.79.0":
   version: 0.79.0
   resolution: "@react-native/assets-registry@npm:0.79.0"
@@ -7974,7 +7965,6 @@ __metadata:
   resolution: "open-quran-view@workspace:."
   dependencies:
     "@eslint/js": "npm:^9.39.2"
-    "@quranjs/api": "npm:^2.0.0"
     "@testing-library/dom": "npm:^10.4.0"
     "@testing-library/jest-dom": "npm:^6.9.1"
     "@testing-library/react": "npm:^16.3.2"

@@ -1,140 +1,139 @@
-# Third-party notices
+﻿# Third-party notices
 
 open-quran-view is MIT licensed. The data and fonts it renders are not: each
-layer below belongs to its upstream and keeps its own terms. This file records
-what is bundled, where it came from and what its licence status actually is.
+layer belongs to its upstream and keeps its own terms. This file records what
+is bundled, where it came from, and what its licence status actually is.
 
-Machine-readable sources for each page pack live next to the data in
-`src/data/pages/<layout>/manifest.json` and are also rendered into
-[docs/data-sources.md](docs/data-sources.md). If the two ever disagree, the
-manifest is authoritative for a pack and this file is authoritative for the
-project's own assessment.
+Machine-readable sources live in each pack's `manifest.json` and are rendered
+into [docs/data-sources.md](docs/data-sources.md). If the two disagree, the
+manifest is authoritative for a pack and this file for the project's
+assessment.
 
 Status values:
 
 - **declared** — the upstream publishes a licence and it is quoted here.
+- **restricted** — a licence exists and its terms limit what may be done
+  (e.g. no modification or conversion).
 - **unverified** — no licence file or statement was found. Nothing here grants
   permission, so treat the layer as all rights reserved until clarified.
-- **blocked** — a licence exists and its terms forbid what we would do with it.
 
 ## Summary
 
 | Layer | Upstream | Status | Terms |
 | --- | --- | --- | --- |
 | Package source | this repository | declared | MIT (`LICENSE`) |
-| Hafs page text + layout | Quran Foundation Content API v4 | unverified | No licence file found; API terms not captured here |
-| Hafs QCF v2/v4 page fonts | Quran Foundation (`verses.quran.foundation`) | unverified | No licence file found |
-| Hafs Unicode glyph font | DigitalKhatt | declared | SIL OFL 1.1 |
-| Ayah marker glyphs | DigitalKhatt / AyatQuran2-PVKGm | unverified | No licence file found |
-| Surah-name font | not recorded | unverified | No licence file found |
-| Hafs tajweed annotations | cpfair/quran-tajweed | unverified | **No licence at all** — all rights reserved |
-| Tanzil Uthmani text (tajweed base) | tanzil.net | declared | CC BY 3.0, verbatim only |
-| Warsh text + ahkam + layout | open-tarteel / QUD corpus | unverified | No licence recorded for the corpus |
-| Warsh phonemizer rules | QUD-Technologies/quranic-phonemizer | declared | MIT |
-| Warsh page font | KFGQPC Warsh | declared (restricted) | EULA allows use, copy, distribute; forbids modify, subset, convert, sell |
+| Hafs layout + printed text | King Fahd Complex, `hafs-3.0.zip` | restricted | EULA: use and unmodified distribution |
+| Warsh layout + printed text | King Fahd Complex, `warsh-2.1.zip` | restricted | EULA: use and unmodified distribution |
+| Hafs face (KFGQPC Hafs V30) | King Fahd Complex | restricted | EULA: no modify, subset, convert or sell |
+| Warsh face (KFGQPC Warsh V21) | King Fahd Complex | restricted | EULA: no modify, subset, convert or sell |
+| Hafs text | Tanzil Uthmani 1.0.2 (cpfair's copy) | declared | CC BY 3.0 with Tanzil terms |
+| Hafs ahkam | cpfair/quran-tajweed | declared | CC BY 4.0 (stated in the README); attribution required |
+| Warsh text | QUD corpus (normalised) | declared | MIT (`LICENSE`, Copyright 2025 QUD3); the upstream King Fahd corpus URL and licence are unrecorded in the QUD repository |
+| Warsh ahkam | QUD phonemizer 3.0.5 | declared | MIT |
+| Alternative faces | Amiri, Scheherazade New, Noto Naskh Arabic | declared | SIL OFL 1.1 |
+| Ayah-marker face | AyatQuran2-PVKGm | unverified | name table says "Typeface (c) (free). <1445>. All Rights Reserved"; origin quranb1og.blogspot.com; shipped by project decision 2026-12-11 |
+| Surah-name face | not recorded | unverified | origin and licence not recorded |
+
+## The two licence positions
+
+1. **The King Fahd faces ship byte-for-byte.** The EULA permits use, copying
+   and unmodified distribution and forbids modification, subsetting, format
+   conversion and sale. So the TTFs are committed as published: no WOFF2, no
+   subset, no per-page faces. The alternative faces are OFL and ship with their
+   licence texts.
+2. **Two corpora are declared; one source is not.** cpfair/quran-tajweed
+   states CC BY 4.0 in its README, so the Hafs ahkam ship with attribution.
+   The QUD repository is MIT and covers its normalised Warsh corpus, but the
+   upstream King Fahd corpus it was built from carries no recorded URL or
+   licence. The project owner released the Warsh pack on 2026-12-11 with that
+   fact recorded in its manifest; do not republish the corpus as a standalone
+   dataset. Do not redistribute `ayah-quran-2` outside this package: its own
+   name table asserts all rights reserved.
 
 ## Details
 
-### Quran Foundation Content API v4
+### King Fahd Hafs (`hafs-3.0.zip`)
 
-Used for every Hafs page: `word.text_qpc_hafs`, `word.code_v2`,
-`line_number`, `page_number`, `position`, plus surah/juz metadata.
+- `KFGQPC Hafs V30.docx` — 604-page printed layout; the 114 header lines are
+  the source of the surah names.
+- `KFGQPC Hafs V30.ttf` — 301,356 bytes,
+  `c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a`.
+- Status: **restricted**. Used for the layout, the printed text pack, the
+  metadata headers and the default `hafs-text` face.
 
-- Endpoint: `https://apis.quran.foundation/content/api/v4/verses/by_page/{page}`
-- Fetched: 2026-12-09, `mushaf=1` (QCF v2/v4 data) and `mushaf=5` (Unicode text)
-- Status: **unverified**. The project has not located a licence document for
-  the API output or for the committed page data.
+### King Fahd Warsh (`warsh-2.1.zip`)
 
-### QCF v2 / v4 page fonts
-
-- v2: `https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p{N}.woff2`
-- v4: `https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p{N}.woff2`
-- Committed as `src/data/fonts/hafs-v2`, `hafs-v4` (woff2) and their `-ttf`
-  conversions.
-- Status: **unverified**. No licence file accompanies the fonts.
-
-### DigitalKhatt
-
-- `src/data/fonts/hafs-unicode/digitalkhatt.otf`
-- Status: **declared**, SIL Open Font License 1.1
-  (`https://github.com/DigitalKhatt`, OFL-1.1). The committed binary does not
-  record the upstream revision it came from; the revision should be pinned the
-  next time the font is refreshed.
-
-### AyatQuran2-PVKGm
-
-- `src/data/fonts/hafs-unicode/AyatQuran2-PVKGm.ttf`
-- Status: **unverified**. Origin and licence not recorded.
-
-### Surah-name font
-
-- `src/data/shared/surah-name-v4.woff2` and `.ttf`
-- Status: **unverified**. Origin and licence not recorded.
-
-### cpfair/quran-tajweed
-
-- `https://github.com/cpfair/quran-tajweed`
-- Pinned commit: `6689c33bf3d903d1ef75bef62a83750e0a5a7737`
-- Source file SHA-256: `151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67`
-- Output: `src/data/tajweed/tajweed.json` (built by `scripts/build-tajweed.ts`)
-- Status: **unverified, and the strictest case in this repo.** The repository
-  carries no licence file, so the annotations are all rights reserved by
-  default. The Hafs tajweed layer ships because it already shipped; do not
-  republish the annotations as a standalone dataset, and revisit before any
-  public data-pack release.
+- `UthmanicWarsh V21.docx` — 768,998 bytes,
+  `647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8`.
+- `UthmanicWarsh V21.ttf` — 256,132 bytes,
+  `57e48b5ac7bd7c17fb1f727853376dc9fd01e49d7cfad4dc851981991159cca1`.
+- Status: **restricted**, same terms as Hafs. Default `warsh-text` face and
+  the printed Warsh pack.
 
 ### Tanzil Uthmani text
 
-The tajweed annotations are aligned to Tanzil Uthmani 1.0.2.
-
-- `https://tanzil.net`
+- `https://tanzil.net`, Uthmani 1.0.2 as copied by cpfair.
 - Status: **declared**, Creative Commons Attribution 3.0. Tanzil's terms allow
-  verbatim copying with attribution and **forbid modification** of the text.
+  verbatim copying with attribution and forbid modification of the text. The
+  text is stored verbatim; ahkam are offsets, not edits.
 
-### Warsh corpus (open-tarteel)
+### cpfair/quran-tajweed
 
-Inputs verified from `open-tarteel@origin/develop` before any Warsh pack is
-built:
+- `https://github.com/cpfair/quran-tajweed`, commit
+  `6689c33bf3d903d1ef75bef62a83750e0a5a7737`.
+- Annotations SHA-256
+  `151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67`.
+- Output: `word.tajweed` ranges in `hafs-tanzil-604` (70,085 ranges).
+- Status: **declared**, CC BY 4.0: the repository README states "This data file
+  is licensed under a Creative Commons Attribution 4.0 International License".
+  Keep the attribution when redistributing.
 
-| Input | SHA-256 |
-| --- | --- |
-| Warsh text blob | `bf2da89a…` |
-| Warsh text | `c6526730…` |
-| Warsh ahkam corpus | `01e602d0…` |
-| Ahkam canon digest | `cfd0519a…` |
-| Ahkam file | `52af8dd1…` |
-| Layout ZIP | `45ee1b4f…` |
-| Layout DOCX | `647c7b73…` |
-| Layout JSON | `ca76db23…` |
+### QUD Warsh corpus and phonemizer
 
-- Status: **unverified**. Neither the QUD corpus nor the open-tarteel derived
-  files carry a recorded licence. Warsh data must not be published in a public
-  pack until that is clarified in writing.
+- Corpus blob `bf2da89a…`, text `c6526730…`.
+- Ahkam file `52af8dd1…` (LF-normalised), phonemizer 3.0.5, al-Azraq.
+- Status: `LICENSE` is MIT (Copyright 2025 QUD3) and covers the repository's
+  normalised corpus; the phonemizer is MIT too. The upstream file is described
+  in `corpus_sources/warsh/README.md` as King Fahd Complex data "version 2",
+  but that document says the PR "did not record its upstream URL or license".
+  `warsh-qud-604` ships under MIT with that limitation recorded; only the
+  derived rule set ships, not phonemizer code.
 
-### quranic-phonemizer
+### Alternative faces
 
-- `https://github.com/QUD-Technologies/quranic-phonemizer`
-- Status: **declared**, MIT. Used only to derive the Warsh tajweed rule set
-  (`warsh-azraq-phonemizer-3.0.5`), not to ship phonemizer code.
+- Amiri — 431,116 bytes, OFL-1.1, licence text committed beside the font.
+- Scheherazade New — 331,504 bytes, OFL-1.1, licence committed.
+- Noto Naskh Arabic — 307,592 bytes, OFL-1.1, licence committed.
 
-### KFGQPC Warsh font
+Unlike the KFGQPC faces, the OFL permits bundling and modification.
 
-- `https://fonts.qurancomplex.gov.sa` (King Fahd Glorious Quran Printing Complex)
-- Committed as `src/data/fonts/warsh-azraq/kfgqpc-warsh.ttf`
-  (SHA-256 `57e48b5a…`, 256,132 bytes, covers all 62 codepoints used by the
-  Warsh text)
-- Status: **declared, restricted.** The EULA permits use, copying and
-  distribution of the unmodified font and forbids modification, subsetting,
-  format conversion and sale. Ship the TTF as-is, keep the EULA next to it, and
-  never generate a woff2 or subset for the web build without written
-  permission.
+### Ayah-marker and surah-name faces
+
+- `ayah-quran-2` — `src/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf`.
+  Its name table reads "Typeface (c) (free). <1445>. All Rights Reserved" and
+  names quranb1og.blogspot.com; no licence text exists. **Unverified**: the
+  package ships it by project decision 2026-12-11, and it must not be
+  redistributed outside the package without the designer's permission.
+- `surah-name-v4` — `src/data/shared/`. Origin and licence not recorded:
+  **unverified**.
+
+### Removed layers
+
+The Quran Foundation page data and QCF page fonts, and the DigitalKhatt face,
+were removed in 0.8.0. DigitalKhatt was OFL but could not draw either Hafs pack
+completely; the measurements are in
+[docs/guides/font-compatibility.md](docs/guides/font-compatibility.md).
 
 ## What this means for releases
 
-1. The npm package may ship the data it already ships (Hafs pages, fonts,
-   tajweed) under the notices above.
-2. No new **public** data pack may be published while an upstream is
-   **unverified**, unless it is a pack that already ships in this repo.
-3. Warsh is gated on a written clarification for the corpus.
-4. Every pack's `manifest.json` repeats its own source list, so a consumer can
-   audit a single downloaded pack without reading this file.
+1. All four text packs ship: `hafs-tanzil-604`, `hafs-madani-print-604`,
+   `warsh-qud-604` (released by project decision 2026-12-11) and
+   `warsh-madani-print-604`.
+2. cpfair ahkam are CC BY 4.0: keep the attribution in any redistribution.
+3. The QUD corpus is MIT for the repository's normalised text; the upstream
+   King Fahd source has no recorded licence. Do not republish the corpus as a
+   standalone dataset.
+4. Do not convert or subset a KFGQPC face, or publish one as WOFF2, without
+   written permission.
+5. Every pack's `manifest.json` repeats its own source list, so a consumer can
+   audit one downloaded pack without reading this file.

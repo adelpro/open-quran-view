@@ -47,7 +47,7 @@
 - Delete: `src/data/pages/hafs-v4` (byte-identical to hafs-v2; verified)
 - Modify: `src/registry/types.ts`, `src/registry/layouts.ts`
 - Modify: `src/core/packs.ts`, `src/core/data-loader.ts`, `src/core/lookup.ts`, `src/core/bismillah.ts`, `src/core/index.ts`
-- Modify: `scripts/build-page-chunks.ts`, `scripts/generate-static-data.ts`, `scripts/generate-static-data-rn.ts`, `tsup.config.ts`
+- Modify: `scripts/build-page-chunks.ts`, `scripts/generate-static-data.ts`, `scripts/generate-static-data-rn.ts`, `scripts/fetch-pages.ts`, `scripts/build-tajweed.ts` (see step 4), `scripts/scrape-word-tafseer.ts`, `src/test/setup.ts`, `tsup.config.ts`
 - Test: `src/core/pack.test.ts`
 
 **Interfaces:**
@@ -162,6 +162,13 @@ export const staticData = {
 In `src/core/data-loader.rn.ts`, resolve `staticData.layouts[layout]()`.
 
 In `tsup.config.ts`, copy `src/data/packs` to `dist/data/packs` and stop copying `src/data/pages`.
+
+Phase 1 left four readers pointing at the deleted monolith. Fix them here, in the same commit:
+
+- `scripts/fetch-pages.ts` writes to `src/data/packs/text/<packId>/pages.json`: `hafs-madani-604` for both QCF layouts (mushaf 1 is fetched once) and `hafs-madani-604-unicode` for mushaf 5.
+- `scripts/build-tajweed.ts` reads the 604 files in `src/data/packs/text/hafs-madani-604-unicode/pages/` and concatenates them (same order), instead of `pages.json`.
+- `scripts/scrape-word-tafseer.ts` reads the same chunks for its validation step.
+- `src/test/setup.ts` matches `/pages/` chunk URLs instead of `/pages.json`; keep the fixture shape it returns.
 
 - [ ] **Step 5: Regenerate, test, build**
 
@@ -316,13 +323,13 @@ git commit -m "refactor: ship fonts as manifest-backed packs"
 
 **Files:**
 - Modify: `scripts/build-font-packs.ts`, `scripts/font-sources.ts`
-- Create: `src/data/packs/fonts/amiri-quran/OFL.txt`
+- Create: `src/data/packs/fonts/hafs-unicode-text/Amiri-Regular.ttf` and `OFL.txt` (downloaded and verified by the builder)
 - Modify: `src/registry/layouts.ts` (only if a default variant id changes)
 - Test: `src/core/font-packs.test.ts`
 
 **Interfaces:**
 - Consumes: `FontPackManifest`, `FontVariant`, `pickFontVariant`.
-- Produces: `FontVariant.coverage` and `selectable`; `pickFontVariant(manifest, requested)` returns `manifest.default` for an unknown id and records the warning once.
+- Produces: `FontVariant.coverage` and `selectable`; `pickFontVariant(manifest, requested)` returns `manifest.default` for an unknown id **or an unselectable variant**, and records the warning once.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -330,10 +337,27 @@ git commit -m "refactor: ship fonts as manifest-backed packs"
 it("covers every codepoint the text pack uses", () => {
   const required = textCodepoints("hafs-madani-604-unicode"); // excludes charType "end"
   for (const variant of singleVariants("hafs-unicode-text")) {
-    expect(variant.coverage!.required).toBe(required.size);
-    expect(variant.coverage!.missing, variant.id).toEqual([]);
-    expect(variant.selectable).not.toBe(false);
+    const coverage = variant.coverage!;
+    expect(coverage.required).toBe(required.size);
+    expect(coverage.present).toBe(coverage.required - coverage.missing.length);
+    // The default face is known-incomplete (see Step 3), so completeness is
+    // asserted for every *selectable* variant rather than for every variant.
+    if (variant.selectable !== false) {
+      expect(coverage.missing, variant.id).toEqual([]);
+    }
   }
+});
+
+it("marks an incomplete face unselectable and records its missing marks", () => {
+  const variants = singleVariants("hafs-unicode-text");
+  const digitalKhatt = variants.find((v) => v.id === "digitalkhatt-madina")!;
+  const amiri = variants.find((v) => v.id === "amiri")!;
+  expect(digitalKhatt.coverage!.missing).toEqual([
+    "U+0656", "U+0657", "U+065E", "U+06E4", "U+06EA",
+  ]);
+  expect(digitalKhatt.selectable).toBe(false);
+  expect(amiri.coverage!.missing).toEqual([]);
+  expect(amiri.selectable).toBe(true);
 });
 
 it("falls back to the default for an unknown variant", () => {
@@ -341,11 +365,20 @@ it("falls back to the default for an unknown variant", () => {
   expect(pickFontVariant(manifest, "does-not-exist").id).toBe("digitalkhatt-madina");
   expect(pickFontVariant(manifest, "amiri").id).toBe("amiri");
 });
+
+it("never selects an unselectable variant", () => {
+  const manifest = loadManifestSync("hafs-unicode-text");
+  const broken = {
+    ...manifest,
+    variants: manifest.variants.map((v) => ({ ...v, selectable: false })),
+  };
+  expect(pickFontVariant(broken, "amiri").id).toBe("digitalkhatt-madina");
+});
 ```
 
 - [ ] **Step 2: Run it and confirm it fails**
 
-Expected: FAIL — no `coverage`, no `amiri-quran`.
+Expected: FAIL — no `coverage`, no `amiri` variant.
 
 - [ ] **Step 3: Add the Amiri source and the coverage pass**
 
@@ -362,7 +395,11 @@ Expected: FAIL — no `coverage`, no `amiri-quran`.
 }
 ```
 
-`build-font-packs.ts` downloads a variant only when the file is absent, verifies the pinned SHA, then computes coverage with `opentype.js`: parse the font, read `cmap`, and check every codepoint in the text pack's `charType === "word"` text. Write `coverage` and set `selectable: false` when `missing.length > 0`; fail the build if a missing codepoint belongs to a *selectable* variant.
+`build-font-packs.ts` downloads a variant only when the file is absent, verifies the pinned SHA, then computes coverage from the font's `cmap`: check every codepoint in the text pack's `charType === "word"` text. Write `coverage` and set `selectable: false` when `missing.length > 0`.
+
+**Known data fact (verified, cause identified):** the committed `digitalkhatt-madina.otf` has no glyphs for `U+0656`, `U+0657`, `U+065E`, `U+06E4`, `U+06EA`, which the Unicode pack uses 6,670 times. The cause is an encoding mismatch, not a broken binary: the pack is **QPC Hafs** text (`word.text_qpc_hafs`), DigitalKhatt is built for the **Tanzil Uthmani** encoding, and every DigitalKhatt variant on upstream `master` (including the 2.4 MB HarfBuzz `madina.otf`) lacks the same five codepoints. Chrome's own per-node font report confirms it: Tanzil-encoded words render 100% in DigitalKhatt, QPC-encoded words split into DigitalKhatt + system font. Full measurements: `docs/` evaluation in the personal workspace (`hafs-text-fonts-evaluation.md`).
+
+The face is therefore recorded as incomplete and unselectable, yet it stays the default so rendering does not change: the web stack falls back to `"Scheherazade New", "Amiri"` for those marks, and `pickFontVariant` still returns the default for the default id. The build fails only when **no** variant is complete, and warns when the incomplete face is the default. OpenType.js 1.3.4 cannot parse DigitalKhatt's CFF2 outlines, so read the `cmap` from the SFNT table directory instead of `opentype.parse`.
 
 Variant ids for `hafs-unicode-text`: `digitalkhatt-madina` (default, family `DigitalKhatt`, file `digitalkhatt-madina.otf`) and `amiri` (family `Amiri`).
 
@@ -416,6 +453,13 @@ Expected: FAIL — `getFontFamily` is not exported.
 - [ ] **Step 3: Implement resolution and thread the family**
 
 `getFontFamily` resolves the descriptor: `strategy === "per-page"` => `"QuranFont"` (warn once if a variant was requested); `"single"` => `pickFontVariant(manifest, variant).family`. Cache the manifest per pack id.
+
+Two rules that follow from Task 3's incomplete default:
+
+- A variant picker lists the **default plus every selectable variant**, never selectable variants alone. Otherwise the list shows only `Amiri` while the page renders `DigitalKhatt`. An unselectable variant that is not the default is either hidden or shown disabled with its `coverage.missing` count.
+- `selectable: false` means "do not offer this as a choice"; it does not mean "unrenderable". `pickFontVariant` still returns the default, so `fontVariant="digitalkhatt-madina"` must behave exactly like no variant at all.
+
+RN has no CSS fallback stack, so the web mitigation (falling back to `"Scheherazade New", "Amiri"` per missing mark) does not exist there. RN's `useFonts` must therefore be the place that decides what an incomplete default means on device, and the decision belongs in the report, not in silent behaviour.
 
 In `line.tsx`, replace the layout comparison with `fontFamily: textFontFamily` for non-marker words; keep `"AyatMarker"` first in the marker stack. In `react/index.tsx`, `fontVariant` is a prop, `loadFont`'s returned family is stored in state and passed down. The web component reflects `font-variant` to the React prop. RN's `useFonts` takes the variant, loads the matching asset, and exposes the family.
 

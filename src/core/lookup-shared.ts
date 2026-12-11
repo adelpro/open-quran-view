@@ -44,17 +44,15 @@ export function findVerseLine(
 
 /** Location of the first word of a page. */
 export function firstVerseLocation(page: Page): VerseLocation | null {
-  if (page.lines.length === 0) return null;
-  const firstLine = page.lines[0];
-  const firstWord = firstLine.words[0];
-  if (!firstWord) return null;
+  const firstLine = page.lines.find((line) => line.words.length > 0);
+  if (!firstLine) return null;
   const { surah, verse } = parseVerseKeyFromLine(firstLine);
   return {
     surah,
     verse,
     pageNumber: page.pageNumber,
     lineNumber: firstLine.lineNumber,
-    wordPosition: firstWord.position,
+    wordPosition: firstLine.words[0].position,
   };
 }
 

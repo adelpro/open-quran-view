@@ -16,12 +16,12 @@ export type { NavigationInfo, VerseLocation } from "./lookup-shared";
 /**
  * Finds the page a verse starts on.
  *
- * Uses the pack's `index.json` (`surah:verse` -> page) so only one page is
- * fetched. Falls back to a full scan for a pack that ships no index.
+ * Uses the layout's text pack index (`surah:verse` -> page) so only one page
+ * is fetched. Falls back to a full scan for a pack that ships no index.
  */
 export async function getPageForVerse(
   verseKey: string,
-  layout: MushafLayout = "hafs-v2",
+  layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<{ page: Page | null; verseLocation: VerseLocation | null }> {
   const [chapter, verse] = verseKey.split(":").map(Number);
 
@@ -81,7 +81,7 @@ export async function getPageForVerse(
 export async function getVerseLocation(
   chapter: number,
   verse: number,
-  layout: MushafLayout = "hafs-v2",
+  layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<VerseLocation | null> {
   const { verseLocation } = await getPageForVerse(
     `${chapter}:${verse}`,
@@ -99,7 +99,7 @@ export async function getVerseLocation(
  */
 export async function getNavigation(
   pageNumber: number,
-  layout: MushafLayout = "hafs-v2",
+  layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<NavigationInfo> {
   const totalPages = getLayoutPageCount(layout);
 
@@ -138,7 +138,7 @@ export async function getNavigation(
 
 export async function getPageRangeForSurah(
   surahId: number,
-  layout: MushafLayout = "hafs-v2",
+  layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<[number, number] | null> {
   const index = await loadPackIndex(layout);
   const range = index?.surahs.find((surah) => surah.surah === surahId);
@@ -150,7 +150,7 @@ export async function getPageRangeForSurah(
 
 export async function getFirstVerseOfPage(
   pageNumber: number,
-  layout: MushafLayout = "hafs-v2",
+  layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<VerseLocation | null> {
   const page = await loadPage(layout, pageNumber);
   return page ? firstVerseLocation(page) : null;
@@ -158,7 +158,7 @@ export async function getFirstVerseOfPage(
 
 export async function getLastVerseOfPage(
   pageNumber: number,
-  layout: MushafLayout = "hafs-v2",
+  layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<VerseLocation | null> {
   const page = await loadPage(layout, pageNumber);
   return page ? lastVerseLocation(page) : null;

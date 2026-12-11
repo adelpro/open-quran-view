@@ -40,7 +40,7 @@ export type OpenQuranViewRNProps = {
 
 export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   page = 1,
-  mushafLayout = "hafs-v2",
+  mushafLayout = "hafs-tanzil-unicode",
   width: widthProp,
   height: heightProp,
   ratio = true,

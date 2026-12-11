@@ -27,7 +27,7 @@ The easiest way to render a Quran page in a React application is by importing th
 
 ### Basic Implementation
 
-Here is a minimal React component that renders page 1 (Surah Al-Fatiha) using the `hafs-v2` layout:
+Here is a minimal React component that renders page 1 (Surah Al-Fatiha) using the `hafs-tanzil-unicode` layout:
 
 ```tsx
 import React, { useState } from 'react';
@@ -53,7 +53,7 @@ export default function QuranReader() {
       <div style={{ border: '1px solid #ccc', padding: '10px', borderRadius: '8px' }}>
         <OpenQuranView
           page={currentPage}
-          mushafLayout="hafs-v2"
+          mushafLayout="hafs-tanzil-unicode"
           width={450}
           height={650}
           theme="light"
@@ -71,7 +71,7 @@ export default function QuranReader() {
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `page` | `number` | `1` | Page number to display (1 to 604). |
-| `mushafLayout` | `"hafs-v2" \| "hafs-v4" \| "hafs-unicode"` | `"hafs-v2"` | Layout design style. |
+| `mushafLayout` | `"hafs-tanzil-unicode" \| "hafs-madani-unicode" \| "warsh-azraq-qud-unicode" \| "warsh-azraq-madani-unicode"` | `"hafs-tanzil-unicode"` | Which edition to render. |
 | `theme` | `"light" \| "dark"` | `"light"` | Visual color mode. |
 | `width` | `number` | `600` | Canvas layout width in pixels. |
 | `height` | `number` | `850` | Canvas layout height in pixels. |
@@ -109,7 +109,7 @@ If you are using Vanilla JavaScript, HTML, or another framework (like Vue, Angul
        <open-quran-view 
          id="quranViewer" 
          page="1" 
-         mushaf-layout="hafs-v2" 
+         mushaf-layout="hafs-tanzil-unicode" 
          width="450" 
          height="650" 
          theme="light">

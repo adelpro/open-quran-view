@@ -18,10 +18,9 @@ export {
   isTextLayout,
   usesGlobalFont,
   getTextFontFamily,
-  hasTajweedData,
   type AyahSpace,
   type Encoding,
-  type FontStrategy,
+  type FontRef,
   type LayoutDescriptor,
   type LayoutId,
   type PackRef,
@@ -29,6 +28,8 @@ export {
   type TajweedStrategy,
   type Tariq,
 } from "../registry";
+
+export { loadFontPack, pickFontVariant, type FontPackManifest, type FontVariant } from "./font-packs.rn";
 
 export {
   getPageForVerse,

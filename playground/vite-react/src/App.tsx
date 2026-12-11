@@ -15,9 +15,10 @@ import "./App.css";
 const quranWords = quranWordsData as WordMap;
 
 const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
-  { value: "hafs-v2", label: "Hafs (QCF V2)" },
-  { value: "hafs-v4", label: "Hafs (QCF V4 with tajweed)" },
-  { value: "hafs-unicode", label: "Hafs uncode (digital khat)" },
+  { value: "hafs-tanzil-unicode", label: "Hafs Uthmani (ahkam)" },
+  { value: "hafs-madani-unicode", label: "Hafs Madani (printed page)" },
+  { value: "warsh-azraq-qud-unicode", label: "Warsh (ahkam)" },
+  { value: "warsh-azraq-madani-unicode", label: "Warsh (printed page)" },
 ];
 
 function App() {
@@ -27,7 +28,8 @@ function App() {
     return pageParam ? Math.max(1, Math.min(604, parseInt(pageParam, 10))) : 1;
   });
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [mushafLayout, setMushafLayout] = useState<MushafLayout>("hafs-v2");
+  const [mushafLayout, setMushafLayout] =
+    useState<MushafLayout>("hafs-tanzil-unicode");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedTafseer, setSelectedTafseer] =

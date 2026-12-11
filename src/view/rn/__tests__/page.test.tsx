@@ -53,7 +53,7 @@ describe("Page", () => {
     const { container } = render(
       <Page
         layout={pageLayout}
-        mushafLayout="hafs-v2"
+        mushafLayout="hafs-tanzil-unicode"
         fontSize={16}
         selectedWordId={null}
       />,
@@ -68,7 +68,7 @@ describe("Page", () => {
     const { getAllByRole } = render(
       <Page
         layout={pageLayout}
-        mushafLayout="hafs-v2"
+        mushafLayout="hafs-tanzil-unicode"
         fontSize={16}
         selectedWordId={null}
         onWordPress={onWordPress}
@@ -92,7 +92,7 @@ describe("Page", () => {
     const { container } = render(
       <Page
         layout={pageLayout}
-        mushafLayout="hafs-v2"
+        mushafLayout="hafs-tanzil-unicode"
         fontSize={16}
         selectedWordId={2}
       />,

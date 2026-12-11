@@ -196,9 +196,10 @@
             <label>
                 Layout:
                 <select id="mushaf-select">
-                    <option value="hafs-v2">Hafs (QCF V2)</option>
-                    <option value="hafs-v4">Hafs (QCF V4)</option>
-                    <option value="hafs-unicode">Hafs Unicode</option>
+                    <option value="hafs-tanzil-unicode">Hafs Uthmani (ahkam)</option>
+                    <option value="hafs-madani-unicode">Hafs Madani (printed page)</option>
+                    <option value="warsh-azraq-qud-unicode">Warsh (ahkam)</option>
+                    <option value="warsh-azraq-madani-unicode">Warsh (printed page)</option>
                 </select>
             </label>
             <button id="go-btn">Go</button>
@@ -213,7 +214,7 @@
 
         <div id="word-info">Click on a word to see details</div>
 
-        <open-quran-view id="quran-viewer" page="1" mushaf-layout="hafs-v2" width="600" height="850" theme="light">
+        <open-quran-view id="quran-viewer" page="1" mushaf-layout="hafs-tanzil-unicode" width="600" height="850" theme="light">
         </open-quran-view>
 
         <dialog id="tafseer-dialog" class="tafseer-dialog">

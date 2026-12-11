@@ -43,7 +43,6 @@ open-quran-view/
 │   │   ├── data-structure.md     # This file
 │   │   └── static-assets.md      # Static assets architecture
 │   └── guides/
-│       ├── api-integration.md     # Quran Foundation API guide
 │       ├── data-generation.md     # Data generation scripts
 │       ├── mushaf-comparison.md  # Mushaf versions comparison
 │       └── font-loading.md       # Font loading strategy
@@ -62,27 +61,26 @@ open-quran-view/
 
 ```
 src/data/
-├── pages/                        # Quran page packs
-│   ├── hafs-v2/                  # QCF V2
-│   │   ├── manifest.json        # pack id, totals, per-file sha256, sources
-│   │   ├── index.json           # verse -> page lookup, surah page spans
-│   │   └── pages/               # 604 chunks: 001.json ... 604.json
-│   ├── hafs-v4/                  # QCF V4 Tajweed
-│   └── hafs-unicode/             # Unicode
+├── packs/
+│   ├── text/                     # page packs, one directory per edition
+│   │   ├── hafs-tanzil-604/
+│   │   │   ├── manifest.json    # pack id, totals, per-file sha256, sources
+│   │   │   ├── index.json       # verse -> page lookup, surah page spans
+│   │   │   ├── provenance.json  # input pins and output hashes
+│   │   │   └── pages/           # 604 chunks: 001.json ... 604.json
+│   │   ├── hafs-madani-print-604/
+│   │   ├── warsh-qud-604/
+│   │   └── warsh-madani-print-604/
+│   └── fonts/                    # font packs
+│       ├── hafs-text/            # KFGQPC Hafs V30 + 3 OFL faces
+│       ├── warsh-text/           # KFGQPC Warsh V21 + 3 OFL faces
+│       └── ayah-quran-2/         # ayah-marker face
 ├── metadata/                     # Quran metadata
-│   ├── surahs.json              # 114 surahs
-│   └── juz.json                 # 30 juz (60 entries)
-├── tajweed/
-│   └── tajweed.json             # Per-word tajweed runs (6,173 ayahs)
-└── fonts/                        # Font files (woff2)
-    ├── hafs-v2/                  # 604 files
-    │   ├── p1.woff2
-    │   ├── p2.woff2
-    │   └── ... (p1-p604)
-    └── hafs-v4/                  # 604 files
-        ├── p1.woff2
-        ├── p2.woff2
-        └── ... (p1-p604)
+│   ├── surahs.json              # 114 surahs, from the printed headers
+│   ├── juz.json                 # 30 juz (60 entries)
+│   └── provenance.json          # where the names and spans came from
+├── shared/                       # surah-name face
+└── assets/                       # frame SVG
 ```
 
 ---
@@ -93,7 +91,7 @@ A pack is a directory, not a single file. See
 [Package layout](package-layout.md) for the full contract.
 
 ```text
-src/data/pages/{layout}/
+src/data/packs/text/{packId}/
   manifest.json   pack id, version, totals, per-file sha256, sources
   index.json      pageCount, ayahCount, versePages, ayahEndPages, surahs
   pages/001.json  one Page object per file
@@ -101,7 +99,7 @@ src/data/pages/{layout}/
   ...
 ```
 
-### File: `src/data/pages/{layout}/pages/{NNN}.json`
+### File: `src/data/packs/text/{packId}/pages/{NNN}.json`
 
 **Structure:** one Page object
 
@@ -257,66 +255,50 @@ type JuzJSON = Juz[];
 
 ---
 
-## Font Files
+## Font packs
 
-### Directory: `src/data/fonts/{layout}/`
+### Directory: `src/data/packs/fonts/{pack}/`
 
-**Files:** 604 `.woff2` files per layout
+One face serves every page: there are no per-page fonts.
 
-| Layout | Directory | Count | Example |
-|--------|-----------|-------|---------|
-| `hafs-v2` | `fonts/hafs-v2/` | 604 | `p1.woff2`, `p180.woff2`, `p604.woff2` |
-| `hafs-v4` | `fonts/hafs-v4/` | 604 | `p1.woff2`, `p180.woff2`, `p604.woff2` |
+| Pack | Role | Variants | Example file |
+|------|------|----------|--------------|
+| `hafs-text` | Word text for both Hafs editions | KFGQPC Hafs V30 (default), Amiri, Scheherazade New, Noto Naskh Arabic | `KFGQPC-Hafs-V30.ttf` |
+| `warsh-text` | Word text for both Warsh editions | KFGQPC Warsh V21 (default), Amiri, Scheherazade New, Noto Naskh Arabic | `UthmanicWarsh.ttf` |
+| `ayah-quran-2` | Ayah-end markers | AyatQuran2 | `ayat-quran-2.ttf` |
 
-### Font Resources
+Each `manifest.json` records every variant's `file`, `bytes`, `sha256`,
+licence and `coverage: { required, present, missing }`. A variant with a
+missing codepoint is a build error.
 
-For Quranic font development and alternative implementations, see:
-
-- [DigitalKhatt](https://github.com/DigitalKhatt) - Advanced font typesetting for Quranic scripts
-- [Ayat Quran 286](https://www.fontspace.com/ayat-quran-286-font-f111904) - Aya marker font reference
-
-### File Naming Convention
-
-```
-p{pageNumber}.woff2
-```
-
-| Page | Filename |
-|------|----------|
-| 1 | `p1.woff2` |
-| 100 | `p100.woff2` |
-| 604 | `p604.woff2` |
-
-### Font URL Pattern
+### Font URL pattern
 
 ```typescript
-import { getFontUrl } from 'open-quran-view/core/static/fonts';
+import { getFontFileUrl } from 'open-quran-view/core/font-packs';
 
-const url = getFontUrl('hafs-v2', 1);
-// Returns: "/data/fonts/hafs-v2/p1.woff2" (at runtime)
+const textFace = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
+const marker = getFontFileUrl('ayah-quran-2', 'ayat-quran-2');
 ```
+
+The loader registers the face once per page render; `loadFont(layout, page)`
+ignores `page` for single-face layouts. See
+[Font Loading](../guides/font-loading.md).
 
 ---
 
-## File Sizes
+## File sizes
 
 | Directory | Files | Size |
 |-----------|-------|------|
-| `data/pages/hafs-v2/` | 606 (manifest + index + 604 chunks) | 22.8 MB |
-| `data/pages/hafs-v4/` | 606, byte-identical content to hafs-v2 | 22.8 MB |
-| `data/pages/hafs-unicode/` | 606 | 21.3 MB |
-| `data/fonts/hafs-v2/` | 604 | 97.7 MB |
-| `data/fonts/hafs-v4/` | 604 | 50.7 MB |
-| `data/fonts/hafs-unicode/` | 2 | 2.2 MB |
-| `data/tajweed/` | 1 (tajweed.json) | 1.6 MB |
-| `data/metadata/` + `data/shared/` | 3 | under 1 MB |
-| **Total** | 1,222 | ~220 MB |
+| `data/packs/text/` | 2,428 (4 packs × 604 chunks + manifests) | 43 MB |
+| `data/packs/fonts/` | 14 binaries + licence texts | 3.4 MB |
+| `data/metadata/` + `data/shared/` + `data/assets/` | 6 | under 1 MB |
 
 ---
 
 ## Committed data
 
-Everything under `src/data/` is committed: 1,222 files, about 220 MB. The root `.gitignore` has no rules for `src/data`, so pages, fonts and metadata are all tracked and shipped inside the package.
+Everything under `src/data/` is committed: about 2,450 files, 47 MB. The root `.gitignore` has no rules for `src/data`, so pages, fonts and metadata are all tracked and shipped inside the package.
 
 That is deliberate. The data is the product, and committing it makes every release reproducible byte for byte: each pack's `manifest.json` records the SHA-256 of every chunk and of `index.json`, and the upstream sources travel with it. See [Data Provenance](../guides/data-provenance.md). Regenerating replaces those files in place, so a data change always shows up as a reviewable diff.
 
@@ -324,17 +306,18 @@ That is deliberate. The data is the product, and committing it makes every relea
 
 ## Data Generation Scripts
 
-See [Data Generation Guide](guides/data-generation.md) for complete scripts reference:
+See [Data Generation Guide](../guides/data-generation.md) for complete scripts reference:
 
 | Script | Generates | Output |
 |--------|-----------|--------|
-| `fetch-metadata.ts` | Surahs, Juz | `metadata/surahs.json`, `metadata/juz.json` |
-| `fetch-pages.ts` | Raw page data | `pages/{layout}/pages.json` (input) |
-| `build-page-chunks.ts` | Page packs | `pages/{layout}/{manifest,index}.json` + `pages/` |
-| `download-fonts.ts` | Font files | `fonts/{layout}/p*.woff2` |
-| `generate-static-fonts.ts` | Static URLs | `core/static/fonts.ts` |
-| `generate-static-data.ts` | Static URLs | `core/static/data.ts` |
-| `build-tajweed.ts` | Tajweed runs | `tajweed/tajweed.json` |
+| `build-hafs-pack.ts` | Hafs text packs and ahkam | `packs/text/hafs-*` |
+| `build-warsh-pack.ts` | QUD Warsh pack and ahkam | `packs/text/warsh-qud-604` |
+| `build-warsh-print-pack.ts` | Printed Warsh pack | `packs/text/warsh-madani-print-604` |
+| `build-page-chunks.ts` | Chunks, index, manifest, docs | `packs/text/<pack>/{manifest,index}.json` + `pages/` |
+| `build-font-packs.ts` | Font manifests and coverage | `packs/fonts/*/manifest.json` |
+| `build-metadata.ts` | Surah metadata | `metadata/surahs.json` + `provenance.json` |
+| `generate-static-fonts.ts` | Static font map | `core/static/fonts.ts` |
+| `generate-static-data.ts` | Static data map | `core/static/data.ts` |
 
 ---
 
@@ -347,45 +330,42 @@ See [Data Generation Guide](guides/data-generation.md) for complete scripts refe
 | Total Juz | 30 |
 | Total Juz Entries | 60 (duplicated) |
 | Lines per Page | 15 |
-| Supported Layouts | 3 |
-| Font Files per Layout | 604 |
+| Supported Layouts | 4 |
+| Word faces per layout | 1 |
 
 ---
 
-## Layout Comparison
+## Edition comparison
 
-| Feature | hafs-v2 | hafs-v4 | hafs-unicode |
-|---------|---------|---------|--------------|
-| Font Type | Glyph | Glyph + Color | Unicode |
-| Uses code_v2 | ✅ Yes | ✅ Yes | ❌ No |
-| Tajweed Colors | ❌ No | ✅ Baked into the font | ✅ Opt-in rule layer |
-| Recommended | ✅ Yes | ⚠️ Optional | ❌ Simple only |
-| File Size (pages) | ~25 MB | ~25 MB | ~15 MB |
-| File Size (fonts) | ~25 MB | ~30 MB | N/A |
+| Feature | `hafs-tanzil-unicode` | `hafs-madani-unicode` | `warsh-azraq-qud-unicode` | `warsh-azraq-madani-unicode` |
+|---------|---------|---------|---------|---------|
+| Encoding | Unicode | Unicode | Unicode | Unicode |
+| Text | Tanzil 1.0.2 | printed DOCX | QUD corpus | printed DOCX |
+| Ahkam | cpfair ranges | none | QUD ranges | none |
+| Face | `hafs-text` | `hafs-text` | `warsh-text` | `warsh-text` |
+| Ayah space | 6,236 | 6,236 | 6,214 | 6,214 |
 
-See [Mushaf Versions Comparison](guides/mushaf-comparison.md) for detailed analysis.
+See [Mushaf Comparison](../guides/mushaf-comparison.md) for the full table.
 
 ---
 
-## Tajweed Data Format
+## Ahkam format
 
-### File: `src/data/tajweed/tajweed.json`
-
-Built by `scripts/build-tajweed.ts` from the cpfair annotations, in the codepoint space of `hafs-unicode`. Offsets are stored per word, so the renderer never does offset arithmetic.
+Ahkam travel inside the page chunk, on the word they annotate:
 
 ```typescript
-type TajweedJSON = Record<
-  string,                                // "surah:verse"
-  [position: number, runs: [start: number, end: number, rule: string][]][]
->;
+type Word = {
+  // …
+  text: string;
+  tajweed?: readonly [start: number, end: number, rule: string][];
+};
 ```
 
-`start` is inclusive, `end` exclusive, both counting codepoints of that word's `text`. Runs never overlap. Only 6,173 of the 6,236 ayahs carry annotations.
-
+`start` is inclusive, `end` exclusive, both counting codepoints of that word's
+`text`. The Hafs pack has 70,085 non-overlapping ranges; the Warsh QUD pack has
+50,083, with overlaps resolved by `layout.ahkamPrecedence`.
 ```json
-{
-  "2:5": [[1, [[0, 4, "ghunnah"], [5, 9, "madd_2"]]]]
-}
+{ "text": "هُدًى", "tajweed": [[0, 4, "ghunnah"]] }
 ```
 
 ---
@@ -398,11 +378,11 @@ type TajweedJSON = Record<
 import { loadPage, loadAllPages } from 'open-quran-view/core';
 
 // Load single page
-const page = await loadPage('hafs-v2', 1);
+const page = await loadPage('hafs-tanzil-unicode', 1);
 console.log(page.lines.length); // 15
 
 // Load all pages
-const allPages = await loadAllPages('hafs-v2');
+const allPages = await loadAllPages('hafs-tanzil-unicode');
 console.log(allPages.length); // 604
 ```
 
@@ -425,10 +405,10 @@ console.log(juzs[0].juzNumber); // 1
 ### Getting Font URL
 
 ```typescript
-import { getFontUrl } from 'open-quran-view/core/static/fonts';
+import { getFontFileUrl } from 'open-quran-view/core/font-packs';
 
-const url = getFontUrl('hafs-v2', 1);
-// Returns: "/data/fonts/hafs-v2/p1.woff2" (at runtime)
+const url = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
+// Returns the emitted URL of the KFGQPC Hafs V30 face
 ```
 
 ---
@@ -436,6 +416,5 @@ const url = getFontUrl('hafs-v2', 1);
 ## Related Documentation
 
 - [Static Assets Architecture](static-assets.md) - How static URLs are generated
-- [API Integration Guide](guides/api-integration.md) - Quran Foundation API details
-- [Data Generation Guide](guides/data-generation.md) - Script usage and examples
-- [Mushaf Comparison](guides/mushaf-comparison.md) - Choosing the right Mushaf layout
+- [Data Generation Guide](../guides/data-generation.md) - Script usage and examples
+- [Mushaf Comparison](../guides/mushaf-comparison.md) - Choosing the right Mushaf layout

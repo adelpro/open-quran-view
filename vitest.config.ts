@@ -5,7 +5,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    // `scripts/` tests cover the build-time parsers, which are not shipped.
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     setupFiles: ['src/test/setup.ts'],
     alias: {
       // Stub the real `react-native` package — its index.js re-exports

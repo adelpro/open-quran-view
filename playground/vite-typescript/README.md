@@ -45,7 +45,7 @@ viewer.addEventListener("wordclick", (e) => {
 | Attribute | Type | Description |
 |-----------|------|-------------|
 | `page` | string | Page number (1-604) |
-| `mushaf-layout` | string | Quran reading/style (e.g., "hafs-v2") |
+| `mushaf-layout` | string | Text edition (e.g., "hafs-tanzil-unicode") |
 | `width` | string | Viewer width in pixels |
 | `height` | string | Viewer height in pixels |
 | `theme` | "light" \| "dark" | Color theme |

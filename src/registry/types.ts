@@ -32,45 +32,44 @@ export type AyahSpace =
   | "warsh-6214"
   | (string & {});
 
-export type FontStrategy =
-  | {
-      kind: "per-page";
-      format: "woff2" | "ttf";
-      /** Family name the renderer uses for word text. */
-      family: string;
-    }
-  | {
-      kind: "single";
-      /** Faces loaded once and shared by every page. */
-      faces: { family: string; file: string }[];
-    };
-
-export type TajweedStrategy =
-  /** Per-letter annotations loaded from a dataset at runtime. */
-  | { kind: "data"; profile: string }
-  /** Colours are painted by the font itself (COLRv1); the prop is a no-op. */
-  | { kind: "baked"; profile: string };
+/**
+ * How a layout's colour is produced. There is no data-driven layer any more:
+ * a layout either paints colour with its own COLRv1 font or ships none.
+ */
+export type TajweedStrategy = {
+  /** Colours are painted by the font itself (COLRv1). */
+  kind: "baked";
+  profile: string;
+};
 
 export type PackRef = {
   /** Pack identifier, stable across versions. */
   id: string;
   version: string;
-  /** Directory under `src/data`, e.g. `pages/hafs-v2`. */
-  path: string;
 };
+
+export type FontRef = PackRef & { strategy: "per-page" | "single" };
 
 export type LayoutDescriptor = {
   id: LayoutId;
   riwaya: Riwaya;
   tariq: Tariq;
   encoding: Encoding;
+  /** Which published text this layout carries; the encoding is only `unicode`. */
+  textEdition: string;
   print: PrintEdition;
   ayahSpace: AyahSpace;
   pageCount: number;
   ayahCount: number;
-  pack: PackRef;
-  fonts: FontStrategy;
-  /** Absent when the layout ships no tajweed layer at all. */
+  text: PackRef;
+  fonts: { text: FontRef; ayah?: PackRef };
+  /** Absent when the layout ships no colour at all. Never a data layer. */
   tajweed?: TajweedStrategy;
+  /**
+   * Rule groups in colour order (highest first) for packs whose word-level
+   * ahkam ranges overlap. Absent means the pack does not overlap and the
+   * renderer can take the later range, which is how the Hafs packs emit them.
+   */
+  ahkamPrecedence?: readonly string[];
   platforms: { web: boolean; rn: boolean };
 };

@@ -18,7 +18,7 @@ Here is how the audio sync highlighted view renders in Mubin on desktop, with th
 
 ### Core Synchronization Architecture
 
-1. **Get Audio & Segment Data**: Fetch audio files and corresponding word-level timing offsets (timestamps) from the [Quran Foundation API](https://quran.com/developers).
+1. **Get Audio & Segment Data**: Use recitation audio and word-level timing offsets from any provider your app already trusts.
 2. **Setup Audio State**: Maintain an HTML5 `Audio` instance and listen to its `timeupdate` event.
 3. **Parse and Find Active Word**: On each `timeupdate`, check the `audio.currentTime` (in milliseconds) and find the word whose start and end times encompass this value.
 4. **Update Highlight State**: Update the `highlightedWords` prop of the React component (or corresponding Web Component attribute) to trigger immediate, high-fidelity highlight updates.
@@ -50,7 +50,7 @@ export function AdvancedAudioSyncViewer() {
   
   const audioRef = useRef<HTMLAudioElement | null>(null);
   
-  // Timing segments for active verse (Fetched from Quran Foundation API)
+  // Timing segments for the active verse (supplied by your audio source)
   const [timingData, setTimingData] = useState<VerseTiming>({
     surah: 1,
     verse: 2,
@@ -115,7 +115,7 @@ export function AdvancedAudioSyncViewer() {
       
       <OpenQuranView
         page={currentPage}
-        mushafLayout="hafs-v2"
+        mushafLayout="hafs-tanzil-unicode"
         width={500}
         height={700}
         highlightedWords={highlighted}
@@ -153,7 +153,7 @@ export function InteractiveTafseerReader() {
     // wordInfo exposes: { id, surahNumber, ayahNumber, position }
     console.log("Clicked word metadata:", wordInfo);
     
-    // Fetch word Tafseer/translation from Quran Foundation or local dictionary
+    // Fetch word tafseer or translation from your own source
     const tafseerText = await fetchTafseerForWord(wordInfo.surahNumber, wordInfo.ayahNumber, wordInfo.position);
     
     setSelectedWord({
@@ -166,7 +166,7 @@ export function InteractiveTafseerReader() {
     <div style={{ position: 'relative' }}>
       <OpenQuranView
         page={2}
-        mushafLayout="hafs-v2"
+        mushafLayout="hafs-tanzil-unicode"
         width={500}
         height={700}
         onWordClick={handleWordClick}
