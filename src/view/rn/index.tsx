@@ -33,6 +33,11 @@ export type OpenQuranViewRNProps = {
   onPageChange?: (page: number) => void;
   onWordPress?: (data: WordClickedData) => void;
   onLoad?: (pageNumber: number) => void;
+  /**
+   * Text face id for this layout's word text, for example `"amiri"`.
+   * Omit to use the layout's choice. See `listFontVariants(layout)`.
+   */
+  fontVariant?: string;
 };
 
 // The official Al-Madinah Mushaf standard medium edition is ~14x20 cm
@@ -50,6 +55,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   onPageChange: _onPageChange,
   onWordPress,
   onLoad,
+  fontVariant,
 }) => {
   const window = useWindowDimensions();
   const [observed, setObserved] = useState({ width: 0, height: 0 });
@@ -69,7 +75,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
 
   // 2. Load page data + fonts in parallel
   const pageData = usePageData(mushafLayout, page);
-  const fontsState = useFonts(mushafLayout, page);
+  const fontsState = useFonts(mushafLayout, page, fontVariant);
 
   // 3. Compute layout (memoized on container size)
   const calculator = useMemo(
@@ -127,6 +133,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           mushafLayout={mushafLayout}
           fontSize={fontSize}
           selectedWordId={selectedWordId}
+          fontVariant={fontVariant}
           onWordPress={(d) => {
             setSelectedWordId(d.id);
             onWordPress?.(d);

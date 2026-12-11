@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   createLayoutCalculator,
   getBismillahWords,
@@ -7,6 +7,9 @@ import {
   loadFont,
   loadPage,
   loadSurahNameFont,
+  pageFitScale,
+  type FitLine,
+  type FitWord,
   surahNumberToFontCode,
   getSurahFrameUrl,
   type MushafLayout,
@@ -25,6 +28,8 @@ import Loading from "./loading";
 const clamp = (min: number, val: number, max: number) =>
   Math.max(min, Math.min(val, max));
 
+/** Pages whose body is centred below the surah header. The shared layout
+ * calculator applies this rule itself, so a pack does not need the flag. */
 export const CENTERED_PAGES_VERTICAL = [1, 2] as const;
 export const CENTERED_PAGES_HORIZONTAL = [1, 2, 602, 603, 604] as const;
 const CENTERED_PAGES_HORIZONTAL_SET = new Set<number>(
@@ -64,6 +69,12 @@ export type OpenQuranViewProps = {
   ornamentStyle?: OrnamentChoice;
   /** Digits used for ayah numbers; `auto` follows the system locale. */
   numberingSystem?: NumberingSystem;
+  /**
+   * Text face for this layout's word text, by pack variant id (for example
+   * `"amiri"`, `"scheherazade-new"`, `"noto-naskh-arabic"`). Omit to use the
+   * layout's own choice. List the options with `listFontVariants(layout)`.
+   */
+  fontVariant?: string;
 };
 
 export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
@@ -87,6 +98,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   fit = "width",
   ornamentStyle = "auto",
   numberingSystem = "auto",
+  fontVariant,
 }: OpenQuranViewProps) => {
   // The official Al-Madinah Mushaf standard medium edition measures ~14x20 cm.
   // 14 / 20 = 0.7, giving a ratio of 1:1.43.
@@ -102,6 +114,8 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(page);
   const [pageLayout, setPageLayout] = useState<PageLayout | null>(null);
+  const [fitScale, setFitScale] = useState(1);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(width || 0);
   const [containerHeight, setContainerHeight] = useState(height || 0);
   const [observedWidth, setObservedWidth] = useState(0);
@@ -293,7 +307,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
 
       setLoading(true);
       try {
-        await loadFont(layoutRef.current, pageNum);
+        await loadFont(layoutRef.current, pageNum, fontVariant);
         const quranPage = await loadPage(layoutRef.current, pageNum);
         if (!quranPage) return;
 
@@ -309,7 +323,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
         setLoading(false);
       }
     },
-    [onLoad],
+    [onLoad, fontVariant],
   );
 
   // Init layout calculator
@@ -338,6 +352,111 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     loadBismillahFont(mushafLayout);
     getBismillahWords(mushafLayout).then(setBismillahWords);
   }, [mushafLayout]);
+
+
+  // The calculator places the lines, but only the browser knows the shaped
+  // metrics of the chosen face. Measure the rendered page once the font is
+  // ready and shrink every word on the page by the same factor until the
+  // longest line, including padding and ayah markers, fits.
+  useLayoutEffect(() => {
+    if (!pageLayout || !sheetRef.current) return;
+    let cancelled = false;
+
+    const measure = () => {
+      const sheet = sheetRef.current;
+      if (cancelled || !sheet || typeof document === "undefined") return;
+      const firstRow = sheet.querySelector<HTMLElement>("[data-word-row]");
+      if (!firstRow || firstRow.getBoundingClientRect().width <= 0) return;
+
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context) return;
+
+      const fitLines: FitLine[] = [];
+      for (const lineEl of sheet.querySelectorAll<HTMLElement>("[data-line]")) {
+        const row = lineEl.querySelector<HTMLElement>("[data-word-row]");
+        if (!row) continue;
+        const rowStyle = getComputedStyle(row);
+        const rowWidth =
+          row.getBoundingClientRect().width -
+          (parseFloat(rowStyle.paddingLeft) || 0) -
+          (parseFloat(rowStyle.paddingRight) || 0);
+        if (rowWidth <= 0) continue;
+        const gap = parseFloat(rowStyle.columnGap) || 0;
+        const words = row.querySelectorAll<HTMLElement>("[data-word]");
+        if (words.length === 0) continue;
+
+        const lineHeight = parseFloat(getComputedStyle(lineEl).height) || 0;
+        if (lineHeight <= 0) continue;
+        // Measure at the unscaled base size so the result never depends on the
+        // scale currently applied to the DOM. A second pass must be able to
+        // grow the text back when the page is switched.
+        const baseFontSize = clamp(10, lineHeight / 1.7, 200);
+
+        let inkHeight = 0;
+        const fitWords: FitWord[] = [];
+        for (const word of words) {
+          const wordStyle = getComputedStyle(word);
+          const padding =
+            (parseFloat(wordStyle.paddingLeft) || 0) +
+            (parseFloat(wordStyle.paddingRight) || 0);
+          const inner = word.firstElementChild as HTMLElement | null;
+          if (word.querySelector("img")) {
+            fitWords.push({
+              width:
+                inner?.getBoundingClientRect().width ??
+                word.getBoundingClientRect().width,
+              padding,
+              fixed: true,
+            });
+            continue;
+          }
+          const textStyle = getComputedStyle(inner ?? word);
+          context.font = `${baseFontSize}px ${textStyle.fontFamily}`;
+          const metrics = context.measureText(word.textContent ?? "");
+          fitWords.push({ width: metrics.width, padding });
+          inkHeight = Math.max(
+            inkHeight,
+            (metrics.actualBoundingBoxAscent ?? 0) +
+              (metrics.actualBoundingBoxDescent ?? 0),
+          );
+        }
+        if (fitWords.length === 0) continue;
+        fitLines.push({
+          width: rowWidth,
+          gap,
+          words: fitWords,
+          height: lineHeight,
+          inkHeight,
+        });
+      }
+
+      const scale = Math.max(
+        0.5,
+        Math.min(
+          1,
+          pageFitScale(fitLines, { safety: 0.99, minHeightScale: 0.9 }),
+        ),
+      );
+      setFitScale((previous) =>
+        Math.abs(previous - scale) < 0.0005 ? previous : scale,
+      );
+    };
+
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+    if (fonts?.status === "loaded") {
+      measure();
+    } else if (fonts?.ready) {
+      fonts.ready.then(() => {
+        if (!cancelled) measure();
+      });
+    } else {
+      measure();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pageLayout, mushafLayout, fontVariant, containerWidth, containerHeight]);
 
   const handleNextPage = useCallback(async () => {
     const next = currentPage + 1;
@@ -410,6 +529,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
           }}
         >
           <div
+            ref={sheetRef}
             style={{
               position: "relative",
               width: "100%",
@@ -426,7 +546,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
               // Layout calculator assumes fontSize = lineH / 1.5 for word-width estimation.
               // We use /1.7 (slightly smaller) to add breathing room inside the line box
               // so glyphs (especially small ayah-end circle markers) don't crowd the edges.
-              const fontSizeWord = clamp(10, lineH / 1.7, 200);
+              const fontSizeWord = clamp(10, lineH / 1.7, 200) * fitScale;
               const fontSizeSurahHeader = clamp(16, lineH / 1.7, 200);
 
               return (
@@ -451,6 +571,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
                   verseHighlightColor={verseHighlightColor}
                   ornamentStyle={ornamentStyle}
                   numberingSystem={numberingSystem}
+                  fontVariant={fontVariant}
                 />
               );
             })}

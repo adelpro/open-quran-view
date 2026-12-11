@@ -1,6 +1,10 @@
 import { useState, useCallback, useEffect } from "react";
 import { OpenQuranView } from "open-quran-view/view";
-import { listOrnamentStyles } from "open-quran-view/core";
+import {
+  defaultFontVariant,
+  listFontVariants,
+  listOrnamentStyles,
+} from "open-quran-view/core";
 import type {
   MushafLayout,
   NumberingSystem,
@@ -25,23 +29,15 @@ const SYSTEM_NUMBERING = (() => {
   }
 })();
 
-const SYSTEM_SAMPLE = (() => {
-  try {
-    return new Intl.NumberFormat().format(24);
-  } catch {
-    return "24";
-  }
-})();
-
-// The system option resolves to one of the explicit systems; listing both
-// would put two identical choices in the picker.
+// `auto` follows the reader's locale. The system's own explicit option is
+// hidden: listing both would put two identical choices in the picker.
 const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
-  { value: "auto", label: `Numbers: system (${SYSTEM_SAMPLE})` },
+  { value: "auto", label: "Numbers: system" },
   ...(
     [
-      { value: "arab", label: "Numbers: ١٢٣" },
-      { value: "arabext", label: "Numbers: ۱۲۳" },
-      { value: "latn", label: "Numbers: 123" },
+      { value: "arabext", label: "Numbers: Eastern Arabic (123)" },
+      { value: "arab", label: "Numbers: Arabic-Indic (١٢٣)" },
+      { value: "latn", label: "Numbers: Latin (123)" },
     ] as { value: NumberingSystem; label: string }[]
   ).filter((option) => option.value !== SYSTEM_NUMBERING),
 ];
@@ -63,8 +59,13 @@ function App() {
   const [mushafLayout, setMushafLayout] =
     useState<MushafLayout>("hafs-tanzil-unicode");
   const [ornamentStyle, setOrnamentStyle] = useState<OrnamentChoice>("auto");
+  const [fontVariant, setFontVariant] = useState<string | undefined>(undefined);
   const [numberingSystem, setNumberingSystem] =
     useState<NumberingSystem>("auto");
+  const fontOptions = listFontVariants(mushafLayout);
+  // The select always shows a concrete face: the layout's own choice until the
+  // reader picks another one. Switching layout drops the override.
+  const selectedVariant = fontVariant ?? defaultFontVariant(mushafLayout);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedTafseer, setSelectedTafseer] =
@@ -217,14 +218,27 @@ function App() {
             <div className="controls">
               <select
                 value={mushafLayout}
-                onChange={(e) =>
-                  setMushafLayout(e.target.value as MushafLayout)
-                }
+                onChange={(e) => {
+                  setMushafLayout(e.target.value as MushafLayout);
+                  setFontVariant(undefined);
+                }}
                 className={`select ${theme}`}
               >
                 {MUSHAF_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={selectedVariant ?? ""}
+                onChange={(e) => setFontVariant(e.target.value)}
+                className={`select ${theme}`}
+                title="Word text face"
+              >
+                {fontOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    Font: {option.label}
                   </option>
                 ))}
               </select>
@@ -311,6 +325,7 @@ function App() {
                 value={mushafLayout}
                 onChange={(e) => {
                   setMushafLayout(e.target.value as MushafLayout);
+                  setFontVariant(undefined);
                   closeMobileMenu();
                 }}
                 className={`select ${theme}`}
@@ -318,6 +333,21 @@ function App() {
                 {MUSHAF_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={selectedVariant ?? ""}
+                onChange={(e) => {
+                  setFontVariant(e.target.value);
+                  closeMobileMenu();
+                }}
+                className={`select ${theme}`}
+                title="Word text face"
+              >
+                {fontOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    Font: {option.label}
                   </option>
                 ))}
               </select>
@@ -412,6 +442,7 @@ function App() {
           mushafLayout={mushafLayout}
           ornamentStyle={ornamentStyle}
           numberingSystem={numberingSystem}
+          fontVariant={fontVariant}
           onPageChange={handlePageChange}
           onWordClick={handleWordClick}
           onLoad={handleLoad}

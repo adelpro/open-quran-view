@@ -47,6 +47,8 @@ type Props = {
   /** Which digits ayah numbers use; \`auto\` follows the system locale. */
   numberingSystem?: NumberingSystem;
   onWordClick?: (word: WordClickedData) => void;
+  /** Text face id for this layout; see `listFontVariants(layout)`. */
+  fontVariant?: string;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;
@@ -73,9 +75,10 @@ export default function Line({
   verseHighlightColor = "rgba(135, 206, 250, 0.25)",
   ornamentStyle = "auto",
   numberingSystem = "auto",
+  fontVariant,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const textFontStack = getTextFontStack(mushafLayout);
+  const textFontStack = getTextFontStack(mushafLayout, fontVariant);
   const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
   const resolvedOrnamentStyle: OrnamentStyle | undefined =
     ornamentStyle === "none"
@@ -195,14 +198,14 @@ export default function Line({
     verticalAlign: "middle",
     width: "auto",
     cursor: "pointer",
-    padding: isAyahEnd ? "0px" : "1px 4px",
+    padding: isAyahEnd ? "0px" : "1px 2px",
     // The ornament already carries its own breathing room inside its box;
     // extra margins read as a hole in the line.
     margin: "0px",
     borderRadius: 4,
     transition: "background 0.2s",
-    flexShrink: 1,
-    minWidth: 0,
+    flexShrink: isAyahEnd ? 0 : 1,
+    minWidth: "auto",
   });
 
   const handleMouseEnter = (event: MouseEvent<HTMLSpanElement>) => {
@@ -261,6 +264,8 @@ export default function Line({
     return (
       <span
         key={word.id}
+        data-word
+        data-char-type={word.charType}
         data-word-idx={index}
         role="button"
         tabIndex={0}
@@ -321,6 +326,8 @@ export default function Line({
   const renderBismillahWord = (word: Word) => (
     <span
       key={word.id}
+      data-word
+      data-char-type="word"
       role="button"
       tabIndex={0}
       onClick={() =>
@@ -378,6 +385,8 @@ export default function Line({
   return (
     <div
       ref={containerRef}
+      data-line={line.lineNumber}
+      data-line-type={line.lineType ?? "text"}
       style={{
         position: "absolute",
         left: paddingLeft,
@@ -452,11 +461,11 @@ export default function Line({
           </span>
         )
       ) : line.lineType === "bismillah" ? (
-        <div style={wordContainerStyle}>
+        <div data-word-row style={wordContainerStyle}>
           {bismillahWords.map(renderBismillahWord)}
         </div>
       ) : (
-        <div style={wordContainerStyle}>{line.words.map(renderWord)}</div>
+        <div data-word-row style={wordContainerStyle}>{line.words.map(renderWord)}</div>
       )}
     </div>
   );

@@ -1,7 +1,12 @@
 import { getLayout } from "./layouts";
-import { getDefaultFontVariant } from "../core/static/font-defaults";
+import { getFontVariant } from "../core/static/font-defaults";
 
 export { LAYOUT_IDS, isLayoutId, type LayoutId } from "./ids";
+export {
+  listFontVariants,
+  defaultFontVariant,
+  type FontVariantOption,
+} from "./font-variants";
 export {
   LAYOUTS,
   ORNAMENT_STYLES,
@@ -30,11 +35,15 @@ export type {
   Tariq,
 } from "./types";
 
-/** Family name the renderer should use for word text. */
-export function getTextFontFamily(id: string): string {
+/**
+ * Family name the renderer should use for word text. `requested` is a face id
+ * from {@link listFontVariants}; it falls back to the layout's own face when
+ * the id is unknown, and to the pack default when the layout names none.
+ */
+export function getTextFontFamily(id: string, requested?: string): string {
   const ref = getLayout(id)?.fonts.text;
   return ref?.strategy === "single"
-    ? getDefaultFontVariant(ref.id).family
+    ? getFontVariant(ref.id, requested, ref.variant).family
     : "QuranFont";
 }
 
@@ -43,8 +52,8 @@ export function getTextFontFamily(id: string): string {
  * "QuranFont" family, which the loader registers per page; a single-face
  * layout names its own family so Warsh never falls back to the Hafs face.
  */
-export function getTextFontStack(id: string): string {
-  const family = getTextFontFamily(id);
+export function getTextFontStack(id: string, requested?: string): string {
+  const family = getTextFontFamily(id, requested);
   const fallbacks =
     family === "QuranFont"
       ? ["system-ui", "-apple-system", "sans-serif"]

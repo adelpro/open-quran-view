@@ -263,7 +263,11 @@ One face serves every page: there are no per-page fonts.
 
 | Pack | Role | Variants | Example file |
 |------|------|----------|--------------|
-| `hafs-text` | Word text for both Hafs editions | KFGQPC Hafs V30 (default), Amiri, Scheherazade New, Noto Naskh Arabic | `KFGQPC-Hafs-V30.ttf` |
+| `hafs-text` | Word text for both Hafs editions | KFGQPC Hafs V30 (pack default), Amiri, Scheherazade New, Noto Naskh Arabic | `KFGQPC-Hafs-V30.ttf` |
+
+`hafs-tanzil-unicode` names the `scheherazade-new` variant in its layout
+descriptor because KFGQPC Hafs V3 encodes `U+06DF` as a placeholder;
+`hafs-madani-unicode` uses the pack default.
 | `warsh-text` | Word text for both Warsh editions | KFGQPC Warsh V21 (default), Amiri, Scheherazade New, Noto Naskh Arabic | `UthmanicWarsh.ttf` |
 | `ayah-quran-2` | Ayah-end markers | AyatQuran2 | `ayat-quran-2.ttf` |
 

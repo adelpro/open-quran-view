@@ -12,6 +12,7 @@ export type LineProps = {
   fontSize: number;
   mushafLayout: MushafLayout;
   selectedWordId: number | null;
+  fontVariant?: string;
   onWordPress?: (data: WordClickedData) => void;
 };
 
@@ -31,6 +32,7 @@ export const Line: React.FC<LineProps> = ({
   fontSize,
   mushafLayout,
   selectedWordId,
+  fontVariant,
   onWordPress,
 }) => {
   if (line.lineType === "header") {
@@ -106,6 +108,7 @@ export const Line: React.FC<LineProps> = ({
           isAyahEnd={word.charType === "end"}
           isSelected={word.id === selectedWordId}
           mushafLayout={mushafLayout}
+          fontVariant={fontVariant}
           onWordPress={onWordPress}
         />
       ))}

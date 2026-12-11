@@ -65,6 +65,7 @@ function App() {
 | `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
 | `ornamentStyle` | `"auto" \| OrnamentStyle \| "none"` | `"auto"` | Decoration set for ayah markers and surah headers. `auto` uses the layout's printed mushaf; `none` draws plain text |
 | `numberingSystem` | `"auto" \| "arab" \| "arabext" \| "latn"` | `"auto"` | Digits for ayah numbers. `auto` follows the host locale through `Intl.NumberFormat` |
+| `fontVariant` | string | layout's choice | Text face id from `listFontVariants(layout)`. Omit to use the layout's own face |
 | `className` | string | - | CSS class for container |
 
 ### Decorations
@@ -79,6 +80,42 @@ pin another set to theme the page, or `"none"` to fall back to plain text.
 Ayah numbers are drawn into the marker's transparent slot with
 `formatVerseNumber`, so `numberingSystem="auto"` shows `٢٤` for a reader whose
 system locale is Arabic and `24` for an English one.
+
+### Choosing the text face
+
+Every layout's font pack ships four faces. Omit `fontVariant` to draw with the
+layout's own choice; pass an id to override it:
+
+```tsx
+<OpenQuranView
+  page={2}
+  mushafLayout="hafs-tanzil-unicode"
+  fontVariant="noto-naskh-arabic"
+/>
+```
+
+`listFontVariants(mushafLayout)` from `open-quran-view/core` returns the
+options for a picker without fetching anything:
+
+```ts
+import { listFontVariants, defaultFontVariant } from "open-quran-view/core";
+
+for (const face of listFontVariants("hafs-tanzil-unicode")) {
+  console.log(face.id, face.label, face.family); // "amiri", "Amiri", "Amiri"
+}
+console.log(defaultFontVariant("hafs-tanzil-unicode")); // "scheherazade-new"
+```
+
+| Id | Face | Notes |
+|---|---|---|
+| `kfgqpc-hafs-v30` | KFGQPC Hafs V3 | The printed Madinah face. Its `U+06DF` is a placeholder, so the Tanzil edition does not default to it |
+| `amiri` | Amiri | OFL |
+| `scheherazade-new` | Scheherazade New | OFL; the Tanzil edition's default |
+| `noto-naskh-arabic` | Noto Naskh Arabic | OFL |
+
+An unknown id falls back to the layout's face (not the pack default). The
+selected face is loaded before the page is drawn, so a switch does not flash a
+fallback typeface.
 
 ### Colouring
 
@@ -186,6 +223,7 @@ registerOpenQuranView();
 | `verse-highlight-color` | string | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
 | `ornament-style` | string | `"auto"` | Decoration set (`auto`, a style id, or `none`) |
 | `numbering-system` | string | `"auto"` | Ayah digits (`auto`, `arab`, `arabext`, `latn`) |
+| `font-variant` | string | _(layout's choice)_ | Text face id from `listFontVariants(layout)` |
 
 ### Events
 
@@ -275,6 +313,7 @@ export type OpenQuranViewProps = {
   fit?: "width" | "height";
   theme?: "light" | "dark";
   mushafLayout?: "hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode";
+  fontVariant?: string;
   onPageChange?: (page: number) => void;
   onLoad?: (layout: PageLayout) => void;
   onWordClick?: (word: WordInfo) => void;

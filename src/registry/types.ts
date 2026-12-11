@@ -48,7 +48,14 @@ export type PackRef = {
   version: string;
 };
 
-export type FontRef = PackRef & { strategy: "per-page" | "single" };
+export type FontRef = PackRef & {
+  strategy: "per-page" | "single";
+  /**
+   * A specific face in a single-face pack. Absent means the pack default.
+   * A layout names one only when the default cannot draw its text correctly.
+   */
+  variant?: string;
+};
 
 /**
  * A vendored mushaf ornament: the SVG plus the geometry its live text needs.

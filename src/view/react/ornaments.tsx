@@ -1,5 +1,6 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { getSurah, type OrnamentAsset } from "../../core";
+import { fitSurahName } from "../shared/surah-name-fit";
 
 const useSurahName = (surahNumber?: number): string => {
   const [name, setName] = useState("");
@@ -119,6 +120,67 @@ export function SurahHeaderOrnament({
   const name = useSurahName(surahNumber);
   const viewHeight = asset.viewBox[1];
   const slotHeight = (asset.slot[3] / viewHeight) * height;
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [nameLayout, setNameLayout] = useState<{
+    fontSize: number;
+    offsetY: number;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const label = labelRef.current;
+    if (!name || !label) {
+      setNameLayout(null);
+      return;
+    }
+    let cancelled = false;
+
+    const measure = () => {
+      if (cancelled || !labelRef.current) return;
+      const box = labelRef.current.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) return;
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context) return;
+      const reference = 100;
+      context.font = `${reference}px ${fontFamily}`;
+      const metrics = context.measureText(name);
+      const ascent = metrics.actualBoundingBoxAscent ?? 0;
+      const descent = metrics.actualBoundingBoxDescent ?? 0;
+      setNameLayout(
+        fitSurahName(
+          {
+            width: metrics.width,
+            ascent,
+            descent,
+            fontAscent: metrics.fontBoundingBoxAscent ?? ascent,
+            fontDescent: metrics.fontBoundingBoxDescent ?? descent,
+          },
+          reference,
+          { width: box.width, height: box.height },
+          slotHeight * 0.62,
+          {
+            paddingX: box.width * 0.02,
+            paddingY: box.height * 0.04,
+          },
+        ),
+      );
+    };
+
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+    if (fonts?.load) {
+      fonts.load(`100px ${fontFamily}`).then(measure).catch(measure);
+    } else {
+      measure();
+    }
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(label);
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+    };
+  }, [name, fontFamily, slotHeight]);
+
   return (
     <span
       style={{
@@ -142,6 +204,7 @@ export function SurahHeaderOrnament({
         }}
       />
       <span
+        ref={labelRef}
         dir="rtl"
         style={{
           ...slotStyle(asset, 0.05),
@@ -152,7 +215,19 @@ export function SurahHeaderOrnament({
           whiteSpace: "nowrap",
         }}
       >
-        {name}
+        <span
+          style={{
+            display: "inline-block",
+            lineHeight: 1,
+            whiteSpace: "nowrap",
+            fontSize: nameLayout?.fontSize ?? slotHeight * 0.62,
+            transform: nameLayout
+              ? `translateY(${nameLayout.offsetY}px)`
+              : undefined,
+          }}
+        >
+          {name}
+        </span>
       </span>
     </span>
   );

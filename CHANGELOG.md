@@ -9,6 +9,27 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 ### Fixed
 
+- **Page text no longer clips at line ends or under ayah markers.** The word
+  rows used to shrink below their own text because every word carried 4px of
+  side padding and no minimum width; the nowrap glyphs then painted under the
+  next marker or past the line edge. Each page now measures its shaped text
+  once per font and applies a single fit scale, keeps words at their content
+  minimum, and gives ayah markers a fixed width. Verified on every selectable
+  face with no clipped words or marker overlaps.
+- **Pages 1 and 2 centre their text below the surah header.** The shared
+  layout calculator pins the leading header and ornament at the top and
+  centres the remaining lines in both Hafs and Warsh, whether or not the pack
+  carries `isVerticallyCentered`.
+- **Surah names keep their bottom padding.** The ornament label now measures
+  each name's glyph ink and centres it in the slot, so a raa or other
+  descender no longer sits on the frame. Applied to the React and web views.
+- **The Tanzil edition no longer paints U+06DF as a disc.** KFGQPC Hafs V3
+  maps the Tanzil silent-letter mark `U+06DF` to a placeholder outline (a
+  dotted circle with a filled dot), so words such as `أُو۟لَٰٓئِكَ` on page 2
+  showed a large inline dot and an extra gap. `hafs-tanzil-unicode` now
+  selects the `scheherazade-new` face; `hafs-madani-unicode` keeps KFGQPC,
+  which draws its DOCX characters correctly. The coverage gate only checked
+  the cmap, which is why the placeholder passed 75/75.
 - **Ahkam words keep their Arabic shaping.** The coloured runs were rendered
   inside a flex container, and each flex item is a separate shaping context,
   so a word split by ahkam ranges came out as disconnected glyphs with wrong
@@ -29,6 +50,13 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 ### Added
 
+- **Choose the text face in the component.** `fontVariant` on the React and RN
+  views and `font-variant` on the web component select one of the four faces
+  the layout's pack ships (`kfgqpc-hafs-v30`, `amiri`, `scheherazade-new`,
+  `noto-naskh-arabic`). Omit it to keep the layout's own choice; an unknown id
+  falls back to that choice. `listFontVariants(layout)` and
+  `defaultFontVariant(layout)` feed a picker without a fetch, and the React
+  playground now has a face selector.
 - **Printed-mushaf ornaments.** Ayah markers and surah headers are now SVG
   tracings from [quran-ws/quran-assets](https://github.com/quran-ws/quran-assets)
   (eight styles, vendored at a pinned commit). `ornamentStyle` / the

@@ -15,7 +15,8 @@ loadSurahNameFont.mockResolvedValue(undefined);
 loadAyatMarkerFont.mockResolvedValue(undefined);
 
 vi.mock("../../../../core/font-loader.rn", () => ({
-  loadFont: (layout: string, page: number) => loadFont(layout, page),
+  loadFont: (layout: string, page: number, variant?: string) =>
+    variant === undefined ? loadFont(layout, page) : loadFont(layout, page, variant),
   loadBismillahFont: (layout: string) => loadBismillahFont(layout),
   loadSurahNameFont: () => loadSurahNameFont(),
   loadAyatMarkerFont: (layout: string) => loadAyatMarkerFont(layout),
@@ -52,6 +53,16 @@ describe("useFonts", () => {
     // The ayah-end glyphs are a separate font pack now that no per-page QCF
     // face carries them.
     expect(loadAyatMarkerFont).toHaveBeenCalledWith("hafs-tanzil-unicode");
+  });
+
+  it("forwards the requested face to the loader", async () => {
+    const { result } = renderHook(() =>
+      useFonts("hafs-tanzil-unicode", 1, "amiri"),
+    );
+
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    expect(loadFont).toHaveBeenCalledWith("hafs-tanzil-unicode", 1, "amiri");
   });
 
   it("re-loads when (layout, page) changes", async () => {

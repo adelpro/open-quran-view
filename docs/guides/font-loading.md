@@ -8,14 +8,40 @@ are no per-page fonts, no QCF page packs and no runtime alignment.
 | Pack | Role | Default | Variants |
 | --- | --- | --- | --- |
 | `hafs-text` | Word text for the two Hafs editions | `kfgqpc-hafs-v30` | KFGQPC Hafs V30, Amiri, Scheherazade New, Noto Naskh Arabic |
+
+A layout may name a specific face when the pack default cannot draw its text
+correctly. `hafs-tanzil-unicode` selects `scheherazade-new` because KFGQPC
+Hafs V3 draws `U+06DF` as a placeholder; `hafs-madani-unicode` keeps the
+default because the printed DOCX characters are designed for KFGQPC.
 | `warsh-text` | Word text for the two Warsh editions | `kfgqpc-warsh` | KFGQPC Warsh V21, Amiri, Scheherazade New, Noto Naskh Arabic |
 | `ayah-quran-2` | Ayah-end markers | `ayat-quran-2` | one face |
+
+A consumer can override the layout's face per component with `fontVariant`
+(React and RN) or `font-variant` (web component). The ids come from the pack
+manifest:
+
+| Id | Face |
+| --- | --- |
+| `kfgqpc-hafs-v30` | KFGQPC Hafs V3 (Hafs pack default) |
+| `kfgqpc-warsh` | KFGQPC Warsh V21 (Warsh pack default) |
+| `amiri` | Amiri |
+| `scheherazade-new` | Scheherazade New |
+| `noto-naskh-arabic` | Noto Naskh Arabic |
+
+`listFontVariants(layout)` returns `{ id, label, family }` for a picker without
+a fetch; `defaultFontVariant(layout)` returns the id the layout draws with.
+An unknown id falls back to that layout face, not to the pack default.
 
 A layout names its faces in `src/registry/layouts.ts`:
 
 ```ts
 fonts: {
-  text: { id: "hafs-text", version: "1.0.0", strategy: "single" },
+  text: {
+    id: "hafs-text",
+    version: "1.0.0",
+    strategy: "single",
+    variant: "scheherazade-new", // omit to use the pack default
+  },
   ayah: { id: "ayah-quran-2", version: "1.0.0" },
 },
 ```

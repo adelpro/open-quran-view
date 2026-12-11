@@ -8,6 +8,7 @@ export type PageProps = {
   mushafLayout: MushafLayout;
   fontSize: number;
   selectedWordId: number | null;
+  fontVariant?: string;
   onWordPress?: (data: WordClickedData) => void;
 };
 
@@ -21,6 +22,7 @@ export const Page: React.FC<PageProps> = ({
   mushafLayout,
   fontSize,
   selectedWordId,
+  fontVariant,
   onWordPress,
 }) => (
   <View
@@ -37,6 +39,7 @@ export const Page: React.FC<PageProps> = ({
         fontSize={fontSize}
         mushafLayout={mushafLayout}
         selectedWordId={selectedWordId}
+        fontVariant={fontVariant}
         onWordPress={onWordPress}
       />
     ))}

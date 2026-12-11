@@ -24,7 +24,11 @@ export type FontsState = {
  * Module-level dedup inside font-loader.rn means re-navigating to the same
  * page does not re-fetch.
  */
-export function useFonts(layout: MushafLayout, page: number): FontsState {
+export function useFonts(
+  layout: MushafLayout,
+  page: number,
+  variant?: string,
+): FontsState {
   const [state, setState] = useState<FontsState>({
     ready: false,
     error: null,
@@ -36,7 +40,7 @@ export function useFonts(layout: MushafLayout, page: number): FontsState {
 
     (async () => {
       try {
-        await loadFont(layout, page);
+        await loadFont(layout, page, variant);
         await loadBismillahFont(layout);
         await loadSurahNameFont();
         if (getLayout(layout)?.fonts.ayah) {
@@ -58,7 +62,7 @@ export function useFonts(layout: MushafLayout, page: number): FontsState {
     return () => {
       cancelled = true;
     };
-  }, [layout, page]);
+  }, [layout, page, variant]);
 
   return state;
 }

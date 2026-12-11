@@ -31,7 +31,7 @@ const line: LineLayout = {
   lineType: "text",
 };
 
-const renderLine = () =>
+const renderLine = (fontVariant?: string) =>
   render(
     <Line
       line={line}
@@ -46,10 +46,23 @@ const renderLine = () =>
       getSurahFrameUrl={() => ""}
       paddingLeft={0}
       paddingRight={0}
+      fontVariant={fontVariant}
     />,
   );
 
 describe("Line word rendering", () => {
+  it("draws with the requested face", () => {
+    const { getByRole } = renderLine("amiri");
+    const wrapper = getByRole("button").firstElementChild as HTMLElement;
+    expect(wrapper.style.fontFamily).toContain("Amiri");
+  });
+
+  it("draws with the layout's face when none is requested", () => {
+    const { getByRole } = renderLine();
+    const wrapper = getByRole("button").firstElementChild as HTMLElement;
+    expect(wrapper.style.fontFamily).toContain("Scheherazade New");
+  });
+
   it("keeps the word's text intact when ahkam ranges split it", () => {
     const { getByRole } = renderLine();
     expect(getByRole("button").textContent).toBe(segWord.text);

@@ -10,6 +10,9 @@ import {
   loadAyatMarkerFont,
   surahNumberToFontCode,
   createLayoutCalculator,
+  pageFitScale,
+  type FitLine,
+  type FitWord,
   type MushafLayout,
   type NumberingSystem,
   type OrnamentAsset,
@@ -20,6 +23,7 @@ import {
   type WordLocation,
 } from "../../core";
 import { wordSegments } from "../../core/word-tajweed";
+import { fitSurahName } from "../shared/surah-name-fit";
 import {
   getLayout,
   getOrnamentStyle,
@@ -27,6 +31,8 @@ import {
   usesGlobalFont,
   type OrnamentStyle,
 } from "../../registry";
+
+const BASE_WORD_FONT_SIZE = 24;
 
 const STYLES = `
   :host {
@@ -199,10 +205,13 @@ export interface OpenQuranViewProps {
   width?: string;
   height?: string;
   theme?: "light" | "dark";
+  /** Text face id; see `listFontVariants(layout)`. */
+  fontVariant?: string;
 }
 
 export class OpenQuranView extends HTMLElement {
   private layout: MushafLayout = "hafs-tanzil-unicode";
+  private fontVariant: string | undefined;
   private calculator: ReturnType<typeof createLayoutCalculator> | null = null;
   private currentPage: number = 1;
   private totalPages: number = 604;
@@ -241,6 +250,7 @@ export class OpenQuranView extends HTMLElement {
       "navigation-controls",
       "ornament-style",
       "numbering-system",
+      "font-variant",
     ];
   }
 
@@ -325,6 +335,9 @@ export class OpenQuranView extends HTMLElement {
         this.numberingSystem = (newValue as NumberingSystem) || "auto";
         this.renderPage();
         break;
+      case "font-variant":
+        this.initialize();
+        break;
     }
   }
 
@@ -366,6 +379,7 @@ export class OpenQuranView extends HTMLElement {
 
   private async initialize(): Promise<void> {
     const prevLayout = this.layout;
+    const prevVariant = this.fontVariant;
     const widthAttr = this.getAttribute("width");
     const heightAttr = this.getAttribute("height");
     const theme = (this.getAttribute("theme") || "light") as "light" | "dark";
@@ -373,14 +387,16 @@ export class OpenQuranView extends HTMLElement {
       "mushaf-layout",
     ) as MushafLayout | null;
     this.layout = mushafLayout || "hafs-tanzil-unicode";
+    this.fontVariant = this.getAttribute("font-variant") || undefined;
     this.ornamentStyle =
       (this.getAttribute("ornament-style") as OrnamentChoice) || this.ornamentStyle;
     this.numberingSystem =
       (this.getAttribute("numbering-system") as NumberingSystem) ||
       this.numberingSystem;
 
-    // Reset font loaded state when layout changes so new font sheet is injected
-    if (prevLayout !== this.layout) {
+    // Reset the font sheet when the layout or the requested face changes, so
+    // the next load registers the new family and re-injects the stack.
+    if (prevLayout !== this.layout || prevVariant !== this.fontVariant) {
       if (this.fontFaceSheet) {
         this.fontFaceSheet.remove();
         this.fontFaceSheet = null;
@@ -442,10 +458,15 @@ export class OpenQuranView extends HTMLElement {
     }
   }
 
+  /** The CSS stack word text should use for the current layout and face. */
+  private get textStack(): string {
+    return getTextFontStack(this.layout, this.fontVariant);
+  }
+
   private async loadFont(): Promise<void> {
     if (this.fontLoaded) return;
 
-    await loadFont(this.layout, this.currentPage);
+    await loadFont(this.layout, this.currentPage, this.fontVariant);
     await loadSurahNameFont();
     if (getLayout(this.layout)?.fonts.ayah) {
       await loadAyatMarkerFont(this.layout);
@@ -454,7 +475,7 @@ export class OpenQuranView extends HTMLElement {
     this.fontFaceSheet = document.createElement("style");
     if (usesGlobalFont(this.layout)) {
       // One global face draws the words; SurahNameFont draws the headers.
-      const textStack = getTextFontStack(this.layout);
+      const textStack = this.textStack;
       this.fontFaceSheet.textContent = `
         .quran-word {
           font-family: ${textStack} !important;
@@ -651,14 +672,61 @@ export class OpenQuranView extends HTMLElement {
       "position:absolute;inset:0;width:100%;height:100%;display:block;";
 
     const label = document.createElement("span");
-    label.textContent = this.surahNameFor(surahNumber);
+    label.dataset.surahLabel = "";
     const slotHeight = (asset.slot[3] / viewHeight) * height;
     label.style.cssText =
       this.slotCss(asset, 0.05, slotHeight * 0.62, "#25313d") +
-      `font-family:${getTextFontStack(this.layout)};white-space:nowrap;`;
+      `font-family:${this.textStack};white-space:nowrap;`;
+
+    const text = document.createElement("span");
+    text.textContent = this.surahNameFor(surahNumber);
+    text.style.cssText =
+      "display:inline-block;line-height:1;white-space:nowrap;";
+    label.appendChild(text);
 
     wrap.append(image, label);
     return wrap;
+  }
+
+  /** Centre each surah name's glyph ink inside its ornament slot. */
+  private fitSurahLabels(): void {
+    const labels = this.shadowRoot?.querySelectorAll<HTMLElement>(
+      "[data-surah-label]",
+    );
+    if (!labels || labels.length === 0) return;
+    const context = document.createElement("canvas").getContext("2d");
+    if (!context) return;
+
+    for (const label of labels) {
+      const text = label.firstElementChild as HTMLElement | null;
+      if (!text) continue;
+      const box = label.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) continue;
+      const style = getComputedStyle(text);
+      const reference = 100;
+      context.font = `${reference}px ${style.fontFamily}`;
+      const metrics = context.measureText(text.textContent ?? "");
+      const ascent = metrics.actualBoundingBoxAscent ?? 0;
+      const descent = metrics.actualBoundingBoxDescent ?? 0;
+      const layout = fitSurahName(
+        {
+          width: metrics.width,
+          ascent,
+          descent,
+          fontAscent: metrics.fontBoundingBoxAscent ?? ascent,
+          fontDescent: metrics.fontBoundingBoxDescent ?? descent,
+        },
+        reference,
+        { width: box.width, height: box.height },
+        parseFloat(getComputedStyle(label).fontSize) || box.height * 0.69,
+        {
+          paddingX: box.width * 0.02,
+          paddingY: box.height * 0.04,
+        },
+      );
+      text.style.fontSize = `${layout.fontSize}px`;
+      text.style.transform = `translateY(${layout.offsetY}px)`;
+    }
   }
 
   private async renderLayout(pageLayout: PageLayout): Promise<void> {
@@ -675,6 +743,7 @@ export class OpenQuranView extends HTMLElement {
 
       const lineEl = document.createElement("div");
       lineEl.className = "quran-line";
+      lineEl.dataset.line = String(line.lineNumber);
       // Use dynamic line height if available, fallback to metrics
       const lineHeight = line.height || pageLayout.metrics.lineHeight;
       const top = line.y - lineHeight / 2;
@@ -727,6 +796,7 @@ export class OpenQuranView extends HTMLElement {
       } else if (line.lineType === "bismillah") {
         const lineContent = document.createElement("div");
         lineContent.className = "quran-line-content";
+        lineContent.dataset.wordRow = "";
         lineContent.style.cssText = `
           justify-content: ${isCenteredLine ? "center" : "space-between"};
         `;
@@ -734,13 +804,14 @@ export class OpenQuranView extends HTMLElement {
         for (const word of this.bismillahWords) {
           const wordEl = document.createElement("span");
           wordEl.className = "quran-word";
+          wordEl.dataset.word = "";
           wordEl.dataset.surah = "1";
           wordEl.dataset.verse = "0";
           wordEl.dataset.position = String(word.position);
 
           wordEl.textContent = word.text || `[${word.id}]`;
           wordEl.style.cssText = `
-            font-family: ${getTextFontStack(this.layout)};
+            font-family: ${this.textStack};
             color: ${wordColor};
             height: ${lineHeight}px;
             line-height: ${lineHeight}px;
@@ -773,6 +844,7 @@ export class OpenQuranView extends HTMLElement {
       } else {
         const lineContent = document.createElement("div");
         lineContent.className = "quran-line-content";
+        lineContent.dataset.wordRow = "";
         lineContent.style.cssText = `
           justify-content: ${isCenteredLine ? "center" : "space-between"};
         `;
@@ -780,6 +852,7 @@ export class OpenQuranView extends HTMLElement {
         for (const word of line.words) {
           const wordEl = document.createElement("span");
           wordEl.className = "quran-word";
+          wordEl.dataset.word = "";
           wordEl.dataset.surah = String(word.surah);
           wordEl.dataset.verse = String(word.verse);
           wordEl.dataset.position = String(word.position);
@@ -801,14 +874,14 @@ export class OpenQuranView extends HTMLElement {
               )}﴿`;
             }
             wordEl.style.cssText = `
-              font-family: ${getTextFontStack(this.layout)};
+              font-family: ${this.textStack};
               color: ${wordColor};
               height: ${lineHeight}px;
               line-height: ${lineHeight}px;
             `;
           } else {
             wordEl.style.cssText = `
-              font-family: ${getTextFontStack(this.layout)};
+              font-family: ${this.textStack};
               color: ${wordColor};
               height: ${lineHeight}px;
               line-height: ${lineHeight}px;
@@ -853,6 +926,90 @@ export class OpenQuranView extends HTMLElement {
       }
 
       this.content.appendChild(lineEl);
+    }
+
+    this.fitSurahLabels();
+    this.fitText();
+  }
+
+  /** Shrink every word on the page by one shared factor until it fits. */
+  private fitText(): void {
+    if (!this.content) return;
+    const firstRow = this.content.querySelector<HTMLElement>(
+      "[data-word-row]",
+    );
+    if (!firstRow || firstRow.getBoundingClientRect().width <= 0) return;
+    const context = document.createElement("canvas").getContext("2d");
+    if (!context) return;
+
+    const fitLines: FitLine[] = [];
+    for (const lineEl of this.content.querySelectorAll<HTMLElement>(
+      "[data-line]",
+    )) {
+      const row = lineEl.querySelector<HTMLElement>("[data-word-row]");
+      if (!row) continue;
+      const rowStyle = getComputedStyle(row);
+      const rowWidth =
+        row.getBoundingClientRect().width -
+        (parseFloat(rowStyle.paddingLeft) || 0) -
+        (parseFloat(rowStyle.paddingRight) || 0);
+      if (rowWidth <= 0) continue;
+      const gap = parseFloat(rowStyle.columnGap) || 0;
+      const words = row.querySelectorAll<HTMLElement>("[data-word]");
+      if (words.length === 0) continue;
+      const lineHeight = parseFloat(getComputedStyle(lineEl).height) || 0;
+      if (lineHeight <= 0) continue;
+
+      let inkHeight = 0;
+      const fitWords: FitWord[] = [];
+      for (const word of words) {
+        const wordStyle = getComputedStyle(word);
+        const padding =
+          (parseFloat(wordStyle.paddingLeft) || 0) +
+          (parseFloat(wordStyle.paddingRight) || 0);
+        const inner = word.firstElementChild as HTMLElement | null;
+        if (word.querySelector("img")) {
+          fitWords.push({
+            width:
+              inner?.getBoundingClientRect().width ??
+              word.getBoundingClientRect().width,
+            padding,
+            fixed: true,
+          });
+          continue;
+        }
+        const textStyle = getComputedStyle(inner ?? word);
+        context.font = `${BASE_WORD_FONT_SIZE}px ${textStyle.fontFamily}`;
+        const metrics = context.measureText(word.textContent ?? "");
+        fitWords.push({ width: metrics.width, padding });
+        inkHeight = Math.max(
+          inkHeight,
+          (metrics.actualBoundingBoxAscent ?? 0) +
+            (metrics.actualBoundingBoxDescent ?? 0),
+        );
+      }
+      if (fitWords.length === 0) continue;
+      fitLines.push({
+        width: rowWidth,
+        gap,
+        words: fitWords,
+        height: lineHeight,
+        inkHeight,
+      });
+    }
+
+    const scale = Math.max(
+      0.5,
+      Math.min(
+        1,
+        pageFitScale(fitLines, { safety: 0.99, minHeightScale: 0.9 }),
+      ),
+    );
+    const fontSize = BASE_WORD_FONT_SIZE * scale;
+    for (const word of this.content.querySelectorAll<HTMLElement>(
+      ".quran-word",
+    )) {
+      word.style.fontSize = `${fontSize}px`;
     }
   }
 

@@ -6,6 +6,7 @@ import { getLayout, LAYOUT_IDS } from "../registry";
 import { serveDisk } from "../test/serve-disk";
 import { getFontUrl } from "./font-loader";
 import { getFontFileUrl, loadFontPack, pickFontVariant, type FontPackManifest } from "./font-packs";
+import { getFontVariant, listFontVariants } from "./static/font-defaults";
 import type { PackManifest } from "./packs";
 import type { Page } from "./types";
 
@@ -68,6 +69,78 @@ it("ships a manifest for every referenced font pack", () => {
         expect(manifest.variants.some((v) => v.id === manifest.default)).toBe(true);
       }
     }
+  }
+});
+
+it("resolves the family of every face a layout can select", () => {
+  expect(getFontVariant("hafs-text")).toEqual({
+    id: "kfgqpc-hafs-v30",
+    family: "KFGQPC Hafs V3",
+    label: "KFGQPC Hafs V3.0",
+  });
+  expect(getFontVariant("hafs-text", "scheherazade-new")).toEqual({
+    id: "scheherazade-new",
+    family: "Scheherazade New",
+    label: "Scheherazade New",
+  });
+  expect(getFontVariant("hafs-text", "missing-face").id).toBe("kfgqpc-hafs-v30");
+  // The requested face wins, then the layout fallback, then the pack default.
+  expect(getFontVariant("hafs-text", "amiri", "scheherazade-new").id).toBe("amiri");
+  expect(getFontVariant("hafs-text", "missing-face", "scheherazade-new").family).toBe(
+    "Scheherazade New",
+  );
+  expect(listFontVariants("hafs-text").map(({ id }) => id)).toEqual([
+    "kfgqpc-hafs-v30",
+    "amiri",
+    "scheherazade-new",
+    "noto-naskh-arabic",
+  ]);
+});
+
+it("loads the requested face, then the layout's face", async () => {
+  vi.resetModules();
+  const requested: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: URL | string) => {
+      requested.push(String(input));
+      return new Response(new Uint8Array(4), { status: 200 });
+    }),
+  );
+  vi.stubGlobal(
+    "FontFace",
+    class {
+      constructor(
+        public family: string,
+        public source: unknown,
+      ) {}
+      load() {
+        return Promise.resolve(this);
+      }
+    },
+  );
+
+  const { loadFont } = await import("./font-loader");
+
+  await loadFont("hafs-tanzil-unicode", 2, "amiri");
+  expect(requested[0]).toMatch(/Amiri-Regular\.ttf$/);
+
+  // An unknown id must fall back to the layout's face (Scheherazade), not to
+  // the pack default (KFGQPC).
+  await loadFont("hafs-tanzil-unicode", 3, "missing-face");
+  expect(requested.some((url) => /ScheherazadeNew-Regular\.ttf$/.test(url))).toBe(true);
+  expect(requested.every((url) => !/KFGQPC-Hafs-V30\.ttf$/.test(url))).toBe(true);
+});
+
+it("names a selectable face for every layout that overrides the default", () => {
+  for (const layout of LAYOUT_IDS) {
+    const ref = getLayout(layout)!.fonts.text;
+    if (!ref.variant) continue;
+    const manifest = loadManifestSync(ref.id);
+    if (manifest.strategy !== "single") throw new Error(`${ref.id} has no variants`);
+    const variant = manifest.variants.find(({ id }) => id === ref.variant);
+    expect(variant, `${layout}/${ref.variant}`).toBeDefined();
+    expect(variant!.selectable, `${layout}/${ref.variant}`).toBe(true);
   }
 });
 

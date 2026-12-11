@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "fs";
 import { createHash } from "crypto";
 import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LAYOUT_IDS, getLayout, getLayoutPageCount, listLayouts, requireLayout } from "../registry";
+import { LAYOUT_IDS, defaultFontVariant, getLayout, getLayoutPageCount, getTextFontFamily, listFontVariants, listLayouts, requireLayout } from "../registry";
 import { serveDisk } from "../test/serve-disk";
 import { clearBismillahCache, getBismillahWords } from "./bismillah";
 import {
@@ -98,6 +98,40 @@ describe("layout registry", () => {
     expect(getTextPackBaseUrl("hafs-tanzil-604")).toMatch(
       /\/src\/data\/packs\/text\/hafs-tanzil-604\/$/,
     );
+  });
+
+  it("draws the Tanzil edition with the face that renders U+06DF", () => {
+    // KFGQPC Hafs V3 maps U+06DF (the Tanzil silent-letter mark) to a
+    // placeholder outline, so it paints as a dotted-circle disc. The printed
+    // edition keeps KFGQPC; only the ahkam edition moves to Scheherazade New.
+    expect(getLayout("hafs-tanzil-unicode")!.fonts.text.variant).toBe("scheherazade-new");
+    expect(getTextFontFamily("hafs-tanzil-unicode")).toBe("Scheherazade New");
+    expect(getTextFontFamily("hafs-madani-unicode")).toBe("KFGQPC Hafs V3");
+  });
+
+  it("lists every face a layout can draw and which one it uses", () => {
+    expect(listFontVariants("hafs-tanzil-unicode").map(({ id }) => id)).toEqual([
+      "kfgqpc-hafs-v30",
+      "amiri",
+      "scheherazade-new",
+      "noto-naskh-arabic",
+    ]);
+    expect(listFontVariants("hafs-tanzil-unicode")[1]).toEqual({
+      id: "amiri",
+      family: "Amiri",
+      label: "Amiri",
+    });
+    expect(defaultFontVariant("hafs-tanzil-unicode")).toBe("scheherazade-new");
+    expect(defaultFontVariant("hafs-madani-unicode")).toBe("kfgqpc-hafs-v30");
+    expect(defaultFontVariant("warsh-azraq-qud-unicode")).toBe("kfgqpc-warsh");
+    expect(getTextFontFamily("hafs-tanzil-unicode", "amiri")).toBe("Amiri");
+    expect(getTextFontFamily("hafs-tanzil-unicode", "noto-naskh-arabic")).toBe(
+      "Noto Naskh Arabic",
+    );
+    // An unknown id falls back to the layout's face, never to the pack default.
+    expect(getTextFontFamily("hafs-tanzil-unicode", "missing")).toBe("Scheherazade New");
+    // The printed edition can use any face its pack ships.
+    expect(getTextFontFamily("hafs-madani-unicode", "amiri")).toBe("Amiri");
   });
 
   it("ships no per-page layout and no ahkam switch", () => {

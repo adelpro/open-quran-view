@@ -12,6 +12,7 @@ export type WordProps = {
   isSelected: boolean;
   selectionColor?: string;
   mushafLayout: string;
+  fontVariant?: string;
   onWordPress?: (data: WordClickedData) => void;
 };
 
@@ -19,12 +20,13 @@ const familyFor = (
   layout: string,
   pageNumber: number,
   isAyahEnd: boolean,
+  variant?: string,
 ): string => {
   if (isAyahEnd) return "AyatMarker";
   // A single-face layout names its own family; per-page layouts register one
   // family per page.
   if (getLayout(layout)?.fonts.text.strategy === "single") {
-    return getTextFontFamily(layout);
+    return getTextFontFamily(layout, variant);
   }
   return `QuranFont-${layout}-p${pageNumber}`;
 };
@@ -37,9 +39,10 @@ const WordImpl = ({
   isSelected,
   selectionColor,
   mushafLayout,
+  fontVariant,
   onWordPress,
 }: WordProps) => {
-  const family = familyFor(mushafLayout, word.pageNumber, isAyahEnd);
+  const family = familyFor(mushafLayout, word.pageNumber, isAyahEnd, fontVariant);
   const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
 
   const handlePress = useCallback(() => {

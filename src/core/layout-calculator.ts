@@ -48,6 +48,9 @@ export type LayoutCalculatorOptions = {
 const NAV_BAR_MIN_HEIGHT = 80;
 const HEADER_LINE_HEIGHT_MULTIPLIER = 1.8;
 
+/** Pages whose short body is centred below the surah header. */
+const VERTICALLY_CENTERED_PAGES = new Set([1, 2]);
+
 export function createLayoutCalculator(options: LayoutCalculatorOptions): {
   calculatePageLayout: (page: Page) => PageLayout;
   getMetrics: () => PageMetrics;
@@ -129,22 +132,12 @@ export function createLayoutCalculator(options: LayoutCalculatorOptions): {
 
   function calculatePageLayout(page: Page): PageLayout {
     const lines: LineLayout[] = [];
-
-    // Calculate total content height first to determine vertical offset
-    let contentHeight = 0;
-    const lineHeights: number[] = [];
-
-    for (let i = 0; i < page.lines.length; i++) {
-      const line = page.lines[i];
-      let height = metrics.lineHeight;
-
-      if (line.lineType === "header") {
-        height = metrics.lineHeight * HEADER_LINE_HEIGHT_MULTIPLIER;
-      }
-
-      lineHeights.push(height);
-      contentHeight += height;
-    }
+    const lineHeights = page.lines.map((line) =>
+      line.lineType === "header"
+        ? metrics.lineHeight * HEADER_LINE_HEIGHT_MULTIPLIER
+        : metrics.lineHeight,
+    );
+    const contentHeight = lineHeights.reduce((total, height) => total + height, 0);
 
     // Calculate available vertical space for content
     const availableHeight = Math.max(
@@ -152,32 +145,81 @@ export function createLayoutCalculator(options: LayoutCalculatorOptions): {
       pageHeight - metrics.pagePadding.top - metrics.pagePadding.bottom,
     );
 
-    // If content exceeds available height, scale it down to fit
-    let scale = 1;
-    if (contentHeight > 0) {
-      scale = Math.min(1, availableHeight / contentHeight);
-    }
+    // Pages 1 and 2 have a short body. Their printed page keeps the surah
+    // header at the top and centres the text below it; the same rule applies
+    // to both riwayat, whether or not the pack carries the flag.
+    const isVerticallyCentered =
+      page.isVerticallyCentered === true ||
+      VERTICALLY_CENTERED_PAGES.has(page.pageNumber);
 
-    let verticalOffset = 0;
-    if (page.isVerticallyCentered && page.lines.length > 0) {
-      // Use the scaled content height for centering calculation
-      const effectiveContentHeight = contentHeight * scale;
-      if (availableHeight > effectiveContentHeight) {
-        verticalOffset = (availableHeight - effectiveContentHeight) / 2;
+    if (!isVerticallyCentered) {
+      // Normal pages keep the existing top-aligned flow. If the text is taller
+      // than the page it is scaled down to fit.
+      const scale =
+        contentHeight > 0 ? Math.min(1, availableHeight / contentHeight) : 1;
+      let currentTop = metrics.pagePadding.top;
+
+      for (let i = 0; i < page.lines.length; i++) {
+        const height = lineHeights[i] * scale;
+        lines.push(
+          calculateLineLayout(page.lines[i], currentTop + height / 2, height),
+        );
+        currentTop += height;
       }
+
+      return { pageNumber: page.pageNumber, lines, metrics };
     }
 
-    let currentTop = metrics.pagePadding.top + verticalOffset;
+    // Leading headers stay pinned to the top of the page. Only the lines
+    // below them participate in centring, so the surah name and ornament never
+    // move with the body text.
+    let leadingHeaderCount = 0;
+    while (
+      leadingHeaderCount < page.lines.length &&
+      page.lines[leadingHeaderCount].lineType === "header"
+    ) {
+      leadingHeaderCount++;
+    }
 
-    for (let i = 0; i < page.lines.length; i++) {
-      const line = page.lines[i];
-      const height = lineHeights[i] * scale;
+    const headerHeight = lineHeights
+      .slice(0, leadingHeaderCount)
+      .reduce((total, height) => total + height, 0);
+    const bodyHeights = lineHeights.slice(leadingHeaderCount);
+    const bodyContentHeight = bodyHeights.reduce(
+      (total, height) => total + height,
+      0,
+    );
+    const bodyAvailableHeight = Math.max(
+      0,
+      pageHeight - metrics.pagePadding.top - metrics.pagePadding.bottom - headerHeight,
+    );
+    const bodyScale =
+      bodyContentHeight > 0
+        ? Math.min(1, bodyAvailableHeight / bodyContentHeight)
+        : 1;
+    const effectiveBodyHeight = bodyContentHeight * bodyScale;
+    const verticalOffset = Math.max(
+      0,
+      (bodyAvailableHeight - effectiveBodyHeight) / 2,
+    );
 
-      const centerY = currentTop + height / 2;
+    let currentTop = metrics.pagePadding.top;
 
-      const lineLayout = calculateLineLayout(line, centerY, height);
-      lines.push(lineLayout);
+    for (let i = 0; i < leadingHeaderCount; i++) {
+      const height = lineHeights[i];
+      lines.push(
+        calculateLineLayout(page.lines[i], currentTop + height / 2, height),
+      );
+      currentTop += height;
+    }
 
+    currentTop += verticalOffset;
+
+    for (let i = leadingHeaderCount; i < page.lines.length; i++) {
+      const height = lineHeights[i] * bodyScale;
+      lines.push(
+        calculateLineLayout(page.lines[i], currentTop + height / 2, height),
+      );
       currentTop += height;
     }
 

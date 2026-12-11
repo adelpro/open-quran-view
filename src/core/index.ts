@@ -49,6 +49,10 @@ export {
   isTextLayout,
   usesGlobalFont,
   getTextFontFamily,
+  getTextFontStack,
+  listFontVariants,
+  defaultFontVariant,
+  type FontVariantOption,
   getOrnamentStyle,
   isOrnamentStyle,
   listOrnamentStyles,
@@ -101,6 +105,13 @@ export {
   type PageLayout,
   type LayoutCalculatorOptions,
 } from "./layout-calculator";
+
+export {
+  lineFitScale,
+  pageFitScale,
+  type FitLine,
+  type FitWord,
+} from "./page-fit";
 
 export {
   getPageForVerse,

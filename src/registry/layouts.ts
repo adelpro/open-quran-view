@@ -26,7 +26,17 @@ export const LAYOUTS = {
     ayahCount: 6236,
     text: { id: "hafs-tanzil-604", version: "1.0.0" },
     fonts: {
-      text: { id: "hafs-text", version: "1.0.0", strategy: "single" },
+      // KFGQPC Hafs V3 maps the Tanzil silent-letter mark U+06DF to a
+      // placeholder outline (a dotted circle with a disc), which paints as a
+      // large inline dot. The ahkam edition therefore draws with Scheherazade
+      // New; the printed edition keeps KFGQPC because its DOCX characters are
+      // designed for that face.
+      text: {
+        id: "hafs-text",
+        version: "1.0.0",
+        strategy: "single",
+        variant: "scheherazade-new",
+      },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     platforms: { web: true, rn: true },

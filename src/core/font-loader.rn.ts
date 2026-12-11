@@ -2,7 +2,7 @@
 import * as Font from "expo-font";
 import { getLayout, usesGlobalFont } from "../registry/layouts";
 import type { PackRef } from "../registry/types";
-import { getDefaultFontVariant } from "./static/font-defaults";
+import { getFontVariant } from "./static/font-defaults";
 import { loadSurahNameAsset, staticFonts } from "./static/fonts.rn";
 import type { MushafLayout } from "./types";
 
@@ -24,18 +24,25 @@ function loadOnce(family: string, asset: FontThunk): Promise<void> {
   return pending;
 }
 
-function loadSingleFont(ref: PackRef): Promise<void> {
-  const { id, family } = getDefaultFontVariant(ref.id);
+function loadSingleFont(
+  ref: PackRef & { variant?: string },
+  requested?: string,
+): Promise<void> {
+  const { id, family } = getFontVariant(ref.id, requested ?? ref.variant, ref.variant);
   const asset = fontAssets[ref.id]?.[id];
   if (!asset) throw new Error(`No font asset for ${ref.id}/${id}`);
   return loadOnce(family, asset);
 }
 
-export async function loadFont(layout: MushafLayout, page: number): Promise<void> {
+export async function loadFont(
+  layout: MushafLayout,
+  page: number,
+  variant?: string,
+): Promise<void> {
   const fonts = getLayout(layout)?.fonts;
   if (!fonts) throw new Error(`No font loader for layout: ${layout}`);
   if (fonts.text.strategy === "single") {
-    await loadSingleFont(fonts.text);
+    await loadSingleFont(fonts.text, variant);
     if (fonts.ayah) await loadSingleFont(fonts.ayah);
     return;
   }

@@ -124,6 +124,23 @@ font-family: 'DigitalKhatt Madina', var(--font-amiri), 'Scheherazade New',
 
 so those two marks are drawn by Amiri, silently. The look is DigitalKhatt with two characters from another face — the same failure mode this document exists to make visible.
 
+## A codepoint can exist and still be a placeholder
+
+Coverage reads the `cmap`, so it cannot tell a real glyph from a placeholder.
+KFGQPC Hafs V3 maps `U+06DF` (the Tanzil silent-letter mark) to a glyph drawn
+as a dotted circle with a filled dot. The character is present, the gate passes,
+and the browser paints a large inline disc in words such as `أُو۟لَٰٓئِكَ`
+(page 2) and `كَفَرُوا۟` (page 3).
+
+The fix is at the layout level: `hafs-tanzil-unicode` selects
+`scheherazade-new`, whose `U+06DF` is the correct small ring.
+`hafs-madani-unicode` keeps KFGQPC because the printed DOCX characters are
+written for it and do not contain `U+06DF`.
+
+A placeholder is only visible in the browser, not in the manifest. Load the
+page and inspect the rendered glyph when a new face is added; a passing
+coverage count is necessary but not sufficient.
+
 ## Why DigitalKhatt was dropped
 
 1. **It cannot draw the QPC text without silent substitution.** 6,670 positions per mushaf, on every platform, with a different substitute on each OS.
@@ -140,7 +157,7 @@ face against that union. Four faces, each at 75/75:
 
 | Face | Bytes | Licence | Hafs union (75) |
 | --- | --- | --- | --- |
-| KFGQPC Hafs V3.0 (default) | 301,356 | KFGQPC EULA (use and unmodified distribution) | 75/75 |
+| KFGQPC Hafs V3.0 (pack default; the Tanzil layout selects Scheherazade New) | 301,356 | KFGQPC EULA (use and unmodified distribution) | 75/75 |
 | Amiri Regular | 431,116 | OFL-1.1 | 75/75 |
 | Scheherazade New | 331,504 | OFL-1.1 | 75/75 |
 | Noto Naskh Arabic | 307,592 | OFL-1.1 | 75/75 |

@@ -22,8 +22,15 @@ const blocks = manifests.map((manifest) => {
 
 const defaults = manifests.flatMap((manifest) => {
   if (manifest.strategy !== "single") return [];
-  const { id, family } = pickFontVariant(manifest);
-  return `  "${manifest.pack}": ${JSON.stringify({ id, family })},`;
+  return `  "${manifest.pack}": ${JSON.stringify(pickFontVariant(manifest).id)},`;
+});
+
+const variants = manifests.flatMap((manifest) => {
+  if (manifest.strategy !== "single") return [];
+  const entries = manifest.variants
+    .filter((variant) => variant.selectable !== false || variant.id === manifest.default)
+    .map(({ id, family, label }) => `    ${JSON.stringify({ id, family, label })},`);
+  return `  "${manifest.pack}": [\n${entries.join("\n")}\n  ],`;
 });
 
 mkdirSync(STATIC_OUT, { recursive: true });
@@ -33,11 +40,31 @@ writeFileSync(
 );
 writeFileSync(
   join(STATIC_OUT, "font-defaults.ts"),
-  `${header}type DefaultFont = { id: string; family: string };\n\n` +
-  `const defaults: Record<string, DefaultFont | undefined> = {\n${defaults.join("\n")}\n};\n\n` +
-  `export function getDefaultFontVariant(packId: string): DefaultFont {\n` +
-  `  const variant = Object.prototype.hasOwnProperty.call(defaults, packId) ? defaults[packId] : undefined;\n` +
+  `${header}export type FontVariant = { id: string; family: string; label: string };\n\n` +
+  `const defaults: Record<string, string | undefined> = {\n${defaults.join("\n")}\n};\n\n` +
+  `const variants: Record<string, FontVariant[] | undefined> = {\n${variants.join("\n")}\n};\n\n` +
+  `/** Every face a single-face pack can draw, in manifest order. */\n` +
+  `export function listFontVariants(packId: string): FontVariant[] {\n` +
+  `  return variants[packId]?.map((variant) => ({ ...variant })) ?? [];\n}\n\n` +
+  `/** The face id the pack uses when nothing else is requested. */\n` +
+  `export function getDefaultFontVariantId(packId: string): string | undefined {\n` +
+  `  return defaults[packId];\n}\n\n` +
+  `/**\n` +
+  ` * Resolve a face id to the family the renderer should name. Precedence:\n` +
+  ` * the requested id, then the layout's fallback, then the pack default.\n` +
+  ` */\n` +
+  `export function getFontVariant(\n` +
+  `  packId: string,\n` +
+  `  requested?: string,\n` +
+  `  fallback?: string,\n` +
+  `): FontVariant {\n` +
+  `  const pack = variants[packId];\n` +
+  `  const find = (id?: string) =>\n` +
+  `    id === undefined ? undefined : pack?.find((variant) => variant.id === id);\n` +
+  `  const variant = find(requested) ?? find(fallback) ?? find(defaults[packId]);\n` +
   `  if (!variant) throw new Error(\`Default font variant missing from pack \${packId}\`);\n` +
-  `  return variant;\n}\n`,
+  `  return { ...variant };\n}\n\n` +
+  `export function getDefaultFontVariant(packId: string): FontVariant {\n` +
+  `  return getFontVariant(packId);\n}`,
 );
 console.log(`Generated web font URLs and shared defaults in ${STATIC_OUT}`);

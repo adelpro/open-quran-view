@@ -1,7 +1,7 @@
 import { getLayout, usesGlobalFont } from "../registry/layouts";
 import type { PackRef } from "../registry/types";
 import { getFontFileUrl } from "./font-packs";
-import { getDefaultFontVariant } from "./static/font-defaults";
+import { getFontVariant } from "./static/font-defaults";
 import { getSurahNameFontUrl as getSurahNameFontUrlStatic } from "./static/data";
 import type { MushafLayout } from "./types";
 
@@ -33,8 +33,11 @@ function loadOnce(family: string, load: () => Promise<void>): Promise<void> {
   return pending;
 }
 
-function loadSingleFont(ref: PackRef): Promise<void> {
-  const { id, family } = getDefaultFontVariant(ref.id);
+function loadSingleFont(
+  ref: PackRef & { variant?: string },
+  requested?: string,
+): Promise<void> {
+  const { id, family } = getFontVariant(ref.id, requested ?? ref.variant, ref.variant);
   const url = getFontFileUrl(ref.id, id);
 
   return loadOnce(family, async () => {
@@ -118,10 +121,14 @@ export function getFontUrl(layout: MushafLayout, page: number): string {
   return getFontFileUrl(ref.id, page);
 }
 
-export async function loadFont(layout: MushafLayout, page: number): Promise<void> {
+export async function loadFont(
+  layout: MushafLayout,
+  page: number,
+  variant?: string,
+): Promise<void> {
   const fonts = getLayout(layout)?.fonts;
   if (fonts?.text.strategy === "single") {
-    await loadSingleFont(fonts.text);
+    await loadSingleFont(fonts.text, variant);
     if (fonts.ayah) await loadSingleFont(fonts.ayah);
     return;
   }
