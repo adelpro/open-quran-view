@@ -33,12 +33,12 @@ const SYSTEM_NUMBERING = (() => {
 // `auto` follows the reader's locale. The system's own explicit option is
 // hidden: listing both would put two identical choices in the picker.
 const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
-  { value: "auto", label: "النظام" },
+  { value: "auto", label: "حسب النظام" },
   ...(
     [
-      { value: "arabext", label: "عربية شرقية" },
-      { value: "arab", label: "عربية" },
-      { value: "latn", label: "لاتينية" },
+      { value: "arabext", label: "أرقام فارسية (۱۲۳)" },
+      { value: "arab", label: "أرقام عربية (١٢٣)" },
+      { value: "latn", label: "أرقام لاتينية (123)" },
     ] as { value: NumberingSystem; label: string }[]
   ).filter((option) => option.value !== SYSTEM_NUMBERING),
 ];
