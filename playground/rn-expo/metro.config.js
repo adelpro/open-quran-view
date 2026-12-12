@@ -28,4 +28,9 @@ config.resolver.sourceExts = [
   ...new Set(["rn.ts", "rn.tsx", ...config.resolver.sourceExts]),
 ];
 
+// The tafsir dataset is 13.7 MB of text. Metro treats `.json` as source, so
+// it would be inlined into the JS bundle; a dedicated extension keeps it an
+// asset that the app reads on first use.
+config.resolver.assetExts = [...config.resolver.assetExts, "tafseer"];
+
 module.exports = config;

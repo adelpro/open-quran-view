@@ -18,7 +18,7 @@ vi.mock("../../../../core/font-loader.rn", () => ({
   loadFont: (layout: string, page: number, variant?: string) =>
     variant === undefined ? loadFont(layout, page) : loadFont(layout, page, variant),
   loadBismillahFont: (layout: string) => loadBismillahFont(layout),
-  loadSurahNameFont: () => loadSurahNameFont(),
+  loadSurahNameFont: (id?: string) => loadSurahNameFont(id),
   loadAyatMarkerFont: (layout: string) => loadAyatMarkerFont(layout),
   surahNumberToFontCode: (n: number) => `surah${String(n).padStart(3, "0")}`,
   __resetFontCacheForTests: vi.fn(),
@@ -78,6 +78,27 @@ describe("useFonts", () => {
     rerender({ layout: "hafs-tanzil-unicode", page: 50 });
     await waitFor(() => expect(loadFont).toHaveBeenCalledTimes(2));
     expect(loadFont).toHaveBeenLastCalledWith("hafs-tanzil-unicode", 50);
+  });
+
+  it("loads the selected surah-name face", async () => {
+    const { result } = renderHook(() =>
+      useFonts("hafs-tanzil-unicode", 2, undefined, "qul"),
+    );
+
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(loadSurahNameFont).toHaveBeenCalledWith("qul");
+  });
+
+  it("reloads when the surah-name face changes", async () => {
+    const { result, rerender } = renderHook(
+      ({ face }: { face: "v4" | "qul" }) =>
+        useFonts("hafs-tanzil-unicode", 2, undefined, face),
+      { initialProps: { face: "v4" as const } },
+    );
+
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    rerender({ face: "qul" });
+    await waitFor(() => expect(loadSurahNameFont).toHaveBeenCalledWith("qul"));
   });
 
   it("surfaces errors from any loader", async () => {

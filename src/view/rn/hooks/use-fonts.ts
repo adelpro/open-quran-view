@@ -7,6 +7,7 @@ import {
 } from "../../../core/font-loader.rn";
 import type { MushafLayout } from "../../../core/types";
 import { getLayout } from "../../../registry/layouts";
+import type { SurahNameFontId } from "../../../registry/surah-name-fonts";
 
 export type FontsState = {
   ready: boolean;
@@ -28,6 +29,7 @@ export function useFonts(
   layout: MushafLayout,
   page: number,
   variant?: string,
+  surahNameFont?: SurahNameFontId,
 ): FontsState {
   const [state, setState] = useState<FontsState>({
     ready: false,
@@ -42,7 +44,7 @@ export function useFonts(
       try {
         await loadFont(layout, page, variant);
         await loadBismillahFont(layout);
-        await loadSurahNameFont();
+        await loadSurahNameFont(surahNameFont);
         if (getLayout(layout)?.fonts.ayah) {
           await loadAyatMarkerFont(layout);
         }
@@ -62,7 +64,7 @@ export function useFonts(
     return () => {
       cancelled = true;
     };
-  }, [layout, page, variant]);
+  }, [layout, page, variant, surahNameFont]);
 
   return state;
 }

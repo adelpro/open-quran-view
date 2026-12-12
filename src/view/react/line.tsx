@@ -24,8 +24,10 @@ import {
   getLayout,
   getOrnamentStyle,
   getTextFontStack,
+  resolveSurahName,
   usesGlobalFont,
   type OrnamentStyle,
+  type SurahNameFontId,
 } from "../../registry";
 import { AyahMarkerOrnament, SurahHeaderOrnament } from "./ornaments";
 
@@ -49,6 +51,8 @@ type Props = {
   onWordClick?: (word: WordClickedData) => void;
   /** Text face id for this layout; see `listFontVariants(layout)`. */
   fontVariant?: string;
+  /** Surah-header face id; omitted keeps the legacy v4 header. */
+  surahNameFont?: SurahNameFontId;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;
@@ -75,6 +79,7 @@ export default function Line({
   verseHighlightColor = "rgba(135, 206, 250, 0.25)",
   ornamentStyle = "auto",
   numberingSystem = "auto",
+  surahNameFont,
   fontVariant,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -449,14 +454,17 @@ export default function Line({
                 fontSize: fontSizeSurahHeader,
                 fontWeight: "bold",
                 color: theme === "dark" ? "#2c3e50" : "#2c3e50",
-                fontFamily:
-                  '"SurahNameFont", system-ui, -apple-system, sans-serif',
+                fontFamily: surahNameFont
+                  ? `"${resolveSurahName(surahNameFont, line.surahNumber ?? 0).family}", system-ui, -apple-system, sans-serif`
+                  : '"SurahNameFont", system-ui, -apple-system, sans-serif',
                 textAlign: "center",
               }}
             >
-              {line.surahNumber
-                ? surahNumberToFontCode(line.surahNumber)
-                : "surah000"}
+              {surahNameFont
+                ? resolveSurahName(surahNameFont, line.surahNumber ?? 0).code
+                : line.surahNumber
+                  ? surahNumberToFontCode(line.surahNumber)
+                  : "surah000"}
             </span>
           </span>
         )

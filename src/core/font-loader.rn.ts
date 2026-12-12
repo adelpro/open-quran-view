@@ -3,8 +3,13 @@ import * as Font from "expo-font";
 import { getLayout, usesGlobalFont } from "../registry/layouts";
 import type { PackRef } from "../registry/types";
 import { getFontVariant } from "./static/font-defaults";
-import { loadSurahNameAsset, staticFonts } from "./static/fonts.rn";
+import { surahNameAssets, staticFonts } from "./static/fonts.rn";
 import type { MushafLayout } from "./types";
+import {
+  getSurahNameFont,
+  surahNameCode,
+  type SurahNameFontId,
+} from "../registry/surah-name-fonts";
 
 type FontThunk = () => number;
 type FontAssets = Record<string, Record<string | number, FontThunk | undefined> | undefined>;
@@ -57,8 +62,13 @@ export async function loadBismillahFont(layout: MushafLayout): Promise<void> {
   return loadFont(layout, 1);
 }
 
-export async function loadSurahNameFont(): Promise<void> {
-  return loadOnce("SurahNameFont", loadSurahNameAsset);
+export async function loadSurahNameFont(
+  id?: SurahNameFontId,
+): Promise<void> {
+  const font = getSurahNameFont(id);
+  const asset = surahNameAssets[font.id];
+  if (!asset) throw new Error(`No surah-name asset for ${font.id}`);
+  return loadOnce(font.family, asset);
 }
 
 export async function loadAyatMarkerFont(
@@ -69,9 +79,12 @@ export async function loadAyatMarkerFont(
   return loadSingleFont(ayah);
 }
 
-/** Surah 1 -> "surah001", surah 114 -> "surah114". */
-export function surahNumberToFontCode(surahNumber: number): string {
-  return `surah${String(surahNumber).padStart(3, "0")}`;
+/** Surah 1 -> "surah001", surah 114 -> "surah114" (or QUL's hyphenated form). */
+export function surahNumberToFontCode(
+  surahNumber: number,
+  id?: SurahNameFontId,
+): string {
+  return surahNameCode(id, surahNumber);
 }
 
 /** Exposed for tests: clear the font load cache. */

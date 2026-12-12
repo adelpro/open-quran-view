@@ -6,6 +6,10 @@ export type SurahHeaderProps = {
   styleId?: string;
   surahNumber?: number;
   height: number;
+  /** Face family for the name; defaults to the legacy v4 family. */
+  fontFamily?: string;
+  /** Ligature code to draw; defaults to the plain v4-padded code. */
+  code?: string;
 };
 
 /**
@@ -14,18 +18,24 @@ export type SurahHeaderProps = {
  * transparent slot in SurahNameFont. Falls back to the bare name when the
  * ornament style ships no asset.
  */
-export function SurahHeader({ styleId, surahNumber, height }: SurahHeaderProps) {
+export function SurahHeader({
+  styleId,
+  surahNumber,
+  height,
+  fontFamily = "SurahNameFont",
+  code: codeProp,
+}: SurahHeaderProps) {
   const asset = styleId ? SURAH_HEADER_ASSETS[styleId] : undefined;
-  const code = surahNumber
-    ? `surah${String(surahNumber).padStart(3, "0")}`
-    : "";
+  const code =
+    codeProp ??
+    (surahNumber ? `surah${String(surahNumber).padStart(3, "0")}` : "");
 
   if (!asset) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <Text
           allowFontScaling={false}
-          style={{ fontFamily: "SurahNameFont", fontSize: height * 0.4 }}
+          style={{ fontFamily, fontSize: height * 0.4 }}
         >
           {code}
         </Text>
@@ -68,7 +78,7 @@ export function SurahHeader({ styleId, surahNumber, height }: SurahHeaderProps) 
           allowFontScaling={false}
           numberOfLines={1}
           style={{
-            fontFamily: "SurahNameFont",
+            fontFamily,
             fontSize: slotHeight * 0.62,
             color: "#25313d",
           }}

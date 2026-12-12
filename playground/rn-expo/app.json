@@ -43,7 +43,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#f5f5f5"
         }
-      ]
+      ],
+      "expo-asset"
     ]
   }
 }

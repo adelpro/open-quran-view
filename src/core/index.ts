@@ -72,6 +72,13 @@ export {
 } from "../registry";
 
 export {
+  listSurahNameFonts,
+  resolveSurahName,
+  surahNameCode,
+  type SurahNameFontId,
+} from "../registry";
+
+export {
   getFontFileUrl,
   loadFontPack,
   pickFontVariant,

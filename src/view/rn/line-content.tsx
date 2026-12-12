@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import type { MushafLayout, Word, WordClickedData } from "../../core";
+import { formatVerseNumber, type NumberingSystem } from "../../core/verse-number";
 import { getLayout, getTextFontFamily } from "../../registry";
 
 type WordRunProps = {
@@ -12,6 +13,7 @@ type WordRunProps = {
   interactive: boolean;
   color?: string;
   fontSize?: number;
+  numberingSystem?: NumberingSystem;
 };
 
 /** One word as its own Text run, so taps, highlights and ahkam colours stay
@@ -26,6 +28,7 @@ function WordRun({
   interactive,
   color,
   fontSize,
+  numberingSystem = "auto",
 }: WordRunProps) {
   const isAyahEnd = word.charType === "end";
   const family = wordFamily(
@@ -34,7 +37,9 @@ function WordRun({
     isAyahEnd,
     fontVariant,
   );
-  const text = isAyahEnd ? `﴾${word.verse}﴿` : word.text || `[${word.id}]`;
+  const text = isAyahEnd
+    ? `﴾${formatVerseNumber(word.verse, numberingSystem)}﴿`
+    : word.text || `[${word.id}]`;
   const highlight =
     interactive && word.id === selectedWordId
       ? { backgroundColor: "rgba(255,215,0,0.5)" }
@@ -81,6 +86,8 @@ export type LineContentProps = {
   color?: string;
   /** Word text size; the justified row draws each word as its own Text. */
   fontSize?: number;
+  /** Digits the ayah marker draws its number with. */
+  numberingSystem?: NumberingSystem;
 };
 
 /** The font a single word draws with: the text face, or the ayah marker face. */
@@ -111,6 +118,7 @@ export function LineContent({
   interactive = false,
   color,
   fontSize,
+  numberingSystem,
 }: LineContentProps) {
   return (
     <>
@@ -125,6 +133,7 @@ export function LineContent({
             interactive={interactive}
             color={color}
             fontSize={fontSize}
+            numberingSystem={numberingSystem}
           />
           {index < words.length - 1 ? " " : null}
         </React.Fragment>
@@ -152,6 +161,7 @@ export function WordRow({
   interactive = false,
   color,
   fontSize,
+  numberingSystem,
   justify = true,
   onLayout,
 }: LineContentProps & {
@@ -182,6 +192,7 @@ export function WordRow({
           interactive={interactive}
           color={color}
           fontSize={fontSize}
+          numberingSystem={numberingSystem}
         />
       ))}
     </View>

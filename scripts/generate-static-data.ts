@@ -9,6 +9,7 @@ import {
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { isBundledFontPack, isBundledTextPack } from "../src/registry/bundled";
+import { listSurahNameFonts } from "../src/registry/surah-name-fonts";
 import { readFontPackManifests } from "./read-font-pack-manifests";
 import { readTextPackManifest } from "./read-text-pack-pages";
 
@@ -64,7 +65,8 @@ function generateData(): string {
   output += `// manifest.json, index.json and pages/NNN.json (see\n`;
   output += `// docs/architecture/package-layout.md).\n\n`;
   output += `import { getLayout, getTextPackId } from "../../registry/layouts";\n`;
-  output += `import type { OrnamentAsset } from "../../registry/types";\n\n`;
+  output += `import type { OrnamentAsset } from "../../registry/types";\n`;
+  output += `import {\n  DEFAULT_SURAH_NAME_FONT,\n  type SurahNameFontId,\n} from "../../registry/surah-name-fonts";\n\n`;
   const fontManifests = readFontPackManifests().filter(({ pack }) =>
     isBundledFontPack(pack),
   );
@@ -109,19 +111,18 @@ function generateData(): string {
 
   const sharedDir = join(DATA_SRC, "shared");
   if (isDir(sharedDir)) {
-    // Both a .woff2 and a .ttf ship; the web view uses the woff2. Pin it
-    // instead of emitting one key per file, which produced duplicates.
-    const files = readdirSync(sharedDir);
-    const surahName =
-      files.find((file) => file === "surah-name-v4.woff2") ??
-      files.find((file) => file.endsWith(".woff2")) ??
-      files.find((file) => file.startsWith("surah-name"));
-    if (surahName) {
-      output += `  shared: {\n`;
-      output += `    surahname: new URL("../../data/shared/${surahName}", import.meta.url)\n`;
-      output += `      .href,\n`;
-      output += `  },\n`;
+    // One URL per surah-name face, pinned by the registry so a stray file in
+    // src/data/shared never becomes the one the app loads.
+    output += `  shared: {\n`;
+    output += `    surahNames: {\n`;
+    for (const font of listSurahNameFonts()) {
+      if (!existsSync(join(sharedDir, font.webFile))) {
+        throw new Error(`${font.webFile} not found in src/data/shared`);
+      }
+      output += `      ${font.id}: new URL("../../data/shared/${font.webFile}", import.meta.url).href,\n`;
     }
+    output += `    },\n`;
+    output += `  },\n`;
   }
 
   if (existsSync(join(DATA_SRC, "assets", SURAH_FRAME))) {
@@ -191,9 +192,11 @@ function generateData(): string {
   output += `  if (!url) throw new Error(\`Metadata not found: \${type}\`);\n`;
   output += `  return url;\n`;
   output += `}\n\n`;
-  output += `export function getSurahNameFontUrl(): string {\n`;
-  output += `  const url = staticData.shared?.surahname;\n`;
-  output += `  if (!url) throw new Error(\`Surah name font not found\`);\n`;
+  output += `export function getSurahNameFontUrl(\n`;
+  output += `  id: SurahNameFontId = DEFAULT_SURAH_NAME_FONT,\n`;
+  output += `): string {\n`;
+  output += `  const url = staticData.shared?.surahNames?.[id];\n`;
+  output += `  if (!url) throw new Error(\`Surah name font not found: \${id}\`);\n`;
   output += `  return url;\n`;
   output += `}\n`;
 

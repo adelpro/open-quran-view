@@ -1,4 +1,5 @@
-import type { MushafLayout, Page } from "./types";
+import surahsData from "../data/metadata/surahs.json";
+import type { MushafLayout, Page, Surah } from "./types";
 import { getLayoutPageCount } from "../registry/layouts";
 import { getPackIndexFromJson, getPageFromJson, getPagesJson } from "./data-loader.rn";
 import {
@@ -11,6 +12,39 @@ import {
 } from "./lookup-shared";
 
 export type { NavigationInfo, VerseLocation } from "./lookup-shared";
+
+/**
+ * The reader-facing part of the shared surah metadata: enough to list and
+ * search surahs without carrying the full record (verse counts, revelation
+ * order and the Hafs-only page span, which a non-Hafs layout must not use).
+ */
+export type SurahSummary = Pick<
+  Surah,
+  | "id"
+  | "nameSimple"
+  | "nameComplex"
+  | "nameArabic"
+  | "versesCount"
+  | "revelationPlace"
+>;
+
+const SURAH_SUMMARIES: SurahSummary[] = (surahsData as Surah[]).map((surah) => ({
+  id: surah.id,
+  nameSimple: surah.nameSimple,
+  nameComplex: surah.nameComplex,
+  nameArabic: surah.nameArabic,
+  versesCount: surah.versesCount,
+  revelationPlace: surah.revelationPlace,
+}));
+
+/**
+ * The 114 surahs in mushaf order. Bundled with the app rather than fetched, so
+ * a reader can jump by name offline; page spans still come from the active
+ * layout's pack index via `getPageRangeForSurah`.
+ */
+export function listSurahs(): SurahSummary[] {
+  return SURAH_SUMMARIES;
+}
 
 /**
  * RN twin of `lookup.ts`. Same API, but the pack index and pages come from
@@ -108,6 +142,51 @@ export async function getPageRangeForSurah(
     (surah) => surah.surah === surahId,
   );
   return range ? [range.startPage, range.endPage] : null;
+}
+
+/**
+ * The word's index inside its ayah, which is what the tafsir dataset keys on.
+ * A pack's own `Word.position` restarts on every line, so a word on the second
+ * line of an ayah reports 1 again; counting the ayah's words in reading order
+ * from the verse's start page gives the dataset's position.
+ */
+export async function getAyahWordPosition(
+  surah: number,
+  verse: number,
+  wordId: number,
+  layout: MushafLayout = "hafs-tanzil-unicode",
+): Promise<number | null> {
+  const startPage = getPackIndexFromJson(layout)?.versePages[
+    `${surah}:${verse}`
+  ];
+  if (!startPage) return null;
+
+  const totalPages = getLayoutPageCount(layout);
+  let position = 0;
+  let started = false;
+
+  for (let pageNumber = startPage; pageNumber <= totalPages; pageNumber++) {
+    const page = await getPageFromJson(layout, pageNumber);
+    if (!page) break;
+
+    let sawVerse = false;
+    for (const line of page.lines) {
+      for (const word of line.words) {
+        if (word.surah !== surah || word.verse !== verse) continue;
+        sawVerse = true;
+        if (word.charType !== "word") continue;
+        position += 1;
+        started = true;
+        if (word.id === wordId) return position;
+      }
+    }
+
+    // A verse may continue onto the next page; the first page without it ends
+    // the verse. Before it starts, keep looking (the index names the start).
+    if (started && !sawVerse) break;
+  }
+
+  return null;
 }
 
 export async function getFirstVerseOfPage(

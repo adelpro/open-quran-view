@@ -8,16 +8,52 @@ import {
 } from "react-native";
 import { createLayoutCalculator } from "../../core/layout-calculator";
 import type { MushafLayout, WordClickedData } from "../../core/types";
+import type { NumberingSystem } from "../../core/verse-number";
 import {
   defaultFontVariant,
   getOrnamentStyle,
   listFontVariants,
   type FontVariantOption,
   type OrnamentChoice,
+  type SurahNameFontId,
 } from "../../registry";
 
 export { defaultFontVariant, listFontVariants };
-export type { FontVariantOption, MushafLayout, OrnamentChoice };
+export type {
+  FontVariantOption,
+  MushafLayout,
+  OrnamentChoice,
+  SurahNameFontId,
+};
+export type { WordClickedData } from "../../core/types";
+export {
+  listSurahNameFonts,
+  resolveSurahName,
+  surahNameCode,
+} from "../../registry";
+export { getLayoutPageCount, getTextFontFamily } from "../../registry";
+export {
+  getAyahWordPosition,
+  getPageRangeForSurah,
+  listSurahs,
+  type SurahSummary,
+} from "../../core/lookup.rn";
+
+// Reader chrome needs the page's opening surah and the calligraphic name face.
+// Both are already loaded by the view; re-exporting keeps the RN entry the one
+// public surface (the web `./core` barrel pulls in fetch/import.meta).
+export {
+  getFirstVerseOfPage,
+  type VerseLocation,
+} from "../../core/lookup.rn";
+export {
+  loadSurahNameFont,
+  surahNumberToFontCode,
+} from "../../core/font-loader.rn";
+export {
+  formatVerseNumber,
+  type NumberingSystem,
+} from "../../core/verse-number";
 import { usePageData } from "./hooks/use-page-data";
 import { useBismillah } from "./hooks/use-bismillah";
 import { useFonts } from "./hooks/use-fonts";
@@ -42,6 +78,13 @@ export type OpenQuranViewRNProps = {
   fit?: "width" | "height";
   theme?: "light" | "dark";
   ornamentStyle?: OrnamentChoice;
+  /** Digits the ayah markers draw their numbers with. */
+  numberingSystem?: NumberingSystem;
+  /**
+   * Fraction of the page height left blank above and below the text.
+   * Omit for the printed page's 5%; 0 sits the text flush with both edges.
+   */
+  verticalPadding?: number;
   backgroundColor?: string;
   onPageChange?: (page: number) => void;
   onWordPress?: (data: WordClickedData) => void;
@@ -51,6 +94,8 @@ export type OpenQuranViewRNProps = {
    * Omit to use the layout's choice. See `listFontVariants(layout)`.
    */
   fontVariant?: string;
+  /** Surah-header face id. Omit for v4, the legacy family and code. */
+  surahNameFont?: SurahNameFontId;
 };
 
 // The official Al-Madinah Mushaf standard medium edition is ~14x20 cm
@@ -65,11 +110,14 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   fit = "width",
   theme = "light",
   ornamentStyle = "auto",
+  numberingSystem = "auto",
+  verticalPadding,
   backgroundColor,
   onPageChange: _onPageChange,
   onWordPress,
   onLoad,
   fontVariant,
+  surahNameFont,
 }) => {
   const window = useWindowDimensions();
   const [observed, setObserved] = useState({ width: 0, height: 0 });
@@ -101,7 +149,12 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
       ? fontVariant
       : undefined;
   const pageData = usePageData(mushafLayout, page);
-  const fontsState = useFonts(mushafLayout, page, effectiveVariant);
+  const fontsState = useFonts(
+    mushafLayout,
+    page,
+    effectiveVariant,
+    surahNameFont,
+  );
   const bismillahWords = useBismillah(mushafLayout);
 
   // 3. Compute layout (memoized on container size)
@@ -113,8 +166,9 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
         // The playground draws its own footer, so the page does not need the
         // web view's in-page nav bar reservation.
         reserveNavBar: false,
+        verticalPadding,
       }),
-    [containerWidth, containerHeight],
+    [containerWidth, containerHeight, verticalPadding],
   );
   const pageLayout = useMemo(() => {
     if (!pageData.data) return null;
@@ -197,6 +251,8 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           bismillahWords={bismillahWords}
           selectedWordId={selectedWordId}
           fontVariant={effectiveVariant}
+          numberingSystem={numberingSystem}
+          surahNameFont={surahNameFont}
           onWordPress={(d) => {
             setSelectedWordId(d.id);
             onWordPress?.(d);

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import Line from "../line";
 import type { LineLayout, WordLayout } from "../../../core";
+import type { OrnamentChoice, SurahNameFontId } from "../../../registry";
 
 // A word whose ahkam ranges split it into three shaped runs: "ءَأَ" |
 // "نذَ" (coloured) | "رْتَهُمْ". Splitting must not change the text.
@@ -31,10 +32,19 @@ const line: LineLayout = {
   lineType: "text",
 };
 
-const renderLine = (fontVariant?: string) =>
-  render(
+type RenderLineOptions = {
+  fontVariant?: string;
+  line?: LineLayout;
+  surahNameFont?: SurahNameFontId;
+  ornamentStyle?: OrnamentChoice;
+};
+
+const renderLine = (options: string | RenderLineOptions = {}) => {
+  const opts: RenderLineOptions =
+    typeof options === "string" ? { fontVariant: options } : options;
+  return render(
     <Line
-      line={line}
+      line={opts.line ?? line}
       isCenteredLine={false}
       theme="light"
       fontSizeSurahHeader={30}
@@ -46,11 +56,34 @@ const renderLine = (fontVariant?: string) =>
       getSurahFrameUrl={() => ""}
       paddingLeft={0}
       paddingRight={0}
-      fontVariant={fontVariant}
+      fontVariant={opts.fontVariant}
+      surahNameFont={opts.surahNameFont}
+      ornamentStyle={opts.ornamentStyle}
     />,
   );
+};
+
+const headerLine: LineLayout = {
+  ...line,
+  lineType: "header",
+  surahNumber: 2,
+  words: [],
+};
 
 describe("Line word rendering", () => {
+  it("draws the fallback header in the selected face and code", () => {
+    const { container } = renderLine({
+      line: headerLine,
+      ornamentStyle: "none",
+      surahNameFont: "qul",
+    });
+    expect(container.textContent).toContain("surah-002");
+    const styled = Array.from(container.querySelectorAll("span")).find((el) =>
+      (el as HTMLElement).style.fontFamily.includes("SurahNameQul"),
+    );
+    expect(styled).toBeTruthy();
+  });
+
   it("draws with the requested face", () => {
     const { getByRole } = renderLine("amiri");
     const wrapper = getByRole("button").firstElementChild as HTMLElement;

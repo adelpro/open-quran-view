@@ -50,6 +50,12 @@ export type LayoutCalculatorOptions = {
    * bottom padding shrinks to the ordinary page margin.
    */
   reserveNavBar?: boolean;
+  /**
+   * Breathing room above and below the text as a fraction of page height.
+   * Defaults to the printed page's 5%; 0 makes the text start on the page's
+   * top edge and end on its bottom edge.
+   */
+  verticalPadding?: number;
 };
 
 const NAV_BAR_MIN_HEIGHT = 80;
@@ -63,10 +69,11 @@ export function createLayoutCalculator(options: LayoutCalculatorOptions): {
   const pageHeight = options.pageHeight;
 
   const reserveNavBar = options.reserveNavBar ?? true;
-  const paddingTop = pageHeight * 0.05;
+  const verticalPadding = options.verticalPadding ?? 0.05;
+  const paddingTop = pageHeight * verticalPadding;
   const paddingBottom = reserveNavBar
-    ? Math.max(pageHeight * 0.05, NAV_BAR_MIN_HEIGHT)
-    : pageHeight * 0.05;
+    ? Math.max(pageHeight * verticalPadding, NAV_BAR_MIN_HEIGHT)
+    : pageHeight * verticalPadding;
   const paddingLeft = pageWidth * 0.08;
   const paddingRight = pageWidth * 0.08;
 

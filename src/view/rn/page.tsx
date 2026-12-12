@@ -7,6 +7,8 @@ import type {
   WordClickedData,
 } from "../../core";
 import { isHorizontallyCenteredPage } from "../../core/centered-pages";
+import type { NumberingSystem } from "../../core/verse-number";
+import type { SurahNameFontId } from "../../registry";
 import { Line } from "./line";
 
 export type PageProps = {
@@ -18,6 +20,8 @@ export type PageProps = {
   bismillahWords?: Word[];
   selectedWordId: number | null;
   fontVariant?: string;
+  numberingSystem?: NumberingSystem;
+  surahNameFont?: SurahNameFontId;
   onWordPress?: (data: WordClickedData) => void;
 };
 
@@ -36,6 +40,8 @@ export const Page: React.FC<PageProps> = ({
   bismillahWords,
   selectedWordId,
   fontVariant,
+  numberingSystem,
+  surahNameFont,
   onWordPress,
 }) => {
   const pageCentered = isHorizontallyCenteredPage(layout.pageNumber);
@@ -60,6 +66,8 @@ export const Page: React.FC<PageProps> = ({
           selectedWordId={selectedWordId}
           fontVariant={fontVariant}
           centered={line.isCentered || pageCentered}
+          numberingSystem={numberingSystem}
+          surahNameFont={surahNameFont}
           onWordPress={onWordPress}
         />
       ))}

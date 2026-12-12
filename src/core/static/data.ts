@@ -6,6 +6,10 @@
 
 import { getLayout, getTextPackId } from "../../registry/layouts";
 import type { OrnamentAsset } from "../../registry/types";
+import {
+  DEFAULT_SURAH_NAME_FONT,
+  type SurahNameFontId,
+} from "../../registry/surah-name-fonts";
 
 const fontPackManifests = {
   "ayah-quran-2": new URL("../../data/packs/fonts/ayah-quran-2/manifest.json?no-inline", import.meta.url)
@@ -40,8 +44,11 @@ export const staticData = {
     surahs: new URL("../../data/metadata/surahs.json", import.meta.url).href,
   },
   shared: {
-    surahname: new URL("../../data/shared/surah-name-v4.woff2", import.meta.url)
-      .href,
+    surahNames: {
+      v4: new URL("../../data/shared/surah-name-v4.woff2", import.meta.url).href,
+      v2: new URL("../../data/shared/surah-name-v2.ttf", import.meta.url).href,
+      qul: new URL("../../data/shared/header-surah-name.woff2", import.meta.url).href,
+    },
   },
   assets: {
     surahFrame: new URL(
@@ -124,9 +131,11 @@ export function getMetadataUrl(type: "surahs" | "juz"): string {
   return url;
 }
 
-export function getSurahNameFontUrl(): string {
-  const url = staticData.shared?.surahname;
-  if (!url) throw new Error(`Surah name font not found`);
+export function getSurahNameFontUrl(
+  id: SurahNameFontId = DEFAULT_SURAH_NAME_FONT,
+): string {
+  const url = staticData.shared?.surahNames?.[id];
+  if (!url) throw new Error(`Surah name font not found: ${id}`);
   return url;
 }
 

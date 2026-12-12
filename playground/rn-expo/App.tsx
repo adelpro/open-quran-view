@@ -1,5 +1,13 @@
-import { useMemo, useState, type ReactNode } from "react";
 import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  Animated,
   Image,
   Linking,
   PanResponder,
@@ -7,9 +15,9 @@ import {
   ScrollView,
   StatusBar,
   Text,
-  TextInput,
   View,
   useColorScheme,
+  useWindowDimensions,
   type GestureResponderEvent,
   type PanResponderGestureState,
 } from "react-native";
@@ -17,10 +25,9 @@ import {
   ArrowSquareOut,
   BookOpen,
   CaretLeft,
-  CaretRight,
+  DotsThree,
   Gear,
   Globe,
-  Info,
   Monitor,
   Moon,
   Sun,
@@ -28,10 +35,35 @@ import {
 import {
   OpenQuranViewRN,
   defaultFontVariant,
+  formatVerseNumber,
+  getAyahWordPosition,
+  getFirstVerseOfPage,
+  getLayoutPageCount,
+  getPageRangeForSurah,
+  getTextFontFamily,
   listFontVariants,
+  listSurahNameFonts,
+  listSurahs,
+  loadSurahNameFont,
+  resolveSurahName,
+  surahNumberToFontCode,
   type MushafLayout,
+  type SurahNameFontId,
+  type NumberingSystem,
   type OrnamentChoice,
+  type WordClickedData,
 } from "open-quran-view/view/rn";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Host, Switch } from "@expo/ui";
+import { MoreSheet } from "./src/components/MoreSheet";
+import { SettingsScreen } from "./settings-screen";
+import { NavigateSheet } from "./src/components/NavigateSheet";
+import { TafseerSheet } from "./src/components/TafseerSheet";
+import { loadTafseer } from "./src/lib/tafseer-loader";
+import {
+  selectTafsir,
+  type SelectedTafseer,
+} from "./src/lib/tafseer";
 
 type Language = "en" | "ar";
 type ThemeChoice = "light" | "dark" | "system";
@@ -46,6 +78,7 @@ type Copy = {
   font: string;
   ornaments: string;
   theme: string;
+  numbers: string;
   page: string;
   of: string;
   matchEdition: string;
@@ -58,6 +91,31 @@ type Copy = {
   previousPage: string;
   nextPage: string;
   pageNumber: string;
+  tafsir: string;
+  tafsirWord: string;
+  tafsirAyah: string;
+  tafsirWordByWord: string;
+  tafsirLoading: string;
+  tafsirError: string;
+  retry: string;
+  close: string;
+  ayahLabel: string;
+  wordLabel: string;
+  more: string;
+  navigate: string;
+  surah: string;
+  searchSurah: string;
+  go: string;
+  back: string;
+  pageEmpty: string;
+  pageInvalid: string;
+  pageOutOfRange: string;
+  range: string;
+  noSurahs: string;
+  preview: string;
+  headerFace: string;
+  headerFaceHint: string;
+  qulAttribution: string;
   aboutIntro: string;
   editionsCount: string;
   pagesCount: string;
@@ -80,6 +138,7 @@ const STRINGS: Record<Language, Copy> = {
     font: "Font",
     ornaments: "Ornaments",
     theme: "Theme",
+    numbers: "Numbers",
     page: "Page",
     of: "of",
     matchEdition: "Match the edition",
@@ -92,6 +151,32 @@ const STRINGS: Record<Language, Copy> = {
     previousPage: "Previous page",
     nextPage: "Next page",
     pageNumber: "Page number",
+    tafsir: "Tafsir",
+    tafsirWord: "Word tafsir",
+    tafsirAyah: "Ayah tafsir",
+    tafsirWordByWord: "Word-by-word tafsir",
+    tafsirLoading: "Loading tafsir…",
+    tafsirError: "Could not load the tafsir. Check the bundle and try again.",
+    retry: "Try again",
+    close: "Close",
+    ayahLabel: "Ayah",
+    wordLabel: "Word",
+    more: "More",
+    navigate: "Navigate",
+    surah: "Surah",
+    searchSurah: "Search a surah",
+    go: "Go",
+    back: "Back",
+    pageEmpty: "Enter a page number.",
+    pageInvalid: "Use a whole number.",
+    pageOutOfRange: "Outside the range",
+    range: "Range",
+    noSurahs: "Could not load the surah list.",
+    preview: "Preview",
+    headerFace: "Surah header",
+    headerFaceHint: "QUL has no Al-Fatiha glyph; page 1 falls back to V4.",
+    qulAttribution:
+      "Surah header faces: QUL, CC BY 4.0 · Naveed Ahmad, Muath Ahmed Ibn-Hassan.",
     aboutIntro:
       "A React Native playground for open-quran-view: four bundled King Fahd editions drawn by one component, with swipe paging, per-edition faces and the printed surah ornaments.",
     editionsCount: "Bundled editions",
@@ -124,6 +209,7 @@ const STRINGS: Record<Language, Copy> = {
     font: "الخط",
     ornaments: "الزخارف",
     theme: "المظهر",
+    numbers: "الأرقام",
     page: "الصفحة",
     of: "من",
     matchEdition: "حسب الطبعة",
@@ -136,6 +222,32 @@ const STRINGS: Record<Language, Copy> = {
     previousPage: "الصفحة السابقة",
     nextPage: "الصفحة التالية",
     pageNumber: "رقم الصفحة",
+    tafsir: "التفسير",
+    tafsirWord: "تفسير الكلمة",
+    tafsirAyah: "تفسير الآية",
+    tafsirWordByWord: "تفسير الكلمة كلمةً كلمة",
+    tafsirLoading: "جارٍ تحميل التفسير…",
+    tafsirError: "تعذّر تحميل التفسير. حاول مرة أخرى.",
+    retry: "إعادة المحاولة",
+    close: "إغلاق",
+    ayahLabel: "الآية",
+    wordLabel: "الكلمة",
+    more: "المزيد",
+    navigate: "الانتقال",
+    surah: "السورة",
+    searchSurah: "ابحث عن سورة",
+    go: "انتقال",
+    back: "رجوع",
+    pageEmpty: "أدخل رقم الصفحة.",
+    pageInvalid: "استعمل عددًا صحيحًا.",
+    pageOutOfRange: "خارج النطاق",
+    range: "النطاق",
+    noSurahs: "تعذّر تحميل قائمة السور.",
+    preview: "معاينة",
+    headerFace: "خط أسماء السور",
+    headerFaceHint: "لا يحوي خط QUL رسمًا للفاتحة؛ تعود الصفحة ١ إلى V4.",
+    qulAttribution:
+      "خطوط أسماء السور: QUL، رخصة CC BY 4.0 · نفيد أحمد، معاذ أحمد ابن حسن.",
     aboutIntro:
       "عارض تجريبي بـ React Native لمكوّن open-quran-view: أربع روايات من طبعة الملك فهد يرسمها مكوّن واحد، مع تنقل بالإيماءات وخطوط وزخارف لكل رواية.",
     editionsCount: "الروايات المضمّنة",
@@ -185,44 +297,27 @@ const SOURCES_URL = `${REPO_URL}/blob/develop/docs/data-sources.md`;
 
 const clampPage = (value: number) => Math.max(1, Math.min(LAST_PAGE, value));
 
+const STORAGE_KEYS = {
+  page: "open-quran-view.rn.page",
+  layout: "open-quran-view.rn.layout",
+  font: "open-quran-view.rn.font",
+  ornament: "open-quran-view.rn.ornament",
+  theme: "open-quran-view.rn.theme",
+  language: "open-quran-view.rn.language",
+  numbers: "open-quran-view.rn.numbers",
+  wordTafsir: "open-quran-view.rn.wordTafsir",
+  headerFont: "open-quran-view.rn.headerFont",
+} as const;
+
+/** 'auto' follows the device locale, the same way the web playground does. */
+const NUMBERING_IDS: NumberingSystem[] = ["auto", "latn", "arab"];
+
 const shouldClaimSwipe = (
   _event: GestureResponderEvent,
   gesture: PanResponderGestureState,
 ) =>
   Math.abs(gesture.dx) > 18 &&
   Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5;
-
-type PageButtonProps = {
-  label: string;
-  icon: ReactNode;
-  disabled: boolean;
-  onPress: () => void;
-};
-
-function PageButton({ label, icon, disabled, onPress }: PageButtonProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        width: 36,
-        height: 34,
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: "#d6d3d1",
-        backgroundColor: SURFACE,
-        opacity: disabled ? 0.35 : pressed ? 0.7 : 1,
-      })}
-    >
-      {icon}
-    </Pressable>
-  );
-}
 
 type RowProps = {
   label: string;
@@ -433,31 +528,218 @@ export default function Home() {
   const [ornament, setOrnament] = useState<OrnamentChoice>("auto");
   const [theme, setTheme] = useState<ThemeChoice>("light");
   const [language, setLanguage] = useState<Language>("en");
-  const [pageDraft, setPageDraft] = useState("1");
+  const [numberingSystem, setNumberingSystem] =
+    useState<NumberingSystem>("auto");
+  const [hydrated, setHydrated] = useState(false);
+  const [surahNumber, setSurahNumber] = useState<number | null>(null);
+  const [nameFontReady, setNameFontReady] = useState(false);
+  const [perWord, setPerWord] = useState(true);
+  const [surahNameFont, setSurahNameFont] =
+    useState<SurahNameFontId>("v4");
+  const [tafsirOpen, setTafsirOpen] = useState(false);
+  const [tafsirLoading, setTafsirLoading] = useState(false);
+  const [tafsirFailed, setTafsirFailed] = useState(false);
+  const [selectedTafsir, setSelectedTafsir] =
+    useState<SelectedTafseer | null>(null);
+  const lastWordRef = useRef<WordClickedData | null>(null);
+  const tafsirToken = useRef(0);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [navigateOpen, setNavigateOpen] = useState(false);
+  const aboutReturnTab = useRef<Tab>("mushaf");
 
   const scheme = useColorScheme();
   const resolvedTheme: "light" | "dark" =
     theme === "system" ? (scheme === "dark" ? "dark" : "light") : theme;
 
   const s = STRINGS[language];
+  const topBarName =
+    surahNumber !== null
+      ? resolveSurahName(surahNameFont, surahNumber)
+      : null;
   const fontOptions = listFontVariants(layout);
   const selectedVariant = fontVariant ?? defaultFontVariant(layout);
-  const editionLabel = s.editions[layout];
+
+  // Restore the reader's last session before the first paint, then write
+  // every change back. Stored values are validated so an old or edited
+  // entry can never put the app in an impossible state.
+  useEffect(() => {
+    let alive = true;
+    AsyncStorage.multiGet(Object.values(STORAGE_KEYS))
+      .then((entries) => {
+        if (!alive) return;
+        const saved = Object.fromEntries(entries) as Record<string, string | null>;
+        const storedLayout = saved[STORAGE_KEYS.layout] as MushafLayout | null;
+        const nextLayout =
+          storedLayout && EDITION_IDS.includes(storedLayout)
+            ? storedLayout
+            : "hafs-tanzil-unicode";
+        const storedFont = saved[STORAGE_KEYS.font];
+        const nextFont =
+          storedFont &&
+          listFontVariants(nextLayout).some((option) => option.id === storedFont)
+            ? storedFont
+            : undefined;
+        const storedPage = Number(saved[STORAGE_KEYS.page]);
+        if (Number.isFinite(storedPage) && storedPage >= 1) {
+          setPage(clampPage(storedPage));
+        }
+        setLayout(nextLayout);
+        setFontVariant(nextFont);
+        const storedOrnament = saved[STORAGE_KEYS.ornament];
+        if (storedOrnament === "auto" || storedOrnament === "none") {
+          setOrnament(storedOrnament);
+        }
+        const storedTheme = saved[STORAGE_KEYS.theme];
+        if (
+          storedTheme === "light" ||
+          storedTheme === "dark" ||
+          storedTheme === "system"
+        ) {
+          setTheme(storedTheme);
+        }
+        const storedLanguage = saved[STORAGE_KEYS.language];
+        if (storedLanguage === "en" || storedLanguage === "ar") {
+          setLanguage(storedLanguage);
+        }
+        const storedNumbers = saved[STORAGE_KEYS.numbers] as NumberingSystem | null;
+        if (storedNumbers && NUMBERING_IDS.includes(storedNumbers)) {
+          setNumberingSystem(storedNumbers);
+        }
+        // Absent means the default: per-word tafsir on.
+        setPerWord(saved[STORAGE_KEYS.wordTafsir] !== "false");
+        const storedHeader = saved[STORAGE_KEYS.headerFont];
+        if (
+          storedHeader &&
+          listSurahNameFonts().some((font) => font.id === storedHeader)
+        ) {
+          setSurahNameFont(storedHeader as SurahNameFontId);
+        }
+        setHydrated(true);
+      })
+      .catch(() => {
+        if (alive) setHydrated(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    AsyncStorage.multiSet([
+      [STORAGE_KEYS.page, String(page)],
+      [STORAGE_KEYS.layout, layout],
+      [STORAGE_KEYS.font, fontVariant ?? ""],
+      [STORAGE_KEYS.ornament, ornament],
+      [STORAGE_KEYS.theme, theme],
+      [STORAGE_KEYS.language, language],
+      [STORAGE_KEYS.numbers, numberingSystem],
+      [STORAGE_KEYS.wordTafsir, perWord ? "true" : "false"],
+      [STORAGE_KEYS.headerFont, surahNameFont],
+    ]).catch(() => {});
+  }, [
+    hydrated,
+    page,
+    layout,
+    fontVariant,
+    ornament,
+    theme,
+    language,
+    numberingSystem,
+    perWord,
+    surahNameFont,
+  ]);
+
+  /** Every number the app prints goes through the chosen digits. */
+  const num = (value: number) => formatVerseNumber(value, numberingSystem);
+
+  // The top bar draws its surah name in the same calligraphic face the page
+  // prints, so it needs one font load and no name table.
+  useEffect(() => {
+    let alive = true;
+    Promise.all(
+      listSurahNameFonts().map((font) => loadSurahNameFont(font.id)),
+    )
+      .then(() => {
+        if (alive) setNameFontReady(true);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // The surah the page opens with. The view loads and caches the same page,
+  // so this is a cache hit rather than a second read.
+  useEffect(() => {
+    let alive = true;
+    // Keep the previous name until the next one resolves: the load is a cache
+    // hit, and clearing first would blank the bar for a frame on every page turn.
+    getFirstVerseOfPage(page, layout)
+      .then((verse) => {
+        if (!alive) return;
+        setSurahNumber(
+          verse && Number.isFinite(verse.surah) ? verse.surah : null,
+        );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [page, layout]);
+
+  // Reading direction drives the gesture: an Arabic (RTL) page turns
+  // forward by dragging left, an English (LTR) one by dragging right. The
+  // incoming page slides in from the side the drag exposes, and native
+  // transforms keep that off the JS thread.
+  const rtl = language === "ar";
+  const { width: windowWidth } = useWindowDimensions();
+  const slide = useRef(new Animated.Value(0)).current;
+  const pageRef = useRef(page);
+  pageRef.current = page;
+
+  const settle = useCallback(
+    (toValue: number) =>
+      Animated.spring(slide, {
+        toValue,
+        useNativeDriver: true,
+        speed: 18,
+        bounciness: 0,
+      }).start(),
+    [slide],
+  );
 
   const panResponder = useMemo(
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponder: shouldClaimSwipe,
         onMoveShouldSetPanResponderCapture: shouldClaimSwipe,
-        onPanResponderRelease: (_event, gesture) => {
-          if (gesture.dx <= -60) {
-            setPage((current) => clampPage(current + 1));
-          } else if (gesture.dx >= 60) {
-            setPage((current) => clampPage(current - 1));
-          }
+        onPanResponderMove: (_event, gesture) => {
+          const limit = windowWidth * 0.5;
+          slide.setValue(Math.max(-limit, Math.min(limit, gesture.dx)));
         },
+        onPanResponderRelease: (_event, gesture) => {
+          const left = gesture.dx <= -60 || (gesture.dx < 0 && gesture.vx <= -0.35);
+          const right = gesture.dx >= 60 || (gesture.dx > 0 && gesture.vx >= 0.35);
+          const forward = rtl ? left : right;
+          const backward = rtl ? right : left;
+          const delta = forward ? 1 : backward ? -1 : 0;
+          const target = clampPage(pageRef.current + delta);
+
+          if (delta !== 0 && target !== pageRef.current) {
+            // Show the incoming page already displaced, then slide it home.
+            pageRef.current = target;
+            setPage(target);
+            slide.setValue(delta * (rtl ? 1 : -1) * windowWidth * 0.3);
+            settle(0);
+            return;
+          }
+          // No page change (an edge, or a short drag): snap back.
+          settle(0);
+        },
+        onPanResponderTerminate: () => settle(0),
       }),
-    [],
+    [slide, settle, windowWidth, rtl],
   );
 
   const step = (delta: number) =>
@@ -468,243 +750,271 @@ export default function Home() {
     setFontVariant(undefined);
   };
 
-  const commitPage = () => {
-    const parsed = Number.parseInt(pageDraft, 10);
-    const next = Number.isFinite(parsed) ? clampPage(parsed) : page;
-    setPage(next);
-    setPageDraft(String(next));
-  };
+  // Tafsir opens immediately with a spinner: the dataset is read on the first
+  // tap, and waiting in silence would look like a dead tap.
+  const openTafsir = useCallback(
+    async (word: WordClickedData) => {
+      if (word.charType !== "word" && word.charType !== "end") return;
+
+      lastWordRef.current = word;
+      const token = ++tafsirToken.current;
+      setTafsirOpen(true);
+      setTafsirLoading(true);
+      setTafsirFailed(false);
+      setSelectedTafsir(null);
+
+      try {
+        const map = await loadTafseer();
+        if (token !== tafsirToken.current) return;
+
+        // The dataset keys words by their index inside the ayah; the pack's
+        // own position restarts on every line, so it cannot be used directly.
+        const position =
+          word.charType === "word" && perWord
+            ? await getAyahWordPosition(
+                word.surahNumber,
+                word.ayahNumber,
+                word.id,
+                layout,
+              )
+            : word.position;
+        if (token !== tafsirToken.current) return;
+
+        const selection = selectTafsir(
+          map,
+          {
+            surahNumber: word.surahNumber,
+            ayahNumber: word.ayahNumber,
+            position: position ?? -1,
+            text: word.text,
+            charType: word.charType,
+          },
+          perWord,
+        );
+        setSelectedTafsir(selection);
+        // A non-word tap (or a missing entry) has nothing to show.
+        if (!selection) setTafsirOpen(false);
+      } catch {
+        if (token === tafsirToken.current) setTafsirFailed(true);
+      } finally {
+        if (token === tafsirToken.current) setTafsirLoading(false);
+      }
+    },
+    [layout, perWord],
+  );
+
+  const retryTafsir = useCallback(() => {
+    const word = lastWordRef.current;
+    if (word) void openTafsir(word);
+  }, [openTafsir]);
+
+  const closeTafsir = useCallback(() => {
+    // Invalidate an in-flight read so it cannot reopen a closed sheet.
+    tafsirToken.current += 1;
+    setTafsirOpen(false);
+    setTafsirLoading(false);
+  }, []);
+
+  const pageCount = getLayoutPageCount(layout);
+
+  const goToPage = useCallback(
+    (next: number) => {
+      setPage(Math.max(1, Math.min(pageCount, next)));
+    },
+    [pageCount],
+  );
+
+  const goToSurah = useCallback(
+    async (surahId: number) => {
+      const range = await getPageRangeForSurah(surahId, layout);
+      if (range) setPage(range[0]);
+    },
+    [layout],
+  );
+
+  const openAbout = useCallback(() => {
+    aboutReturnTab.current = tab === "about" ? "mushaf" : tab;
+    setMoreOpen(false);
+    setTab("about");
+  }, [tab]);
+
+  const closeAbout = useCallback(() => {
+    setTab(aboutReturnTab.current);
+  }, []);
+
+  const openNavigate = useCallback(() => {
+    setMoreOpen(false);
+    setNavigateOpen(true);
+  }, []);
 
   const chipColor = (active: boolean) => (active ? "#fafaf9" : "#44403c");
   const tabColor = (active: boolean) => (active ? INK : MUTED);
 
+  // Hold the first paint until the stored session is in place, so the page
+  // does not render at page 1 and then jump.
+  if (!hydrated) {
+    return <View style={{ flex: 1, backgroundColor: SURFACE }} />;
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: SURFACE }}>
       {tab === "mushaf" ? (
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1 }} {...panResponder.panHandlers}>
           <View
             style={{
-              flex: 1,
-              // Edge-to-edge draws under the status bar; the page fills the
-              // whole box, so it must start below the inset itself.
-              paddingTop: StatusBar.currentHeight ?? 0,
-              backgroundColor:
-                resolvedTheme === "dark" ? "#1a1a2e" : SURFACE,
-            }}
-            {...panResponder.panHandlers}
-          >
-            <OpenQuranViewRN
-              page={page}
-              theme={resolvedTheme}
-              mushafLayout={layout}
-              fontVariant={selectedVariant}
-              ornamentStyle={ornament}
-              ratio={false}
-            />
-          </View>
-
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderTopWidth: 1,
-              borderTopColor: HAIRLINE,
-              backgroundColor: BAR,
+              // Edge-to-edge draws under the status bar; the bar carries the
+              // inset so the page can use the full box that remains.
+              paddingTop: (StatusBar.currentHeight ?? 0) + 2,
+              borderBottomWidth: 1,
+              borderBottomColor:
+                resolvedTheme === "dark" ? "#2a2a45" : HAIRLINE,
+              backgroundColor: resolvedTheme === "dark" ? "#1a1a2e" : BAR,
             }}
           >
-            <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={{ fontSize: 11, color: MUTED }}>
-                {s.page} {page} {s.of} {LAST_PAGE}
-              </Text>
-              <Text
-                numberOfLines={1}
-                style={{ fontSize: 13, color: "#292524", fontWeight: "500" }}
-              >
-                {editionLabel}
-              </Text>
-            </View>
-            <View style={{ flexDirection: "row", gap: 6 }}>
-              <PageButton
-                label={s.previousPage}
-                icon={<CaretLeft size={18} color="#292524" weight="bold" />}
-                disabled={page <= 1}
-                onPress={() => step(-1)}
-              />
-              <PageButton
-                label={s.nextPage}
-                icon={<CaretRight size={18} color="#292524" weight="bold" />}
-                disabled={page >= LAST_PAGE}
-                onPress={() => step(1)}
-              />
-            </View>
-          </View>
-        </View>
-      ) : tab === "settings" ? (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28 }}>
-          <Text style={{ fontSize: 22, fontWeight: "700", color: INK }}>
-            {s.settings}
-          </Text>
-
-          <Section title={s.edition}>
-            {EDITION_IDS.map((id) => (
-              <Row
-                key={id}
-                label={s.editions[id]}
-                selected={layout === id}
-                onPress={() => selectLayout(id)}
-              />
-            ))}
-          </Section>
-
-          <Section title={s.font}>
-            {fontOptions.length > 0 ? (
-              fontOptions.map((option) => (
-                <Row
-                  key={option.id}
-                  label={option.label}
-                  detail={
-                    option.id === defaultFontVariant(layout)
-                      ? s.layoutDefault
-                      : undefined
-                  }
-                  selected={selectedVariant === option.id}
-                  onPress={() => setFontVariant(option.id)}
-                />
-              ))
-            ) : (
-              <Text style={{ fontSize: 13, color: MUTED, paddingVertical: 10 }}>
-                {s.printedFace}
-              </Text>
-            )}
-          </Section>
-
-          <Section title={s.ornaments}>
-            <Row
-              label={s.matchEdition}
-              selected={ornament === "auto"}
-              onPress={() => setOrnament("auto")}
-            />
-            <Row
-              label={s.none}
-              selected={ornament === "none"}
-              onPress={() => setOrnament("none")}
-            />
-          </Section>
-
-          <Section title={s.language}>
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
-              {LANGUAGE_OPTIONS.map((option) => (
-                <ChoiceChip
-                  key={option.id}
-                  label={option.label}
-                  icon={
-                    <Globe
-                      size={15}
-                      color={chipColor(language === option.id)}
-                      weight="regular"
-                    />
-                  }
-                  active={language === option.id}
-                  onPress={() => setLanguage(option.id)}
-                />
-              ))}
-            </View>
-          </Section>
-
-          <Section title={s.theme}>
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
-              <ChoiceChip
-                label={s.light}
-                icon={
-                  <Sun
-                    size={15}
-                    color={chipColor(theme === "light")}
-                    weight="fill"
-                  />
-                }
-                active={theme === "light"}
-                onPress={() => setTheme("light")}
-              />
-              <ChoiceChip
-                label={s.dark}
-                icon={
-                  <Moon
-                    size={15}
-                    color={chipColor(theme === "dark")}
-                    weight="fill"
-                  />
-                }
-                active={theme === "dark"}
-                onPress={() => setTheme("dark")}
-              />
-              <ChoiceChip
-                label={s.system}
-                icon={
-                  <Monitor
-                    size={15}
-                    color={chipColor(theme === "system")}
-                    weight="regular"
-                  />
-                }
-                active={theme === "system"}
-                onPress={() => setTheme("system")}
-              />
-            </View>
-          </Section>
-
-          <Section title={s.page}>
             <View
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                justifyContent: "center",
-                gap: 8,
-                marginTop: 8,
+                justifyContent: "space-between",
+                paddingHorizontal: 16,
+                paddingVertical: 2,
               }}
             >
-              <PageButton
-                label={s.previousPage}
-                icon={<CaretLeft size={18} color="#292524" weight="bold" />}
-                disabled={page <= 1}
-                onPress={() => step(-1)}
-              />
-              <TextInput
-                value={pageDraft}
-                onChangeText={setPageDraft}
-                onSubmitEditing={commitPage}
-                onBlur={commitPage}
-                keyboardType="number-pad"
-                returnKeyType="go"
-                maxLength={3}
-                accessibilityLabel={s.pageNumber}
+              <Text
                 style={{
-                  width: 68,
-                  height: 38,
-                  borderRadius: 8,
-                  borderWidth: 1,
-                  borderColor: "#d6d3d1",
-                  backgroundColor: "#fff",
-                  textAlign: "center",
-                  fontSize: 14,
-                  color: INK,
+                  fontSize: 12,
+                  color: resolvedTheme === "dark" ? "#a1a1aa" : MUTED,
+                }}
+              >
+                {s.page} {num(page)}
+              </Text>
+              {nameFontReady && topBarName ? (
+                <Text
+                  allowFontScaling={false}
+                  numberOfLines={1}
+                  style={{
+                    fontFamily: topBarName.family,
+                    fontSize: 22,
+                    color: resolvedTheme === "dark" ? "#f5f5f5" : "#25313d",
+                  }}
+                >
+                  {topBarName.code}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+
+          <View
+            style={{
+              // The wrapper moves, so this box supplies the colour the swipe
+              // exposes on either side of the page.
+              flex: 1,
+              backgroundColor:
+                resolvedTheme === "dark" ? "#1a1a2e" : SURFACE,
+            }}
+          >
+            <Animated.View
+              style={{ flex: 1, transform: [{ translateX: slide }] }}
+            >
+              <OpenQuranViewRN
+                page={page}
+                theme={resolvedTheme}
+                mushafLayout={layout}
+                fontVariant={selectedVariant}
+                surahNameFont={surahNameFont}
+                ornamentStyle={ornament}
+                numberingSystem={numberingSystem}
+                verticalPadding={0}
+                ratio={false}
+                onWordPress={(word) => {
+                  void openTafsir(word);
                 }}
               />
-              <Text style={{ fontSize: 12, color: MUTED }}>
-                {s.of} {LAST_PAGE}
-              </Text>
-              <PageButton
-                label={s.nextPage}
-                icon={<CaretRight size={18} color="#292524" weight="bold" />}
-                disabled={page >= LAST_PAGE}
-                onPress={() => step(1)}
-              />
-            </View>
-          </Section>
-        </ScrollView>
+            </Animated.View>
+          </View>
+        </View>
+      ) : tab === "settings" ? (
+        <SettingsScreen
+          language={language}
+          theme={resolvedTheme}
+          themeChoice={theme}
+          numbers={numberingSystem}
+          layout={layout}
+          fontVariant={selectedVariant}
+          defaultVariant={defaultFontVariant(layout)}
+          ornament={ornament}
+          surahNameFont={surahNameFont}
+          surahNumber={surahNumber ?? 2}
+          perWord={perWord}
+          strings={s}
+          editionOptions={EDITION_IDS.map((id) => ({
+            value: id,
+            label: s.editions[id],
+          }))}
+          fontOptions={fontOptions.map(({ id, label }) => ({
+            value: id,
+            label,
+          }))}
+          languageOptions={LANGUAGE_OPTIONS.map(({ id, label }) => ({
+            value: id,
+            label,
+          }))}
+          themeOptions={[
+            { value: "light", label: s.light },
+            { value: "dark", label: s.dark },
+            { value: "system", label: s.system },
+          ]}
+          numberOptions={NUMBERING_IDS.map((id) => ({
+            value: id,
+            label: id === "auto" ? s.system : id === "latn" ? "123" : "١٢٣",
+          }))}
+          onLanguage={setLanguage}
+          onTheme={setTheme}
+          onNumbers={setNumberingSystem}
+          onLayout={selectLayout}
+          onFontVariant={setFontVariant}
+          onOrnament={setOrnament}
+          onSurahNameFont={setSurahNameFont}
+          onPerWord={setPerWord}
+        />
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28 }}>
+        <ScrollView
+          contentContainerStyle={{
+            padding: 16,
+            paddingTop: (StatusBar.currentHeight ?? 0) + 12,
+            paddingBottom: 28,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+              marginBottom: 4,
+            }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={s.back}
+              onPress={closeAbout}
+              hitSlop={8}
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: HAIRLINE,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CaretLeft size={18} color={INK} weight="bold" />
+            </Pressable>
+            <Text style={{ fontSize: 18, fontWeight: "700", color: INK }}>
+              {s.about}
+            </Text>
+          </View>
+
           <View style={{ alignItems: "center", paddingVertical: 14 }}>
             <Image
               source={require("./assets/icon.png")}
@@ -736,8 +1046,8 @@ export default function Home() {
               borderTopColor: HAIRLINE,
             }}
           >
-            <FactRow label={s.editionsCount} value="4 / 9" />
-            <FactRow label={s.pagesCount} value="604" />
+            <FactRow label={s.editionsCount} value={`${num(4)} / ${num(9)}`} />
+            <FactRow label={s.pagesCount} value={num(604)} />
             <FactRow label={s.riwayat} value="Hafs · Warsh" />
             <FactRow label={s.engine} value="Expo 58 · RN 0.88" />
           </View>
@@ -807,18 +1117,65 @@ export default function Home() {
           onPress={() => setTab("settings")}
         />
         <TabButton
-          label={s.about}
+          label={s.more}
           icon={
-            <Info
+            <DotsThree
               size={22}
               color={tabColor(tab === "about")}
-              weight={tab === "about" ? "fill" : "regular"}
+              weight="bold"
             />
           }
           active={tab === "about"}
-          onPress={() => setTab("about")}
+          onPress={() => setMoreOpen(true)}
         />
       </View>
+
+      <TafseerSheet
+        open={tafsirOpen}
+        selection={selectedTafsir}
+        loading={tafsirLoading}
+        error={tafsirFailed ? s.tafsirError : null}
+        theme={resolvedTheme}
+        surahName={
+          selectedTafsir
+            ? listSurahs()[selectedTafsir.surah - 1]?.nameArabic ?? null
+            : null
+        }
+        wordFontFamily={getTextFontFamily(layout, selectedVariant)}
+        numberingSystem={numberingSystem}
+        perWord={perWord}
+        copy={s}
+        onTogglePerWord={setPerWord}
+        onRetry={retryTafsir}
+        onClose={closeTafsir}
+      />
+
+      <MoreSheet
+        open={moreOpen}
+        theme={resolvedTheme}
+        aboutLabel={s.about}
+        navigateLabel={s.navigate}
+        onClose={() => setMoreOpen(false)}
+        onAbout={openAbout}
+        onNavigate={openNavigate}
+      />
+
+      <NavigateSheet
+        open={navigateOpen}
+        page={page}
+        pageCount={pageCount}
+        currentSurah={surahNumber}
+        layout={layout}
+        numberingSystem={numberingSystem}
+        theme={resolvedTheme}
+        language={language}
+        copy={s}
+        onGoToPage={goToPage}
+        onGoToSurah={(surahId) => {
+          void goToSurah(surahId);
+        }}
+        onClose={() => setNavigateOpen(false)}
+      />
     </View>
   );
 }

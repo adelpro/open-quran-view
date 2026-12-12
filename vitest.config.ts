@@ -6,7 +6,13 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     // `scripts/` tests cover the build-time parsers, which are not shipped.
-    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    include: [
+      'src/**/*.test.{ts,tsx}',
+      'scripts/**/*.test.ts',
+      // The RN playground keeps its pure reader helpers here so they run in
+      // the same suite without pulling React Native into vitest.
+      'playground/rn-expo/src/**/*.test.ts',
+    ],
     setupFiles: ['src/test/setup.ts'],
     alias: {
       // Stub the real `react-native` package — its index.js re-exports

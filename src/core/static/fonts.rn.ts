@@ -18,4 +18,10 @@ export const staticFonts = {
   },
 } as const;
 
-export const loadSurahNameAsset = () => require("../../data/shared/surah-name-v4.ttf");
+// One thunk per surah-name face; Metro bundles each file, the loader calls
+// only the chosen one.
+export const surahNameAssets = {
+  v4: () => require("../../data/shared/surah-name-v4.ttf"),
+  v2: () => require("../../data/shared/surah-name-v2.ttf"),
+  qul: () => require("../../data/shared/header-surah-name.ttf"),
+} as const;

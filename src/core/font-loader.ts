@@ -5,6 +5,11 @@ import { getDataBaseUrl } from "./packs";
 import { getFontVariant, listFontVariants } from "./static/font-defaults";
 import { getSurahNameFontUrl as getSurahNameFontUrlStatic } from "./static/data";
 import type { MushafLayout } from "./types";
+import {
+  getSurahNameFont,
+  surahNameCode,
+  type SurahNameFontId,
+} from "../registry/surah-name-fonts";
 
 interface GlobalWithFonts {
   fonts?: FontFaceSet;
@@ -78,12 +83,17 @@ function loadSingleFont(
   return fetchFont(family, getFontFileUrl(ref.id, id));
 }
 
-export function surahNumberToFontCode(surahNumber: number): string {
-  return `surah${String(surahNumber).padStart(3, "0")}`;
+export function surahNumberToFontCode(
+  surahNumber: number,
+  id?: SurahNameFontId,
+): string {
+  return surahNameCode(id, surahNumber);
 }
 
-export async function getSurahNameFontBuffer(): Promise<ArrayBuffer> {
-  const fontUrl = getSurahNameFontUrlStatic();
+export async function getSurahNameFontBuffer(
+  id?: SurahNameFontId,
+): Promise<ArrayBuffer> {
+  const fontUrl = getSurahNameFontUrlStatic(getSurahNameFont(id).id);
   const response = await fetch(fontUrl);
   if (!response.ok) {
     throw new Error(
@@ -93,14 +103,19 @@ export async function getSurahNameFontBuffer(): Promise<ArrayBuffer> {
   return response.arrayBuffer();
 }
 
-export async function getSurahNameFontUrl(): Promise<string> {
-  return getSurahNameFontUrlStatic();
+export async function getSurahNameFontUrl(
+  id?: SurahNameFontId,
+): Promise<string> {
+  return getSurahNameFontUrlStatic(getSurahNameFont(id).id);
 }
 
-export async function loadSurahNameFont(): Promise<void> {
-  return loadOnce("SurahNameFont", async () => {
-    const url = await getSurahNameFontUrl();
-    await registerFont("SurahNameFont", `url(${url})`);
+export async function loadSurahNameFont(
+  id?: SurahNameFontId,
+): Promise<void> {
+  const font = getSurahNameFont(id);
+  return loadOnce(font.family, async () => {
+    const url = await getSurahNameFontUrl(font.id);
+    await registerFont(font.family, `url(${url})`);
   });
 }
 

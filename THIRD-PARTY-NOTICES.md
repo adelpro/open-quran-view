@@ -34,7 +34,9 @@ Status values:
 | Qalun, Duri, Susi, Shubah, Bazzi faces | King Fahd Complex | restricted | EULA: no modify, subset, convert or sell |
 | Alternative faces | Amiri, Scheherazade New, Noto Naskh Arabic | declared | SIL OFL 1.1 |
 | Ayah-marker face | AyatQuran2-PVKGm | unverified | name table says "Typeface (c) (free). <1445>. All Rights Reserved"; origin quranb1og.blogspot.com; shipped by project decision 2026-12-11 |
-| Surah-name face | not recorded | unverified | origin and licence not recorded |
+| Surah-name face v4 | not recorded | unverified | origin and licence not recorded |
+| Surah-name face v2 | fonts.quran.ws/fonts/surah-name-v2 | restricted | KFGQPC, per its source page |
+| Surah-name face QUL | qul.tarteel.ai/resources/font/surah-name-header-font | permitted | CC BY 4.0, attribution required: QUL, Naveed Ahmad and Muath Ahmed Ibn-Hassan |
 | Mushaf ornaments (ayah markers, surah headers) | quran-ws/quran-assets | restricted | scan-derived KFGQPC tracings: reuse and republication permitted, printing not |
 
 ## The two licence positions
@@ -118,8 +120,23 @@ Unlike the KFGQPC faces, the OFL permits bundling and modification.
   names quranb1og.blogspot.com; no licence text exists. **Unverified**: the
   package ships it by project decision 2026-12-11, and it must not be
   redistributed outside the package without the designer's permission.
-- `surah-name-v4` — `src/data/shared/`. Origin and licence not recorded:
-  **unverified**.
+- `surah-name-v4` - `src/data/shared/surah-name-v4.ttf` (215,592 bytes,
+  `026cfe8ac461531a7b1c8e4edd05ce3343f09e9c73447ff14c6bc93f3193d661`) and
+  `surah-name-v4.woff2` (98,048 bytes,
+  `9af5e97632385c6da912752dcde599a87b481daf13c397e8abaa423208863abb`).
+  Origin and licence not recorded: **unverified**.
+- `surah-name-v2` - `src/data/shared/surah-name-v2.ttf` (580,388 bytes,
+  `2d4678ef53ef76c361c32c13a9ad26317b8f8219089ab5822aafa6ed5d17502a`),
+  from [fonts.quran.ws](https://fonts.quran.ws/fonts/surah-name-v2). **KFGQPC**
+  per its source page; treat as restricted, no modification or subsetting.
+- `header-surah-name` - `src/data/shared/header-surah-name.ttf` (239,972
+  bytes, `bd182b9c1510fbb75502d994acc23c3df6efc5271a893c22f88b845e6ca44220`)
+  and `.woff2` (62,672 bytes,
+  `4d102c0f606a4a251c6c499535c708690e85e9d511c6f95335a445ca5fb13078`), from
+  [QUL](https://qul.tarteel.ai/resources/font/surah-name-header-font).
+  **CC BY 4.0**, designed by Naveed Ahmad and Muath Ahmed Ibn-Hassan.
+  Attribution is required and is shown in the playground's Settings page. The
+  face has no Al-Fatiha glyph, so surah 1 falls back to v4.
 
 ### Mushaf ornaments
 

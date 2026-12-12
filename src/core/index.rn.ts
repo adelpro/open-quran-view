@@ -7,6 +7,8 @@
 
 export * from "./types";
 
+export { formatVerseNumber, type NumberingSystem } from "./verse-number";
+
 export {
   LAYOUT_IDS,
   LAYOUTS,
@@ -30,6 +32,13 @@ export {
   type PrintEdition,
   type TajweedStrategy,
   type Tariq,
+} from "../registry";
+
+export {
+  listSurahNameFonts,
+  resolveSurahName,
+  surahNameCode,
+  type SurahNameFontId,
 } from "../registry";
 
 export { loadFontPack, pickFontVariant, type FontPackManifest, type FontVariant } from "./font-packs.rn";

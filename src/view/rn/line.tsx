@@ -6,7 +6,8 @@ import type {
   Word,
   WordClickedData,
 } from "../../core";
-import { getTextFontFamily } from "../../registry";
+import type { NumberingSystem } from "../../core/verse-number";
+import { getTextFontFamily, resolveSurahName, type SurahNameFontId } from "../../registry";
 import { LineContent, WordRow, wordFamily } from "./line-content";
 import { SurahHeader } from "./surah-header";
 
@@ -21,6 +22,8 @@ export type LineProps = {
   fontVariant?: string;
   /** Centre the line horizontally (page rule or line.isCentered). */
   centered?: boolean;
+  numberingSystem?: NumberingSystem;
+  surahNameFont?: SurahNameFontId;
   onWordPress?: (data: WordClickedData) => void;
 };
 
@@ -42,9 +45,12 @@ export const Line: React.FC<LineProps> = ({
   selectedWordId,
   fontVariant,
   centered: forceCenter,
+  numberingSystem,
+  surahNameFont,
   onWordPress,
 }) => {
   if (line.lineType === "header") {
+    const name = resolveSurahName(surahNameFont, line.surahNumber ?? 0);
     return (
       <View
         style={{
@@ -59,6 +65,8 @@ export const Line: React.FC<LineProps> = ({
           styleId={ornamentStyle}
           surahNumber={line.surahNumber}
           height={line.height}
+          fontFamily={name.family}
+          code={name.code}
         />
       </View>
     );
@@ -99,6 +107,7 @@ export const Line: React.FC<LineProps> = ({
           onWordPress={onWordPress}
           color={color}
           fontSize={fontSize}
+          numberingSystem={numberingSystem}
           interactive
         />
       ) : (
@@ -120,6 +129,7 @@ export const Line: React.FC<LineProps> = ({
             selectedWordId={selectedWordId}
             onWordPress={onWordPress}
             color={color}
+            numberingSystem={numberingSystem}
             interactive={line.lineType === "text"}
           />
         </Text>

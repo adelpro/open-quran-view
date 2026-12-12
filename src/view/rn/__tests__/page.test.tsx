@@ -88,6 +88,23 @@ describe("Page", () => {
     );
   });
 
+  it("draws the ayah number in the requested numbering system", () => {
+    const marker = word({ id: 9, charType: "end", verse: 3, text: "" });
+    const { container } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          lines: [line({ lineNumber: 1, words: [marker] })],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        selectedWordId={null}
+        numberingSystem="arab"
+      />,
+    );
+    expect(container.textContent).toContain("﴾٣﴿");
+  });
+
   it("spreads a text line's words across its line box", () => {
     // Page 3 is a normal body page; pages 1-2 and 602-604 centre every line.
     const { container } = render(

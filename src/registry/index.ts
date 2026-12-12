@@ -3,6 +3,16 @@ import { getFontVariant, listFontVariants } from "../core/static/font-defaults";
 
 export { LAYOUT_IDS, isLayoutId, type LayoutId } from "./ids";
 export {
+  DEFAULT_SURAH_NAME_FONT,
+  SURAH_NAME_FONTS,
+  getSurahNameFont,
+  listSurahNameFonts,
+  resolveSurahName,
+  surahNameCode,
+  type SurahNameFontDescriptor,
+  type SurahNameFontId,
+} from "./surah-name-fonts";
+export {
   listFontVariants,
   defaultFontVariant,
   type FontVariantOption,

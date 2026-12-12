@@ -16,6 +16,7 @@ import {
   type NumberingSystem,
   type OrnamentChoice,
   type PageLayout,
+  type SurahNameFontId,
   type Word,
   type WordClickedData,
   type WordLocation,
@@ -80,6 +81,8 @@ export type OpenQuranViewProps = {
    * layout's own choice. List the options with `listFontVariants(layout)`.
    */
   fontVariant?: string;
+  /** Surah-header face. Omit for v4, the legacy family and code. */
+  surahNameFont?: SurahNameFontId;
 };
 
 export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
@@ -97,6 +100,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   onFullscreenToggle,
   highlightedWords = [],
   highlightedVerse = null,
+  surahNameFont,
   wordHighlightColor,
   verseHighlightColor,
   navigationControls = false,
@@ -339,12 +343,12 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     });
 
     handleLoadPage(page);
-    loadSurahNameFont();
+    loadSurahNameFont(surahNameFont);
 
     return () => {
       calculatorRef.current = null;
     };
-  }, [containerWidth, containerHeight, page, handleLoadPage]);
+  }, [containerWidth, containerHeight, page, handleLoadPage, surahNameFont]);
 
   useEffect(() => {
     layoutRef.current = mushafLayout;
@@ -566,6 +570,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
                   mushafLayout={mushafLayout}
                   lineHeight={lineH}
                   onWordClick={onWordClick}
+                  surahNameFont={surahNameFont}
                   surahNumberToFontCode={surahNumberToFontCode}
                   getSurahFrameUrl={getSurahFrameUrl}
                   paddingLeft={pageLayout.metrics.pagePadding.left}
