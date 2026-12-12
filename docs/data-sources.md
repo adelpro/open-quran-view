@@ -14,6 +14,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 | `hafs-madani-print-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-tanzil-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 | `qalun-v30-604` | qalun | default | unicode | 604 | 6214 | 77427 | 1.0.0 |
+| `susi-v30-604` | susi | default | unicode | 604 | 6218 | 77427 | 1.0.0 |
 | `warsh-v30-604` | warsh | azraq | unicode | 604 | 6214 | 77427 | 1.0.0 |
 | `warsh-v30-print-604` | warsh | azraq | unicode | 604 | 6214 | 77427 | 1.0.0 |
 
@@ -44,6 +45,14 @@ rebuilt. Licensing status and the reasoning behind it live in
 | text | King Fahd Qalun V30 (Qalun 3.0) `sha256:db8b4aa65797…` | qalun-3.0.zip, member KFGQPC Qalun V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip> |
 
 - **King Fahd Qalun V30 (Qalun 3.0)**: 6,214 ayat, 77,427 words, 81 codepoints. Printed text and layout.
+
+## `susi-v30-604`
+
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| text | King Fahd Susi V30 (Susi 3.0) `sha256:18adbe3965b2…` | susi-3.0.zip, member KFGQPC Susi V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/susi-3.0.zip> |
+
+- **King Fahd Susi V30 (Susi 3.0)**: 6,218 ayat, 77,427 words, 91 codepoints. Printed text and layout.
 
 ## `warsh-v30-604`
 

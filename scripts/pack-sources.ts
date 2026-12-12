@@ -117,5 +117,19 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
         notes: "6,214 ayat, 77,427 words, 81 codepoints. Printed text and layout.",
       },
     ],
+  },
+  "susi-v30-604": {
+    public: true,
+    sources: [
+      {
+        layer: "text",
+        name: "King Fahd Susi V30 (Susi 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/susi-3.0.zip",
+        version: "susi-3.0.zip, member KFGQPC Susi V30.docx",
+        sha256: "18adbe3965b2836b88802e50f385cad244e3327fbc860d2e3a2cb4b29126acfb",
+        license: "King Fahd Complex EULA - use and unmodified distribution",
+        notes: "6,218 ayat, 77,427 words, 91 codepoints. Printed text and layout.",
+      },
+    ],
   }
 };

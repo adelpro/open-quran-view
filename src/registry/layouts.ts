@@ -155,6 +155,29 @@ export const LAYOUTS = {
     bundled: false,
     platforms: { web: true, rn: false },
   },
+  /**
+   * Susi 'an Abi 'Amr as King Fahd prints it (Susi 3.0), opt-in like Qalun.
+   * Its own ayah space: the print numbers al-Mulk as 31 ayat (6,218 total).
+   */
+  "susi-madani-unicode": {
+    id: "susi-madani-unicode",
+    riwaya: "susi",
+    tariq: "default",
+    encoding: "unicode",
+    textEdition: "kfgqpc-susi-v30",
+    ornamentStyle: "mushaf-sousi",
+    print: "madani-604",
+    ayahSpace: "susi-6218",
+    pageCount: 604,
+    ayahCount: 6218,
+    text: { id: "susi-v30-604", version: "1.0.0" },
+    fonts: {
+      text: { id: "susi-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
+    },
+    bundled: false,
+    platforms: { web: true, rn: false },
+  },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;

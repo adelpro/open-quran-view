@@ -129,6 +129,19 @@ const KFGQPC_QALUN_V30 = {
   license: "KFGQPC EULA (use and unmodified distribution only)",
 } satisfies SingleFontSource;
 
+const KFGQPC_SUSI_V30 = {
+  id: "kfgqpc-susi-v30",
+  label: "KFGQPC Susi V3.0",
+  family: "KFGQPC Susi V3",
+  file: "KFGQPC-Susi-V30.ttf",
+  format: "ttf",
+  url: "https://fonts.qurancomplex.gov.sa/files/fonts/susi-3.0.zip",
+  zip: { path: "susi-3.0/KFGQPC Susi V30.ttf" },
+  sha256: "307d92fed0c658e4361a522e2907529463831cebfd6c26b805060ab6b28938d1",
+  bytes: 265_320,
+  license: "KFGQPC EULA (use and unmodified distribution only)",
+} satisfies SingleFontSource;
+
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
   "hafs-text": {
     strategy: "single",
@@ -192,6 +205,32 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
         url: "https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip",
         version: "qalun-3.0.zip, member KFGQPC Qalun V30.ttf, 261,328 bytes",
         sha256: "8a9e3d5e098d861991022b80c4980f6ecacb540a7218aae0052ba82935238d36",
+        license: "KFGQPC EULA (use and unmodified distribution only)",
+        notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
+      },
+      ...[SCHEHERAZADE, NOTO_NASKH].map((face) => ({
+        layer: "font" as const,
+        name: face.label,
+        url: face.url,
+        version: `committed binary, sha256 ${face.sha256}`,
+        sha256: face.sha256,
+        license: face.license,
+      })),
+    ],
+  },
+  "susi-text": {
+    strategy: "single",
+    role: "text",
+    default: "kfgqpc-susi-v30",
+    // Amiri is absent: it covers 84 of this edition's 91 printed codepoints.
+    variants: [KFGQPC_SUSI_V30, SCHEHERAZADE, NOTO_NASKH],
+    sources: [
+      {
+        layer: "font",
+        name: "KFGQPC Susi V3.0 (Susi 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/susi-3.0.zip",
+        version: "susi-3.0.zip, member KFGQPC Susi V30.ttf, 265,320 bytes",
+        sha256: "307d92fed0c658e4361a522e2907529463831cebfd6c26b805060ab6b28938d1",
         license: "KFGQPC EULA (use and unmodified distribution only)",
         notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
       },

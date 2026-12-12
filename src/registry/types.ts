@@ -5,6 +5,10 @@ export type Riwaya =
   | "hafs"
   | "warsh"
   | "qalun"
+  | "duri"
+  | "susi"
+  | "shubah"
+  | "bazzi"
   | "douri"
   | "shoubah"
   | (string & {});
@@ -31,6 +35,10 @@ export type AyahSpace =
   | "hafs-6236"
   | "warsh-6214"
   | "qalun-6214"
+  | "duri-6217"
+  | "susi-6218"
+  | "shubah-6236"
+  | "bazzi-6220"
   | (string & {});
 
 /**

@@ -9,34 +9,73 @@ function index(packId: string): PackIndex {
   ) as PackIndex;
 }
 
-describe("Qalun", () => {
+type Edition = {
+  layout: string;
+  pack: string;
+  riwaya: string;
+  textEdition: string;
+  ayahSpace: string;
+  ayahCount: number;
+  ornament: string;
+  font: string;
+};
+
+const EDITIONS: Edition[] = [
+  {
+    layout: "qalun-madani-unicode",
+    pack: "qalun-v30-604",
+    riwaya: "qalun",
+    textEdition: "kfgqpc-qalun-v30",
+    ayahSpace: "qalun-6214",
+    ayahCount: 6214,
+    ornament: "mushaf-qalon",
+    font: "qalun-text",
+  },
+  {
+    layout: "susi-madani-unicode",
+    pack: "susi-v30-604",
+    riwaya: "susi",
+    textEdition: "kfgqpc-susi-v30",
+    ayahSpace: "susi-6218",
+    ayahCount: 6218,
+    ornament: "mushaf-sousi",
+    font: "susi-text",
+  },
+];
+
+describe.each(EDITIONS)("$layout", (edition) => {
   it("describes the printed edition", () => {
-    const layout = getLayout("qalun-madani-unicode")!;
+    const layout = getLayout(edition.layout)!;
     expect(layout).toMatchObject({
-      riwaya: "qalun",
+      riwaya: edition.riwaya,
       tariq: "default",
       encoding: "unicode",
-      textEdition: "kfgqpc-qalun-v30",
+      textEdition: edition.textEdition,
       print: "madani-604",
-      ayahSpace: "qalun-6214",
+      ayahSpace: edition.ayahSpace,
       pageCount: 604,
-      ayahCount: 6214,
+      ayahCount: edition.ayahCount,
+      ornamentStyle: edition.ornament,
       bundled: false,
       platforms: { web: true, rn: false },
     });
     expect(layout.tajweed).toBeUndefined();
-    expect(layout.text.id).toBe("qalun-v30-604");
-    expect(layout.fonts.text.id).toBe("qalun-text");
+    expect(layout.text.id).toBe(edition.pack);
+    expect(layout.fonts.text.id).toBe(edition.font);
   });
 
-  it("indexes 6,214 ayat across 114 surahs", () => {
-    const data = index("qalun-v30-604");
-    expect(data.ayahCount).toBe(6214);
+  it("indexes its ayah space across 114 surahs", () => {
+    const data = index(edition.pack);
+    expect(data.ayahCount).toBe(edition.ayahCount);
     expect(data.pageCount).toBe(604);
     expect(data.surahs).toHaveLength(114);
     expect(data.surahs.reduce((total, surah) => total + surah.ayahCount, 0)).toBe(
-      6214,
+      edition.ayahCount,
     );
     expect(data.versePages["1:1"]).toBe(1);
   });
+});
+
+it("keeps Susi's split al-Mulk verse in its own space", () => {
+  expect(index("susi-v30-604").surahs.find(({ surah }) => surah === 67)?.ayahCount).toBe(31);
 });
