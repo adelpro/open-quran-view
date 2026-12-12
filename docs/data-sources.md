@@ -25,7 +25,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Bazzi V30 (Bazzi 3.0) `sha256:2fba9493fc4d…` | bazzi-3.0.zip, member KFGQPC Bazzi V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/bazzi-3.0.zip> |
+| text | King Fahd Bazzi V30 (Bazzi 3.0) `sha256:2fba9493fc4d199a6de44566a7e9cea009a421df48d48499daefa10596be5340…` | bazzi-3.0.zip, member KFGQPC Bazzi V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/bazzi-3.0.zip> |
 
 - **King Fahd Bazzi V30 (Bazzi 3.0)**: 6,220 ayat, 77,429 words, 86 codepoints, 112 basmala lines. Printed text and layout.
 
@@ -33,7 +33,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Duri V20 (Duri 2.0) `sha256:89fe6773ada1…` | duri-2.0.zip, member UthmanicDouri V20.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/duri-2.0.zip> |
+| text | King Fahd Duri V20 (Duri 2.0) `sha256:89fe6773ada1a8c153d24005453fa8c183bc33919887664c102e5a9c9c2c5e67…` | duri-2.0.zip, member UthmanicDouri V20.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/duri-2.0.zip> |
 
 - **King Fahd Duri V20 (Duri 2.0)**: 6,217 ayat, 77,425 words, 83 codepoints. Ayat are numbered with bare digits, not U+06DD.
 
@@ -41,7 +41,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| layout | King Fahd Hafs V30 printed layout and text `sha256:6e54d8811c82…` | hafs-3.0.zip, KFGQPC Hafs V30.docx | King Fahd Complex EULA - printed text and layout | <https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip> |
+| layout | King Fahd Hafs V30 printed layout and text `sha256:6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676…` | hafs-3.0.zip, KFGQPC Hafs V30.docx | King Fahd Complex EULA - printed text and layout | <https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip> |
 
 - **King Fahd Hafs V30 printed layout and text**: the printed page exactly as published; no ahkam layer
 
@@ -49,9 +49,9 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| layout | King Fahd Hafs V30 printed layout `sha256:6e54d8811c82…` | hafs-3.0.zip, KFGQPC Hafs V30.docx | King Fahd Complex EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip> |
-| text | Tanzil Quran Text (Uthmani), cpfair's copy `sha256:abe6447a5d29…` | Tanzil Uthmani 1.0.2, pinned by SHA-256 | CC-BY-3.0 with Tanzil terms | <https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt> |
-| tajweed | cpfair/quran-tajweed annotations `sha256:151d616ad37a…` | commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737 | CC BY 4.0 - declared in the cpfair/quran-tajweed README; attribution required | <https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json> |
+| layout | King Fahd Hafs V30 printed layout `sha256:6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676…` | hafs-3.0.zip, KFGQPC Hafs V30.docx | King Fahd Complex EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip> |
+| text | Tanzil Quran Text (Uthmani), cpfair's copy `sha256:abe6447a5d29bb126383ba9120628060cf96dc9ef5b402a506fc251f6ed0b9a2…` | Tanzil Uthmani 1.0.2, pinned by SHA-256 | CC-BY-3.0 with Tanzil terms | <https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt> |
+| tajweed | cpfair/quran-tajweed annotations `sha256:151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67…` | commit 6689c33bf3d903d1ef75bef62a83750e0a5a7737 | CC BY 4.0 - declared in the cpfair/quran-tajweed README; attribution required | <https://cdn.jsdelivr.net/gh/cpfair/quran-tajweed@6689c33bf3d903d1ef75bef62a83750e0a5a7737/output/tajweed.hafs.uthmani-pause-sajdah.json> |
 
 - **King Fahd Hafs V30 printed layout**: 604 pages, 9,046 line records, 8,820 text lines, 114 headers, 112 basmala lines
 - **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the string the ahkam ranges are offsets into
@@ -61,7 +61,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Qalun V30 (Qalun 3.0) `sha256:db8b4aa65797…` | qalun-3.0.zip, member KFGQPC Qalun V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip> |
+| text | King Fahd Qalun V30 (Qalun 3.0) `sha256:db8b4aa65797431af98fed3cfb5ed9b402c2f6adef3dbf631dc277f9e7884bae…` | qalun-3.0.zip, member KFGQPC Qalun V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip> |
 
 - **King Fahd Qalun V30 (Qalun 3.0)**: 6,214 ayat, 77,427 words, 81 codepoints. Printed text and layout.
 
@@ -69,7 +69,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Shubah V30 (Shubah 3.0) `sha256:cc65fec3a9f5…` | shubah-3.0.zip, member KFGQPC Shubah V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/shubah-3.0.zip> |
+| text | King Fahd Shubah V30 (Shubah 3.0) `sha256:cc65fec3a9f5cd3f16d1369686183b19cfa7dd2d46f551e9933c5aa6d00f3e59…` | shubah-3.0.zip, member KFGQPC Shubah V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/shubah-3.0.zip> |
 
 - **King Fahd Shubah V30 (Shubah 3.0)**: 6,236 ayat, 77,432 words, 81 codepoints, 112 basmala lines. Printed text and layout.
 
@@ -77,7 +77,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Susi V30 (Susi 3.0) `sha256:18adbe3965b2…` | susi-3.0.zip, member KFGQPC Susi V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/susi-3.0.zip> |
+| text | King Fahd Susi V30 (Susi 3.0) `sha256:18adbe3965b2836b88802e50f385cad244e3327fbc860d2e3a2cb4b29126acfb…` | susi-3.0.zip, member KFGQPC Susi V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/susi-3.0.zip> |
 
 - **King Fahd Susi V30 (Susi 3.0)**: 6,218 ayat, 77,427 words, 91 codepoints. Printed text and layout.
 
@@ -85,9 +85,9 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Warsh V30 (Warsh 3.0) `sha256:e5d46d18336b…` | warsh-3.0.zip, member KFGQPC Warsh V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip> |
-| tajweed | quranic-phonemizer 3.0.5 Warsh ahkam (re-projected) `sha256:52af8dd130d4…` | 3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b | MIT | <https://github.com/QUD-Technologies/quranic-phonemizer> |
-| layout | KFGQPC Madina Warsh printed grid (inherited from warsh-qud-604) `sha256:45ee1b4f5310…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
+| text | King Fahd Warsh V30 (Warsh 3.0) `sha256:e5d46d18336b16eb8d8e3a2585ed5cb7fe9c91b9149a43d7b319069c43fb0777…` | warsh-3.0.zip, member KFGQPC Warsh V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip> |
+| tajweed | quranic-phonemizer 3.0.5 Warsh ahkam (re-projected) `sha256:52af8dd130d4ea90e6c2a4f34a1cc9cea6d826b93de008f291ddbdbc1a71846f…` | 3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b | MIT | <https://github.com/QUD-Technologies/quranic-phonemizer> |
+| layout | KFGQPC Madina Warsh printed grid (inherited from warsh-qud-604) `sha256:45ee1b4f531060aeaca63e426f8ed3fcb8bcc991b0a0ea788d29bbb557b2e5f5…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
 
 - **King Fahd Warsh V30 (Warsh 3.0)**: 6,214 ayat, 77,427 words, 73 codepoints. Two words are split where V21 joins them, at 27:20 and 36:21.
 - **quranic-phonemizer 3.0.5 Warsh ahkam (re-projected)**: 50,083 ranges carried from warsh-qud-604 by base-letter alignment (scripts/warsh-v30-align.ts), not recomputed on the V30 characters.
@@ -97,7 +97,41 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Warsh V30 (Warsh 3.0), printed page `sha256:e5d46d18336b…` | warsh-3.0.zip, member KFGQPC Warsh V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip> |
-| layout | KFGQPC Madina Warsh printed grid (inherited) `sha256:45ee1b4f5310…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
+| text | King Fahd Warsh V30 (Warsh 3.0), printed page `sha256:e5d46d18336b16eb8d8e3a2585ed5cb7fe9c91b9149a43d7b319069c43fb0777…` | warsh-3.0.zip, member KFGQPC Warsh V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip> |
+| layout | KFGQPC Madina Warsh printed grid (inherited) `sha256:45ee1b4f531060aeaca63e426f8ed3fcb8bcc991b0a0ea788d29bbb557b2e5f5…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
 
 - **King Fahd Warsh V30 (Warsh 3.0), printed page**: the same characters as warsh-v30-604 with the ahkam layer removed
+
+## Font packs
+
+Every face is committed unmodified and hashed in its pack manifest.
+Alternative faces (Amiri, Scheherazade New, Noto Naskh Arabic) are SIL OFL 1.1;
+the King Fahd faces keep the EULA recorded in the pack table above.
+
+| Pack | Face | File | SHA-256 | Licence |
+| --- | --- | --- | --- | --- |
+| `ayah-quran-2` | AyatQuran2 | `ayat-quran-2.ttf` | `fbc9bee7f4d638668ed016547a65a229b16bfbc8c1f7c3df78cefcc138cd4505` | unverified - all rights reserved in the font name table; shipped by project decision 2026-12-11 |
+| `bazzi-text` | KFGQPC Bazzi V3.0 | `KFGQPC-Bazzi-V30.ttf` | `af5c64eb81cef698f308312ade9a4d3de98a6e3d810aab33b54c7ac51289edf1` | KFGQPC EULA (use and unmodified distribution only) |
+| `bazzi-text` | Scheherazade New | `ScheherazadeNew-Regular.ttf` | `794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3` | OFL-1.1 |
+| `bazzi-text` | Noto Naskh Arabic | `NotoNaskhArabic.ttf` | `67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f` | OFL-1.1 |
+| `duri-text` | KFGQPC Douri V2.0 | `KFGQPC-Douri-V20.ttf` | `3a862f8e4ba9b7fd024e2b74981026eb5a901cb292e2b43766795112a35a6b45` | KFGQPC EULA (use and unmodified distribution only) |
+| `duri-text` | Amiri | `Amiri-Regular.ttf` | `ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7` | OFL-1.1 |
+| `duri-text` | Scheherazade New | `ScheherazadeNew-Regular.ttf` | `794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3` | OFL-1.1 |
+| `duri-text` | Noto Naskh Arabic | `NotoNaskhArabic.ttf` | `67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f` | OFL-1.1 |
+| `hafs-text` | KFGQPC Hafs V3.0 | `KFGQPC-Hafs-V30.ttf` | `c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a` | KFGQPC EULA (use and unmodified distribution only) |
+| `hafs-text` | Amiri | `Amiri-Regular.ttf` | `ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7` | OFL-1.1 |
+| `hafs-text` | Scheherazade New | `ScheherazadeNew-Regular.ttf` | `794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3` | OFL-1.1 |
+| `hafs-text` | Noto Naskh Arabic | `NotoNaskhArabic.ttf` | `67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f` | OFL-1.1 |
+| `qalun-text` | KFGQPC Qalun V3.0 | `KFGQPC-Qalun-V30.ttf` | `8a9e3d5e098d861991022b80c4980f6ecacb540a7218aae0052ba82935238d36` | KFGQPC EULA (use and unmodified distribution only) |
+| `qalun-text` | Scheherazade New | `ScheherazadeNew-Regular.ttf` | `794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3` | OFL-1.1 |
+| `qalun-text` | Noto Naskh Arabic | `NotoNaskhArabic.ttf` | `67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f` | OFL-1.1 |
+| `shubah-text` | KFGQPC Shubah V3.0 | `KFGQPC-Shubah-V30.ttf` | `33d18146ea1a7f6bb61acf580697bb10f816a1273acbd72f2b069ab76c9d7b9b` | KFGQPC EULA (use and unmodified distribution only) |
+| `shubah-text` | Amiri | `Amiri-Regular.ttf` | `ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7` | OFL-1.1 |
+| `shubah-text` | Scheherazade New | `ScheherazadeNew-Regular.ttf` | `794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3` | OFL-1.1 |
+| `shubah-text` | Noto Naskh Arabic | `NotoNaskhArabic.ttf` | `67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f` | OFL-1.1 |
+| `susi-text` | KFGQPC Susi V3.0 | `KFGQPC-Susi-V30.ttf` | `307d92fed0c658e4361a522e2907529463831cebfd6c26b805060ab6b28938d1` | KFGQPC EULA (use and unmodified distribution only) |
+| `susi-text` | Scheherazade New | `ScheherazadeNew-Regular.ttf` | `794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3` | OFL-1.1 |
+| `susi-text` | Noto Naskh Arabic | `NotoNaskhArabic.ttf` | `67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f` | OFL-1.1 |
+| `warsh-text` | KFGQPC Warsh V30 (Warsh 3.0) | `KFGQPC-Warsh-V30.ttf` | `3bbbc5322c3f6d7db55747500d81ee3717431c56f830cf141afde957c6410675` | KFGQPC EULA (use and unmodified distribution only) |
+| `warsh-text` | Scheherazade New | `ScheherazadeNew-Regular.ttf` | `794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3` | OFL-1.1 |
+| `warsh-text` | Noto Naskh Arabic | `NotoNaskhArabic.ttf` | `67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f` | OFL-1.1 |

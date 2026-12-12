@@ -46,6 +46,43 @@ Read our [Advanced Showcase Guide](docs/guides/advanced-guide.md) to learn how t
 
 ---
 
+## Sources and pins
+
+Every text pack and face is content-pinned: the build refuses a different byte.
+Hashes below are the archives and font files as published, not the derived packs.
+The full inventory, including licence links and the alternative faces, is
+generated into [docs/data-sources.md](docs/data-sources.md); terms are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+**Text archives** — King Fahd Complex, <https://fonts.qurancomplex.gov.sa>
+
+| Packs | Archive | SHA-256 |
+| --- | --- | --- |
+| `hafs-tanzil-604`, `hafs-madani-print-604` | `hafs-3.0.zip` | `db6329e457b912e012160ec1eaa5cf15bd2116f47ea0f466a6c8951ea5f95c29` |
+| `warsh-v30-604`, `warsh-v30-print-604` | `warsh-3.0.zip` | `e5d46d18336b16eb8d8e3a2585ed5cb7fe9c91b9149a43d7b319069c43fb0777` |
+| `qalun-v30-604` | `qalun-3.0.zip` | `db8b4aa65797431af98fed3cfb5ed9b402c2f6adef3dbf631dc277f9e7884bae` |
+| `duri-v20-604` | `duri-2.0.zip` | `89fe6773ada1a8c153d24005453fa8c183bc33919887664c102e5a9c9c2c5e67` |
+| `susi-v30-604` | `susi-3.0.zip` | `18adbe3965b2836b88802e50f385cad244e3327fbc860d2e3a2cb4b29126acfb` |
+| `shubah-v30-604` | `shubah-3.0.zip` | `cc65fec3a9f5cd3f16d1369686183b19cfa7dd2d46f551e9933c5aa6d00f3e59` |
+| `bazzi-v30-604` | `bazzi-3.0.zip` | `2fba9493fc4d199a6de44566a7e9cea009a421df48d48499daefa10596be5340` |
+
+**King Fahd faces** — committed unmodified under the King Fahd EULA
+
+| Face | File | SHA-256 |
+| --- | --- | --- |
+| Hafs V3.0 | `KFGQPC-Hafs-V30.ttf` | `c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a` |
+| Warsh V3.0 | `KFGQPC-Warsh-V30.ttf` | `3bbbc5322c3f6d7db55747500d81ee3717431c56f830cf141afde957c6410675` |
+| Qalun V3.0 | `KFGQPC-Qalun-V30.ttf` | `8a9e3d5e098d861991022b80c4980f6ecacb540a7218aae0052ba82935238d36` |
+| Douri V2.0 | `KFGQPC-Douri-V20.ttf` | `3a862f8e4ba9b7fd024e2b74981026eb5a901cb292e2b43766795112a35a6b45` |
+| Susi V3.0 | `KFGQPC-Susi-V30.ttf` | `307d92fed0c658e4361a522e2907529463831cebfd6c26b805060ab6b28938d1` |
+| Shubah V3.0 | `KFGQPC-Shubah-V30.ttf` | `33d18146ea1a7f6bb61acf580697bb10f816a1273acbd72f2b069ab76c9d7b9b` |
+| Bazzi V3.0 | `KFGQPC-Bazzi-V30.ttf` | `af5c64eb81cef698f308312ade9a4d3de98a6e3d810aab33b54c7ac51289edf1` |
+
+Alternative faces (Amiri, Scheherazade New, Noto Naskh Arabic) are SIL OFL 1.1;
+their pins are in [docs/data-sources.md](docs/data-sources.md#font-packs).
+
+---
+
 ## Project Structure
 
 ```

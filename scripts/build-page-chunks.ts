@@ -49,6 +49,8 @@ import { assertTextPackTotals } from "./text-pack-totals";
 
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 const TEXT_PACKS_DIR = join(ROOT, "src/data/packs/text");
+import { readFontPackManifests } from "./read-font-pack-manifests";
+
 const DOCS_OUT = join(ROOT, "docs/data-sources.md");
 
 const args = process.argv.slice(2);
@@ -302,7 +304,7 @@ function renderSourcesDoc(packIds: string[]): string {
       "| --- | --- | --- | --- | --- |",
     );
     for (const source of manifest.sources) {
-      const hash = source.sha256 ? ` \`sha256:${source.sha256.slice(0, 12)}…\`` : "";
+      const hash = source.sha256 ? ` \`sha256:${source.sha256}…\`` : "";
       lines.push(
         `| ${source.layer} | ${source.name}${hash} | ${
           source.version ?? "—"
@@ -315,6 +317,29 @@ function renderSourcesDoc(packIds: string[]): string {
       for (const source of notes) {
         lines.push(`- **${source.name}**: ${source.notes}`);
       }
+    }
+  }
+
+  lines.push(
+    "",
+    "## Font packs",
+    "",
+    "Every face is committed unmodified and hashed in its pack manifest.",
+    "Alternative faces (Amiri, Scheherazade New, Noto Naskh Arabic) are SIL OFL 1.1;",
+    "the King Fahd faces keep the EULA recorded in the pack table above.",
+    "",
+    "| Pack | Face | File | SHA-256 | Licence |",
+    "| --- | --- | --- | --- | --- |",
+  );
+  for (const manifest of readFontPackManifests()) {
+    if (manifest.strategy !== "single") {
+      lines.push(`| \`${manifest.pack}\` | per-page | - | - | - |`);
+      continue;
+    }
+    for (const variant of manifest.variants) {
+      lines.push(
+        `| \`${manifest.pack}\` | ${variant.label} | \`${variant.file}\` | \`${variant.sha256}\` | ${variant.license} |`,
+      );
     }
   }
 
