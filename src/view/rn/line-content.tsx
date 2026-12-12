@@ -1,8 +1,75 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text, View, type LayoutChangeEvent } from "react-native";
 import type { MushafLayout, Word, WordClickedData } from "../../core";
-import { wordAhkamColor } from "../../core/word-tajweed";
 import { getLayout, getTextFontFamily } from "../../registry";
+
+type WordRunProps = {
+  word: Word;
+  mushafLayout: MushafLayout;
+  fontVariant?: string;
+  selectedWordId?: number | null;
+  onWordPress?: (data: WordClickedData) => void;
+  interactive: boolean;
+  color?: string;
+  fontSize?: number;
+};
+
+/** One word as its own Text run, so taps, highlights and ahkam colours stay
+ * per-word. Never split inside a word: React Native shapes each styled nested
+ * Text on its own, so a run per tajweed segment breaks the joins. */
+function WordRun({
+  word,
+  mushafLayout,
+  fontVariant,
+  selectedWordId,
+  onWordPress,
+  interactive,
+  color,
+  fontSize,
+}: WordRunProps) {
+  const isAyahEnd = word.charType === "end";
+  const family = wordFamily(
+    mushafLayout,
+    word.pageNumber,
+    isAyahEnd,
+    fontVariant,
+  );
+  const text = isAyahEnd ? `﴾${word.verse}﴿` : word.text || `[${word.id}]`;
+  const highlight =
+    interactive && word.id === selectedWordId
+      ? { backgroundColor: "rgba(255,215,0,0.5)" }
+      : undefined;
+  return (
+    <Text
+      allowFontScaling={false}
+      suppressHighlighting
+      onPress={
+        interactive
+          ? () =>
+              onWordPress?.({
+                id: word.id,
+                surahNumber: word.surah,
+                ayahNumber: word.verse,
+                position: word.position,
+                text: word.text,
+                charType: word.charType,
+              })
+          : undefined
+      }
+      style={[
+        family ? { fontFamily: family } : null,
+        fontSize ? { fontSize } : null,
+        // Ink only: an ahkam pack's ranges are drawn per letter on the web,
+        // but React Native shapes each styled nested Text on its own, so any
+        // per-letter split fragments the word. The RN view stays uncoloured.
+        { color: color ?? undefined },
+        highlight,
+      ]}
+    >
+      {text}
+    </Text>
+  );
+}
 
 export type LineContentProps = {
   words: Word[];
@@ -12,6 +79,8 @@ export type LineContentProps = {
   onWordPress?: (data: WordClickedData) => void;
   interactive?: boolean;
   color?: string;
+  /** Word text size; the justified row draws each word as its own Text. */
+  fontSize?: number;
 };
 
 /** The font a single word draws with: the text face, or the ayah marker face. */
@@ -29,9 +98,9 @@ export function wordFamily(
 }
 
 /**
- * The shaped content of one line: each word is a nested Text run (so taps and
- * ahkam colours stay per-word) joined by real spaces, and the whole line is one
- * Text so the platform shapes and orders it as continuous Arabic.
+ * The shaped content of one line: each word is a nested Text run joined by
+ * real spaces, and the whole line is one Text so the platform shapes and
+ * orders it as continuous Arabic. Used by the page's centred lines.
  */
 export function LineContent({
   words,
@@ -41,63 +110,80 @@ export function LineContent({
   onWordPress,
   interactive = false,
   color,
+  fontSize,
 }: LineContentProps) {
-  const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
-
   return (
     <>
-      {words.map((word, index) => {
-        const isAyahEnd = word.charType === "end";
-        const family = wordFamily(
-          mushafLayout,
-          word.pageNumber,
-          isAyahEnd,
-          fontVariant,
-        );
-        const text = isAyahEnd
-          ? `﴾${word.verse}﴿`
-          : word.text || `[${word.id}]`;
-        // One run per word, never a run per tajweed segment: React Native
-        // shapes each styled nested Text on its own, so splitting inside a
-        // word breaks its joins (the ح of ٱلرَّحِيمِ stops joining the ي).
-        // The word keeps the rule that covers most of its letters.
-        const ahkamColor = isAyahEnd
-          ? null
-          : wordAhkamColor(word, ahkamPrecedence);
-        const highlight =
-          interactive && word.id === selectedWordId
-            ? { backgroundColor: "rgba(255,215,0,0.5)" }
-            : undefined;
-        return (
-          <React.Fragment key={`${word.id}:${index}`}>
-            <Text
-              allowFontScaling={false}
-              suppressHighlighting
-              onPress={
-                interactive
-                  ? () =>
-                      onWordPress?.({
-                        id: word.id,
-                        surahNumber: word.surah,
-                        ayahNumber: word.verse,
-                        position: word.position,
-                        text: word.text,
-                        charType: word.charType,
-                      })
-                  : undefined
-              }
-              style={[
-                family ? { fontFamily: family } : null,
-                { color: ahkamColor ?? color ?? undefined },
-                highlight,
-              ]}
-            >
-              {text}
-            </Text>
-            {index < words.length - 1 ? " " : null}
-          </React.Fragment>
-        );
-      })}
+      {words.map((word, index) => (
+        <React.Fragment key={`${word.id}:${index}`}>
+          <WordRun
+            word={word}
+            mushafLayout={mushafLayout}
+            fontVariant={fontVariant}
+            selectedWordId={selectedWordId}
+            onWordPress={onWordPress}
+            interactive={interactive}
+            color={color}
+            fontSize={fontSize}
+          />
+          {index < words.length - 1 ? " " : null}
+        </React.Fragment>
+      ))}
     </>
+  );
+}
+
+/**
+ * A justified line: every word is its own Text and the row spreads the
+ * leftover space into the gaps, so the line touches both edges of its box the
+ * way a printed mushaf line does. React Native cannot justify a single Text,
+ * and the page's own line boxes are fixed width — space-between is what makes
+ * the text fill the line instead of ending ragged.
+ *
+ * The row is reversed because the words arrive in reading order and Arabic
+ * reads right to left, while the app runs its layout in LTR.
+ */
+export function WordRow({
+  words,
+  mushafLayout,
+  fontVariant,
+  selectedWordId,
+  onWordPress,
+  interactive = false,
+  color,
+  fontSize,
+  justify = true,
+  onLayout,
+}: LineContentProps & {
+  justify?: boolean;
+  onLayout?: (event: LayoutChangeEvent) => void;
+}) {
+  return (
+    <View
+      testID="mushaf-line-row"
+      onLayout={onLayout}
+      style={{
+        // A measuring row sizes to its content (justify=false), so its laid-out
+        // width is the sum of the words at the current font size.
+        width: justify ? "100%" : undefined,
+        flexDirection: "row-reverse",
+        alignItems: "center",
+        justifyContent: justify ? "space-between" : "flex-start",
+      }}
+    >
+      {words.map((word, index) => (
+        <WordRun
+          key={`${word.id}:${index}`}
+          word={word}
+          mushafLayout={mushafLayout}
+          fontVariant={fontVariant}
+          selectedWordId={selectedWordId}
+          onWordPress={onWordPress}
+          interactive={interactive}
+          color={color}
+          fontSize={fontSize}
+        />
+      ))}
+    </View>
   );
 }

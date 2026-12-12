@@ -7,7 +7,7 @@ import type {
   WordClickedData,
 } from "../../core";
 import { getTextFontFamily } from "../../registry";
-import { LineContent, wordFamily } from "./line-content";
+import { LineContent, WordRow, wordFamily } from "./line-content";
 import { SurahHeader } from "./surah-header";
 
 export type LineProps = {
@@ -74,6 +74,9 @@ export const Line: React.FC<LineProps> = ({
   const color = theme === "dark" ? "#f5f5f5" : "#25313d";
   const centered =
     forceCenter || line.lineType === "bismillah" || line.isCentered;
+  // A body line is justified to its box; centred lines (surah starts, short
+  // surah ends, bismillah) keep their natural width.
+  const justified = line.lineType === "text" && !centered;
 
   return (
     <View
@@ -87,27 +90,40 @@ export const Line: React.FC<LineProps> = ({
         overflow: "hidden",
       }}
     >
-      <Text
-        allowFontScaling={false}
-        numberOfLines={1}
-        style={{
-          fontFamily: textFamily,
-          fontSize,
-          color,
-          includeFontPadding: false,
-          textAlign: centered ? "center" : "right",
-        }}
-      >
-        <LineContent
+      {justified ? (
+        <WordRow
           words={words}
           mushafLayout={mushafLayout}
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
           onWordPress={onWordPress}
           color={color}
-          interactive={line.lineType === "text"}
+          fontSize={fontSize}
+          interactive
         />
-      </Text>
+      ) : (
+        <Text
+          allowFontScaling={false}
+          numberOfLines={1}
+          style={{
+            fontFamily: textFamily,
+            fontSize,
+            color,
+            includeFontPadding: false,
+            textAlign: centered ? "center" : "right",
+          }}
+        >
+          <LineContent
+            words={words}
+            mushafLayout={mushafLayout}
+            fontVariant={fontVariant}
+            selectedWordId={selectedWordId}
+            onWordPress={onWordPress}
+            color={color}
+            interactive={line.lineType === "text"}
+          />
+        </Text>
+      )}
     </View>
   );
 };

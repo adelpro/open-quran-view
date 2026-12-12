@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { Text, View } from "react-native";
 import type { MushafLayout } from "../../core/types";
 import type { PageLayout } from "../../core/layout-calculator";
-import { LineContent, wordFamily } from "./line-content";
+import { isHorizontallyCenteredPage } from "../../core/centered-pages";
+import { LineContent, WordRow, wordFamily } from "./line-content";
 
 export type MeasureLinesProps = {
   layout: PageLayout;
@@ -69,6 +70,7 @@ export function MeasureLines({
   const widths = useRef(new Map<number, number>());
   const reported = useRef(false);
 
+  const pageCentered = isHorizontallyCenteredPage(layout.pageNumber);
   const lines = useMemo(
     () =>
       layout.lines.filter(
@@ -101,7 +103,10 @@ export function MeasureLines({
       if (reported.current) return;
       const scale = scaleFromLineWidths(boxes, widths.current, allowPartial);
       if (scale === null) return;
-      reported.current = true;
+      // A partial pass (the fallback for a line that never reports) must not
+      // block the full pass that follows: it under-counts lines that are still
+      // laying out, and its scale would then be too large.
+      if (!allowPartial) reported.current = true;
       onScale(scale);
     },
     [boxes, onScale],
@@ -125,37 +130,53 @@ export function MeasureLines({
       }}
     >
       {lines.map((line) => {
-        const pageNumber = line.words[0]?.pageNumber ?? 1;
+        const onMeasured = (width: number) => {
+          if (width <= 0) return;
+          if (widths.current.get(line.lineNumber) === width) return;
+          widths.current.set(line.lineNumber, width);
+          report(false);
+        };
+        // Measure the same layout the page draws. A body line is a word row
+        // with no inter-word spaces, so its width is the glyph sum that
+        // justification must fit; a centred line is one Text with spaces.
+        if (line.isCentered || pageCentered) {
+          const pageNumber = line.words[0]?.pageNumber ?? 1;
+          return (
+            <Text
+              key={line.lineNumber}
+              numberOfLines={1}
+              allowFontScaling={false}
+              style={{
+                alignSelf: "flex-start",
+                fontSize: baseFontSize,
+                fontFamily: wordFamily(
+                  mushafLayout,
+                  pageNumber,
+                  false,
+                  fontVariant,
+                ),
+                textAlign: "center",
+              }}
+              onLayout={(event) => onMeasured(event.nativeEvent.layout.width)}
+            >
+              <LineContent
+                words={line.words}
+                mushafLayout={mushafLayout}
+                fontVariant={fontVariant}
+              />
+            </Text>
+          );
+        }
         return (
-          <Text
+          <WordRow
             key={line.lineNumber}
-            numberOfLines={1}
-            allowFontScaling={false}
-            style={{
-              alignSelf: "flex-start",
-              fontSize: baseFontSize,
-              fontFamily: wordFamily(
-                mushafLayout,
-                pageNumber,
-                false,
-                fontVariant,
-              ),
-              textAlign: "right",
-            }}
-            onLayout={(event) => {
-              const width = event.nativeEvent.layout.width;
-              if (width <= 0) return;
-              if (widths.current.get(line.lineNumber) === width) return;
-              widths.current.set(line.lineNumber, width);
-              report(false);
-            }}
-          >
-            <LineContent
-              words={line.words}
-              mushafLayout={mushafLayout}
-              fontVariant={fontVariant}
-            />
-          </Text>
+            words={line.words}
+            mushafLayout={mushafLayout}
+            fontVariant={fontVariant}
+            fontSize={baseFontSize}
+            justify={false}
+            onLayout={(event) => onMeasured(event.nativeEvent.layout.width)}
+          />
         );
       })}
     </View>

@@ -9,6 +9,20 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 ### Changed
 
+- **React Native draws the ahkam editions in ink.** Per-letter tajweed colour
+  needs nested styled runs, and Android shapes each styled run on its own, so
+  every word fragmented at a colour boundary (verified on page 1). The RN view
+  now draws the pack's text uncoloured; the React and web views keep per-letter
+  colours. `wordAhkamColor` stays exported for hosts that want the dominant
+  rule per word.
+- **React Native can fill the host box.** `ratio={false}` now means "no
+  dimension derivation" (page = container on both axes), matching the React
+  view, and the RN playground uses it, so the sheet no longer keeps the printed
+  0.7 ratio and its letterbox bands. The RN view also builds its layout with
+  `reserveNavBar: false`: it draws its footer outside the page, so the text
+  gets the web view's 80 px in-page nav reservation back and reaches the 5 %
+  bottom margin. Centred pages (1, 602-604) still centre their body, so they
+  keep their printed empty space.
 - **Warsh now ships the rebuilt King Fahd edition (Warsh 3.0).** Both Warsh
   layouts keep their ids and their ahkam/no-ahkam split, but carry the V30 text
   and face: a redrawn typeface and a standard-Unicode encoding (Arabic
@@ -20,6 +34,13 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 ### Fixed
 
+- **React Native body lines justify to the page column.** Each body line now
+  draws its words as separate runs in a reversed row and spreads the leftover
+  space between them, so the text reaches both 8% margins like a printed page
+  instead of ending ragged. The fit pass measures the same row (the glyph sum,
+  with no inter-word spaces), so it no longer over-shrinks the page by the
+  width of those spaces. Centred pages (1, 602-604) and bismillah lines keep
+  their natural width.
 - **Page text no longer clips at line ends or under ayah markers.** The word
   rows used to shrink below their own text because every word carried 4px of
   side padding and no minimum width; the nowrap glyphs then painted under the

@@ -110,6 +110,9 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
       createLayoutCalculator({
         pageWidth: containerWidth,
         pageHeight: containerHeight,
+        // The playground draws its own footer, so the page does not need the
+        // web view's in-page nav bar reservation.
+        reserveNavBar: false,
       }),
     [containerWidth, containerHeight],
   );

@@ -5,6 +5,7 @@ import {
   PanResponder,
   Pressable,
   ScrollView,
+  StatusBar,
   Text,
   TextInput,
   View,
@@ -484,6 +485,9 @@ export default function Home() {
           <View
             style={{
               flex: 1,
+              // Edge-to-edge draws under the status bar; the page fills the
+              // whole box, so it must start below the inset itself.
+              paddingTop: StatusBar.currentHeight ?? 0,
               backgroundColor:
                 resolvedTheme === "dark" ? "#1a1a2e" : SURFACE,
             }}
@@ -495,6 +499,7 @@ export default function Home() {
               mushafLayout={layout}
               fontVariant={selectedVariant}
               ornamentStyle={ornament}
+              ratio={false}
             />
           </View>
 

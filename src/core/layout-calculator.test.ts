@@ -30,6 +30,33 @@ function bottom(line: { y: number; height: number }) {
   return line.y + line.height / 2;
 }
 
+describe("nav bar reservation", () => {
+  it("reserves room for a nav bar drawn inside the page", () => {
+    expect(metrics.pagePadding.bottom).toBe(
+      Math.max(700 * 0.05, 80),
+    );
+  });
+
+  it("gives the room back to the text when the host draws the nav bar", () => {
+    const host = createLayoutCalculator({
+      pageWidth: 500,
+      pageHeight: 700,
+      reserveNavBar: false,
+    });
+    const hostMetrics = host.getMetrics();
+    expect(hostMetrics.pagePadding.bottom).toBeCloseTo(700 * 0.05, 6);
+
+    const layout = host.calculatePageLayout(
+      page(3, Array.from({ length: 15 }, (_, i) => textLine(i + 1))),
+    );
+    const last = layout.lines[layout.lines.length - 1];
+    expect(hostMetrics.pageHeight - bottom(last)).toBeCloseTo(
+      700 * 0.05,
+      6,
+    );
+  });
+});
+
 describe("vertical centering", () => {
   it("centres the text of page 1 below the surah header, keeping the header at the top", () => {
     const layout = calculator.calculatePageLayout(

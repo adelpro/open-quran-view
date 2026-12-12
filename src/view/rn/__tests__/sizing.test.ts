@@ -66,6 +66,48 @@ describe("computeSizing", () => {
     expect(containerWidth).toBeCloseTo(800 * MUSHAF_RATIO, 5);
   });
 
+  it("fills the container when ratio is false", () => {
+    // ratio={false} is the documented "no dimension derivation" mode: the
+    // page is the host box, so both axes fill and no letterbox remains.
+    const { containerWidth, containerHeight } = computeSizing({
+      ...baseInputs,
+      ratio: false,
+      observedWidth: 480,
+      observedHeight: 900,
+    });
+    expect(containerWidth).toBe(480);
+    expect(containerHeight).toBe(900);
+  });
+
+  it("fills the other axis around an explicit prop when ratio is false", () => {
+    expect(
+      computeSizing({
+        ...baseInputs,
+        ratio: false,
+        widthProp: 500,
+        observedWidth: 480,
+        observedHeight: 900,
+      }).containerHeight,
+    ).toBe(900);
+    expect(
+      computeSizing({
+        ...baseInputs,
+        ratio: false,
+        heightProp: 800,
+        observedWidth: 480,
+      }).containerWidth,
+    ).toBe(480);
+  });
+
+  it("falls back to the window when ratio is false and nothing is measured", () => {
+    const { containerWidth, containerHeight } = computeSizing({
+      ...baseInputs,
+      ratio: false,
+    });
+    expect(containerWidth).toBe(360);
+    expect(containerHeight).toBe(640);
+  });
+
   it("MUSHAF_RATIO is the documented 0.7", () => {
     expect(MUSHAF_RATIO).toBe(0.7);
   });

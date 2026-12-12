@@ -44,6 +44,12 @@ export type LayoutCalculatorOptions = {
   pageHeight: number;
   fontSize?: number;
   lineHeight?: number;
+  /**
+   * Whether the page itself draws a navigation bar under the text (the React
+   * view does). React Native draws it in the host, so it opts out and the
+   * bottom padding shrinks to the ordinary page margin.
+   */
+  reserveNavBar?: boolean;
 };
 
 const NAV_BAR_MIN_HEIGHT = 80;
@@ -56,8 +62,11 @@ export function createLayoutCalculator(options: LayoutCalculatorOptions): {
   const pageWidth = options.pageWidth;
   const pageHeight = options.pageHeight;
 
+  const reserveNavBar = options.reserveNavBar ?? true;
   const paddingTop = pageHeight * 0.05;
-  const paddingBottom = Math.max(pageHeight * 0.05, NAV_BAR_MIN_HEIGHT);
+  const paddingBottom = reserveNavBar
+    ? Math.max(pageHeight * 0.05, NAV_BAR_MIN_HEIGHT)
+    : pageHeight * 0.05;
   const paddingLeft = pageWidth * 0.08;
   const paddingRight = pageWidth * 0.08;
 

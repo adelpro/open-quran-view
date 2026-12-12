@@ -88,6 +88,84 @@ describe("Page", () => {
     );
   });
 
+  it("spreads a text line's words across its line box", () => {
+    // Page 3 is a normal body page; pages 1-2 and 602-604 centre every line.
+    const { container } = render(
+      <Page
+        layout={{ ...pageLayout, pageNumber: 3 }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        theme="light"
+        selectedWordId={null}
+      />,
+    );
+    const row = container.querySelector<HTMLElement>(
+      '[style*="space-between"]',
+    );
+    expect(row).not.toBeNull();
+    // Each word is its own run, so the gaps between them are what stretch.
+    expect(row?.querySelectorAll("span")).toHaveLength(2);
+  });
+
+  it("leaves a centred line at its natural width", () => {
+    const { container } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          lines: [
+            line({
+              lineNumber: 1,
+              isCentered: true,
+              words: [
+                word({ id: 1, text: "بِسْمِ" }),
+                word({ id: 2, x: 60, text: "ٱللَّهِ" }),
+              ],
+            }),
+          ],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        theme="light"
+        selectedWordId={null}
+      />,
+    );
+    expect(container.querySelector('[style*="space-between"]')).toBeNull();
+    expect(container.textContent).toContain("بِسْمِ");
+  });
+
+  it("draws ahkam words in ink, not tajweed colours", () => {
+    const { getByText } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          pageNumber: 3,
+          lines: [
+            line({
+              lineNumber: 1,
+              words: [
+                word({
+                  id: 5,
+                  text: "ٱلرَّحِيمِ",
+                  tajweed: [[0, 5, "ghunnah"]] as const,
+                }),
+                word({ id: 6, x: 60, text: "رَحِيمٌ" }),
+              ],
+            }),
+          ],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        theme="light"
+        selectedWordId={null}
+      />,
+    );
+    // The RN view cannot colour inside a word without breaking the Arabic
+    // joins, so the ahkam edition draws in the same ink as the plain one.
+    expect(getByText("ٱلرَّحِيمِ").style.color).toBe(
+      getByText("رَحِيمٌ").style.color,
+    );
+  });
+
   it("highlights the word matching selectedWordId", () => {
     const { getByText } = render(
       <Page

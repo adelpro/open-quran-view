@@ -9,7 +9,8 @@ export type SizingInputs = {
   widthProp?: number;
   /** Explicit height prop (overrides everything). */
   heightProp?: number;
-  /** `true` to use the MUSHAF_RATIO default; a number to use a custom ratio. */
+  /** `true` = MUSHAF_RATIO default; a number = custom ratio; `false` = fill
+   * the container on both axes (no derivation). */
   ratio: boolean | number;
   /** Which axis to fit against when no explicit dimensions are given. */
   fit: "width" | "height";
@@ -41,6 +42,18 @@ export type SizingResult = {
  */
 export function computeSizing(input: SizingInputs): SizingResult {
   const actualRatio = typeof input.ratio === "number" ? input.ratio : MUSHAF_RATIO;
+
+  // ratio={false} means "no derivation": the page is the host box on both
+  // axes, so it fills the container instead of keeping the printed ratio.
+  // Mirrors the React view's ratio={false} branch.
+  if (input.ratio === false) {
+    return {
+      containerWidth:
+        input.widthProp ?? (input.observedWidth || input.windowWidth),
+      containerHeight:
+        input.heightProp ?? (input.observedHeight || input.windowHeight),
+    };
+  }
   const baseW = input.observedWidth || input.windowWidth;
   const baseH = input.observedHeight || input.windowHeight;
 
