@@ -48,6 +48,11 @@ const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
   { value: "hafs-madani-unicode", label: "Hafs (printed page)" },
   { value: "warsh-azraq-qud-unicode", label: "Warsh (ahkam)" },
   { value: "warsh-azraq-madani-unicode", label: "Warsh (printed page)" },
+  { value: "qalun-madani-unicode", label: "Qalun (printed page, opt-in)" },
+  { value: "duri-madani-unicode", label: "Duri (printed page, opt-in)" },
+  { value: "susi-madani-unicode", label: "Susi (printed page, opt-in)" },
+  { value: "shubah-madani-unicode", label: "Shubah (printed page, opt-in)" },
+  { value: "bazzi-madani-unicode", label: "Bazzi (printed page, opt-in)" },
 ];
 
 function App() {
@@ -57,8 +62,13 @@ function App() {
     return pageParam ? Math.max(1, Math.min(604, parseInt(pageParam, 10))) : 1;
   });
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [mushafLayout, setMushafLayout] =
-    useState<MushafLayout>("hafs-tanzil-unicode");
+  const [mushafLayout, setMushafLayout] = useState<MushafLayout>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const layout = params.get("layout");
+    return layout && MUSHAF_OPTIONS.some((option) => option.value === layout)
+      ? (layout as MushafLayout)
+      : "hafs-tanzil-unicode";
+  });
   const [ornamentStyle, setOrnamentStyle] = useState<OrnamentChoice>("auto");
   const [fontVariant, setFontVariant] = useState<string | undefined>(undefined);
   const [numberingSystem, setNumberingSystem] =
