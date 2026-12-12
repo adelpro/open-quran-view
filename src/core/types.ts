@@ -42,10 +42,15 @@ export type WordClickedData = {
   charType: CharType;
 };
 
+/**
+ * Verse identity for a text line. Header and basmala lines carry only the
+ * chapter they open, so every field is optional: the packs have always stored
+ * the partial shape.
+ */
 export type LineMetadata = {
-  verseId: number;
-  verseKey: string;
-  chapterId: number;
+  verseId?: number;
+  verseKey?: string;
+  chapterId?: number;
 };
 
 export type Line = {
@@ -54,6 +59,8 @@ export type Line = {
   metadata: LineMetadata;
   isCentered?: boolean;
   lineType?: LineType;
+  /** The surah a header line opens. Present on header lines only. */
+  surahNumber?: number;
 };
 
 export type PageLine = {
