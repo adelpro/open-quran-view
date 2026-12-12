@@ -1,0 +1,41 @@
+{
+  "source": "printed-basmala",
+  "words": [
+    {
+      "id": -1,
+      "position": 1,
+      "text": "بِسۡمِ",
+      "pageNumber": 1,
+      "charType": "word",
+      "surah": 1,
+      "verse": 1
+    },
+    {
+      "id": -2,
+      "position": 2,
+      "text": "اِ۬للَّهِ",
+      "pageNumber": 1,
+      "charType": "word",
+      "surah": 1,
+      "verse": 1
+    },
+    {
+      "id": -3,
+      "position": 3,
+      "text": "اِ۬لرَّحۡمَٰنِ",
+      "pageNumber": 1,
+      "charType": "word",
+      "surah": 1,
+      "verse": 1
+    },
+    {
+      "id": -4,
+      "position": 4,
+      "text": "اِ۬لرَّحِيمِ",
+      "pageNumber": 1,
+      "charType": "word",
+      "surah": 1,
+      "verse": 1
+    }
+  ]
+}

@@ -61,6 +61,16 @@ const EDITIONS: Edition[] = [
     ornament: "none",
     font: "bazzi-text",
   },
+  {
+    layout: "duri-madani-unicode",
+    pack: "duri-v20-604",
+    riwaya: "duri",
+    textEdition: "kfgqpc-duri-v20",
+    ayahSpace: "duri-6217",
+    ayahCount: 6217,
+    ornament: "mushaf-douri",
+    font: "duri-text",
+  },
 ];
 
 describe.each(EDITIONS)("$layout", (edition) => {
@@ -94,6 +104,10 @@ describe.each(EDITIONS)("$layout", (edition) => {
     );
     expect(data.versePages["1:1"]).toBe(1);
   });
+});
+
+it("numbers Duri ayat from its printed digits", () => {
+  expect(index("duri-v20-604").versePages["1:7"]).toBe(1);
 });
 
 it("leaves Bazzi without an ornament frame", () => {

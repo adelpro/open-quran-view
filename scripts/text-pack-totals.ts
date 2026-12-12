@@ -13,6 +13,7 @@ export const EXPECTED: Record<string, PackTotals | undefined> = {
   "susi-v30-604": { pages: 604, lines: 9046, textLines: 8819, words: 77427, ayahs: 6218 },
   "shubah-v30-604": { pages: 604, lines: 9046, textLines: 8820, words: 77432, ayahs: 6236 },
   "bazzi-v30-604": { pages: 604, lines: 9046, textLines: 8820, words: 77429, ayahs: 6220 },
+  "duri-v20-604": { pages: 604, lines: 9046, textLines: 8819, words: 77425, ayahs: 6217 },
 };
 
 export function assertTextPackTotals(packId: string, totals: PackTotals | undefined): void {

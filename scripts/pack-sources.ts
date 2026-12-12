@@ -159,5 +159,19 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
         notes: "6,220 ayat, 77,429 words, 86 codepoints, 112 basmala lines. Printed text and layout.",
       },
     ],
+  },
+  "duri-v20-604": {
+    public: true,
+    sources: [
+      {
+        layer: "text",
+        name: "King Fahd Duri V20 (Duri 2.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/duri-2.0.zip",
+        version: "duri-2.0.zip, member UthmanicDouri V20.docx",
+        sha256: "89fe6773ada1a8c153d24005453fa8c183bc33919887664c102e5a9c9c2c5e67",
+        license: "King Fahd Complex EULA - use and unmodified distribution",
+        notes: "6,217 ayat, 77,425 words, 83 codepoints. Ayat are numbered with bare digits, not U+06DD.",
+      },
+    ],
   }
 };

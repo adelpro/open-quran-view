@@ -222,6 +222,29 @@ export const LAYOUTS = {
     bundled: false,
     platforms: { web: true, rn: false },
   },
+  /**
+   * Duri 'an Abi 'Amr as King Fahd prints it (Duri 2.0), opt-in. The only
+   * edition that numbers ayat with bare Arabic-Indic digits instead of U+06DD.
+   */
+  "duri-madani-unicode": {
+    id: "duri-madani-unicode",
+    riwaya: "duri",
+    tariq: "default",
+    encoding: "unicode",
+    textEdition: "kfgqpc-duri-v20",
+    ornamentStyle: "mushaf-douri",
+    print: "madani-604",
+    ayahSpace: "duri-6217",
+    pageCount: 604,
+    ayahCount: 6217,
+    text: { id: "duri-v20-604", version: "1.0.0" },
+    fonts: {
+      text: { id: "duri-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
+    },
+    bundled: false,
+    platforms: { web: true, rn: false },
+  },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;

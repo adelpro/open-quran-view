@@ -168,6 +168,19 @@ const KFGQPC_BAZZI_V30 = {
   license: "KFGQPC EULA (use and unmodified distribution only)",
 } satisfies SingleFontSource;
 
+const KFGQPC_DOURI_V20 = {
+  id: "kfgqpc-douri-v20",
+  label: "KFGQPC Douri V2.0",
+  family: "KFGQPC Douri Uthmanic Script",
+  file: "KFGQPC-Douri-V20.ttf",
+  format: "ttf",
+  url: "https://fonts.qurancomplex.gov.sa/files/fonts/duri-2.0.zip",
+  zip: { path: "UthmanicDouri V20.ttf" },
+  sha256: "3a862f8e4ba9b7fd024e2b74981026eb5a901cb292e2b43766795112a35a6b45",
+  bytes: 262_344,
+  license: "KFGQPC EULA (use and unmodified distribution only)",
+} satisfies SingleFontSource;
+
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
   "hafs-text": {
     strategy: "single",
@@ -313,6 +326,32 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
         notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
       },
       ...[SCHEHERAZADE, NOTO_NASKH].map((face) => ({
+        layer: "font" as const,
+        name: face.label,
+        url: face.url,
+        version: `committed binary, sha256 ${face.sha256}`,
+        sha256: face.sha256,
+        license: face.license,
+      })),
+    ],
+  },
+  "duri-text": {
+    strategy: "single",
+    role: "text",
+    default: "kfgqpc-douri-v20",
+    // Amiri covers all 83 printed codepoints of this edition.
+    variants: [KFGQPC_DOURI_V20, AMIRI, SCHEHERAZADE, NOTO_NASKH],
+    sources: [
+      {
+        layer: "font",
+        name: "KFGQPC Douri V2.0 (Duri 2.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/duri-2.0.zip",
+        version: "duri-2.0.zip, member UthmanicDouri V20.ttf, 262,344 bytes",
+        sha256: "3a862f8e4ba9b7fd024e2b74981026eb5a901cb292e2b43766795112a35a6b45",
+        license: "KFGQPC EULA (use and unmodified distribution only)",
+        notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
+      },
+      ...[AMIRI, SCHEHERAZADE, NOTO_NASKH].map((face) => ({
         layer: "font" as const,
         name: face.label,
         url: face.url,
