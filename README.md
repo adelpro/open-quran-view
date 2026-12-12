@@ -41,7 +41,7 @@ Read our [Advanced Showcase Guide](docs/guides/advanced-guide.md) to learn how t
 - **TypeScript First** - Built with TypeScript; the layout registry is the single source of truth.
 - **Static Assets** - Self-contained text packs, font packs and metadata included in the package.
 - **Word-Level Interactivity** - Click on words for tafseer and explanations.
-- **Four Editions** - Tanzil and printed Hafs, QUD and printed Warsh, all on the King Fahd grid.
+- **Four Bundled Editions, Five Opt-in** - Tanzil and printed Hafs, QUD and printed Warsh ship in the package; Qalun, Duri, Susi, Shubah and Bazzi are printed King Fahd editions served from the CDN.
 - **Ahkam as Data** - Exact codepoint ranges into the stored text; no render-time alignment.
 
 ---
@@ -152,7 +152,7 @@ import { OpenQuranView, type OpenQuranViewProps } from 'open-quran-view/view';
 | `width` | number | `600` | Component width in pixels |
 | `height` | number | `850` | Component height in pixels |
 | `theme` | `"light" \| "dark"` | `"light"` | Color theme |
-| `mushafLayout` | `"hafs-tanzil-unicode" \| "hafs-madani-unicode" \| "warsh-azraq-qud-unicode" \| "warsh-azraq-madani-unicode"` | `"hafs-tanzil-unicode"` | Mushaf layout |
+| `mushafLayout` | `"hafs-tanzil-unicode" \| "hafs-madani-unicode" \| "warsh-azraq-qud-unicode" \| "warsh-azraq-madani-unicode" \| "qalun-madani-unicode" \| "duri-madani-unicode" \| "susi-madani-unicode" \| "shubah-madani-unicode" \| "bazzi-madani-unicode"` | `"hafs-tanzil-unicode"` | Mushaf layout |
 | `onPageChange` | `(page: number) => void` | - | Called when page changes |
 | `onLoad` | `(layout: PageLayout) => void` | - | Called when page loads |
 | `onWordClick` | `(word: WordInfo) => void` | - | Called when word is clicked |
@@ -231,6 +231,26 @@ viewer.wordHighlightColorOverride = 'rgba(255, 0, 0, 0.3)';
 | `hafs-madani-unicode` | The printed King Fahd Hafs page, characters and all, no ahkam |
 | `warsh-azraq-qud-unicode` | Warsh 'an Nafi' al-Azraq from the QUD corpus, QUD ahkam |
 | `warsh-azraq-madani-unicode` | The printed King Fahd Warsh page, no ahkam |
+| `qalun-madani-unicode` | The printed King Fahd Qalun 3.0 page, no ahkam |
+| `duri-madani-unicode` | The printed King Fahd Duri 2.0 page, no ahkam |
+| `susi-madani-unicode` | The printed King Fahd Susi 3.0 page, no ahkam |
+| `shubah-madani-unicode` | The printed King Fahd Shubah 3.0 page, no ahkam |
+| `bazzi-madani-unicode` | The printed King Fahd Bazzi 3.0 page, no ahkam |
+
+The last five layouts are opt-in. Their packs live in the repository but not in
+the npm tarball, so point the loader at them before rendering:
+
+```ts
+import { setDataBaseUrl } from "open-quran-view/core";
+
+setDataBaseUrl("https://your-cdn.example/quran-packs/");
+// <open-quran-view mushaf-layout="qalun-madani-unicode" ...>
+```
+
+Each edition keeps its own ayah space (Qalun and Warsh 6,214; Duri 6,217; Susi
+6,218; Shubah 6,236; Bazzi 6,220), so verse keys only resolve inside their
+riwaya. None of the five carries an ahkam layer: `quranic-phonemizer` supports
+Hafs and Warsh only.
 
 The ids `hafs-v2`, `hafs-v4`, `hafs-unicode`, `hafs-uthmani` and
 `warsh-azraq-unicode` were removed in 0.8.0; see

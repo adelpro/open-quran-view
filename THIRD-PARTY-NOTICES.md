@@ -30,6 +30,8 @@ Status values:
 | Hafs ahkam | cpfair/quran-tajweed | declared | CC BY 4.0 (stated in the README); attribution required |
 | Warsh text | QUD corpus (normalised) | declared | MIT (`LICENSE`, Copyright 2025 QUD3); the upstream King Fahd corpus URL and licence are unrecorded in the QUD repository |
 | Warsh ahkam | QUD phonemizer 3.0.5 | declared | MIT |
+| Qalun, Duri, Susi, Shubah, Bazzi layout + printed text | King Fahd Complex, `qalun-3.0.zip`, `duri-2.0.zip`, `susi-3.0.zip`, `shubah-3.0.zip`, `bazzi-3.0.zip` | restricted | EULA: use and unmodified distribution |
+| Qalun, Duri, Susi, Shubah, Bazzi faces | King Fahd Complex | restricted | EULA: no modify, subset, convert or sell |
 | Alternative faces | Amiri, Scheherazade New, Noto Naskh Arabic | declared | SIL OFL 1.1 |
 | Ayah-marker face | AyatQuran2-PVKGm | unverified | name table says "Typeface (c) (free). <1445>. All Rights Reserved"; origin quranb1og.blogspot.com; shipped by project decision 2026-12-11 |
 | Surah-name face | not recorded | unverified | origin and licence not recorded |
