@@ -65,6 +65,8 @@ export type FontRef = PackRef & {
    * read it from the generated manifest instead.
    */
   family?: string;
+  /** Picker label for `family`, used when the pack has no bundled manifest. */
+  label?: string;
   /**
    * A specific face in a single-face pack. Absent means the pack default.
    * A layout names one only when the default cannot draw its text correctly.

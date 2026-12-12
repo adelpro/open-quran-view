@@ -17,7 +17,15 @@ export function listFontVariants(layout: string): FontVariantOption[] {
   const ref = getLayout(layout)?.fonts.text;
   if (ref?.strategy !== "single") return [];
   const excluded = ref.exclude ?? [];
-  return listPackFontVariants(ref.id).filter((variant) => !excluded.includes(variant.id));
+  const shipped = listPackFontVariants(ref.id).filter(
+    (variant) => !excluded.includes(variant.id),
+  );
+  if (shipped.length > 0) return shipped;
+  // An opt-in pack has no bundled manifest, so the descriptor names its one
+  // face. The picker still shows that face instead of an empty list.
+  return ref.variant && ref.family
+    ? [{ id: ref.variant, family: ref.family, label: ref.label ?? ref.family }]
+    : [];
 }
 
 /**

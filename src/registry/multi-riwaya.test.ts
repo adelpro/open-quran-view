@@ -1,7 +1,11 @@
 import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import type { PackIndex } from "../core/packs";
-import { getTextFontFamily } from "./index";
+import {
+  defaultFontVariant,
+  getTextFontFamily,
+  listFontVariants,
+} from "./index";
 import { getLayout, getOrnamentStyle } from "./layouts";
 
 function index(packId: string): PackIndex {
@@ -115,6 +119,15 @@ it.each([
   ["bazzi-madani-unicode", "KFGQPC Bazzi V3"],
 ])("names the %s face before any fetch", (layout, family) => {
   expect(getTextFontFamily(layout)).toBe(family);
+});
+
+it("offers each opt-in edition its one face", () => {
+  for (const edition of EDITIONS) {
+    const options = listFontVariants(edition.layout);
+    expect(options, edition.layout).toHaveLength(1);
+    expect(options[0].family).toBe(getTextFontFamily(edition.layout));
+    expect(defaultFontVariant(edition.layout)).toBe(options[0].id);
+  }
 });
 
 it("numbers Duri ayat from its printed digits", () => {
