@@ -520,3 +520,13 @@
 .title.dark {
   color: var(--color-text-dark);
 }
+
+/* RTL header: the native select arrow sits on the left, so the padding that
+   reserved room for it has to swap sides. */
+.header[dir="rtl"] .controls .select {
+  padding: 0 12px 0 30px;
+}
+
+.header[dir="rtl"] .controls .select[dir="ltr"] {
+  padding: 0 30px 0 12px;
+}

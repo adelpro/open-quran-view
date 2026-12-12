@@ -33,27 +33,40 @@ const SYSTEM_NUMBERING = (() => {
 // `auto` follows the reader's locale. The system's own explicit option is
 // hidden: listing both would put two identical choices in the picker.
 const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
-  { value: "auto", label: "System" },
+  { value: "auto", label: "النظام" },
   ...(
     [
-      { value: "arabext", label: "Eastern Arabic (123)" },
-      { value: "arab", label: "Arabic-Indic (١٢٣)" },
-      { value: "latn", label: "Latin (123)" },
+      { value: "arabext", label: "عربية شرقية (١٢٣)" },
+      { value: "arab", label: "عربية (١٢٣)" },
+      { value: "latn", label: "لاتينية (123)" },
     ] as { value: NumberingSystem; label: string }[]
   ).filter((option) => option.value !== SYSTEM_NUMBERING),
 ];
 
 const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
-  { value: "hafs-tanzil-unicode", label: "Hafs (ahkam)" },
-  { value: "hafs-madani-unicode", label: "Hafs (printed page)" },
-  { value: "warsh-azraq-qud-unicode", label: "Warsh (ahkam)" },
-  { value: "warsh-azraq-madani-unicode", label: "Warsh (printed page)" },
-  { value: "qalun-madani-unicode", label: "Qalun (printed page, opt-in)" },
-  { value: "duri-madani-unicode", label: "Duri (printed page, opt-in)" },
-  { value: "susi-madani-unicode", label: "Susi (printed page, opt-in)" },
-  { value: "shubah-madani-unicode", label: "Shubah (printed page, opt-in)" },
-  { value: "bazzi-madani-unicode", label: "Bazzi (printed page, opt-in)" },
+  { value: "hafs-tanzil-unicode", label: "حفص (التجويد)" },
+  { value: "hafs-madani-unicode", label: "حفص (صفحة مطبوعة)" },
+  { value: "warsh-azraq-qud-unicode", label: "ورش (التجويد)" },
+  { value: "warsh-azraq-madani-unicode", label: "ورش (صفحة مطبوعة)" },
+  { value: "qalun-madani-unicode", label: "قالون (صفحة مطبوعة، اختياري)" },
+  { value: "duri-madani-unicode", label: "الدوري (صفحة مطبوعة، اختياري)" },
+  { value: "susi-madani-unicode", label: "السوسي (صفحة مطبوعة، اختياري)" },
+  { value: "shubah-madani-unicode", label: "شعبة (صفحة مطبوعة، اختياري)" },
+  { value: "bazzi-madani-unicode", label: "البزي (صفحة مطبوعة، اختياري)" },
 ];
+
+// The registry publishes English ornament names; the playground chrome is
+// Arabic, so it maps the known ids and falls back to the English label.
+const ORNAMENT_LABELS: Record<string, string> = {
+  "mushaf-hafs-madinah-mumtaza": "المدينة (ممتازة)",
+  "mushaf-hafs-madinah-kabir": "المدينة (كبير)",
+  "mushaf-hafs-adi": "حفص (العادي)",
+  "mushaf-warsh": "ورش",
+  "mushaf-qalon": "قالون",
+  "mushaf-douri": "الدوري",
+  "mushaf-sousi": "السوسي",
+  "mushaf-shubah": "شعبة",
+};
 
 const STORAGE_KEYS = {
   layout: "open-quran-view.playground.layout",
@@ -291,12 +304,14 @@ function App() {
 
   return (
     <div className={`app ${theme}`}>
-      <header className={`header ${theme}`}>
+      <header className={`header ${theme}`} dir="rtl" lang="ar">
         <div className="header-content">
           <div className="header-left">
-            <h1 className={`title ${theme}`}>Open Quran View</h1>
+            <h1 className={`title ${theme}`} dir="ltr" lang="en">
+              Open Quran View
+            </h1>
             <p className="brand-sub">
-              {MUSHAF_OPTIONS.length} printed editions · King Fahd sources
+              {MUSHAF_OPTIONS.length.toLocaleString("ar-EG")} طبعات مطبوعة · مصادر مجمع الملك فهد
             </p>
           </div>
 
@@ -305,7 +320,7 @@ function App() {
               <button
                 className={`mobile-menu-btn ${theme}`}
                 onClick={toggleMobileMenu}
-                aria-label="Toggle menu"
+                aria-label="القائمة"
               >
                 <svg
                   width="24"
@@ -330,6 +345,7 @@ function App() {
           ) : (
             <div className="controls">
               <select
+                dir="auto"
                 value={mushafLayout}
                 onChange={(e) => {
                   setMushafLayout(e.target.value as MushafLayout);
@@ -344,10 +360,11 @@ function App() {
                 ))}
               </select>
               <select
+                dir="ltr"
                 value={selectedVariant ?? ""}
                 onChange={(e) => setFontVariant(e.target.value)}
                 className={`select ${theme}`}
-                title="Word text face"
+                title="خط نص الكلمات"
               >
                 {fontOptions.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -356,28 +373,30 @@ function App() {
                 ))}
               </select>
               <select
+                dir="auto"
                 value={ornamentStyle}
                 onChange={(e) =>
                   setOrnamentStyle(e.target.value as OrnamentChoice)
                 }
                 className={`select ${theme}`}
-                title="Decoration set"
+                title="مجموعة الزخارف"
               >
-                <option value="auto">Match layout</option>
-                <option value="none">None</option>
+                <option value="auto">مطابق للتخطيط</option>
+                <option value="none">بدون</option>
                 {listOrnamentStyles().map((style) => (
                   <option key={style.id} value={style.id}>
-                    {style.label}
+                    {ORNAMENT_LABELS[style.id] ?? style.label}
                   </option>
                 ))}
               </select>
               <select
+                dir="auto"
                 value={numberingSystem}
                 onChange={(e) =>
                   setNumberingSystem(e.target.value as NumberingSystem)
                 }
                 className={`select ${theme}`}
-                title="Ayah number digits"
+                title="أرقام الآيات"
               >
                 {NUMBER_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -392,8 +411,8 @@ function App() {
                 className={`theme-btn ${theme}`}
                 title={
                   theme === "light"
-                    ? "Switch to dark mode"
-                    : "Switch to light mode"
+                    ? "التبديل إلى الوضع الداكن"
+                    : "التبديل إلى الوضع الفاتح"
                 }
               >
                 {theme === "light" ? (
@@ -435,6 +454,7 @@ function App() {
           <div className="mobile-menu">
             <div className="mobile-controls">
               <select
+                dir="auto"
                 value={mushafLayout}
                 onChange={(e) => {
                   setMushafLayout(e.target.value as MushafLayout);
@@ -450,13 +470,14 @@ function App() {
                 ))}
               </select>
               <select
+                dir="ltr"
                 value={selectedVariant ?? ""}
                 onChange={(e) => {
                   setFontVariant(e.target.value);
                   closeMobileMenu();
                 }}
                 className={`select ${theme}`}
-                title="Word text face"
+                title="خط نص الكلمات"
               >
                 {fontOptions.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -465,30 +486,32 @@ function App() {
                 ))}
               </select>
               <select
+                dir="auto"
                 value={ornamentStyle}
                 onChange={(e) => {
                   setOrnamentStyle(e.target.value as OrnamentChoice);
                   closeMobileMenu();
                 }}
                 className={`select ${theme}`}
-                title="Decoration set"
+                title="مجموعة الزخارف"
               >
-                <option value="auto">Match layout</option>
-                <option value="none">None</option>
+                <option value="auto">مطابق للتخطيط</option>
+                <option value="none">بدون</option>
                 {listOrnamentStyles().map((style) => (
                   <option key={style.id} value={style.id}>
-                    {style.label}
+                    {ORNAMENT_LABELS[style.id] ?? style.label}
                   </option>
                 ))}
               </select>
               <select
+                dir="auto"
                 value={numberingSystem}
                 onChange={(e) => {
                   setNumberingSystem(e.target.value as NumberingSystem);
                   closeMobileMenu();
                 }}
                 className={`select ${theme}`}
-                title="Ayah number digits"
+                title="أرقام الآيات"
               >
                 {NUMBER_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -504,8 +527,8 @@ function App() {
                 className={`theme-btn ${theme}`}
                 title={
                   theme === "light"
-                    ? "Switch to dark mode"
-                    : "Switch to light mode"
+                    ? "التبديل إلى الوضع الداكن"
+                    : "التبديل إلى الوضع الفاتح"
                 }
               >
                 {theme === "light" ? (
