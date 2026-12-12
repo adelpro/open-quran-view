@@ -9,15 +9,32 @@ import { getLayout } from "./layouts";
 export type FontVariantOption = FontVariant;
 
 /**
- * Every face the layout's text pack ships, in manifest order. The list is
+ * Faces a text pack ships for coverage or fallback that do NOT draw that
+ * riwaya's letterforms. The Warsh pack carries Scheherazade New and Noto Naskh
+ * Arabic, but both draw the Hafs/Naskh kaf (hamza), qaf (two dots), feh (dot
+ * above) and noon (one dot); the Warsh text relies on KFGQPC Warsh mapping the
+ * plain U+0643/0642/0641/0646 to the Maghribi forms. Offering a generic face
+ * therefore paints the wrong riwaya even though the cmap is complete.
+ */
+const WRONG_RIWAYA_FACES: Record<string, readonly string[]> = {
+  "warsh-text": ["scheherazade-new", "noto-naskh-arabic"],
+};
+
+/**
+ * Every face the layout's text pack can draw, in manifest order. The list is
  * generated from the pack manifests, so it needs no fetch and works the same
- * on web and React Native.
+ * on web and React Native. Faces that cannot draw the layout's riwaya are
+ * dropped: a complete cmap is not enough when the letterforms are Hafs.
  */
 export function listFontVariants(layout: string): FontVariantOption[] {
   const ref = getLayout(layout)?.fonts.text;
   if (ref?.strategy !== "single") return [];
   const excluded = ref.exclude ?? [];
-  return listPackFontVariants(ref.id).filter((variant) => !excluded.includes(variant.id));
+  const wrongRiwaya = WRONG_RIWAYA_FACES[ref.id] ?? [];
+  return listPackFontVariants(ref.id).filter(
+    (variant) =>
+      !excluded.includes(variant.id) && !wrongRiwaya.includes(variant.id),
+  );
 }
 
 /**

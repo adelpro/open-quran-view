@@ -88,9 +88,15 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
     windowHeight: window.height,
   });
 
-  // 2. Load page data + fonts in parallel
+  // 2. Load page data + fonts in parallel. A variant the layout does not
+  // allow (for example a Hafs face on Warsh) falls back to the layout face.
+  const allowedVariants = listFontVariants(mushafLayout);
+  const effectiveVariant =
+    fontVariant && allowedVariants.some((option) => option.id === fontVariant)
+      ? fontVariant
+      : undefined;
   const pageData = usePageData(mushafLayout, page);
-  const fontsState = useFonts(mushafLayout, page, fontVariant);
+  const fontsState = useFonts(mushafLayout, page, effectiveVariant);
   const bismillahWords = useBismillah(mushafLayout);
 
   // 3. Compute layout (memoized on container size)
@@ -153,11 +159,11 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
       )}
       {!isLoading && pageLayout && (
         <MeasureLines
-          key={`${mushafLayout}:${page}:${fontVariant ?? ""}:${Math.round(baseFontSize)}`}
+          key={`${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}`}
           layout={pageLayout}
           baseFontSize={baseFontSize}
           mushafLayout={mushafLayout}
-          fontVariant={fontVariant}
+          fontVariant={effectiveVariant}
           onScale={setFitScale}
         />
       )}
@@ -170,7 +176,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           ornamentStyle={resolvedOrnamentStyle}
           bismillahWords={bismillahWords}
           selectedWordId={selectedWordId}
-          fontVariant={fontVariant}
+          fontVariant={effectiveVariant}
           onWordPress={(d) => {
             setSelectedWordId(d.id);
             onWordPress?.(d);
