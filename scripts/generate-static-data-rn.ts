@@ -47,11 +47,15 @@ function generateDataRn(): string {
           `          require("../../data/packs/text/${packId}/pages/${file}"),`,
       )
       .join("\n");
+    const bismillah = existsSync(join(TEXT_PACKS_SRC, packId, "bismillah.json"))
+      ? `      bismillah: () => require("../../data/packs/text/${packId}/bismillah.json"),\n`
+      : "";
     blocks.push(
       `    "${packId}": {\n` +
         `      pageCount: ${readTextPackManifest(packId).totals.pages},\n` +
         `      index: () => require("../../data/packs/text/${packId}/index.json"),\n` +
         `      pages: {\n${thunks}\n      },\n` +
+        bismillah +
         `    },`,
     );
   }

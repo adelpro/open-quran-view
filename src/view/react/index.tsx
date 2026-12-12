@@ -28,10 +28,15 @@ import Loading from "./loading";
 const clamp = (min: number, val: number, max: number) =>
   Math.max(min, Math.min(val, max));
 
+import {
+  CENTERED_PAGES_HORIZONTAL,
+  CENTERED_PAGES_VERTICAL,
+} from "../../core/centered-pages";
+
 /** Pages whose body is centred below the surah header. The shared layout
  * calculator applies this rule itself, so a pack does not need the flag. */
-export const CENTERED_PAGES_VERTICAL = [1, 2] as const;
-export const CENTERED_PAGES_HORIZONTAL = [1, 2, 602, 603, 604] as const;
+export { CENTERED_PAGES_HORIZONTAL, CENTERED_PAGES_VERTICAL };
+
 const CENTERED_PAGES_HORIZONTAL_SET = new Set<number>(
   CENTERED_PAGES_HORIZONTAL,
 );

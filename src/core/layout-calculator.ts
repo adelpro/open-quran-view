@@ -1,3 +1,4 @@
+import { isVerticallyCenteredPage } from "./centered-pages";
 import type { Line, LineType, Page, Word } from "./types";
 
 export type LineLayout = {
@@ -47,9 +48,6 @@ export type LayoutCalculatorOptions = {
 
 const NAV_BAR_MIN_HEIGHT = 80;
 const HEADER_LINE_HEIGHT_MULTIPLIER = 1.8;
-
-/** Pages whose short body is centred below the surah header. */
-const VERTICALLY_CENTERED_PAGES = new Set([1, 2]);
 
 export function createLayoutCalculator(options: LayoutCalculatorOptions): {
   calculatePageLayout: (page: Page) => PageLayout;
@@ -150,7 +148,7 @@ export function createLayoutCalculator(options: LayoutCalculatorOptions): {
     // to both riwayat, whether or not the pack carries the flag.
     const isVerticallyCentered =
       page.isVerticallyCentered === true ||
-      VERTICALLY_CENTERED_PAGES.has(page.pageNumber);
+      isVerticallyCenteredPage(page.pageNumber);
 
     if (!isVerticallyCentered) {
       // Normal pages keep the existing top-aligned flow. If the text is taller

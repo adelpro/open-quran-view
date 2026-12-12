@@ -1218,6 +1218,7 @@ export const staticData = {
         "604": () =>
           require("../../data/packs/text/hafs-tanzil-604/pages/604.json"),
       },
+      bismillah: () => require("../../data/packs/text/hafs-tanzil-604/bismillah.json"),
     },
     "hafs-madani-print-604": {
       pageCount: 604,
@@ -2432,6 +2433,7 @@ export const staticData = {
         "604": () =>
           require("../../data/packs/text/hafs-madani-print-604/pages/604.json"),
       },
+      bismillah: () => require("../../data/packs/text/hafs-madani-print-604/bismillah.json"),
     },
     "warsh-v30-604": {
       pageCount: 604,
@@ -3646,6 +3648,7 @@ export const staticData = {
         "604": () =>
           require("../../data/packs/text/warsh-v30-604/pages/604.json"),
       },
+      bismillah: () => require("../../data/packs/text/warsh-v30-604/bismillah.json"),
     },
     "warsh-v30-print-604": {
       pageCount: 604,
@@ -4860,6 +4863,7 @@ export const staticData = {
         "604": () =>
           require("../../data/packs/text/warsh-v30-print-604/pages/604.json"),
       },
+      bismillah: () => require("../../data/packs/text/warsh-v30-print-604/bismillah.json"),
     },
   },
   fontPacks: {

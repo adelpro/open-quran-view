@@ -8,8 +8,20 @@ import {
 } from "react-native";
 import { createLayoutCalculator } from "../../core/layout-calculator";
 import type { MushafLayout, WordClickedData } from "../../core/types";
+import {
+  defaultFontVariant,
+  getOrnamentStyle,
+  listFontVariants,
+  type FontVariantOption,
+  type OrnamentChoice,
+} from "../../registry";
+
+export { defaultFontVariant, listFontVariants };
+export type { FontVariantOption, MushafLayout, OrnamentChoice };
 import { usePageData } from "./hooks/use-page-data";
+import { useBismillah } from "./hooks/use-bismillah";
 import { useFonts } from "./hooks/use-fonts";
+import { MeasureLines } from "./measure-lines";
 import { Page } from "./page";
 import { computeSizing } from "./sizing";
 
@@ -29,6 +41,7 @@ export type OpenQuranViewRNProps = {
   ratio?: boolean | number;
   fit?: "width" | "height";
   theme?: "light" | "dark";
+  ornamentStyle?: OrnamentChoice;
   backgroundColor?: string;
   onPageChange?: (page: number) => void;
   onWordPress?: (data: WordClickedData) => void;
@@ -51,6 +64,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   ratio = true,
   fit = "width",
   theme = "light",
+  ornamentStyle = "auto",
   backgroundColor,
   onPageChange: _onPageChange,
   onWordPress,
@@ -60,6 +74,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   const window = useWindowDimensions();
   const [observed, setObserved] = useState({ width: 0, height: 0 });
   const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
+  const [fitScale, setFitScale] = useState(1);
 
   // 1. Resolve container size (mirrors src/view/react/index.tsx:151-220)
   const { containerWidth, containerHeight } = computeSizing({
@@ -73,9 +88,16 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
     windowHeight: window.height,
   });
 
-  // 2. Load page data + fonts in parallel
+  // 2. Load page data + fonts in parallel. A variant the layout does not
+  // allow (for example a Hafs face on Warsh) falls back to the layout face.
+  const allowedVariants = listFontVariants(mushafLayout);
+  const effectiveVariant =
+    fontVariant && allowedVariants.some((option) => option.id === fontVariant)
+      ? fontVariant
+      : undefined;
   const pageData = usePageData(mushafLayout, page);
-  const fontsState = useFonts(mushafLayout, page, fontVariant);
+  const fontsState = useFonts(mushafLayout, page, effectiveVariant);
+  const bismillahWords = useBismillah(mushafLayout);
 
   // 3. Compute layout (memoized on container size)
   const calculator = useMemo(
@@ -107,8 +129,16 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
     }
   };
 
+  const resolvedOrnamentStyle =
+    ornamentStyle === "auto"
+      ? getOrnamentStyle(mushafLayout)
+      : ornamentStyle === "none"
+        ? undefined
+        : ornamentStyle;
+
   const isLoading = pageData.loading || !fontsState.ready;
-  const fontSize = (pageLayout?.metrics.lineHeight ?? 24) / 1.7;
+  const baseFontSize = (pageLayout?.metrics.lineHeight ?? 24) / 1.7;
+  const fontSize = baseFontSize * fitScale;
 
   return (
     <View
@@ -127,13 +157,26 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           color={theme === "dark" ? "#fff" : "#34495e"}
         />
       )}
+      {!isLoading && pageLayout && (
+        <MeasureLines
+          key={`${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}`}
+          layout={pageLayout}
+          baseFontSize={baseFontSize}
+          mushafLayout={mushafLayout}
+          fontVariant={effectiveVariant}
+          onScale={setFitScale}
+        />
+      )}
       {!isLoading && pageLayout && pageData.data && (
         <Page
           layout={pageLayout}
           mushafLayout={mushafLayout}
           fontSize={fontSize}
+          theme={theme}
+          ornamentStyle={resolvedOrnamentStyle}
+          bismillahWords={bismillahWords}
           selectedWordId={selectedWordId}
-          fontVariant={fontVariant}
+          fontVariant={effectiveVariant}
           onWordPress={(d) => {
             setSelectedWordId(d.id);
             onWordPress?.(d);

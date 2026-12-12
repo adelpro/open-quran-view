@@ -126,6 +126,12 @@ describe("layout registry", () => {
       "scheherazade-new",
       "noto-naskh-arabic",
     ]);
+    expect(listFontVariants("warsh-azraq-qud-unicode").map(({ id }) => id)).toEqual([
+      "kfgqpc-warsh-v30",
+    ]);
+    expect(
+      listFontVariants("warsh-azraq-madani-unicode").map(({ id }) => id),
+    ).toEqual(["kfgqpc-warsh-v30"]);
     expect(listFontVariants("hafs-tanzil-unicode")[0]).toEqual({
       id: "amiri",
       family: "Amiri",
