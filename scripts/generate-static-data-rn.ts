@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
-import { LAYOUT_IDS } from "../src/registry/ids";
+import { bundledLayoutIds } from "../src/registry/bundled";
 import { LAYOUTS } from "../src/registry/layouts";
 import { readFontPackManifests } from "./read-font-pack-manifests";
 import { readTextPackManifest } from "./read-text-pack-pages";
@@ -35,7 +35,8 @@ function pageFiles(packId: string): string[] {
 }
 
 function generateDataRn(): string {
-  const packIds = new Set(LAYOUT_IDS.map((layout) => LAYOUTS[layout].text.id));
+  const layouts = bundledLayoutIds();
+  const packIds = new Set(layouts.map((layout) => LAYOUTS[layout].text.id));
   const blocks: string[] = [];
   for (const packId of packIds) {
     const pages = pageFiles(packId);
@@ -54,7 +55,7 @@ function generateDataRn(): string {
         `    },`,
     );
   }
-  const layoutThunks = LAYOUT_IDS.map(
+  const layoutThunks = layouts.map(
     (layout) =>
       `    "${layout}": () => staticData.textPacks["${LAYOUTS[layout].text.id}"],`,
   );

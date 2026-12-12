@@ -8,6 +8,7 @@ import {
 } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import { isBundledFontPack, isBundledTextPack } from "../src/registry/bundled";
 import { readFontPackManifests } from "./read-font-pack-manifests";
 import { readTextPackManifest } from "./read-text-pack-pages";
 
@@ -64,7 +65,9 @@ function generateData(): string {
   output += `// docs/architecture/package-layout.md).\n\n`;
   output += `import { getTextPackId } from "../../registry/layouts";\n`;
   output += `import type { OrnamentAsset } from "../../registry/types";\n\n`;
-  const fontManifests = readFontPackManifests();
+  const fontManifests = readFontPackManifests().filter(({ pack }) =>
+    isBundledFontPack(pack),
+  );
   // Keep manifests available as standalone assets in production builds.
   output += `const fontPackManifests = {\n`;
   for (const { pack } of fontManifests) {
@@ -76,7 +79,7 @@ function generateData(): string {
   let hasAssets = false;
 
   const packIds = isDir(TEXT_PACKS_SRC)
-    ? readdirSync(TEXT_PACKS_SRC).filter(hasPack).sort()
+    ? readdirSync(TEXT_PACKS_SRC).filter(hasPack).filter(isBundledTextPack).sort()
     : [];
   output += `  textPacks: {\n`;
   for (const packId of packIds) {
