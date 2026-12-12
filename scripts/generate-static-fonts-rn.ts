@@ -1,6 +1,7 @@
 import { mkdirSync, statSync, writeFileSync } from "fs";
 import { join } from "path";
 import { fileURLToPath } from "url";
+import { isBundledFontPack } from "../src/registry/bundled";
 import { readFontPackManifests } from "./read-font-pack-manifests";
 
 const STATIC_OUT = fileURLToPath(new URL("../src/core/static/", import.meta.url));
@@ -10,7 +11,9 @@ if (!statSync(sharedFontPath, { throwIfNoEntry: false })?.isFile()) {
   throw new Error(`${SHARED_FONT} not found at ${sharedFontPath}. Run scripts/download-surah-name.ts first.`);
 }
 
-const blocks = readFontPackManifests().map((manifest) => {
+const blocks = readFontPackManifests()
+  .filter(({ pack }) => isBundledFontPack(pack))
+  .map((manifest) => {
   const entries = manifest.strategy === "single"
     ? manifest.variants.map(({ id, file }) => [JSON.stringify(id), file] as const)
     : manifest.files

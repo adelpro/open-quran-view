@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
-import { bundledLayoutIds } from "../src/registry/bundled";
+import { bundledLayoutIds, isBundledFontPack } from "../src/registry/bundled";
 import { LAYOUTS } from "../src/registry/layouts";
 import { readFontPackManifests } from "./read-font-pack-manifests";
 import { readTextPackManifest } from "./read-text-pack-pages";
@@ -59,7 +59,9 @@ function generateDataRn(): string {
     (layout) =>
       `    "${layout}": () => staticData.textPacks["${LAYOUTS[layout].text.id}"],`,
   );
-  const fontPacks = readFontPackManifests().map(({ pack }) =>
+  const fontPacks = readFontPackManifests()
+    .filter(({ pack }) => isBundledFontPack(pack))
+    .map(({ pack }) =>
     `    "${pack}": () => require("../../data/packs/fonts/${pack}/manifest.json"),`,
   );
 
