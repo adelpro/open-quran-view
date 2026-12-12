@@ -36,9 +36,9 @@ const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
   { value: "auto", label: "النظام" },
   ...(
     [
-      { value: "arabext", label: "عربية شرقية (١٢٣)" },
-      { value: "arab", label: "عربية (١٢٣)" },
-      { value: "latn", label: "لاتينية (123)" },
+      { value: "arabext", label: "عربية شرقية" },
+      { value: "arab", label: "عربية" },
+      { value: "latn", label: "لاتينية" },
     ] as { value: NumberingSystem; label: string }[]
   ).filter((option) => option.value !== SYSTEM_NUMBERING),
 ];
@@ -311,7 +311,7 @@ function App() {
               Open Quran View
             </h1>
             <p className="brand-sub">
-              {MUSHAF_OPTIONS.length.toLocaleString("ar-EG")} طبعات مطبوعة · مصادر مجمع الملك فهد
+              {MUSHAF_OPTIONS.length} روايات (من مجمع الملك فهد)
             </p>
           </div>
 
@@ -382,7 +382,7 @@ function App() {
                 title="مجموعة الزخارف"
               >
                 <option value="auto">مطابق للتخطيط</option>
-                <option value="none">بدون</option>
+                <option value="none">دون</option>
                 {listOrnamentStyles().map((style) => (
                   <option key={style.id} value={style.id}>
                     {ORNAMENT_LABELS[style.id] ?? style.label}
@@ -496,7 +496,7 @@ function App() {
                 title="مجموعة الزخارف"
               >
                 <option value="auto">مطابق للتخطيط</option>
-                <option value="none">بدون</option>
+                <option value="none">دون</option>
                 {listOrnamentStyles().map((style) => (
                   <option key={style.id} value={style.id}>
                     {ORNAMENT_LABELS[style.id] ?? style.label}
