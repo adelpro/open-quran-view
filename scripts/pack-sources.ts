@@ -131,5 +131,19 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
         notes: "6,218 ayat, 77,427 words, 91 codepoints. Printed text and layout.",
       },
     ],
+  },
+  "shubah-v30-604": {
+    public: true,
+    sources: [
+      {
+        layer: "text",
+        name: "King Fahd Shubah V30 (Shubah 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/shubah-3.0.zip",
+        version: "shubah-3.0.zip, member KFGQPC Shubah V30.docx",
+        sha256: "cc65fec3a9f5cd3f16d1369686183b19cfa7dd2d46f551e9933c5aa6d00f3e59",
+        license: "King Fahd Complex EULA - use and unmodified distribution",
+        notes: "6,236 ayat, 77,432 words, 81 codepoints, 112 basmala lines. Printed text and layout.",
+      },
+    ],
   }
 };

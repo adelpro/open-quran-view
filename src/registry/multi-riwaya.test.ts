@@ -41,6 +41,16 @@ const EDITIONS: Edition[] = [
     ornament: "mushaf-sousi",
     font: "susi-text",
   },
+  {
+    layout: "shubah-madani-unicode",
+    pack: "shubah-v30-604",
+    riwaya: "shubah",
+    textEdition: "kfgqpc-shubah-v30",
+    ayahSpace: "shubah-6236",
+    ayahCount: 6236,
+    ornament: "mushaf-shubah",
+    font: "shubah-text",
+  },
 ];
 
 describe.each(EDITIONS)("$layout", (edition) => {

@@ -142,6 +142,19 @@ const KFGQPC_SUSI_V30 = {
   license: "KFGQPC EULA (use and unmodified distribution only)",
 } satisfies SingleFontSource;
 
+const KFGQPC_SHUBUH_V30 = {
+  id: "kfgqpc-shubah-v30",
+  label: "KFGQPC Shubah V3.0",
+  family: "KFGQPC Shubah V3",
+  file: "KFGQPC-Shubah-V30.ttf",
+  format: "ttf",
+  url: "https://fonts.qurancomplex.gov.sa/files/fonts/shubah-3.0.zip",
+  zip: { path: "shubah-3.0/KFGQPC Shubah V30.ttf" },
+  sha256: "33d18146ea1a7f6bb61acf580697bb10f816a1273acbd72f2b069ab76c9d7b9b",
+  bytes: 247_100,
+  license: "KFGQPC EULA (use and unmodified distribution only)",
+} satisfies SingleFontSource;
+
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
   "hafs-text": {
     strategy: "single",
@@ -235,6 +248,32 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
         notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
       },
       ...[SCHEHERAZADE, NOTO_NASKH].map((face) => ({
+        layer: "font" as const,
+        name: face.label,
+        url: face.url,
+        version: `committed binary, sha256 ${face.sha256}`,
+        sha256: face.sha256,
+        license: face.license,
+      })),
+    ],
+  },
+  "shubah-text": {
+    strategy: "single",
+    role: "text",
+    default: "kfgqpc-shubah-v30",
+    // Amiri covers all 81 printed codepoints of this edition.
+    variants: [KFGQPC_SHUBUH_V30, AMIRI, SCHEHERAZADE, NOTO_NASKH],
+    sources: [
+      {
+        layer: "font",
+        name: "KFGQPC Shubah V3.0 (Shubah 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/shubah-3.0.zip",
+        version: "shubah-3.0.zip, member KFGQPC Shubah V30.ttf, 247,100 bytes",
+        sha256: "33d18146ea1a7f6bb61acf580697bb10f816a1273acbd72f2b069ab76c9d7b9b",
+        license: "KFGQPC EULA (use and unmodified distribution only)",
+        notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
+      },
+      ...[AMIRI, SCHEHERAZADE, NOTO_NASKH].map((face) => ({
         layer: "font" as const,
         name: face.label,
         url: face.url,

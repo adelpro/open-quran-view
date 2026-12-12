@@ -11,6 +11,7 @@ export const EXPECTED: Record<string, PackTotals | undefined> = {
   // Qalun shares Warsh's 6,214 ayah space but not its words.
   "qalun-v30-604": { pages: 604, lines: 9046, textLines: 8819, words: 77427, ayahs: 6214 },
   "susi-v30-604": { pages: 604, lines: 9046, textLines: 8819, words: 77427, ayahs: 6218 },
+  "shubah-v30-604": { pages: 604, lines: 9046, textLines: 8820, words: 77432, ayahs: 6236 },
 };
 
 export function assertTextPackTotals(packId: string, totals: PackTotals | undefined): void {

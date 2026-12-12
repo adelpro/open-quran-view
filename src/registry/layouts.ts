@@ -178,6 +178,26 @@ export const LAYOUTS = {
     bundled: false,
     platforms: { web: true, rn: false },
   },
+  /** Shubah 'an 'Asim as King Fahd prints it (Shubah 3.0), opt-in. */
+  "shubah-madani-unicode": {
+    id: "shubah-madani-unicode",
+    riwaya: "shubah",
+    tariq: "default",
+    encoding: "unicode",
+    textEdition: "kfgqpc-shubah-v30",
+    ornamentStyle: "mushaf-shubah",
+    print: "madani-604",
+    ayahSpace: "shubah-6236",
+    pageCount: 604,
+    ayahCount: 6236,
+    text: { id: "shubah-v30-604", version: "1.0.0" },
+    fonts: {
+      text: { id: "shubah-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
+    },
+    bundled: false,
+    platforms: { web: true, rn: false },
+  },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;
