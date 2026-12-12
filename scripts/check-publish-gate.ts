@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import type { PackManifest } from "../src/core/packs";
+import { isBundledFontPack, isBundledTextPack } from "../src/registry/bundled";
 
 function checkManifest(path: string): void {
   const manifest = JSON.parse(readFileSync(path, "utf8")) as Partial<PackManifest> | null;
@@ -21,6 +22,13 @@ function checkManifest(path: string): void {
   }
 }
 
+/** Whether a pack of this kind is allowed inside the published tree. */
+function isBundled(kind: string, id: string): boolean {
+  if (kind === "text") return isBundledTextPack(id);
+  if (kind === "fonts") return isBundledFontPack(id);
+  return true;
+}
+
 /** Checks the pack files in the distribution that npm will publish. */
 export function checkPublishGate(packsDir: string): number {
   let count = 0;
@@ -29,6 +37,12 @@ export function checkPublishGate(packsDir: string): number {
     const kindDir = join(packsDir, kind.name);
     for (const pack of readdirSync(kindDir, { withFileTypes: true })) {
       if (!pack.isDirectory()) continue;
+      if (!isBundled(kind.name, pack.name)) {
+        throw new Error(
+          `${join(kindDir, pack.name)}: ${pack.name} is not a bundled ${kind.name} pack. ` +
+            "Mark its layout bundled: false and serve it from the CDN, or keep it out of dist.",
+        );
+      }
       checkManifest(join(kindDir, pack.name, "manifest.json"));
       count++;
     }
