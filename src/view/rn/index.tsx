@@ -8,6 +8,16 @@ import {
 } from "react-native";
 import { createLayoutCalculator } from "../../core/layout-calculator";
 import type { MushafLayout, WordClickedData } from "../../core/types";
+import {
+  defaultFontVariant,
+  getOrnamentStyle,
+  listFontVariants,
+  type FontVariantOption,
+  type OrnamentChoice,
+} from "../../registry";
+
+export { defaultFontVariant, listFontVariants };
+export type { FontVariantOption, MushafLayout, OrnamentChoice };
 import { usePageData } from "./hooks/use-page-data";
 import { useBismillah } from "./hooks/use-bismillah";
 import { useFonts } from "./hooks/use-fonts";
@@ -31,6 +41,7 @@ export type OpenQuranViewRNProps = {
   ratio?: boolean | number;
   fit?: "width" | "height";
   theme?: "light" | "dark";
+  ornamentStyle?: OrnamentChoice;
   backgroundColor?: string;
   onPageChange?: (page: number) => void;
   onWordPress?: (data: WordClickedData) => void;
@@ -53,6 +64,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   ratio = true,
   fit = "width",
   theme = "light",
+  ornamentStyle = "auto",
   backgroundColor,
   onPageChange: _onPageChange,
   onWordPress,
@@ -111,6 +123,13 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
     }
   };
 
+  const resolvedOrnamentStyle =
+    ornamentStyle === "auto"
+      ? getOrnamentStyle(mushafLayout)
+      : ornamentStyle === "none"
+        ? undefined
+        : ornamentStyle;
+
   const isLoading = pageData.loading || !fontsState.ready;
   const baseFontSize = (pageLayout?.metrics.lineHeight ?? 24) / 1.7;
   const fontSize = baseFontSize * fitScale;
@@ -147,6 +166,8 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           layout={pageLayout}
           mushafLayout={mushafLayout}
           fontSize={fontSize}
+          theme={theme}
+          ornamentStyle={resolvedOrnamentStyle}
           bismillahWords={bismillahWords}
           selectedWordId={selectedWordId}
           fontVariant={fontVariant}

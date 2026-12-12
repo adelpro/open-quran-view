@@ -13,6 +13,8 @@ export type PageProps = {
   layout: PageLayout;
   mushafLayout: MushafLayout;
   fontSize: number;
+  theme: "light" | "dark";
+  ornamentStyle?: string;
   bismillahWords?: Word[];
   selectedWordId: number | null;
   fontVariant?: string;
@@ -29,6 +31,8 @@ export const Page: React.FC<PageProps> = ({
   layout,
   mushafLayout,
   fontSize,
+  theme,
+  ornamentStyle,
   bismillahWords,
   selectedWordId,
   fontVariant,
@@ -49,6 +53,8 @@ export const Page: React.FC<PageProps> = ({
           key={line.lineNumber}
           line={line}
           fontSize={fontSize}
+          theme={theme}
+          ornamentStyle={ornamentStyle}
           bismillahWords={bismillahWords}
           mushafLayout={mushafLayout}
           selectedWordId={selectedWordId}

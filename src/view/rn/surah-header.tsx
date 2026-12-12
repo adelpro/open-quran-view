@@ -60,6 +60,8 @@ export function SurahHeader({ styleId, surahNumber, height }: SurahHeaderProps) 
           height: `${((slotHeightRaw * (1 - inset * 2)) / viewHeight) * 100}%`,
           alignItems: "center",
           justifyContent: "center",
+          backgroundColor: "#faf9f6",
+          borderRadius: 2,
         }}
       >
         <Text

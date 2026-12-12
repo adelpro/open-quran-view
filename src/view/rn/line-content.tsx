@@ -11,6 +11,7 @@ export type LineContentProps = {
   selectedWordId?: number | null;
   onWordPress?: (data: WordClickedData) => void;
   interactive?: boolean;
+  color?: string;
 };
 
 /** The font a single word draws with: the text face, or the ayah marker face. */
@@ -39,6 +40,7 @@ export function LineContent({
   selectedWordId,
   onWordPress,
   interactive = false,
+  color,
 }: LineContentProps) {
   const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
 
@@ -89,7 +91,11 @@ export function LineContent({
                       })
                   : undefined
               }
-              style={[family ? { fontFamily: family } : null, highlight]}
+              style={[
+                family ? { fontFamily: family } : null,
+                color ? { color } : null,
+                highlight,
+              ]}
             >
               {content}
             </Text>

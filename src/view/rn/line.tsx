@@ -6,13 +6,15 @@ import type {
   Word,
   WordClickedData,
 } from "../../core";
-import { getOrnamentStyle, getTextFontFamily } from "../../registry";
+import { getTextFontFamily } from "../../registry";
 import { LineContent, wordFamily } from "./line-content";
 import { SurahHeader } from "./surah-header";
 
 export type LineProps = {
   line: LineLayout;
   fontSize: number;
+  theme?: "light" | "dark";
+  ornamentStyle?: string;
   bismillahWords?: Word[];
   mushafLayout: MushafLayout;
   selectedWordId: number | null;
@@ -33,6 +35,8 @@ export type LineProps = {
 export const Line: React.FC<LineProps> = ({
   line,
   fontSize,
+  theme = "light",
+  ornamentStyle,
   bismillahWords,
   mushafLayout,
   selectedWordId,
@@ -52,7 +56,7 @@ export const Line: React.FC<LineProps> = ({
         }}
       >
         <SurahHeader
-          styleId={getOrnamentStyle(mushafLayout)}
+          styleId={ornamentStyle}
           surahNumber={line.surahNumber}
           height={line.height}
         />
@@ -67,6 +71,7 @@ export const Line: React.FC<LineProps> = ({
       : wordFamily(mushafLayout, pageNumber, false, fontVariant);
 
   const words = line.lineType === "bismillah" ? (bismillahWords ?? []) : line.words;
+  const color = theme === "dark" ? "#f5f5f5" : "#25313d";
   const centered =
     forceCenter || line.lineType === "bismillah" || line.isCentered;
 
@@ -88,6 +93,7 @@ export const Line: React.FC<LineProps> = ({
         style={{
           fontFamily: textFamily,
           fontSize,
+          color,
           includeFontPadding: false,
           textAlign: centered ? "center" : "right",
         }}
@@ -98,6 +104,7 @@ export const Line: React.FC<LineProps> = ({
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
           onWordPress={onWordPress}
+          color={color}
           interactive={line.lineType === "text"}
         />
       </Text>
