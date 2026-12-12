@@ -28,7 +28,6 @@ import "./App.css";
 const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
   { value: "auto", label: "حسب النظام" },
   { value: "latn", label: "أرقام لاتينية (123)" },
-  { value: "arabext", label: "أرقام فارسية (۱۲۳)" },
   { value: "arab", label: "أرقام عربية (١٢٣)" },
 ];
 
@@ -296,12 +295,15 @@ function App() {
       <header className={`header ${theme}`} dir="rtl" lang="ar">
         <div className="header-content">
           <div className="header-left">
-            <h1 className={`title ${theme}`} dir="ltr" lang="en">
-              Open Quran View
-            </h1>
-            <p className="brand-sub">
-              {MUSHAF_OPTIONS.length} روايات (من مجمع الملك فهد)
-            </p>
+            <span className="brand-mark" aria-hidden="true" />
+            <div className="brand-text">
+              <h1 className={`title ${theme}`} lang="ar">
+                عارض القرآن
+              </h1>
+              <p className="brand-sub">
+                {MUSHAF_OPTIONS.length} روايات (من مجمع الملك فهد)
+              </p>
+            </div>
           </div>
 
           {isMobile ? (
