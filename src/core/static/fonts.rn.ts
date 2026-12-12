@@ -12,8 +12,7 @@ export const staticFonts = {
     "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
   },
   "warsh-text": {
-    "kfgqpc-warsh": () => require("../../data/packs/fonts/warsh-text/UthmanicWarsh.ttf"),
-    "amiri": () => require("../../data/packs/fonts/warsh-text/Amiri-Regular.ttf"),
+    "kfgqpc-warsh-v30": () => require("../../data/packs/fonts/warsh-text/KFGQPC-Warsh-V30.ttf"),
     "scheherazade-new": () => require("../../data/packs/fonts/warsh-text/ScheherazadeNew-Regular.ttf"),
     "noto-naskh-arabic": () => require("../../data/packs/fonts/warsh-text/NotoNaskhArabic.ttf"),
   },

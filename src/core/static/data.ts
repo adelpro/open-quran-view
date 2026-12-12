@@ -22,16 +22,16 @@ export const staticData = {
       .href.replace(/manifest\.json$/, ""),
     "hafs-tanzil-604": new URL("../../data/packs/text/hafs-tanzil-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
-    "warsh-madani-print-604": new URL("../../data/packs/text/warsh-madani-print-604/manifest.json", import.meta.url)
+    "warsh-v30-604": new URL("../../data/packs/text/warsh-v30-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
-    "warsh-qud-604": new URL("../../data/packs/text/warsh-qud-604/manifest.json", import.meta.url)
+    "warsh-v30-print-604": new URL("../../data/packs/text/warsh-v30-print-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
   },
   textPackPageCounts: {
     "hafs-madani-print-604": 604,
     "hafs-tanzil-604": 604,
-    "warsh-madani-print-604": 604,
-    "warsh-qud-604": 604,
+    "warsh-v30-604": 604,
+    "warsh-v30-print-604": 604,
   },
   fontPackManifests,
   metadata: {

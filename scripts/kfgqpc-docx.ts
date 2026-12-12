@@ -50,6 +50,10 @@ const DIACRITICS =
 const letters = (value: string) =>
   value
     .replace(DIACRITICS, "")
+    // Arabic Extended-B writes the hamzat wasl as one letter with its haraka
+    // attached (U+0870..U+0882); fold it to a plain alef so a Warsh V30
+    // headline or basmala reads the same as its V21 spelling.
+    .replace(/[\u0870-\u0882]/gu, "\u0627")
     .replace(/[أإآٱ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/ؤ/g, "و")

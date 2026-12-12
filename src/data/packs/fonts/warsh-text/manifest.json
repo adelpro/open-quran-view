@@ -1,83 +1,35 @@
 {
   "pack": "warsh-text",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "format": 1,
   "public": true,
   "sources": [
     {
       "layer": "font",
-      "name": "KFGQPC Uthmanic Script Warsh (V21)",
-      "url": "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip",
-      "version": "warsh-2.1.zip, member UthmanicWarsh V21.ttf, 256,132 bytes",
-      "sha256": "57e48b5ac7bd7c17fb1f727853376dc9fd01e49d7cfad4dc851981991159cca1",
+      "name": "KFGQPC Warsh V30 (Warsh 3.0)",
+      "url": "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip",
+      "version": "warsh-3.0.zip, member KFGQPC Warsh V30.ttf, 251,240 bytes",
+      "sha256": "3bbbc5322c3f6d7db55747500d81ee3717431c56f830cf141afde957c6410675",
       "license": "KFGQPC EULA (use and unmodified distribution only)",
-      "notes": "Committed unmodified: the EULA forbids conversion, subsetting and sale, so no WOFF2 and no per-page faces. The faces cover every codepoint of both Warsh packs (67)."
-    },
-    {
-      "layer": "font",
-      "name": "Amiri",
-      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf",
-      "version": "committed binary, sha256 ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
-      "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
-      "license": "OFL-1.1"
-    },
-    {
-      "layer": "font",
-      "name": "Scheherazade New",
-      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/scheherazadenew/ScheherazadeNew-Regular.ttf",
-      "version": "committed binary, sha256 794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3",
-      "sha256": "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3",
-      "license": "OFL-1.1"
-    },
-    {
-      "layer": "font",
-      "name": "Noto Naskh Arabic",
-      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf",
-      "version": "committed binary, sha256 67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
-      "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
-      "license": "OFL-1.1"
-    },
-    {
-      "layer": "font",
-      "name": "Amiri / Scheherazade New / Noto Naskh Arabic (OFL text)",
-      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/OFL.txt",
-      "license": "OFL-1.1",
-      "notes": "Each face's OFL text is committed beside it in licenses/."
+      "notes": "Committed unmodified: the EULA forbids conversion, subsetting and sale, so no WOFF2. Covers all 85 codepoints of warsh-v30-604."
     }
   ],
   "strategy": "single",
   "role": "text",
-  "default": "kfgqpc-warsh",
+  "default": "kfgqpc-warsh-v30",
   "variants": [
     {
-      "id": "kfgqpc-warsh",
-      "label": "KFGQPC Uthmanic Script Warsh (V21)",
-      "family": "KFGQPC Warsh",
-      "file": "UthmanicWarsh.ttf",
+      "id": "kfgqpc-warsh-v30",
+      "label": "KFGQPC Warsh V30 (Warsh 3.0)",
+      "family": "KFGQPC Warsh V3",
+      "file": "KFGQPC-Warsh-V30.ttf",
       "format": "ttf",
       "license": "KFGQPC EULA (use and unmodified distribution only)",
-      "sha256": "57e48b5ac7bd7c17fb1f727853376dc9fd01e49d7cfad4dc851981991159cca1",
-      "bytes": 256132,
+      "sha256": "3bbbc5322c3f6d7db55747500d81ee3717431c56f830cf141afde957c6410675",
+      "bytes": 251240,
       "coverage": {
-        "required": 67,
-        "present": 67,
-        "missing": []
-      },
-      "selectable": true
-    },
-    {
-      "id": "amiri",
-      "label": "Amiri",
-      "family": "Amiri",
-      "file": "Amiri-Regular.ttf",
-      "format": "ttf",
-      "license": "OFL-1.1",
-      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/OFL.txt",
-      "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
-      "bytes": 431116,
-      "coverage": {
-        "required": 67,
-        "present": 67,
+        "required": 73,
+        "present": 73,
         "missing": []
       },
       "selectable": true
@@ -93,8 +45,8 @@
       "sha256": "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3",
       "bytes": 331504,
       "coverage": {
-        "required": 67,
-        "present": 67,
+        "required": 73,
+        "present": 73,
         "missing": []
       },
       "selectable": true
@@ -110,8 +62,8 @@
       "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
       "bytes": 307592,
       "coverage": {
-        "required": 67,
-        "present": 67,
+        "required": 73,
+        "present": 73,
         "missing": []
       },
       "selectable": true

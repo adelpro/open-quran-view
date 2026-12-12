@@ -95,20 +95,20 @@ const KFGQPC_HAFS_V30 = {
 } satisfies SingleFontSource;
 
 /**
- * V21 is the print the QUD corpus matches: V30 moves to extended KFGQPC
- * codepoints and splits two tokens differently. The face ships as the TTF the
- * package contains, because the EULA forbids conversion and subsetting.
+ * The rebuilt Warsh face. It draws the Arabic Extended-B letters of the V30
+ * edition, which no earlier KFGQPC Warsh face carries. Committed unmodified,
+ * for the same EULA reasons as Hafs.
  */
-const KFGQPC_WARSH = {
-  id: "kfgqpc-warsh",
-  label: "KFGQPC Uthmanic Script Warsh (V21)",
-  family: "KFGQPC Warsh",
-  file: "UthmanicWarsh.ttf",
+const KFGQPC_WARSH_V30 = {
+  id: "kfgqpc-warsh-v30",
+  label: "KFGQPC Warsh V30 (Warsh 3.0)",
+  family: "KFGQPC Warsh V3",
+  file: "KFGQPC-Warsh-V30.ttf",
   format: "ttf",
-  url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip",
-  zip: { path: "UthmanicWarsh V21.ttf" },
-  sha256: "57e48b5ac7bd7c17fb1f727853376dc9fd01e49d7cfad4dc851981991159cca1",
-  bytes: 256132,
+  url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip",
+  zip: { path: "warsh-3.0/KFGQPC Warsh V30.ttf" },
+  sha256: "3bbbc5322c3f6d7db55747500d81ee3717431c56f830cf141afde957c6410675",
+  bytes: 251240,
   license: "KFGQPC EULA (use and unmodified distribution only)",
 } satisfies SingleFontSource;
 
@@ -138,36 +138,26 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
       })),
     ],
   },
+  // One face only: the V30 text uses Arabic Extended-B, which the OFL faces in
+  // warsh-text do not cover, and the V21 KFGQPC face does not carry either.
   "warsh-text": {
     strategy: "single",
     role: "text",
-    default: "kfgqpc-warsh",
-    variants: [KFGQPC_WARSH, AMIRI, SCHEHERAZADE, NOTO_NASKH],
+    default: "kfgqpc-warsh-v30",
+    // Amiri and Amiri Quran are absent on purpose: they carry 62 and 60 of the
+    // 73 codepoints this text uses (no Arabic Extended-B alefs), and the pack
+    // ships only faces that draw every character.
+    variants: [KFGQPC_WARSH_V30, SCHEHERAZADE, NOTO_NASKH],
     sources: [
       {
         layer: "font",
-        name: "KFGQPC Uthmanic Script Warsh (V21)",
-        url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip",
-        version: "warsh-2.1.zip, member UthmanicWarsh V21.ttf, 256,132 bytes",
-        sha256: "57e48b5ac7bd7c17fb1f727853376dc9fd01e49d7cfad4dc851981991159cca1",
+        name: "KFGQPC Warsh V30 (Warsh 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip",
+        version: "warsh-3.0.zip, member KFGQPC Warsh V30.ttf, 251,240 bytes",
+        sha256: "3bbbc5322c3f6d7db55747500d81ee3717431c56f830cf141afde957c6410675",
         license: "KFGQPC EULA (use and unmodified distribution only)",
         notes:
-          "Committed unmodified: the EULA forbids conversion, subsetting and sale, so no WOFF2 and no per-page faces. The faces cover every codepoint of both Warsh packs (67).",
-      },
-      ...[AMIRI, SCHEHERAZADE, NOTO_NASKH].map((face) => ({
-        layer: "font" as const,
-        name: face.label,
-        url: face.url,
-        version: `committed binary, sha256 ${face.sha256}`,
-        sha256: face.sha256,
-        license: face.license,
-      })),
-      {
-        layer: "font" as const,
-        name: "Amiri / Scheherazade New / Noto Naskh Arabic (OFL text)",
-        url: "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/OFL.txt",
-        license: "OFL-1.1",
-        notes: "Each face's OFL text is committed beside it in licenses/.",
+          "Committed unmodified: the EULA forbids conversion, subsetting and sale, so no WOFF2. Covers all 85 codepoints of warsh-v30-604.",
       },
     ],
   },

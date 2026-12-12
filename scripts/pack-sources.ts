@@ -1,16 +1,3 @@
-import type { PackSource } from "../src/core/packs";
-
-/**
- * Upstreams behind each page pack. Copied verbatim into every generated
- * `manifest.json`, and rendered into `docs/data-sources.md`.
- *
- * Rules:
- * - `url` is a real, stable link to the upstream (project, release or endpoint).
- * - `version` pins the revision (commit, release, fetch date) where one exists.
- * - `license` is the upstream's stated terms, or `unverified` when the upstream
- *   publishes none. Never claim a licence the upstream does not grant.
- */
-
 export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSource[] }> = {
   "hafs-madani-print-604": {
     sources: [
@@ -56,55 +43,63 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
       },
     ],
   },
-  // The corpus is the QUD phonemizer's normalised King Fahd Warsh text, which
-  // records no upstream licence. The pack is built and tested but stays
-  // private until that is clarified in writing.
-  "warsh-madani-print-604": {
+  // The rebuilt King Fahd Warsh edition. The grid is inherited from
+  // warsh-qud-604 because the V30 DOCX line breaks do not record printed
+  // lines; the ahkam layer is carried over by letter alignment, not recomputed.
+  "warsh-v30-604": {
+    public: true,
     sources: [
       {
         layer: "text",
-        name: "King Fahd Warsh V21 printed text",
-        url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip",
-        version: "warsh-2.1.zip, UthmanicWarsh V21.docx",
-        sha256: "647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8",
-        license: "King Fahd Complex EULA - printed text",
-        notes: "the printed page exactly; no ahkam layer",
-      },
-    ],
-  },
-  "warsh-qud-604": {
-    sources: [
-      {
-        layer: "text",
-        name: "King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq)",
-        url: "https://api.github.com/repos/QUD-Technologies/quranic-phonemizer/git/blobs/bf2da89a116deed3caf32b8a62f085b1252e945d",
-        version: "QUD blob bf2da89a116deed3caf32b8a62f085b1252e945d",
-        sha256: "c65267308a52de126376c0fa9a3e1e04532e090c7eb578cc3d78c074f4b4302d",
-        license:
-          "MIT for the QUD repository and its normalised corpus (LICENSE, Copyright 2025 QUD3); the upstream King Fahd corpus URL and licence were not recorded (corpus_sources/warsh/README.md); shipped by project decision 2026-12-11",
+        name: "King Fahd Warsh V30 (Warsh 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip",
+        version: "warsh-3.0.zip, member KFGQPC Warsh V30.docx",
+        sha256: "e5d46d18336b16eb8d8e3a2585ed5cb7fe9c91b9149a43d7b319069c43fb0777",
+        license: "King Fahd Complex EULA - use and unmodified distribution",
         notes:
-          "6,214 ayat, 77,425 words, 62 codepoints, no basmala tokens. Word text only; the ahkam layer is MIT.",
+          "6,214 ayat, 77,427 words, 73 codepoints. Two words are split where V21 joins them, at 27:20 and 36:21.",
       },
       {
         layer: "tajweed",
-        name: "quranic-phonemizer 3.0.5 Warsh ahkam (MIT)",
+        name: "quranic-phonemizer 3.0.5 Warsh ahkam (re-projected)",
         url: "https://github.com/QUD-Technologies/quranic-phonemizer",
         version: "3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b",
         sha256: "52af8dd130d4ea90e6c2a4f34a1cc9cea6d826b93de008f291ddbdbc1a71846f",
         license: "MIT",
         notes:
-          "50,083 per-codepoint ranges over 6,136 ayat, 31 rules, projected onto the word spans they cover. The digest is of the LF-normalised file.",
+          "50,083 ranges carried from warsh-qud-604 by base-letter alignment (scripts/warsh-v30-align.ts), not recomputed on the V30 characters.",
       },
       {
         layer: "layout",
-        name: "KFGQPC Madina Warsh printed lines (UthmanicWarsh V21.docx)",
+        name: "KFGQPC Madina Warsh printed grid (inherited from warsh-qud-604)",
         url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip",
         version: "warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8",
         sha256: "45ee1b4f531060aeaca63e426f8ed3fcb8bcc991b0a0ea788d29bbb557b2e5f5",
-        license: "KFGQPC EULA - free use and unmodified distribution",
-        notes:
-          "Word and page breaks only; no text is taken from the DOCX. 604 pages, 8,819 text lines, 114 surah headers, 113 basmala lines.",
+        license: "KFGQPC EULA - layout coordinates only",
+        notes: "604 pages, 9,046 line records, 8,819 text lines, 114 headers, 113 basmala lines.",
       },
     ],
   },
+  "warsh-v30-print-604": {
+    public: true,
+    sources: [
+      {
+        layer: "text",
+        name: "King Fahd Warsh V30 (Warsh 3.0), printed page",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip",
+        version: "warsh-3.0.zip, member KFGQPC Warsh V30.docx",
+        sha256: "e5d46d18336b16eb8d8e3a2585ed5cb7fe9c91b9149a43d7b319069c43fb0777",
+        license: "King Fahd Complex EULA - use and unmodified distribution",
+        notes: "the same characters as warsh-v30-604 with the ahkam layer removed",
+      },
+      {
+        layer: "layout",
+        name: "KFGQPC Madina Warsh printed grid (inherited)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip",
+        version: "warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8",
+        sha256: "45ee1b4f531060aeaca63e426f8ed3fcb8bcc991b0a0ea788d29bbb557b2e5f5",
+        license: "KFGQPC EULA - layout coordinates only",
+      },
+    ],
+  }
 };

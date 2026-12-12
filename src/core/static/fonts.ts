@@ -11,8 +11,7 @@ export const staticFonts = {
     "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf", import.meta.url).href,
   },
   "warsh-text": {
-    "kfgqpc-warsh": new URL("../../data/packs/fonts/warsh-text/UthmanicWarsh.ttf", import.meta.url).href,
-    "amiri": new URL("../../data/packs/fonts/warsh-text/Amiri-Regular.ttf", import.meta.url).href,
+    "kfgqpc-warsh-v30": new URL("../../data/packs/fonts/warsh-text/KFGQPC-Warsh-V30.ttf", import.meta.url).href,
     "scheherazade-new": new URL("../../data/packs/fonts/warsh-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
     "noto-naskh-arabic": new URL("../../data/packs/fonts/warsh-text/NotoNaskhArabic.ttf", import.meta.url).href,
   },

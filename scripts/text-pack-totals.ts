@@ -4,10 +4,10 @@ import type { PackTotals } from "../src/core/packs";
 export const EXPECTED: Record<string, PackTotals | undefined> = {
   "hafs-tanzil-604": { pages: 604, lines: 9046, textLines: 8820, words: 77429, ayahs: 6236 },
   "hafs-madani-print-604": { pages: 604, lines: 9046, textLines: 8820, words: 77429, ayahs: 6236 },
-  "warsh-madani-print-604": { pages: 604, lines: 9046, textLines: 8819, words: 77425, ayahs: 6214 },
-  // Warsh has its own verse space: 6,214 ayat, and a printed grid whose line
-  // records include every surah header and basmala row.
-  "warsh-qud-604": { pages: 604, lines: 9046, textLines: 8819, words: 77425, ayahs: 6214 },
+  // same 604-page grid.
+  "warsh-v30-604": { pages: 604, lines: 9046, textLines: 8819, words: 77427, ayahs: 6214 },
+  // The printed twin: same characters, no ahkam layer.
+  "warsh-v30-print-604": { pages: 604, lines: 9046, textLines: 8819, words: 77427, ayahs: 6214 },
 };
 
 export function assertTextPackTotals(packId: string, totals: PackTotals | undefined): void {

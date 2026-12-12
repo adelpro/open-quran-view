@@ -91,8 +91,8 @@ describe("layout registry", () => {
   it("pairs each edition with its own text pack and the printed faces", () => {
     expect(getLayout("hafs-tanzil-unicode")!.text.id).toBe("hafs-tanzil-604");
     expect(getLayout("hafs-madani-unicode")!.text.id).toBe("hafs-madani-print-604");
-    expect(getLayout("warsh-azraq-qud-unicode")!.text.id).toBe("warsh-qud-604");
-    expect(getLayout("warsh-azraq-madani-unicode")!.text.id).toBe("warsh-madani-print-604");
+    expect(getLayout("warsh-azraq-qud-unicode")!.text.id).toBe("warsh-v30-604");
+    expect(getLayout("warsh-azraq-madani-unicode")!.text.id).toBe("warsh-v30-print-604");
     expect(getLayout("hafs-tanzil-unicode")!.fonts.text.id).toBe("hafs-text");
     expect(getLayout("warsh-azraq-qud-unicode")!.fonts.text.id).toBe("warsh-text");
     expect(getTextPackBaseUrl("hafs-tanzil-604")).toMatch(
@@ -123,7 +123,7 @@ describe("layout registry", () => {
     });
     expect(defaultFontVariant("hafs-tanzil-unicode")).toBe("scheherazade-new");
     expect(defaultFontVariant("hafs-madani-unicode")).toBe("kfgqpc-hafs-v30");
-    expect(defaultFontVariant("warsh-azraq-qud-unicode")).toBe("kfgqpc-warsh");
+    expect(defaultFontVariant("warsh-azraq-qud-unicode")).toBe("kfgqpc-warsh-v30");
     expect(getTextFontFamily("hafs-tanzil-unicode", "amiri")).toBe("Amiri");
     expect(getTextFontFamily("hafs-tanzil-unicode", "noto-naskh-arabic")).toBe(
       "Noto Naskh Arabic",

@@ -5,7 +5,7 @@ export type FontVariant = { id: string; family: string; label: string };
 const defaults: Record<string, string | undefined> = {
   "ayah-quran-2": "ayat-quran-2",
   "hafs-text": "kfgqpc-hafs-v30",
-  "warsh-text": "kfgqpc-warsh",
+  "warsh-text": "kfgqpc-warsh-v30",
 };
 
 const variants: Record<string, FontVariant[] | undefined> = {
@@ -19,8 +19,7 @@ const variants: Record<string, FontVariant[] | undefined> = {
     {"id":"noto-naskh-arabic","family":"Noto Naskh Arabic","label":"Noto Naskh Arabic"},
   ],
   "warsh-text": [
-    {"id":"kfgqpc-warsh","family":"KFGQPC Warsh","label":"KFGQPC Uthmanic Script Warsh (V21)"},
-    {"id":"amiri","family":"Amiri","label":"Amiri"},
+    {"id":"kfgqpc-warsh-v30","family":"KFGQPC Warsh V3","label":"KFGQPC Warsh V30 (Warsh 3.0)"},
     {"id":"scheherazade-new","family":"Scheherazade New","label":"Scheherazade New"},
     {"id":"noto-naskh-arabic","family":"Noto Naskh Arabic","label":"Noto Naskh Arabic"},
   ],

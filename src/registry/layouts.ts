@@ -65,28 +65,29 @@ export const LAYOUTS = {
     platforms: { web: true, rn: true },
   },
   /**
-   * Warsh 'an Nafi' via al-Azraq: the QUD corpus on the KFGQPC Warsh print.
-   * Its own verse space (6,214 ayat) and its own text face, because the Warsh
-   * orthography is not Hafs with a different font.
+   * Warsh 'an Nafi' via al-Azraq: the rebuilt King Fahd edition (Warsh 3.0) on
+   * the printed grid, with the QUD ahkam ranges carried over from the V21 text
+   * by letter alignment.
    *
-   * The ahkam ranges overlap on 4,041 covering pairs, so the precedence order
-   * decides the colour instead of "later range wins": a taqlil read of a madd
-   * letter must read as taqlil, not as madd.
+   * The id is the one the V21 edition shipped under: the package keeps its Warsh
+   * surface unchanged, and the edition behind it moved to V30. Copy and search
+   * return the V30 characters, so saved word keys shift with it - see
+   * docs/architecture/warsh-v30.md.
    */
   "warsh-azraq-qud-unicode": {
     id: "warsh-azraq-qud-unicode",
     riwaya: "warsh",
     tariq: "azraq",
     encoding: "unicode",
-    textEdition: "qud-phonemizer-3.0.5",
+    textEdition: "kfgqpc-warsh-v30",
     ornamentStyle: "mushaf-warsh",
     print: "madani-604",
     ayahSpace: "warsh-6214",
     pageCount: 604,
     ayahCount: 6214,
-    text: { id: "warsh-qud-604", version: "1.0.0" },
+    text: { id: "warsh-v30-604", version: "1.0.0" },
     fonts: {
-      text: { id: "warsh-text", version: "1.0.0", strategy: "single" },
+      text: { id: "warsh-text", version: "2.0.0", strategy: "single" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     ahkamPrecedence: [
@@ -102,20 +103,24 @@ export const LAYOUTS = {
     ],
     platforms: { web: true, rn: true },
   },
+  /**
+   * The printed page as King Fahd publishes it in Warsh 3.0: the same V30
+   * characters, no ahkam layer. Copy and search return what the page shows.
+   */
   "warsh-azraq-madani-unicode": {
     id: "warsh-azraq-madani-unicode",
     riwaya: "warsh",
     tariq: "azraq",
     encoding: "unicode",
-    textEdition: "kfgqpc-warsh-v21",
+    textEdition: "kfgqpc-warsh-v30",
     ornamentStyle: "mushaf-warsh",
     print: "madani-604",
     ayahSpace: "warsh-6214",
     pageCount: 604,
     ayahCount: 6214,
-    text: { id: "warsh-madani-print-604", version: "1.0.0" },
+    text: { id: "warsh-v30-print-604", version: "1.0.0" },
     fonts: {
-      text: { id: "warsh-text", version: "1.0.0", strategy: "single" },
+      text: { id: "warsh-text", version: "2.0.0", strategy: "single" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     platforms: { web: true, rn: true },
