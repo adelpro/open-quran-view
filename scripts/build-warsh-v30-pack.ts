@@ -41,6 +41,17 @@ const OUT = join(ROOT, "src/data/packs/text", PACK);
  */
 const SOURCE =
   process.env.WARSH_V21_ANCHOR ?? join(ROOT, "src/data/packs/text/warsh-qud-604");
+
+if (!existsSync(join(SOURCE, "pages"))) {
+  throw new Error(
+    `warsh v30: the V21 anchor pack is missing at ${SOURCE}.\n` +
+      "It is no longer shipped. Restore it from history and point WARSH_V21_ANCHOR at the copy:\n" +
+      "  git archive <commit-before-the-migration> src/data/packs/text/warsh-qud-604 -o anchor.tar\n" +
+      "  tar -xf anchor.tar -C <tmp>\n" +
+      "  $env:WARSH_V21_ANCHOR = '<tmp>/src/data/packs/text/warsh-qud-604'\n" +
+      "Then re-run this script.",
+  );
+}
 const SCRATCH = join(process.env.TEMP ?? "", "opencode/warsh30");
 
 const EDITION = {
