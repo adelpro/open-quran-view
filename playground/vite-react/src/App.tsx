@@ -44,8 +44,8 @@ const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
 ];
 
 const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
-  { value: "hafs-tanzil-unicode", label: "Hafs Uthmani (ahkam)" },
-  { value: "hafs-madani-unicode", label: "Hafs Madani (printed page)" },
+  { value: "hafs-tanzil-unicode", label: "Hafs (ahkam)" },
+  { value: "hafs-madani-unicode", label: "Hafs (printed page)" },
   { value: "warsh-azraq-qud-unicode", label: "Warsh (ahkam)" },
   { value: "warsh-azraq-madani-unicode", label: "Warsh (printed page)" },
 ];
