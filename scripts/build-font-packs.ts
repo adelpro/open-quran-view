@@ -3,6 +3,7 @@ import { gunzipSync } from "zlib";
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "fs";
 import { join } from "path";
 import * as opentypeCmap from "opentype.js/src/tables/cmap.js";
+import { readGlyphIndices } from "./font-coverage";
 import type { FontPackManifest, FontVariant } from "../src/core/font-packs.shared";
 import { listLayouts } from "../src/registry/layouts";
 import type { FontRef } from "../src/registry/types";
@@ -111,21 +112,6 @@ function unionCodepoints(packIds: string[]): Set<number> {
     for (const codepoint of wordCodepoints(packId)) codepoints.add(codepoint);
   }
   return codepoints;
-}
-
-function readGlyphIndices(font: Buffer): Record<number, number | undefined> {
-  // Coverage only needs the character map, and OpenType.js 1.x cannot parse
-  // every outline format (CFF2 in particular). Read the cmap directly from the
-  // SFNT table directory instead of loading the whole font.
-  const data = new DataView(font.buffer, font.byteOffset, font.byteLength);
-  const tableCount = data.getUint16(4);
-  for (let index = 0; index < tableCount; index++) {
-    const record = 12 + index * 16;
-    if (font.toString("ascii", record, record + 4) === "cmap") {
-      return cmap.parse(data, data.getUint32(record + 8)).glyphIndexMap;
-    }
-  }
-  throw new Error("Font does not contain a cmap table");
 }
 
 function fontCoverage(file: Buffer, codepoints: Set<number>): NonNullable<FontVariant["coverage"]> {
