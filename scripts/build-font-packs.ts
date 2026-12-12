@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { gunzipSync } from "zlib";
-import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "fs";
-import { join } from "path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "fs";
+import { dirname, join } from "path";
 import * as opentypeCmap from "opentype.js/src/tables/cmap.js";
 import { readGlyphIndices } from "./font-coverage";
 import type { FontPackManifest, FontVariant } from "../src/core/font-packs.shared";
@@ -65,14 +65,29 @@ type PinnedFont = {
   licenseBytes?: number;
 };
 
-async function readPinnedFile(path: string, pin: PinnedFont): Promise<Buffer> {
+async function readPinnedFile(
+  path: string,
+  pin: PinnedFont,
+  normalizeText = false,
+): Promise<Buffer> {
   const exists = existsSync(path);
-  const file = exists ? readFileSync(path) : await downloadPinned(pin);
+  const original = exists ? readFileSync(path) : await downloadPinned(pin);
+  // Licence files are hashed text: the network copy is CRLF while the
+  // committed copy is LF, so normalize before comparing either.
+  const file = normalizeText
+    ? Buffer.from(original.toString("utf8").replace(/\r\n/g, "\n"), "utf8")
+    : original;
+  if (normalizeText && !file.equals(original)) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, file);
+  }
   const { sha256, bytes } = fileInfo(file);
   if (sha256 !== pin.sha256 || bytes !== pin.bytes) {
     throw new Error(`${path}: expected SHA-256 ${pin.sha256} (${pin.bytes} bytes), got ${sha256} (${bytes} bytes)`);
   }
   if (!exists) {
+    // A pack that is being built for the first time has no directory yet.
+    mkdirSync(dirname(path), { recursive: true });
     const temporary = `${path}.${randomUUID()}.tmp`;
     try {
       writeFileSync(temporary, file, { flag: "wx" });
@@ -151,11 +166,15 @@ async function buildManifest(
         if (!licenseSha256 || !licenseBytes) {
           throw new Error(`${id}: a licence URL is declared but its file is not pinned`);
         }
-        await readPinnedFile(join(dir, "licenses", `${id}-OFL.txt`), {
-          url: variant.licenseUrl,
-          sha256: licenseSha256,
-          bytes: licenseBytes,
-        });
+        await readPinnedFile(
+          join(dir, "licenses", `${id}-OFL.txt`),
+          {
+            url: variant.licenseUrl,
+            sha256: licenseSha256,
+            bytes: licenseBytes,
+          },
+          true,
+        );
         licenseUrl = variant.licenseUrl;
       }
       const coverage = codepoints && fontCoverage(font, codepoints);
