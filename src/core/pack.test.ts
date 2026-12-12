@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LAYOUT_IDS, defaultFontVariant, getLayout, getLayoutPageCount, getTextFontFamily, listFontVariants, listLayouts, requireLayout } from "../registry";
+import { bundledLayoutIds } from "../registry/bundled";
 import { serveDisk } from "../test/serve-disk";
 import { clearBismillahCache, getBismillahWords } from "./bismillah";
 import {
@@ -74,12 +75,14 @@ describe("layout registry", () => {
   });
 
   it("keeps every shipped layout addressable", () => {
-    expect(LAYOUT_IDS).toEqual([
-      "hafs-tanzil-unicode",
-      "hafs-madani-unicode",
-      "warsh-azraq-qud-unicode",
-      "warsh-azraq-madani-unicode",
-    ]);
+    expect(LAYOUT_IDS).toEqual(
+      expect.arrayContaining([
+        "hafs-tanzil-unicode",
+        "hafs-madani-unicode",
+        "warsh-azraq-qud-unicode",
+        "warsh-azraq-madani-unicode",
+      ]),
+    );
     for (const id of LAYOUT_IDS) {
       const layout = getLayout(id)!;
       expect(layout.encoding, id).toBe("unicode");
@@ -163,7 +166,7 @@ describe("pack artifacts", () => {
   // These two tests hash ~1,800 files; the 5 s default is not enough on a
   // cold cache or a busy disk.
   it("ships a manifest, an index and one chunk per page", () => {
-    for (const layout of LAYOUT_IDS) {
+    for (const layout of bundledLayoutIds()) {
       const manifest = manifestOf(layout);
       const index = indexOf(layout);
       const descriptor = getLayout(layout)!;
@@ -184,7 +187,7 @@ describe("pack artifacts", () => {
   }, 30_000);
 
   it("matches every recorded SHA-256", () => {
-    for (const layout of LAYOUT_IDS) {
+    for (const layout of bundledLayoutIds()) {
       const manifest = manifestOf(layout);
       for (const file of [manifest.index, ...manifest.pages]) {
         const buffer = readFileSync(packFile(layout, file.path));

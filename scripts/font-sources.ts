@@ -112,6 +112,23 @@ const KFGQPC_WARSH_V30 = {
   license: "KFGQPC EULA (use and unmodified distribution only)",
 } satisfies SingleFontSource;
 
+/**
+ * The King Fahd Qalun face. Same EULA as Hafs and Warsh: committed
+ * unmodified, no WOFF2, no subsetting.
+ */
+const KFGQPC_QALUN_V30 = {
+  id: "kfgqpc-qalun-v30",
+  label: "KFGQPC Qalun V3.0",
+  family: "KFGQPC Qalun V3",
+  file: "KFGQPC-Qalun-V30.ttf",
+  format: "ttf",
+  url: "https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip",
+  zip: { path: "qalun-3.0/KFGQPC Qalun V30.ttf" },
+  sha256: "8a9e3d5e098d861991022b80c4980f6ecacb540a7218aae0052ba82935238d36",
+  bytes: 261_328,
+  license: "KFGQPC EULA (use and unmodified distribution only)",
+} satisfies SingleFontSource;
+
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
   "hafs-text": {
     strategy: "single",
@@ -159,6 +176,33 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
         notes:
           "Committed unmodified: the EULA forbids conversion, subsetting and sale, so no WOFF2. Covers all 85 codepoints of warsh-v30-604.",
       },
+    ],
+  },
+  "qalun-text": {
+    strategy: "single",
+    role: "text",
+    default: "kfgqpc-qalun-v30",
+    // Amiri is absent on purpose: it covers 72 of this edition's 81 printed
+    // codepoints, and the pack only ships faces that draw every character.
+    variants: [KFGQPC_QALUN_V30, SCHEHERAZADE, NOTO_NASKH],
+    sources: [
+      {
+        layer: "font",
+        name: "KFGQPC Qalun V3.0 (Qalun 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip",
+        version: "qalun-3.0.zip, member KFGQPC Qalun V30.ttf, 261,328 bytes",
+        sha256: "8a9e3d5e098d861991022b80c4980f6ecacb540a7218aae0052ba82935238d36",
+        license: "KFGQPC EULA (use and unmodified distribution only)",
+        notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
+      },
+      ...[SCHEHERAZADE, NOTO_NASKH].map((face) => ({
+        layer: "font" as const,
+        name: face.label,
+        url: face.url,
+        version: `committed binary, sha256 ${face.sha256}`,
+        sha256: face.sha256,
+        license: face.license,
+      })),
     ],
   },
   "ayah-quran-2": {

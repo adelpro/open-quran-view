@@ -13,6 +13,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hafs-madani-print-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-tanzil-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
+| `qalun-v30-604` | qalun | default | unicode | 604 | 6214 | 77427 | 1.0.0 |
 | `warsh-v30-604` | warsh | azraq | unicode | 604 | 6214 | 77427 | 1.0.0 |
 | `warsh-v30-print-604` | warsh | azraq | unicode | 604 | 6214 | 77427 | 1.0.0 |
 
@@ -35,6 +36,14 @@ rebuilt. Licensing status and the reasoning behind it live in
 - **King Fahd Hafs V30 printed layout**: 604 pages, 9,046 line records, 8,820 text lines, 114 headers, 112 basmala lines
 - **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the string the ahkam ranges are offsets into
 - **cpfair/quran-tajweed annotations**: 70,085 ranges projected onto word spans
+
+## `qalun-v30-604`
+
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| text | King Fahd Qalun V30 (Qalun 3.0) `sha256:db8b4aa65797…` | qalun-3.0.zip, member KFGQPC Qalun V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip> |
+
+- **King Fahd Qalun V30 (Qalun 3.0)**: 6,214 ayat, 77,427 words, 81 codepoints. Printed text and layout.
 
 ## `warsh-v30-604`
 

@@ -1,3 +1,5 @@
+import type { PackSource } from "../src/core/packs";
+
 export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSource[] }> = {
   "hafs-madani-print-604": {
     sources: [
@@ -99,6 +101,20 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
         version: "warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8",
         sha256: "45ee1b4f531060aeaca63e426f8ed3fcb8bcc991b0a0ea788d29bbb557b2e5f5",
         license: "KFGQPC EULA - layout coordinates only",
+      },
+    ],
+  },
+  "qalun-v30-604": {
+    public: true,
+    sources: [
+      {
+        layer: "text",
+        name: "King Fahd Qalun V30 (Qalun 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip",
+        version: "qalun-3.0.zip, member KFGQPC Qalun V30.docx",
+        sha256: "db8b4aa65797431af98fed3cfb5ed9b402c2f6adef3dbf631dc277f9e7884bae",
+        license: "King Fahd Complex EULA - use and unmodified distribution",
+        notes: "6,214 ayat, 77,427 words, 81 codepoints. Printed text and layout.",
       },
     ],
   }

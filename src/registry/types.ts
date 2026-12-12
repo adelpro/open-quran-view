@@ -30,6 +30,7 @@ export type PrintEdition = "madani-604" | "indopak-16" | (string & {});
 export type AyahSpace =
   | "hafs-6236"
   | "warsh-6214"
+  | "qalun-6214"
   | (string & {});
 
 /**

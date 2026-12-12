@@ -129,6 +129,32 @@ export const LAYOUTS = {
     },
     platforms: { web: true, rn: true },
   },
+  /**
+   * Qalun 'an Nafi' as King Fahd prints it (Qalun 3.0). A printed edition with
+   * no ahkam layer: quranic-phonemizer supports Hafs and Warsh only.
+   *
+   * The pack is opt-in: it lives in the repository and is served from the CDN,
+   * never from the npm tarball. Call `setDataBaseUrl()` before rendering it.
+   */
+  "qalun-madani-unicode": {
+    id: "qalun-madani-unicode",
+    riwaya: "qalun",
+    tariq: "default",
+    encoding: "unicode",
+    textEdition: "kfgqpc-qalun-v30",
+    ornamentStyle: "mushaf-qalon",
+    print: "madani-604",
+    ayahSpace: "qalun-6214",
+    pageCount: 604,
+    ayahCount: 6214,
+    text: { id: "qalun-v30-604", version: "1.0.0" },
+    fonts: {
+      text: { id: "qalun-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
+    },
+    bundled: false,
+    platforms: { web: true, rn: false },
+  },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;

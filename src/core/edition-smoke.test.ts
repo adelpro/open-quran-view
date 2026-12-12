@@ -35,8 +35,10 @@ describe("one rendered page per layout", () => {
       }
 
       const annotated = words.filter((word) => (word.tajweed?.length ?? 0) > 0);
-      if (descriptor.text.id.includes("-print-")) {
-        // The printed editions store characters only; nothing to colour.
+      // Only these two packs carry an ahkam layer. The printed twins and the
+      // external riwayat store characters alone.
+      const AHKAM_PACKS = new Set(["hafs-tanzil-604", "warsh-v30-604"]);
+      if (!AHKAM_PACKS.has(descriptor.text.id)) {
         expect(annotated, layout).toEqual([]);
         return;
       }
