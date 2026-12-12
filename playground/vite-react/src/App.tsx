@@ -22,25 +22,14 @@ import type { WordLocation } from "open-quran-view/view/react";
 import { TafseerDialog } from "./components/TafseerDialog";
 import "./App.css";
 
-const SYSTEM_NUMBERING = (() => {
-  try {
-    return new Intl.NumberFormat().resolvedOptions().numberingSystem ?? "latn";
-  } catch {
-    return "latn";
-  }
-})();
-
-// `auto` follows the reader's locale. The system's own explicit option is
-// hidden: listing both would put two identical choices in the picker.
+// `auto` follows the reader's locale. The explicit systems stay visible even
+// when one matches the system today: a saved choice must always have an item,
+// and forcing Latin on an Arabic system (or the reverse) is a real choice.
 const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
   { value: "auto", label: "حسب النظام" },
-  ...(
-    [
-      { value: "arabext", label: "أرقام فارسية (۱۲۳)" },
-      { value: "arab", label: "أرقام عربية (١٢٣)" },
-      { value: "latn", label: "أرقام لاتينية (123)" },
-    ] as { value: NumberingSystem; label: string }[]
-  ).filter((option) => option.value !== SYSTEM_NUMBERING),
+  { value: "latn", label: "أرقام لاتينية (123)" },
+  { value: "arabext", label: "أرقام فارسية (۱۲۳)" },
+  { value: "arab", label: "أرقام عربية (١٢٣)" },
 ];
 
 const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
