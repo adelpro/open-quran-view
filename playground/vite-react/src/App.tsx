@@ -55,24 +55,68 @@ const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
   { value: "bazzi-madani-unicode", label: "Bazzi (printed page, opt-in)" },
 ];
 
+const STORAGE_KEYS = {
+  layout: "open-quran-view.playground.layout",
+  font: "open-quran-view.playground.font",
+  ornaments: "open-quran-view.playground.ornaments",
+  numbers: "open-quran-view.playground.numbers",
+  theme: "open-quran-view.playground.theme",
+} as const;
+
+function readStored(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: string | null | undefined): void {
+  try {
+    if (value === null || value === undefined || value === "") {
+      window.localStorage.removeItem(key);
+    } else {
+      window.localStorage.setItem(key, value);
+    }
+  } catch {
+    // Storage can be blocked (private mode, embedded frames); selection just
+    // stays in memory for the session.
+  }
+}
+
 function App() {
   const [page, setPage] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const pageParam = params.get("page");
     return pageParam ? Math.max(1, Math.min(604, parseInt(pageParam, 10))) : 1;
   });
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    readStored(STORAGE_KEYS.theme) === "dark" ? "dark" : "light",
+  );
   const [mushafLayout, setMushafLayout] = useState<MushafLayout>(() => {
-    const params = new URLSearchParams(window.location.search);
-    const layout = params.get("layout");
-    return layout && MUSHAF_OPTIONS.some((option) => option.value === layout)
-      ? (layout as MushafLayout)
+    const fromUrl = new URLSearchParams(window.location.search).get("layout");
+    // A shared link wins over the last visit; both must name a real layout.
+    const candidate = fromUrl ?? readStored(STORAGE_KEYS.layout);
+    return candidate && MUSHAF_OPTIONS.some((option) => option.value === candidate)
+      ? (candidate as MushafLayout)
       : "hafs-tanzil-unicode";
   });
-  const [ornamentStyle, setOrnamentStyle] = useState<OrnamentChoice>("auto");
-  const [fontVariant, setFontVariant] = useState<string | undefined>(undefined);
-  const [numberingSystem, setNumberingSystem] =
-    useState<NumberingSystem>("auto");
+  const [ornamentStyle, setOrnamentStyle] = useState<OrnamentChoice>(() => {
+    const stored = readStored(STORAGE_KEYS.ornaments);
+    if (stored === "auto" || stored === "none") return stored;
+    return stored && listOrnamentStyles().some(({ id }) => id === stored)
+      ? (stored as OrnamentChoice)
+      : "auto";
+  });
+  const [fontVariant, setFontVariant] = useState<string | undefined>(
+    () => readStored(STORAGE_KEYS.font) ?? undefined,
+  );
+  const [numberingSystem, setNumberingSystem] = useState<NumberingSystem>(() => {
+    const stored = readStored(STORAGE_KEYS.numbers);
+    return stored && NUMBER_OPTIONS.some((option) => option.value === stored)
+      ? (stored as NumberingSystem)
+      : "auto";
+  });
   const fontOptions = listFontVariants(mushafLayout);
   // The select always shows a concrete face: the layout's own choice until the
   // reader picks another one. Switching layout drops the override.
@@ -80,6 +124,37 @@ function App() {
   // The dialog shows the word as it is drawn on the page, so it must use the
   // same face; KFGQPC encodes some Uthmani marks as placeholder glyphs.
   const textFontStack = getTextFontStack(mushafLayout, selectedVariant);
+  // Persist every selection so a reload lands on the same mushaf, face,
+  // ornament set, digits and theme.
+  useEffect(() => writeStored(STORAGE_KEYS.layout, mushafLayout), [mushafLayout]);
+  useEffect(() => writeStored(STORAGE_KEYS.font, fontVariant), [fontVariant]);
+  useEffect(
+    () => writeStored(STORAGE_KEYS.ornaments, ornamentStyle),
+    [ornamentStyle],
+  );
+  useEffect(
+    () => writeStored(STORAGE_KEYS.numbers, numberingSystem),
+    [numberingSystem],
+  );
+  useEffect(() => writeStored(STORAGE_KEYS.theme, theme), [theme]);
+
+  // A stored face belongs to the layout it was chosen for; drop it when the
+  // new layout cannot draw it.
+  useEffect(() => {
+    if (fontVariant && !fontOptions.some(({ id }) => id === fontVariant)) {
+      setFontVariant(undefined);
+    }
+  }, [fontOptions, fontVariant]);
+
+  // Keep the address bar in step with the layout so a copied URL opens it.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("layout") !== mushafLayout) {
+      url.searchParams.set("layout", mushafLayout);
+      window.history.replaceState(null, "", url);
+    }
+  }, [mushafLayout]);
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [fillViewport, setFillViewport] = useState(false);
