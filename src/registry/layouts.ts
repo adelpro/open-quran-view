@@ -198,6 +198,30 @@ export const LAYOUTS = {
     bundled: false,
     platforms: { web: true, rn: false },
   },
+  /**
+   * Bazzi 'an Abi 'Amr as King Fahd prints it (Bazzi 3.0), opt-in. No frame
+   * for this print is vendored yet, so `ornamentStyle: "none"` and
+   * `getOrnamentStyle()` returns undefined.
+   */
+  "bazzi-madani-unicode": {
+    id: "bazzi-madani-unicode",
+    riwaya: "bazzi",
+    tariq: "default",
+    encoding: "unicode",
+    textEdition: "kfgqpc-bazzi-v30",
+    ornamentStyle: "none",
+    print: "madani-604",
+    ayahSpace: "bazzi-6220",
+    pageCount: 604,
+    ayahCount: 6220,
+    text: { id: "bazzi-v30-604", version: "1.0.0" },
+    fonts: {
+      text: { id: "bazzi-text", version: "1.0.0", strategy: "single" },
+      ayah: { id: "ayah-quran-2", version: "1.0.0" },
+    },
+    bundled: false,
+    platforms: { web: true, rn: false },
+  },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 
 export type KnownLayout = keyof typeof LAYOUTS;

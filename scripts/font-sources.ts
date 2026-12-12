@@ -155,6 +155,19 @@ const KFGQPC_SHUBUH_V30 = {
   license: "KFGQPC EULA (use and unmodified distribution only)",
 } satisfies SingleFontSource;
 
+const KFGQPC_BAZZI_V30 = {
+  id: "kfgqpc-bazzi-v30",
+  label: "KFGQPC Bazzi V3.0",
+  family: "KFGQPC Bazzi V3",
+  file: "KFGQPC-Bazzi-V30.ttf",
+  format: "ttf",
+  url: "https://fonts.qurancomplex.gov.sa/files/fonts/bazzi-3.0.zip",
+  zip: { path: "bazzi-3.0/KFGQPC Bazzi V30.ttf" },
+  sha256: "af5c64eb81cef698f308312ade9a4d3de98a6e3d810aab33b54c7ac51289edf1",
+  bytes: 251_392,
+  license: "KFGQPC EULA (use and unmodified distribution only)",
+} satisfies SingleFontSource;
+
 export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
   "hafs-text": {
     strategy: "single",
@@ -274,6 +287,32 @@ export const FONT_SOURCES: Record<string, FontPackSource | undefined> = {
         notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
       },
       ...[AMIRI, SCHEHERAZADE, NOTO_NASKH].map((face) => ({
+        layer: "font" as const,
+        name: face.label,
+        url: face.url,
+        version: `committed binary, sha256 ${face.sha256}`,
+        sha256: face.sha256,
+        license: face.license,
+      })),
+    ],
+  },
+  "bazzi-text": {
+    strategy: "single",
+    role: "text",
+    default: "kfgqpc-bazzi-v30",
+    // Amiri is absent: it covers 83 of this edition's 86 printed codepoints.
+    variants: [KFGQPC_BAZZI_V30, SCHEHERAZADE, NOTO_NASKH],
+    sources: [
+      {
+        layer: "font",
+        name: "KFGQPC Bazzi V3.0 (Bazzi 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/bazzi-3.0.zip",
+        version: "bazzi-3.0.zip, member KFGQPC Bazzi V30.ttf, 251,392 bytes",
+        sha256: "af5c64eb81cef698f308312ade9a4d3de98a6e3d810aab33b54c7ac51289edf1",
+        license: "KFGQPC EULA (use and unmodified distribution only)",
+        notes: "Committed unmodified: no conversion, no subsetting, no WOFF2.",
+      },
+      ...[SCHEHERAZADE, NOTO_NASKH].map((face) => ({
         layer: "font" as const,
         name: face.label,
         url: face.url,

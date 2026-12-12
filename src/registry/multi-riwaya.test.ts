@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import type { PackIndex } from "../core/packs";
-import { getLayout } from "./layouts";
+import { getLayout, getOrnamentStyle } from "./layouts";
 
 function index(packId: string): PackIndex {
   return JSON.parse(
@@ -51,6 +51,16 @@ const EDITIONS: Edition[] = [
     ornament: "mushaf-shubah",
     font: "shubah-text",
   },
+  {
+    layout: "bazzi-madani-unicode",
+    pack: "bazzi-v30-604",
+    riwaya: "bazzi",
+    textEdition: "kfgqpc-bazzi-v30",
+    ayahSpace: "bazzi-6220",
+    ayahCount: 6220,
+    ornament: "none",
+    font: "bazzi-text",
+  },
 ];
 
 describe.each(EDITIONS)("$layout", (edition) => {
@@ -84,6 +94,10 @@ describe.each(EDITIONS)("$layout", (edition) => {
     );
     expect(data.versePages["1:1"]).toBe(1);
   });
+});
+
+it("leaves Bazzi without an ornament frame", () => {
+  expect(getOrnamentStyle("bazzi-madani-unicode")).toBeUndefined();
 });
 
 it("keeps Susi's split al-Mulk verse in its own space", () => {

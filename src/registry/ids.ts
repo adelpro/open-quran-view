@@ -20,6 +20,7 @@ export const LAYOUT_IDS = [
   "qalun-madani-unicode",
   "susi-madani-unicode",
   "shubah-madani-unicode",
+  "bazzi-madani-unicode",
 ] as const;
 
 export type LayoutId = (typeof LAYOUT_IDS)[number];

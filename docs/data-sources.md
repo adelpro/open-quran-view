@@ -11,6 +11,7 @@ rebuilt. Licensing status and the reasoning behind it live in
 
 | Pack | Riwaya | Tariq | Encoding | Pages | Ayahs | Words | Version |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| `bazzi-v30-604` | bazzi | default | unicode | 604 | 6220 | 77429 | 1.0.0 |
 | `hafs-madani-print-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-tanzil-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 | `qalun-v30-604` | qalun | default | unicode | 604 | 6214 | 77427 | 1.0.0 |
@@ -18,6 +19,14 @@ rebuilt. Licensing status and the reasoning behind it live in
 | `susi-v30-604` | susi | default | unicode | 604 | 6218 | 77427 | 1.0.0 |
 | `warsh-v30-604` | warsh | azraq | unicode | 604 | 6214 | 77427 | 1.0.0 |
 | `warsh-v30-print-604` | warsh | azraq | unicode | 604 | 6214 | 77427 | 1.0.0 |
+
+## `bazzi-v30-604`
+
+| Layer | Source | Version | Licence | Link |
+| --- | --- | --- | --- | --- |
+| text | King Fahd Bazzi V30 (Bazzi 3.0) `sha256:2fba9493fc4d…` | bazzi-3.0.zip, member KFGQPC Bazzi V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/bazzi-3.0.zip> |
+
+- **King Fahd Bazzi V30 (Bazzi 3.0)**: 6,220 ayat, 77,429 words, 86 codepoints, 112 basmala lines. Printed text and layout.
 
 ## `hafs-madani-print-604`
 

@@ -145,5 +145,19 @@ export const PACK_SOURCES: Record<string, { public?: boolean; sources: PackSourc
         notes: "6,236 ayat, 77,432 words, 81 codepoints, 112 basmala lines. Printed text and layout.",
       },
     ],
+  },
+  "bazzi-v30-604": {
+    public: true,
+    sources: [
+      {
+        layer: "text",
+        name: "King Fahd Bazzi V30 (Bazzi 3.0)",
+        url: "https://fonts.qurancomplex.gov.sa/files/fonts/bazzi-3.0.zip",
+        version: "bazzi-3.0.zip, member KFGQPC Bazzi V30.docx",
+        sha256: "2fba9493fc4d199a6de44566a7e9cea009a421df48d48499daefa10596be5340",
+        license: "King Fahd Complex EULA - use and unmodified distribution",
+        notes: "6,220 ayat, 77,429 words, 86 codepoints, 112 basmala lines. Printed text and layout.",
+      },
+    ],
   }
 };
