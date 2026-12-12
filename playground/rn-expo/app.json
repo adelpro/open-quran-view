@@ -5,7 +5,6 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true
     },
@@ -14,18 +13,22 @@
         "backgroundColor": "#ffffff"
       }
     },
+    "experiments": {
+      "reactCompiler": true
+    },
     "plugins": [
       [
         "expo-font",
         {
           "fonts": [
             "./node_modules/open-quran-view/dist/data/packs/fonts/hafs-text/KFGQPC-Hafs-V30.ttf",
-            "./node_modules/open-quran-view/dist/data/packs/fonts/warsh-text/UthmanicWarsh.ttf",
+            "./node_modules/open-quran-view/dist/data/packs/fonts/warsh-text/KFGQPC-Warsh-V30.ttf",
             "./node_modules/open-quran-view/dist/data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf",
             "./node_modules/open-quran-view/dist/data/shared/surah-name-v4.ttf"
           ]
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }

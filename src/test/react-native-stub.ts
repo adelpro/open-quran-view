@@ -14,8 +14,36 @@ const passthrough = (name: string) => {
   return Cmp;
 };
 
+const flattenStyle = (style: unknown): React.CSSProperties | undefined => {
+  if (Array.isArray(style)) {
+    return Object.assign({}, ...style.map(flattenStyle));
+  }
+  return style as React.CSSProperties | undefined;
+};
+
 export const View = passthrough("View");
-export const Text = passthrough("Text");
+
+// Text accepts onPress because the RN line renders words as nested pressable
+// Text runs. RN-only props are stripped so the DOM span stays valid.
+export const Text = ({
+  children,
+  onPress,
+  style,
+  allowFontScaling: _allowFontScaling,
+  numberOfLines: _numberOfLines,
+  suppressHighlighting: _suppressHighlighting,
+  ...rest
+}: AnyProps & { onPress?: () => void; style?: unknown }) =>
+  React.createElement(
+    "span",
+    { onClick: onPress, style: flattenStyle(style), ...rest },
+    children,
+  );
+Text.displayName = "Text";
+
+export const Image = ({ children, ...rest }: AnyProps) =>
+  React.createElement("img", rest, children);
+
 export const ActivityIndicator = passthrough("ActivityIndicator");
 export const ScrollView = passthrough("ScrollView");
 export const StyleSheet = {
@@ -29,8 +57,7 @@ export const I18nManager = {
 };
 export const useWindowDimensions = () => ({ width: 320, height: 640 });
 
-// Pressable is the only one with non-trivial behavior: it must accept
-// onPress and render with role="button" so testing-library can find it.
+// Pressable keeps its role so testing-library can still find it.
 type PressableProps = AnyProps & { onPress?: () => void };
 export const Pressable = ({
   children,

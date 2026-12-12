@@ -1,12 +1,19 @@
 import React from "react";
 import { View } from "react-native";
-import type { MushafLayout, PageLayout, WordClickedData } from "../../core";
+import type {
+  MushafLayout,
+  PageLayout,
+  Word,
+  WordClickedData,
+} from "../../core";
+import { isHorizontallyCenteredPage } from "../../core/centered-pages";
 import { Line } from "./line";
 
 export type PageProps = {
   layout: PageLayout;
   mushafLayout: MushafLayout;
   fontSize: number;
+  bismillahWords?: Word[];
   selectedWordId: number | null;
   fontVariant?: string;
   onWordPress?: (data: WordClickedData) => void;
@@ -15,33 +22,41 @@ export type PageProps = {
 /**
  * Renders a single Mushaf page as a stack of absolutely-positioned
  * lines. The page has explicit width/height from the layout
- * calculator's metrics.
+ * calculator's metrics. Pages 1, 2, 602-604 centre every line
+ * horizontally, matching the web view.
  */
 export const Page: React.FC<PageProps> = ({
   layout,
   mushafLayout,
   fontSize,
+  bismillahWords,
   selectedWordId,
   fontVariant,
   onWordPress,
-}) => (
-  <View
-    style={{
-      width: layout.metrics.pageWidth,
-      height: layout.metrics.pageHeight,
-      position: "relative",
-    }}
-  >
-    {layout.lines.map((line) => (
-      <Line
-        key={line.lineNumber}
-        line={line}
-        fontSize={fontSize}
-        mushafLayout={mushafLayout}
-        selectedWordId={selectedWordId}
-        fontVariant={fontVariant}
-        onWordPress={onWordPress}
-      />
-    ))}
-  </View>
-);
+}) => {
+  const pageCentered = isHorizontallyCenteredPage(layout.pageNumber);
+
+  return (
+    <View
+      style={{
+        width: layout.metrics.pageWidth,
+        height: layout.metrics.pageHeight,
+        position: "relative",
+      }}
+    >
+      {layout.lines.map((line) => (
+        <Line
+          key={line.lineNumber}
+          line={line}
+          fontSize={fontSize}
+          bismillahWords={bismillahWords}
+          mushafLayout={mushafLayout}
+          selectedWordId={selectedWordId}
+          fontVariant={fontVariant}
+          centered={line.isCentered || pageCentered}
+          onWordPress={onWordPress}
+        />
+      ))}
+    </View>
+  );
+};

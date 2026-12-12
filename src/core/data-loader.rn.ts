@@ -1,6 +1,6 @@
 import { staticData } from "./static/data.rn";
 import { isLayoutId } from "../registry/ids";
-import type { Page } from "./types";
+import type { Page, Word } from "./types";
 import type { PackIndex } from "./packs";
 
 type PageMap = Record<string, () => unknown>;
@@ -9,10 +9,12 @@ type LayoutEntry = {
   pageCount: number;
   index: () => unknown;
   pages: PageMap;
+  bismillah?: () => unknown;
 };
 
 const pageCache = new Map<string, Page>();
 const indexCache = new Map<string, PackIndex | null>();
+const bismillahCache = new Map<string, Word[]>();
 
 function entryFor(layout: string): LayoutEntry | undefined {
   return isLayoutId(layout) ? staticData.layouts[layout]() : undefined;
@@ -34,6 +36,24 @@ export function getPackIndexFromJson(layout: string): PackIndex | null {
   const index = load ? (load() as PackIndex) : null;
   indexCache.set(layout, index);
   return index;
+}
+
+/**
+ * Loads the pack's basmala words (`bismillah.json`) synchronously. The RN view
+ * draws the bismillah row from these words so the text face shapes them, the
+ * same way the web view does; the legacy ﷽ ligature is absent from the KFGQPC
+ * faces.
+ */
+export function getBismillahFromJson(layout: string): Word[] | null {
+  const entry = entryFor(layout);
+  if (!entry?.bismillah) return null;
+  const cached = bismillahCache.get(layout);
+  if (cached) return cached;
+  const raw = entry.bismillah() as { words?: Word[] } | Word[];
+  const words = Array.isArray(raw) ? raw : raw.words;
+  if (!words?.length) return null;
+  bismillahCache.set(layout, words);
+  return words;
 }
 
 /**
@@ -78,8 +98,10 @@ export function clearPageCache(layout?: string): void {
       if (key.startsWith(prefix)) pageCache.delete(key);
     }
     indexCache.delete(layout);
+    bismillahCache.delete(layout);
     return;
   }
   pageCache.clear();
   indexCache.clear();
+  bismillahCache.clear();
 }

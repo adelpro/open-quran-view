@@ -9,7 +9,9 @@ import {
 import { createLayoutCalculator } from "../../core/layout-calculator";
 import type { MushafLayout, WordClickedData } from "../../core/types";
 import { usePageData } from "./hooks/use-page-data";
+import { useBismillah } from "./hooks/use-bismillah";
 import { useFonts } from "./hooks/use-fonts";
+import { MeasureLines } from "./measure-lines";
 import { Page } from "./page";
 import { computeSizing } from "./sizing";
 
@@ -60,6 +62,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   const window = useWindowDimensions();
   const [observed, setObserved] = useState({ width: 0, height: 0 });
   const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
+  const [fitScale, setFitScale] = useState(1);
 
   // 1. Resolve container size (mirrors src/view/react/index.tsx:151-220)
   const { containerWidth, containerHeight } = computeSizing({
@@ -76,6 +79,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   // 2. Load page data + fonts in parallel
   const pageData = usePageData(mushafLayout, page);
   const fontsState = useFonts(mushafLayout, page, fontVariant);
+  const bismillahWords = useBismillah(mushafLayout);
 
   // 3. Compute layout (memoized on container size)
   const calculator = useMemo(
@@ -108,7 +112,8 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   };
 
   const isLoading = pageData.loading || !fontsState.ready;
-  const fontSize = (pageLayout?.metrics.lineHeight ?? 24) / 1.7;
+  const baseFontSize = (pageLayout?.metrics.lineHeight ?? 24) / 1.7;
+  const fontSize = baseFontSize * fitScale;
 
   return (
     <View
@@ -127,11 +132,22 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           color={theme === "dark" ? "#fff" : "#34495e"}
         />
       )}
+      {!isLoading && pageLayout && (
+        <MeasureLines
+          key={`${mushafLayout}:${page}:${fontVariant ?? ""}:${Math.round(baseFontSize)}`}
+          layout={pageLayout}
+          baseFontSize={baseFontSize}
+          mushafLayout={mushafLayout}
+          fontVariant={fontVariant}
+          onScale={setFitScale}
+        />
+      )}
       {!isLoading && pageLayout && pageData.data && (
         <Page
           layout={pageLayout}
           mushafLayout={mushafLayout}
           fontSize={fontSize}
+          bismillahWords={bismillahWords}
           selectedWordId={selectedWordId}
           fontVariant={fontVariant}
           onWordPress={(d) => {

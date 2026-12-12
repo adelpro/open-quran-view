@@ -3,36 +3,41 @@ import { View, Text } from "react-native";
 import type {
   LineLayout,
   MushafLayout,
+  Word,
   WordClickedData,
 } from "../../core";
-import { WordView } from "./word";
+import { getOrnamentStyle, getTextFontFamily } from "../../registry";
+import { LineContent, wordFamily } from "./line-content";
+import { SurahHeader } from "./surah-header";
 
 export type LineProps = {
   line: LineLayout;
   fontSize: number;
+  bismillahWords?: Word[];
   mushafLayout: MushafLayout;
   selectedWordId: number | null;
   fontVariant?: string;
+  /** Centre the line horizontally (page rule or line.isCentered). */
+  centered?: boolean;
   onWordPress?: (data: WordClickedData) => void;
 };
 
 /**
- * Renders one line of the page. The line is absolutely positioned at
- * (line.x, line.y) with explicit width and height from the layout
- * calculator. The wrapping View clips its children to the line box.
+ * Renders one line of the page. The line box is absolutely positioned at
+ * (line.x, line.y - height/2) because the calculator's y is the line centre.
  *
- * Three line kinds:
- *   - "header"   : surah-name display, centered, uses SurahNameFont
- *   - "bismillah" : centered row of bismillah glyphs using page 1's font
- *   - "text"     : the common case, renders each word via WordView
- *   - "empty"    : falls through as an empty View of the line box
+ * Text and bismillah lines are ONE Text each: the platform then shapes and
+ * orders the Arabic continuously, and nested word runs keep taps and ahkam
+ * colours. Header lines draw the surah-name code in SurahNameFont.
  */
 export const Line: React.FC<LineProps> = ({
   line,
   fontSize,
+  bismillahWords,
   mushafLayout,
   selectedWordId,
   fontVariant,
+  centered: forceCenter,
   onWordPress,
 }) => {
   if (line.lineType === "header") {
@@ -41,77 +46,61 @@ export const Line: React.FC<LineProps> = ({
         style={{
           position: "absolute",
           left: 0,
-          top: line.y,
+          top: line.y - line.height / 2,
           width: "100%",
           height: line.height,
-          alignItems: "center",
-          justifyContent: "center",
         }}
       >
-        <Text
-          allowFontScaling={false}
-          style={{ fontFamily: "SurahNameFont", fontSize: fontSize * 1.2 }}
-        >
-          {line.surahNumber
-            ? `surah${String(line.surahNumber).padStart(3, "0")}`
-            : ""}
-        </Text>
+        <SurahHeader
+          styleId={getOrnamentStyle(mushafLayout)}
+          surahNumber={line.surahNumber}
+          height={line.height}
+        />
       </View>
     );
   }
 
-  if (line.lineType === "bismillah") {
-    // Bismillah is rendered with page 1's font (the bismillah glyphs are
-    // part of QCF page 1). The font family matches the per-page QCF
-    // naming so Font.loadAsync(loadBismillahFont) -> loadFont(_, 1) covers it.
-    const bismillahFamily = `QuranFont-${mushafLayout}-p1`;
-    return (
-      <View
-        style={{
-          position: "absolute",
-          left: line.x,
-          top: line.y,
-          width: line.width,
-          height: line.height,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Text
-          allowFontScaling={false}
-          style={{ fontFamily: bismillahFamily, fontSize }}
-        >
-          ﷽
-        </Text>
-      </View>
-    );
-  }
+  const pageNumber = line.words[0]?.pageNumber ?? 1;
+  const textFamily =
+    line.lineType === "bismillah"
+      ? getTextFontFamily(mushafLayout, fontVariant)
+      : wordFamily(mushafLayout, pageNumber, false, fontVariant);
 
-  // "text" and "empty"
+  const words = line.lineType === "bismillah" ? (bismillahWords ?? []) : line.words;
+  const centered =
+    forceCenter || line.lineType === "bismillah" || line.isCentered;
+
   return (
     <View
       style={{
         position: "absolute",
         left: line.x,
-        top: line.y,
+        top: line.y - line.height / 2,
         width: line.width,
         height: line.height,
+        justifyContent: "center",
+        overflow: "hidden",
       }}
     >
-      {line.words.map((word) => (
-        <WordView
-          key={word.id}
-          word={word}
-          fontSize={fontSize}
-          lineHeight={line.height}
-          isAyahEnd={word.charType === "end"}
-          isSelected={word.id === selectedWordId}
+      <Text
+        allowFontScaling={false}
+        numberOfLines={1}
+        style={{
+          fontFamily: textFamily,
+          fontSize,
+          includeFontPadding: false,
+          textAlign: centered ? "center" : "right",
+        }}
+      >
+        <LineContent
+          words={words}
           mushafLayout={mushafLayout}
           fontVariant={fontVariant}
+          selectedWordId={selectedWordId}
           onWordPress={onWordPress}
+          interactive={line.lineType === "text"}
         />
-      ))}
+      </Text>
     </View>
   );
 };

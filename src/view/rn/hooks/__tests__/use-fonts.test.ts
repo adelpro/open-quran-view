@@ -84,7 +84,7 @@ describe("useFonts", () => {
     loadFont.mockRejectedValueOnce(new Error("font missing"));
 
     const { result } = renderHook(() => useFonts("hafs-tanzil-unicode", 1));
-    await waitFor(() => expect(result.current.ready).toBe(false));
+    await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.error?.message).toBe("font missing");
   });
 
