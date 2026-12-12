@@ -39,4 +39,6 @@ it("gives every layout one consistent ayah space", () => {
       expect(page, `${id} ${key}`).toBeLessThanOrEqual(layout.pageCount);
     }
   }
-});
+  // Nine packs x ~6,200 verse keys: asserting them all is slower than the
+  // 5 s default once the suite runs in parallel.
+}, 30_000);
