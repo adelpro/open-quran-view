@@ -101,5 +101,11 @@ export type LayoutDescriptor = {
    * renderer can take the later range, which is how the Hafs packs emit them.
    */
   ahkamPrecedence?: readonly string[];
+  /**
+   * Whether this layout's data ships inside the npm package. Default true.
+   * A layout that sets false must be served from a CDN through
+   * `setDataBaseUrl()`; the bundled pack sets and the publish gate read it.
+   */
+  bundled?: boolean;
   platforms: { web: boolean; rn: boolean };
 };
