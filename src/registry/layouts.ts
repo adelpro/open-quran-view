@@ -149,7 +149,7 @@ export const LAYOUTS = {
     ayahCount: 6214,
     text: { id: "qalun-v30-604", version: "1.0.0" },
     fonts: {
-      text: { id: "qalun-text", version: "1.0.0", strategy: "single" },
+      text: { id: "qalun-text", version: "1.0.0", strategy: "single", family: "KFGQPC Qalun V3" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     bundled: false,
@@ -172,7 +172,7 @@ export const LAYOUTS = {
     ayahCount: 6218,
     text: { id: "susi-v30-604", version: "1.0.0" },
     fonts: {
-      text: { id: "susi-text", version: "1.0.0", strategy: "single" },
+      text: { id: "susi-text", version: "1.0.0", strategy: "single", family: "KFGQPC Susi V3" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     bundled: false,
@@ -192,7 +192,7 @@ export const LAYOUTS = {
     ayahCount: 6236,
     text: { id: "shubah-v30-604", version: "1.0.0" },
     fonts: {
-      text: { id: "shubah-text", version: "1.0.0", strategy: "single" },
+      text: { id: "shubah-text", version: "1.0.0", strategy: "single", family: "KFGQPC Shubah V3" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     bundled: false,
@@ -216,7 +216,7 @@ export const LAYOUTS = {
     ayahCount: 6220,
     text: { id: "bazzi-v30-604", version: "1.0.0" },
     fonts: {
-      text: { id: "bazzi-text", version: "1.0.0", strategy: "single" },
+      text: { id: "bazzi-text", version: "1.0.0", strategy: "single", family: "KFGQPC Bazzi V3" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     bundled: false,
@@ -239,7 +239,7 @@ export const LAYOUTS = {
     ayahCount: 6217,
     text: { id: "duri-v20-604", version: "1.0.0" },
     fonts: {
-      text: { id: "duri-text", version: "1.0.0", strategy: "single" },
+      text: { id: "duri-text", version: "1.0.0", strategy: "single", family: "KFGQPC Douri Uthmanic Script" },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
     bundled: false,

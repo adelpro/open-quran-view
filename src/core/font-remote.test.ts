@@ -2,6 +2,10 @@ import { afterEach, expect, it, vi } from "vitest";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  // The override lives on the global object so every entry bundle sees it.
+  delete (globalThis as unknown as Record<string, unknown>)[
+    "__openQuranViewDataBaseUrl"
+  ];
 });
 
 function stubFontNetwork(seen: string[]) {

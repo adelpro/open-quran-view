@@ -60,6 +60,12 @@ export type PackRef = {
 export type FontRef = PackRef & {
   strategy: "per-page" | "single";
   /**
+   * The face family a layout draws with when its pack is not bundled, so the
+   * renderer can name the family before the manifest is fetched. Bundled packs
+   * read it from the generated manifest instead.
+   */
+  family?: string;
+  /**
    * A specific face in a single-face pack. Absent means the pack default.
    * A layout names one only when the default cannot draw its text correctly.
    */

@@ -1,6 +1,7 @@
 import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import type { PackIndex } from "../core/packs";
+import { getTextFontFamily } from "./index";
 import { getLayout, getOrnamentStyle } from "./layouts";
 
 function index(packId: string): PackIndex {
@@ -104,6 +105,16 @@ describe.each(EDITIONS)("$layout", (edition) => {
     );
     expect(data.versePages["1:1"]).toBe(1);
   });
+});
+
+it.each([
+  ["qalun-madani-unicode", "KFGQPC Qalun V3"],
+  ["duri-madani-unicode", "KFGQPC Douri Uthmanic Script"],
+  ["susi-madani-unicode", "KFGQPC Susi V3"],
+  ["shubah-madani-unicode", "KFGQPC Shubah V3"],
+  ["bazzi-madani-unicode", "KFGQPC Bazzi V3"],
+])("names the %s face before any fetch", (layout, family) => {
+  expect(getTextFontFamily(layout)).toBe(family);
 });
 
 it("numbers Duri ayat from its printed digits", () => {

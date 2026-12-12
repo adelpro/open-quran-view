@@ -89,7 +89,13 @@ export function getDataIntegrity(): DataIntegrity {
   return integrity;
 }
 
-let baseUrlOverride: string | null = null;
+/**
+ * The override lives on the global object, not in this module: tsup bundles a
+ * separate copy of this file into the core and view entries, and a consumer
+ * that calls `setDataBaseUrl` through one entry must be seen by the other.
+ */
+const BASE_URL_KEY = "__openQuranViewDataBaseUrl";
+type GlobalScope = Record<string, string | null | undefined>;
 
 /**
  * Serves packs from somewhere other than the bundled `dist/data` files, e.g.
@@ -99,17 +105,22 @@ let baseUrlOverride: string | null = null;
  * Pass `null` to go back to the bundled data.
  */
 export function setDataBaseUrl(url: string | null): void {
-  baseUrlOverride = url ? (url.endsWith("/") ? url : url + "/") : null;
+  (globalThis as unknown as GlobalScope)[BASE_URL_KEY] = url
+    ? url.endsWith("/")
+      ? url
+      : url + "/"
+    : null;
 }
 
 export function getDataBaseUrl(): string | null {
-  return baseUrlOverride;
+  return (globalThis as unknown as GlobalScope)[BASE_URL_KEY] ?? null;
 }
 
 /** Effective text pack root for this layout and the current data source. */
 export function getTextPackRoot(layout: string): string {
   const packId = getTextPackId(layout);
-  if (baseUrlOverride) return `${baseUrlOverride}${packId}/`;
+  const base = getDataBaseUrl();
+  if (base) return `${base}${packId}/`;
   if (!isBundledTextPack(packId)) {
     throw new Error(
       `Text pack ${packId} is not bundled. Call setDataBaseUrl() with its pack root before using ${layout}.`,

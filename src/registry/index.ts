@@ -1,5 +1,5 @@
 import { getLayout } from "./layouts";
-import { getFontVariant } from "../core/static/font-defaults";
+import { getFontVariant, listFontVariants } from "../core/static/font-defaults";
 
 export { LAYOUT_IDS, isLayoutId, type LayoutId } from "./ids";
 export {
@@ -42,9 +42,11 @@ export type {
  */
 export function getTextFontFamily(id: string, requested?: string): string {
   const ref = getLayout(id)?.fonts.text;
-  return ref?.strategy === "single"
-    ? getFontVariant(ref.id, requested, ref.variant).family
-    : "QuranFont";
+  if (ref?.strategy !== "single") return "QuranFont";
+  // An opt-in pack has no bundled manifest, so the descriptor carries the
+  // family the loader will register from the CDN.
+  if (listFontVariants(ref.id).length === 0 && ref.family) return ref.family;
+  return getFontVariant(ref.id, requested, ref.variant).family;
 }
 
 /**
