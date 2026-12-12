@@ -33,12 +33,12 @@ the same hashes so the loader can verify at run time with
 | `KFGQPC Hafs V30.docx` | `6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676` | `hafs-madani-print-604`, metadata headers |
 | `KFGQPC Hafs V30.ttf` | `c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a` | `hafs-text` |
 | `warsh-2.1.zip` | `45ee1b4f531060aeaca63e426f8ed3fc8bcc991b0a0ea788d29bbb557b2e5f5` | both Warsh packs |
-| `UthmanicWarsh V21.docx` | `647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8` | `warsh-madani-print-604` |
+| `KFGQPC Warsh V30.docx` (warsh-3.0.zip) | `e5d46d18336b16eb8d8e3a2585ed5cb7fe9c91b9149a43d7b319069c43fb0777` | `warsh-v30-604`, `warsh-v30-print-604` |
 | `UthmanicWarsh V21.ttf` | `57e48b5ac7bd7c17fb1f727853376dc9fd01e49d7cfad4dc851981991159cca1` | `warsh-text` |
 | Tanzil `quran-uthmani.txt` | `abe6447a5d29bb126383ba9120628060cf96dc9ef5b402a506fc251f6ed0b9a2` | `hafs-tanzil-604` |
 | cpfair `tajweed.hafs.uthmani-pause-sajdah.json` | `151d616ad37a4cc21a80f20d5e1104c5b408375107ddd4d71247dea4c05ebf67` | `hafs-tanzil-604` |
-| QUD corpus blob `bf2da89a…` | `c65267308a52de126376c0fa9a3e1e04532e090c7eb578cc3d78c074f4b4302d` | `warsh-qud-604` |
-| QUD phonemizer 3.0.5 ahkam | `52af8dd130d4ea90e6c2a4f34a1cc9cea6d826b93de008f291ddbdbc1a71846f` | `warsh-qud-604` |
+| QUD corpus blob `bf2da89a…` (alignment anchor) | `c65267308a52de126376c0fa9a3e1e04532e090c7eb578cc3d78c074f4b4302d` | `warsh-v30-604` |
+| QUD phonemizer 3.0.5 ahkam (re-projected) | `52af8dd130d4ea90e6c2a4f34a1cc9cea6d826b93de008f291ddbdbc1a71846f` | `warsh-v30-604` |
 
 The Warsh ahkam file is generated, not downloaded; its pin is over LF bytes,
 so the gate normalises CRLF before comparing or Windows and Linux disagree on

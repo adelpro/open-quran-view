@@ -1,4 +1,4 @@
-﻿# Third-party notices
+# Third-party notices
 
 open-quran-view is MIT licensed. The data and fonts it renders are not: each
 layer belongs to its upstream and keeps its own terms. This file records what
@@ -97,8 +97,9 @@ Status values:
   normalised corpus; the phonemizer is MIT too. The upstream file is described
   in `corpus_sources/warsh/README.md` as King Fahd Complex data "version 2",
   but that document says the PR "did not record its upstream URL or license".
-  `warsh-qud-604` ships under MIT with that limitation recorded; only the
-  derived rule set ships, not phonemizer code.
+   The QUD rule set still ships with `warsh-v30-604`, re-projected onto
+   the King Fahd V30 characters under MIT; the normalised corpus no longer
+   ships, and no phonemizer code is vendored.
 
 ### Alternative faces
 
@@ -143,8 +144,8 @@ completely; the measurements are in
 ## What this means for releases
 
 1. All four text packs ship: `hafs-tanzil-604`, `hafs-madani-print-604`,
-   `warsh-qud-604` (released by project decision 2026-12-11) and
-   `warsh-madani-print-604`.
+   `warsh-v30-604` and `warsh-v30-print-604`, both built from the King Fahd
+   Warsh 3.0 archive under the KFGQPC EULA.
 2. cpfair ahkam are CC BY 4.0: keep the attribution in any redistribution.
 3. The QUD corpus is MIT for the repository's normalised text; the upstream
    King Fahd source has no recorded licence. Do not republish the corpus as a

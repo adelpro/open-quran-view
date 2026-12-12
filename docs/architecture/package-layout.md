@@ -35,8 +35,8 @@ totals (6,236 vs 6,214). A verse prop is always read in the layout's own space.
 | --- | --- | --- | --- |
 | `hafs-tanzil-unicode` | `hafs-tanzil-604` | cpfair | `hafs-text` |
 | `hafs-madani-unicode` | `hafs-madani-print-604` | none | `hafs-text` |
-| `warsh-azraq-qud-unicode` | `warsh-qud-604` | QUD | `warsh-text` |
-| `warsh-azraq-madani-unicode` | `warsh-madani-print-604` | none | `warsh-text` |
+| `warsh-azraq-qud-unicode` | `warsh-v30-604` | QUD, re-projected | `warsh-text` |
+| `warsh-azraq-madani-unicode` | `warsh-v30-print-604` | none | `warsh-text` |
 
 Rules:
 

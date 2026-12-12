@@ -20,6 +20,7 @@ docs/
 │   ├── open-quran-view-journey.md  # From idea to production story
 │   ├── data-structure.md       # Data structures & file formats
 │   ├── package-layout.md       # Layout registry, packs, delivery, add-a-layout
+│   ├── warsh-v30.md            # V30 Warsh edition, ahkam re-projection, the two-ayah fix
 │   └── static-assets.md        # Static assets architecture
 └── guides/
     ├── simple-guide.md         # Simple integration guide
@@ -80,12 +81,15 @@ function App() {
 | --- | --- | --- | --- | --- |
 | `hafs-tanzil-unicode` | `hafs-tanzil-604` | Tanzil Uthmani 1.0.2 | cpfair, exact | `hafs-text` |
 | `hafs-madani-unicode` | `hafs-madani-print-604` | printed DOCX | none | `hafs-text` |
-| `warsh-azraq-qud-unicode` | `warsh-qud-604` | QUD corpus | QUD, exact | `warsh-text` |
-| `warsh-azraq-madani-unicode` | `warsh-madani-print-604` | printed DOCX | none | `warsh-text` |
+| `warsh-azraq-qud-unicode` | `warsh-v30-604` | King Fahd Warsh V30 | QUD, re-projected | `warsh-text` |
+| `warsh-azraq-madani-unicode` | `warsh-v30-print-604` | King Fahd Warsh V30 | none | `warsh-text` |
 
 All four draw the King Fahd Hafs or Warsh grid (604 pages, 15 lines) with the
 KFGQPC face; the options differ by the text edition and by whether the pack
-carries ahkam ranges.
+carries ahkam ranges. Both Warsh layouts now carry the rebuilt Warsh 3.0 text:
+cleaner typeface, standard Unicode encoding, and the same ahkam carried over by
+letter alignment. Migration notes, including what changed for consumers, are in
+[warsh-v30.md](architecture/warsh-v30.md).
 
 ## Features
 

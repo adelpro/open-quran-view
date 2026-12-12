@@ -7,6 +7,17 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Warsh now ships the rebuilt King Fahd edition (Warsh 3.0).** Both Warsh
+  layouts keep their ids and their ahkam/no-ahkam split, but carry the V30 text
+  and face: a redrawn typeface and a standard-Unicode encoding (Arabic
+  Extended-B alefs, open tanwin, rounded high stops). The 50,083 QUD ahkam
+  ranges were moved onto the new characters by base-letter alignment, so no
+  rule was lost; the V21 packs and face are removed. Copy and search now return
+  the V30 characters, and word keys shift by one in 27:20 and 36:21, the two
+  ayat the edition splits. See `docs/architecture/warsh-v30.md`.
+
 ### Fixed
 
 - **Page text no longer clips at line ends or under ayah markers.** The word

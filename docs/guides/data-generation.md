@@ -35,16 +35,19 @@ npx tsx scripts/build-warsh-pack.ts
 # 4. Warsh printed pack: the DOCX characters, no ahkam
 npx tsx scripts/build-warsh-print-pack.ts
 
-# 5. Chunks, index, manifest and docs/data-sources.md
+# 5. Warsh V30: the rebuilt edition, ahkam re-projected from the QUD pack
+npx tsx scripts/build-warsh-v30-pack.ts
+
+# 6. Chunks, index, manifest and docs/data-sources.md
 npx tsx scripts/build-page-chunks.ts
 
-# 6. Font packs and their coverage gates
+# 7. Font packs and their coverage gates
 npx tsx scripts/build-font-packs.ts
 
-# 7. Surah metadata from the printed headers and the pack index
+# 8. Surah metadata from the printed headers and the pack index
 npx tsx scripts/build-metadata.ts
 
-# 8. URL modules used by the loaders
+# 9. URL modules used by the loaders
 yarn generate:static
 ```
 

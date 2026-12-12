@@ -9,15 +9,19 @@ that draws them.
 | | `hafs-tanzil-unicode` | `hafs-madani-unicode` | `warsh-azraq-qud-unicode` | `warsh-azraq-madani-unicode` |
 | --- | --- | --- | --- | --- |
 | Riwaya | Hafs 'an Asim | Hafs 'an Asim | Warsh 'an Nafi, al-Azraq | Warsh 'an Nafi, al-Azraq |
-| Text | Tanzil Uthmani 1.0.2 | King Fahd printed DOCX | QUD corpus (al-Azraq) | King Fahd printed DOCX |
-| Ahkam | cpfair, exact ranges | none | QUD, exact ranges | none |
-| Text pack | `hafs-tanzil-604` | `hafs-madani-print-604` | `warsh-qud-604` | `warsh-madani-print-604` |
+| Text | Tanzil Uthmani 1.0.2 | King Fahd printed DOCX | King Fahd Warsh V30 | King Fahd Warsh V30 |
+| Ahkam | cpfair, exact ranges | none | QUD, re-projected | none |
+| Text pack | `hafs-tanzil-604` | `hafs-madani-print-604` | `warsh-v30-604` | `warsh-v30-print-604` |
 | Font pack | `hafs-text` | `hafs-text` | `warsh-text` | `warsh-text` |
 | Ayah space | 6,236 | 6,236 | 6,214 | 6,214 |
-| Words | 77,429 | 77,429 | 77,425 | 77,425 |
+| Words | 77,429 | 77,429 | 77,427 | 77,427 |
 | Ahkam ranges | 70,085 | — | 50,083 | — |
 | Printed lines | 9,046 | 9,046 | 9,046 | 9,046 |
-| Public pack | yes | yes | yes (MIT; upstream licence unrecorded) | yes |
+| Public pack | yes | yes | yes (KFGQPC EULA) | yes |
+
+The two Warsh layouts used to carry the V21 corpus and the V21 print. Both now
+carry the rebuilt Warsh 3.0 text under the same ids; the ahkam layer was moved
+onto it by letter alignment, so colours sit on the same letters.
 
 ## When to choose which
 

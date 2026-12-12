@@ -13,8 +13,8 @@ rebuilt. Licensing status and the reasoning behind it live in
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hafs-madani-print-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
 | `hafs-tanzil-604` | hafs | default | unicode | 604 | 6236 | 77429 | 1.0.0 |
-| `warsh-madani-print-604` | warsh | azraq | unicode | 604 | 6214 | 77425 | 1.0.0 |
-| `warsh-qud-604` | warsh | azraq | unicode | 604 | 6214 | 77425 | 1.0.0 |
+| `warsh-v30-604` | warsh | azraq | unicode | 604 | 6214 | 77427 | 1.0.0 |
+| `warsh-v30-print-604` | warsh | azraq | unicode | 604 | 6214 | 77427 | 1.0.0 |
 
 ## `hafs-madani-print-604`
 
@@ -36,22 +36,23 @@ rebuilt. Licensing status and the reasoning behind it live in
 - **Tanzil Quran Text (Uthmani), cpfair's copy**: word text; the string the ahkam ranges are offsets into
 - **cpfair/quran-tajweed annotations**: 70,085 ranges projected onto word spans
 
-## `warsh-madani-print-604`
+## `warsh-v30-604`
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Warsh V21 printed text `sha256:647c7b737fdc…` | warsh-2.1.zip, UthmanicWarsh V21.docx | King Fahd Complex EULA - printed text | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
+| text | King Fahd Warsh V30 (Warsh 3.0) `sha256:e5d46d18336b…` | warsh-3.0.zip, member KFGQPC Warsh V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip> |
+| tajweed | quranic-phonemizer 3.0.5 Warsh ahkam (re-projected) `sha256:52af8dd130d4…` | 3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b | MIT | <https://github.com/QUD-Technologies/quranic-phonemizer> |
+| layout | KFGQPC Madina Warsh printed grid (inherited from warsh-qud-604) `sha256:45ee1b4f5310…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
 
-- **King Fahd Warsh V21 printed text**: the printed page exactly; no ahkam layer
+- **King Fahd Warsh V30 (Warsh 3.0)**: 6,214 ayat, 77,427 words, 73 codepoints. Two words are split where V21 joins them, at 27:20 and 36:21.
+- **quranic-phonemizer 3.0.5 Warsh ahkam (re-projected)**: 50,083 ranges carried from warsh-qud-604 by base-letter alignment (scripts/warsh-v30-align.ts), not recomputed on the V30 characters.
+- **KFGQPC Madina Warsh printed grid (inherited from warsh-qud-604)**: 604 pages, 9,046 line records, 8,819 text lines, 114 headers, 113 basmala lines.
 
-## `warsh-qud-604`
+## `warsh-v30-print-604`
 
 | Layer | Source | Version | Licence | Link |
 | --- | --- | --- | --- | --- |
-| text | King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq) `sha256:c65267308a52…` | QUD blob bf2da89a116deed3caf32b8a62f085b1252e945d | MIT for the QUD repository and its normalised corpus (LICENSE, Copyright 2025 QUD3); the upstream King Fahd corpus URL and licence were not recorded (corpus_sources/warsh/README.md); shipped by project decision 2026-12-11 | <https://api.github.com/repos/QUD-Technologies/quranic-phonemizer/git/blobs/bf2da89a116deed3caf32b8a62f085b1252e945d> |
-| tajweed | quranic-phonemizer 3.0.5 Warsh ahkam (MIT) `sha256:52af8dd130d4…` | 3.0.5, riwayah=warsh, tariq=al-azraq, canonDigest cfd0519a9e2f1d4a190a84ea7f83709b | MIT | <https://github.com/QUD-Technologies/quranic-phonemizer> |
-| layout | KFGQPC Madina Warsh printed lines (UthmanicWarsh V21.docx) `sha256:45ee1b4f5310…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - free use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
+| text | King Fahd Warsh V30 (Warsh 3.0), printed page `sha256:e5d46d18336b…` | warsh-3.0.zip, member KFGQPC Warsh V30.docx | King Fahd Complex EULA - use and unmodified distribution | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip> |
+| layout | KFGQPC Madina Warsh printed grid (inherited) `sha256:45ee1b4f5310…` | warsh-2.1.zip, DOCX sha256 647c7b737fdcde4dff854e6d6b8eebabe4c8c8adb96f3a289f4b0ea2a51c59d8 | KFGQPC EULA - layout coordinates only | <https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip> |
 
-- **King Fahd Warsh word corpus (QUD normalised, tariq al-Azraq)**: 6,214 ayat, 77,425 words, 62 codepoints, no basmala tokens. Word text only; the ahkam layer is MIT.
-- **quranic-phonemizer 3.0.5 Warsh ahkam (MIT)**: 50,083 per-codepoint ranges over 6,136 ayat, 31 rules, projected onto the word spans they cover. The digest is of the LF-normalised file.
-- **KFGQPC Madina Warsh printed lines (UthmanicWarsh V21.docx)**: Word and page breaks only; no text is taken from the DOCX. 604 pages, 8,819 text lines, 114 surah headers, 113 basmala lines.
+- **King Fahd Warsh V30 (Warsh 3.0), printed page**: the same characters as warsh-v30-604 with the ahkam layer removed
