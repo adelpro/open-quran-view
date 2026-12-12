@@ -15,7 +15,9 @@ export type FontVariantOption = FontVariant;
  */
 export function listFontVariants(layout: string): FontVariantOption[] {
   const ref = getLayout(layout)?.fonts.text;
-  return ref?.strategy === "single" ? listPackFontVariants(ref.id) : [];
+  if (ref?.strategy !== "single") return [];
+  const excluded = ref.exclude ?? [];
+  return listPackFontVariants(ref.id).filter((variant) => !excluded.includes(variant.id));
 }
 
 /**

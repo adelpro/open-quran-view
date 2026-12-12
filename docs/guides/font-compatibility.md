@@ -1,4 +1,4 @@
-﻿# Why DigitalKhatt was dropped
+# Why DigitalKhatt was dropped
 
 > Status as of 2026-12-12. This records the exact binaries checked, what they could not draw, and why no layout in this package ships DigitalKhatt.
 
@@ -132,10 +132,14 @@ as a dotted circle with a filled dot. The character is present, the gate passes,
 and the browser paints a large inline disc in words such as `أُو۟لَٰٓئِكَ`
 (page 2) and `كَفَرُوا۟` (page 3).
 
-The fix is at the layout level: `hafs-tanzil-unicode` selects
-`scheherazade-new`, whose `U+06DF` is the correct small ring.
-`hafs-madani-unicode` keeps KFGQPC because the printed DOCX characters are
-written for it and do not contain `U+06DF`.
+The fix is at the layout level, and it is enforced, not just defaulted:
+`hafs-tanzil-unicode` selects `scheherazade-new` and lists KFGQPC in
+`fonts.text.exclude`, so the picker does not offer a face that would paint
+discs. The pack still ships it, because `hafs-madani-unicode` keeps KFGQPC:
+the printed DOCX characters are written for it and contain no `U+06DF` at all.
+
+Counted over the committed packs: `hafs-tanzil-604` carries 3,988 instances of
+`U+06DF`; the printed pack and both Warsh packs carry none.
 
 A placeholder is only visible in the browser, not in the manifest. Load the
 page and inspect the rendered glyph when a new face is added; a passing

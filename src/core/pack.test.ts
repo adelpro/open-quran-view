@@ -110,18 +110,24 @@ describe("layout registry", () => {
   });
 
   it("lists every face a layout can draw and which one it uses", () => {
+    // KFGQPC Hafs V3 paints U+06DF as a placeholder disc, so the ahkam
+    // edition does not offer it; the printed edition still ships it.
     expect(listFontVariants("hafs-tanzil-unicode").map(({ id }) => id)).toEqual([
+      "amiri",
+      "scheherazade-new",
+      "noto-naskh-arabic",
+    ]);
+    expect(listFontVariants("hafs-madani-unicode").map(({ id }) => id)).toEqual([
       "kfgqpc-hafs-v30",
       "amiri",
       "scheherazade-new",
       "noto-naskh-arabic",
     ]);
-    expect(listFontVariants("hafs-tanzil-unicode")[1]).toEqual({
+    expect(listFontVariants("hafs-tanzil-unicode")[0]).toEqual({
       id: "amiri",
       family: "Amiri",
       label: "Amiri",
     });
-    expect(defaultFontVariant("hafs-tanzil-unicode")).toBe("scheherazade-new");
     expect(defaultFontVariant("hafs-madani-unicode")).toBe("kfgqpc-hafs-v30");
     expect(defaultFontVariant("warsh-azraq-qud-unicode")).toBe("kfgqpc-warsh-v30");
     expect(getTextFontFamily("hafs-tanzil-unicode", "amiri")).toBe("Amiri");

@@ -36,6 +36,10 @@ export const LAYOUTS = {
         version: "1.0.0",
         strategy: "single",
         variant: "scheherazade-new",
+        // KFGQPC Hafs V3 carries a placeholder outline for U+06DF, so it can
+        // paint a filled disc where the silent-letter mark belongs. The face
+        // stays in the pack for the printed layout, which never writes U+06DF.
+        exclude: ["kfgqpc-hafs-v30"],
       },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },

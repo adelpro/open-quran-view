@@ -55,6 +55,12 @@ export type FontRef = PackRef & {
    * A layout names one only when the default cannot draw its text correctly.
    */
   variant?: string;
+  /**
+   * Faces this layout must not offer. A pack is shared by editions whose
+   * characters differ, and a face can cover a codepoint yet draw it as a
+   * placeholder glyph, which coverage cannot detect.
+   */
+  exclude?: readonly string[];
 };
 
 /**
