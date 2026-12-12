@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/quran-mark.png" alt="open-quran-view mark" width="96" />
+</p>
+
 # Open Quran View Documentation
 
 High-performance universal Quran rendering library built on the King Fahd

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/quran-mark.png" alt="open-quran-view mark" width="120" />
+</p>
+
 # open-quran-view
 
 [NPM Package](https://www.npmjs.com/package/open-quran-view)
@@ -16,7 +20,7 @@ High-performance universal Quran rendering library built on the King Fahd printe
 
 `open-quran-view` provides React and Web Component views for rendering Quran pages with high fidelity.
 
-The bundled React playground is branded **عارض القرآن** (Quran viewer). Its mark is an open-mushaf line drawing at `playground/vite-react/src/assets/mushaf-mark.png`, applied as a CSS mask so it follows the light and dark theme.
+The package mark is the Kufic monogram at `docs/assets/quran-mark.png`, also used as the app icon and each playground's brand. The React playground applies it as a CSS mask so it follows the light and dark theme.
 
 ---
 

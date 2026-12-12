@@ -1,15 +1,29 @@
 import { useMemo, useState, type ReactNode } from "react";
 import {
-  Modal,
+  Image,
+  Linking,
   PanResponder,
   Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
+  useColorScheme,
   type GestureResponderEvent,
   type PanResponderGestureState,
 } from "react-native";
+import {
+  ArrowSquareOut,
+  BookOpen,
+  CaretLeft,
+  CaretRight,
+  Gear,
+  Globe,
+  Info,
+  Monitor,
+  Moon,
+  Sun,
+} from "phosphor-react-native";
 import {
   OpenQuranViewRN,
   defaultFontVariant,
@@ -19,9 +33,13 @@ import {
 } from "open-quran-view/view/rn";
 
 type Language = "en" | "ar";
+type ThemeChoice = "light" | "dark" | "system";
+type Tab = "mushaf" | "settings" | "about";
 
 type Copy = {
+  mushaf: string;
   settings: string;
+  about: string;
   language: string;
   edition: string;
   font: string;
@@ -29,23 +47,33 @@ type Copy = {
   theme: string;
   page: string;
   of: string;
-  done: string;
   matchEdition: string;
   none: string;
   light: string;
   dark: string;
+  system: string;
   printedFace: string;
   layoutDefault: string;
-  openSettings: string;
   previousPage: string;
   nextPage: string;
   pageNumber: string;
+  aboutIntro: string;
+  editionsCount: string;
+  pagesCount: string;
+  riwayat: string;
+  engine: string;
+  repository: string;
+  sources: string;
+  license: string;
+  licenseText: string;
   editions: Record<MushafLayout, string>;
 };
 
 const STRINGS: Record<Language, Copy> = {
   en: {
+    mushaf: "Mushaf",
     settings: "Settings",
+    about: "About",
     language: "Language",
     edition: "Edition",
     font: "Font",
@@ -53,17 +81,27 @@ const STRINGS: Record<Language, Copy> = {
     theme: "Theme",
     page: "Page",
     of: "of",
-    done: "Done",
     matchEdition: "Match the edition",
     none: "None",
     light: "Light",
     dark: "Dark",
+    system: "System",
     printedFace: "This layout draws its printed page face.",
     layoutDefault: "Layout default",
-    openSettings: "Open settings",
     previousPage: "Previous page",
     nextPage: "Next page",
     pageNumber: "Page number",
+    aboutIntro:
+      "A React Native playground for open-quran-view: four bundled King Fahd editions drawn by one component, with swipe paging, per-edition faces and the printed surah ornaments.",
+    editionsCount: "Bundled editions",
+    pagesCount: "Pages",
+    riwayat: "Riwayat",
+    engine: "Engine",
+    repository: "Repository",
+    sources: "Data and font sources",
+    license: "License",
+    licenseText:
+      "Code is MIT. Text and fonts keep their own terms: KFGQPC fonts under the KFGQPC EULA, OFL faces under the OFL, and every source is listed in docs/data-sources.md.",
     editions: {
       "hafs-tanzil-unicode": "Hafs (ahkam)",
       "hafs-madani-unicode": "Hafs (printed page)",
@@ -77,7 +115,9 @@ const STRINGS: Record<Language, Copy> = {
     },
   },
   ar: {
+    mushaf: "المصحف",
     settings: "الإعدادات",
+    about: "حول",
     language: "اللغة",
     edition: "الرواية",
     font: "الخط",
@@ -85,17 +125,27 @@ const STRINGS: Record<Language, Copy> = {
     theme: "المظهر",
     page: "الصفحة",
     of: "من",
-    done: "تم",
     matchEdition: "حسب الطبعة",
-    none: "بدون",
+    none: "دون",
     light: "فاتح",
     dark: "داكن",
+    system: "النظام",
     printedFace: "هذه الرواية ترسم صفحتها المطبوعة.",
     layoutDefault: "خط الرواية",
-    openSettings: "فتح الإعدادات",
     previousPage: "الصفحة السابقة",
     nextPage: "الصفحة التالية",
     pageNumber: "رقم الصفحة",
+    aboutIntro:
+      "عارض تجريبي بـ React Native لمكوّن open-quran-view: أربع روايات من طبعة الملك فهد يرسمها مكوّن واحد، مع تنقل بالإيماءات وخطوط وزخارف لكل رواية.",
+    editionsCount: "الروايات المضمّنة",
+    pagesCount: "الصفحات",
+    riwayat: "الروايات",
+    engine: "المحرّك",
+    repository: "المستودع",
+    sources: "مصادر البيانات والخطوط",
+    license: "الترخيص",
+    licenseText:
+      "الشيفرة تحت MIT. النصوص والخطوط تخضع لشروطها: خطوط مجمع الملك فهد وفق اتفاقيته، وخطوط OFL وفق رخصتها، وكل المصادر مذكورة في docs/data-sources.md.",
     editions: {
       "hafs-tanzil-unicode": "حفص (الأحكام)",
       "hafs-madani-unicode": "حفص (الصفحة المطبوعة)",
@@ -129,10 +179,11 @@ const HAIRLINE = "#e7e5e4";
 const SURFACE = "#fafaf9";
 const BAR = "#f5f5f4";
 
+const REPO_URL = "https://github.com/adelpro/open-quran-view";
+const SOURCES_URL = `${REPO_URL}/blob/develop/docs/data-sources.md`;
+
 const clampPage = (value: number) => Math.max(1, Math.min(LAST_PAGE, value));
 
-// Claim horizontal drags in the capture phase: the word Texts own taps, and
-// without capture a swipe that starts on a word never reaches the pager.
 const shouldClaimSwipe = (
   _event: GestureResponderEvent,
   gesture: PanResponderGestureState,
@@ -142,12 +193,12 @@ const shouldClaimSwipe = (
 
 type PageButtonProps = {
   label: string;
-  glyph: string;
+  icon: ReactNode;
   disabled: boolean;
   onPress: () => void;
 };
 
-function PageButton({ label, glyph, disabled, onPress }: PageButtonProps) {
+function PageButton({ label, icon, disabled, onPress }: PageButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -167,9 +218,7 @@ function PageButton({ label, glyph, disabled, onPress }: PageButtonProps) {
         opacity: disabled ? 0.35 : pressed ? 0.7 : 1,
       })}
     >
-      <Text style={{ fontSize: 20, lineHeight: 22, color: "#292524" }}>
-        {glyph}
-      </Text>
+      {icon}
     </Pressable>
   );
 }
@@ -252,50 +301,14 @@ function Section({
   );
 }
 
-function LanguageButton({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        height: 28,
-        justifyContent: "center",
-        paddingHorizontal: 10,
-        borderRadius: 7,
-        borderWidth: 1,
-        borderColor: active ? INK : "#d6d3d1",
-        backgroundColor: active ? INK : "transparent",
-        opacity: pressed ? 0.75 : 1,
-      })}
-    >
-      <Text
-        style={{
-          fontSize: 12,
-          fontWeight: active ? "600" : "500",
-          color: active ? "#fafaf9" : "#44403c",
-        }}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 function ChoiceChip({
   label,
+  icon,
   active,
   onPress,
 }: {
   label: string;
+  icon?: ReactNode;
   active: boolean;
   onPress: () => void;
 }) {
@@ -307,7 +320,7 @@ function ChoiceChip({
       style={({ pressed }) => ({
         height: 34,
         justifyContent: "center",
-        paddingHorizontal: 14,
+        paddingHorizontal: 12,
         borderRadius: 8,
         borderWidth: 1,
         borderColor: active ? INK : "#d6d3d1",
@@ -315,11 +328,94 @@ function ChoiceChip({
         opacity: pressed ? 0.75 : 1,
       })}
     >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        {icon}
+        <Text
+          style={{
+            fontSize: 13,
+            fontWeight: active ? "600" : "500",
+            color: active ? "#fafaf9" : "#44403c",
+          }}
+        >
+          {label}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+function FactRow({ label, value }: { label: string; value: string }) {
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingVertical: 10,
+        borderBottomWidth: 1,
+        borderBottomColor: HAIRLINE,
+      }}
+    >
+      <Text style={{ fontSize: 13, color: MUTED }}>{label}</Text>
+      <Text style={{ fontSize: 13, color: "#292524", fontWeight: "500" }}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+function LinkRow({ label, url }: { label: string; url: string }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => {
+        Linking.openURL(url).catch(() => {});
+      }}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingVertical: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: HAIRLINE,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <Text style={{ fontSize: 14, color: "#292524" }}>{label}</Text>
+      <ArrowSquareOut size={16} color={MUTED} weight="regular" />
+    </Pressable>
+  );
+}
+
+function TabButton({
+  label,
+  icon,
+  active,
+  onPress,
+}: {
+  label: string;
+  icon: ReactNode;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        alignItems: "center",
+        gap: 4,
+        paddingVertical: 5,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      {icon}
       <Text
         style={{
-          fontSize: 13,
+          fontSize: 11,
+          color: active ? INK : MUTED,
           fontWeight: active ? "600" : "500",
-          color: active ? "#fafaf9" : "#44403c",
         }}
       >
         {label}
@@ -329,22 +425,24 @@ function ChoiceChip({
 }
 
 export default function Home() {
+  const [tab, setTab] = useState<Tab>("mushaf");
   const [page, setPage] = useState(1);
   const [layout, setLayout] = useState<MushafLayout>("hafs-tanzil-unicode");
   const [fontVariant, setFontVariant] = useState<string | undefined>(undefined);
   const [ornament, setOrnament] = useState<OrnamentChoice>("auto");
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<ThemeChoice>("light");
   const [language, setLanguage] = useState<Language>("en");
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [pageDraft, setPageDraft] = useState("1");
+
+  const scheme = useColorScheme();
+  const resolvedTheme: "light" | "dark" =
+    theme === "system" ? (scheme === "dark" ? "dark" : "light") : theme;
 
   const s = STRINGS[language];
   const fontOptions = listFontVariants(layout);
   const selectedVariant = fontVariant ?? defaultFontVariant(layout);
   const editionLabel = s.editions[layout];
 
-  // The web reader maps ArrowLeft to the next page (RTL reading direction), so
-  // a left swipe advances and a right swipe goes back.
   const panResponder = useMemo(
     () =>
       PanResponder.create({
@@ -369,11 +467,6 @@ export default function Home() {
     setFontVariant(undefined);
   };
 
-  const openSettings = () => {
-    setPageDraft(String(page));
-    setSettingsOpen(true);
-  };
-
   const commitPage = () => {
     const parsed = Number.parseInt(pageDraft, 10);
     const next = Number.isFinite(parsed) ? clampPage(parsed) : page;
@@ -381,198 +474,182 @@ export default function Home() {
     setPageDraft(String(next));
   };
 
+  const chipColor = (active: boolean) => (active ? "#fafaf9" : "#44403c");
+  const tabColor = (active: boolean) => (active ? INK : MUTED);
+
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: theme === "dark" ? "#1a1a2e" : SURFACE,
-      }}
-    >
-      <View style={{ flex: 1 }} {...panResponder.panHandlers}>
-        <OpenQuranViewRN
-          page={page}
-          theme={theme}
-          mushafLayout={layout}
-          fontVariant={selectedVariant}
-          ornamentStyle={ornament}
-        />
-      </View>
-
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          paddingHorizontal: 12,
-          paddingTop: 10,
-          paddingBottom: 24,
-          borderTopWidth: 1,
-          borderTopColor: HAIRLINE,
-          backgroundColor: BAR,
-        }}
-      >
-        <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text style={{ fontSize: 11, color: MUTED, letterSpacing: 0.3 }}>
-            {s.page} {page} {s.of} {LAST_PAGE}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={{ fontSize: 13, color: "#292524", fontWeight: "500" }}
-          >
-            {editionLabel}
-          </Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={s.openSettings}
-          hitSlop={10}
-          onPress={openSettings}
-          style={({ pressed }) => ({
-            height: 34,
-            justifyContent: "center",
-            paddingHorizontal: 14,
-            borderRadius: 8,
-            backgroundColor: INK,
-            opacity: pressed ? 0.8 : 1,
-          })}
-        >
-          <Text style={{ fontSize: 13, fontWeight: "600", color: "#fafaf9" }}>
-            {s.settings}
-          </Text>
-        </Pressable>
-        <View style={{ flexDirection: "row", gap: 6, marginLeft: 8 }}>
-          <PageButton
-            label={s.previousPage}
-            glyph="‹"
-            disabled={page <= 1}
-            onPress={() => step(-1)}
-          />
-          <PageButton
-            label={s.nextPage}
-            glyph="›"
-            disabled={page >= LAST_PAGE}
-            onPress={() => step(1)}
-          />
-        </View>
-      </View>
-
-      <Modal
-        visible={settingsOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSettingsOpen(false)}
-      >
-        <View style={{ flex: 1, justifyContent: "flex-end" }}>
-          <Pressable
-            accessibilityLabel={s.done}
-            onPress={() => setSettingsOpen(false)}
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: 0,
-              backgroundColor: "rgba(28, 25, 23, 0.4)",
-            }}
-          />
+    <View style={{ flex: 1, backgroundColor: SURFACE }}>
+      {tab === "mushaf" ? (
+        <View style={{ flex: 1 }}>
           <View
             style={{
-              maxHeight: "88%",
-              backgroundColor: SURFACE,
-              borderTopLeftRadius: 18,
-              borderTopRightRadius: 18,
-              paddingHorizontal: 16,
-              paddingTop: 14,
-              paddingBottom: 20,
+              flex: 1,
+              backgroundColor:
+                resolvedTheme === "dark" ? "#1a1a2e" : SURFACE,
+            }}
+            {...panResponder.panHandlers}
+          >
+            <OpenQuranViewRN
+              page={page}
+              theme={resolvedTheme}
+              mushafLayout={layout}
+              fontVariant={selectedVariant}
+              ornamentStyle={ornament}
+            />
+          </View>
+
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              borderTopWidth: 1,
+              borderTopColor: HAIRLINE,
+              backgroundColor: BAR,
             }}
           >
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <Text style={{ fontSize: 18, fontWeight: "600", color: INK }}>
-                {s.settings}
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={{ fontSize: 11, color: MUTED }}>
+                {s.page} {page} {s.of} {LAST_PAGE}
               </Text>
-              <View style={{ flexDirection: "row", gap: 6 }}>
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <LanguageButton
-                    key={option.id}
-                    label={option.label}
-                    active={language === option.id}
-                    onPress={() => setLanguage(option.id)}
-                  />
-                ))}
-              </View>
+              <Text
+                numberOfLines={1}
+                style={{ fontSize: 13, color: "#292524", fontWeight: "500" }}
+              >
+                {editionLabel}
+              </Text>
             </View>
+            <View style={{ flexDirection: "row", gap: 6 }}>
+              <PageButton
+                label={s.previousPage}
+                icon={<CaretLeft size={18} color="#292524" weight="bold" />}
+                disabled={page <= 1}
+                onPress={() => step(-1)}
+              />
+              <PageButton
+                label={s.nextPage}
+                icon={<CaretRight size={18} color="#292524" weight="bold" />}
+                disabled={page >= LAST_PAGE}
+                onPress={() => step(1)}
+              />
+            </View>
+          </View>
+        </View>
+      ) : tab === "settings" ? (
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28 }}>
+          <Text style={{ fontSize: 22, fontWeight: "700", color: INK }}>
+            {s.settings}
+          </Text>
 
-            <ScrollView contentContainerStyle={{ paddingBottom: 6 }}>
-              <Section title={s.edition}>
-                {EDITION_IDS.map((id) => (
-                  <Row
-                    key={id}
-                    label={s.editions[id]}
-                    selected={layout === id}
-                    onPress={() => selectLayout(id)}
-                  />
-                ))}
-              </Section>
+          <Section title={s.edition}>
+            {EDITION_IDS.map((id) => (
+              <Row
+                key={id}
+                label={s.editions[id]}
+                selected={layout === id}
+                onPress={() => selectLayout(id)}
+              />
+            ))}
+          </Section>
 
-              <Section title={s.font}>
-                {fontOptions.length > 0 ? (
-                  fontOptions.map((option) => (
-                    <Row
-                      key={option.id}
-                      label={option.label}
-                      detail={
-                        option.id === defaultFontVariant(layout)
-                          ? s.layoutDefault
-                          : undefined
-                      }
-                      selected={selectedVariant === option.id}
-                      onPress={() => setFontVariant(option.id)}
+          <Section title={s.font}>
+            {fontOptions.length > 0 ? (
+              fontOptions.map((option) => (
+                <Row
+                  key={option.id}
+                  label={option.label}
+                  detail={
+                    option.id === defaultFontVariant(layout)
+                      ? s.layoutDefault
+                      : undefined
+                  }
+                  selected={selectedVariant === option.id}
+                  onPress={() => setFontVariant(option.id)}
+                />
+              ))
+            ) : (
+              <Text style={{ fontSize: 13, color: MUTED, paddingVertical: 10 }}>
+                {s.printedFace}
+              </Text>
+            )}
+          </Section>
+
+          <Section title={s.ornaments}>
+            <Row
+              label={s.matchEdition}
+              selected={ornament === "auto"}
+              onPress={() => setOrnament("auto")}
+            />
+            <Row
+              label={s.none}
+              selected={ornament === "none"}
+              onPress={() => setOrnament("none")}
+            />
+          </Section>
+
+          <Section title={s.language}>
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
+              {LANGUAGE_OPTIONS.map((option) => (
+                <ChoiceChip
+                  key={option.id}
+                  label={option.label}
+                  icon={
+                    <Globe
+                      size={15}
+                      color={chipColor(language === option.id)}
+                      weight="regular"
                     />
-                  ))
-                ) : (
-                  <Text
-                    style={{ fontSize: 13, color: MUTED, paddingVertical: 10 }}
-                  >
-                    {s.printedFace}
-                  </Text>
-                )}
-              </Section>
-
-              <Section title={s.ornaments}>
-                <Row
-                  label={s.matchEdition}
-                  selected={ornament === "auto"}
-                  onPress={() => setOrnament("auto")}
+                  }
+                  active={language === option.id}
+                  onPress={() => setLanguage(option.id)}
                 />
-                <Row
-                  label={s.none}
-                  selected={ornament === "none"}
-                  onPress={() => setOrnament("none")}
-                />
-              </Section>
+              ))}
+            </View>
+          </Section>
 
-              <Section title={s.theme}>
-                <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
-                  <ChoiceChip
-                    label={s.light}
-                    active={theme === "light"}
-                    onPress={() => setTheme("light")}
+          <Section title={s.theme}>
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
+              <ChoiceChip
+                label={s.light}
+                icon={
+                  <Sun
+                    size={15}
+                    color={chipColor(theme === "light")}
+                    weight="fill"
                   />
-                  <ChoiceChip
-                    label={s.dark}
-                    active={theme === "dark"}
-                    onPress={() => setTheme("dark")}
+                }
+                active={theme === "light"}
+                onPress={() => setTheme("light")}
+              />
+              <ChoiceChip
+                label={s.dark}
+                icon={
+                  <Moon
+                    size={15}
+                    color={chipColor(theme === "dark")}
+                    weight="fill"
                   />
-                </View>
-              </Section>
+                }
+                active={theme === "dark"}
+                onPress={() => setTheme("dark")}
+              />
+              <ChoiceChip
+                label={s.system}
+                icon={
+                  <Monitor
+                    size={15}
+                    color={chipColor(theme === "system")}
+                    weight="regular"
+                  />
+                }
+                active={theme === "system"}
+                onPress={() => setTheme("system")}
+              />
+            </View>
+          </Section>
 
-            </ScrollView>
-
+          <Section title={s.page}>
             <View
               style={{
                 flexDirection: "row",
@@ -580,14 +657,11 @@ export default function Home() {
                 justifyContent: "center",
                 gap: 8,
                 marginTop: 8,
-                paddingTop: 10,
-                borderTopWidth: 1,
-                borderTopColor: HAIRLINE,
               }}
             >
               <PageButton
                 label={s.previousPage}
-                glyph="‹"
+                icon={<CaretLeft size={18} color="#292524" weight="bold" />}
                 disabled={page <= 1}
                 onPress={() => step(-1)}
               />
@@ -617,34 +691,129 @@ export default function Home() {
               </Text>
               <PageButton
                 label={s.nextPage}
-                glyph="›"
+                icon={<CaretRight size={18} color="#292524" weight="bold" />}
                 disabled={page >= LAST_PAGE}
                 onPress={() => step(1)}
               />
             </View>
-
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setSettingsOpen(false)}
-              style={({ pressed }) => ({
-                marginTop: 6,
-                height: 44,
-                borderRadius: 10,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: INK,
-                opacity: pressed ? 0.85 : 1,
-              })}
+          </Section>
+        </ScrollView>
+      ) : (
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28 }}>
+          <View style={{ alignItems: "center", paddingVertical: 14 }}>
+            <Image
+              source={require("./assets/icon.png")}
+              style={{ width: 80, height: 80, borderRadius: 18 }}
+            />
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: "700",
+                color: INK,
+                marginTop: 10,
+              }}
             >
-              <Text
-                style={{ fontSize: 14, fontWeight: "600", color: "#fafaf9" }}
-              >
-                {s.done}
-              </Text>
-            </Pressable>
+              عارض القرآن
+            </Text>
+            <Text style={{ fontSize: 12, color: MUTED }}>
+              Open Quran View · RN playground
+            </Text>
           </View>
-        </View>
-      </Modal>
+
+          <Text style={{ fontSize: 13, lineHeight: 20, color: "#44403c" }}>
+            {s.aboutIntro}
+          </Text>
+
+          <View
+            style={{
+              marginTop: 16,
+              borderTopWidth: 1,
+              borderTopColor: HAIRLINE,
+            }}
+          >
+            <FactRow label={s.editionsCount} value="4 / 9" />
+            <FactRow label={s.pagesCount} value="604" />
+            <FactRow label={s.riwayat} value="Hafs · Warsh" />
+            <FactRow label={s.engine} value="Expo 58 · RN 0.88" />
+          </View>
+
+          <View style={{ marginTop: 16 }}>
+            <LinkRow label={s.repository} url={REPO_URL} />
+            <LinkRow label={s.sources} url={SOURCES_URL} />
+          </View>
+
+          <View style={{ marginTop: 16 }}>
+            <Text
+              style={{
+                fontSize: 11,
+                letterSpacing: 1.1,
+                textTransform: "uppercase",
+                color: MUTED,
+              }}
+            >
+              {s.license}
+            </Text>
+            <Text
+              style={{
+                fontSize: 12,
+                lineHeight: 18,
+                color: "#57534e",
+                marginTop: 4,
+              }}
+            >
+              {s.licenseText}
+            </Text>
+          </View>
+        </ScrollView>
+      )}
+
+      <View
+        style={{
+          flexDirection: "row",
+          borderTopWidth: 1,
+          borderTopColor: HAIRLINE,
+          backgroundColor: BAR,
+          paddingTop: 6,
+          paddingBottom: 38,
+        }}
+      >
+        <TabButton
+          label={s.mushaf}
+          icon={
+            <BookOpen
+              size={22}
+              color={tabColor(tab === "mushaf")}
+              weight={tab === "mushaf" ? "fill" : "regular"}
+            />
+          }
+          active={tab === "mushaf"}
+          onPress={() => setTab("mushaf")}
+        />
+        <TabButton
+          label={s.settings}
+          icon={
+            <Gear
+              size={22}
+              color={tabColor(tab === "settings")}
+              weight={tab === "settings" ? "fill" : "regular"}
+            />
+          }
+          active={tab === "settings"}
+          onPress={() => setTab("settings")}
+        />
+        <TabButton
+          label={s.about}
+          icon={
+            <Info
+              size={22}
+              color={tabColor(tab === "about")}
+              weight={tab === "about" ? "fill" : "regular"}
+            />
+          }
+          active={tab === "about"}
+          onPress={() => setTab("about")}
+        />
+      </View>
     </View>
   );
 }

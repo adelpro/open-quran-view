@@ -12,14 +12,18 @@
   "dependencies": {
     "expo": "^58.1.3",
     "expo-font": "~58.0.12",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "open-quran-view": "link:../..",
+    "phosphor-react-native": "^3.0.6",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-native": "0.88.2",
+    "react-native-svg": "15.16.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.0",
     "@types/react": "~19.3.0",
+    "babel-plugin-import": "^1.13.8",
     "typescript": "~6.0.3"
   }
 }

@@ -3,6 +3,7 @@
     "name": "rn-expo",
     "slug": "rn-expo",
     "version": "1.0.0",
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -10,8 +11,13 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/monochrome-icon.png",
+        "backgroundColor": "#f5f5f5"
       }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     },
     "experiments": {
       "reactCompiler": true
@@ -28,7 +34,16 @@
           ]
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#f5f5f5"
+        }
+      ]
     ]
   }
 }
