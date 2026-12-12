@@ -549,3 +549,26 @@
 .header[dir="rtl"] .controls .select[dir="ltr"] {
   padding: 0 30px 0 12px;
 }
+
+/* Field labels for the header selects. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.field-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.6;
+  padding: 0 6px;
+  text-align: start;
+}
+
+.controls {
+  align-items: flex-end;
+}
+
+.mobile-controls .field {
+  width: 100%;
+}

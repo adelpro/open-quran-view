@@ -335,7 +335,7 @@ function App() {
             </>
           ) : (
             <div className="controls">
-              <select
+              <label className="field"><span className="field-label">الطبعة</span><select
                 dir="auto"
                 value={mushafLayout}
                 onChange={(e) => {
@@ -349,8 +349,8 @@ function App() {
                     {option.label}
                   </option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field"><span className="field-label">الخط</span><select
                 dir="ltr"
                 value={selectedVariant ?? ""}
                 onChange={(e) => setFontVariant(e.target.value)}
@@ -362,8 +362,8 @@ function App() {
                     {option.label}
                   </option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field"><span className="field-label">الزخرفة</span><select
                 dir="auto"
                 value={ornamentStyle}
                 onChange={(e) =>
@@ -379,8 +379,8 @@ function App() {
                     {ORNAMENT_LABELS[style.id] ?? style.label}
                   </option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field"><span className="field-label">الأرقام</span><select
                 dir="auto"
                 value={numberingSystem}
                 onChange={(e) =>
@@ -394,7 +394,7 @@ function App() {
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </select></label>
               <button
                 onClick={() =>
                   setTheme((prev) => (prev === "light" ? "dark" : "light"))
@@ -444,7 +444,7 @@ function App() {
         {isMobile && isMobileMenuOpen && (
           <div className="mobile-menu">
             <div className="mobile-controls">
-              <select
+              <label className="field"><span className="field-label">الطبعة</span><select
                 dir="auto"
                 value={mushafLayout}
                 onChange={(e) => {
@@ -459,8 +459,8 @@ function App() {
                     {option.label}
                   </option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field"><span className="field-label">الخط</span><select
                 dir="ltr"
                 value={selectedVariant ?? ""}
                 onChange={(e) => {
@@ -475,8 +475,8 @@ function App() {
                     {option.label}
                   </option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field"><span className="field-label">الزخرفة</span><select
                 dir="auto"
                 value={ornamentStyle}
                 onChange={(e) => {
@@ -493,8 +493,8 @@ function App() {
                     {ORNAMENT_LABELS[style.id] ?? style.label}
                   </option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field"><span className="field-label">الأرقام</span><select
                 dir="auto"
                 value={numberingSystem}
                 onChange={(e) => {
@@ -509,7 +509,7 @@ function App() {
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </select></label>
               <button
                 onClick={() => {
                   setTheme((prev) => (prev === "light" ? "dark" : "light"));
