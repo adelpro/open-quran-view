@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { getPageChunkUrl, setDataBaseUrl } from "./packs";
+import { getPageChunkUrl, getTextPackPageCount, setDataBaseUrl } from "./packs";
 
 afterEach(() => setDataBaseUrl(null));
 
@@ -7,6 +7,10 @@ it("names the missing base URL for an external layout", () => {
   expect(() => getPageChunkUrl("qalun-madani-unicode", 1)).toThrow(
     /setDataBaseUrl/,
   );
+});
+
+it("takes an external pack's page count from its descriptor", () => {
+  expect(getTextPackPageCount("qalun-madani-unicode")).toBe(604);
 });
 
 it("composes a CDN URL for an external layout", () => {

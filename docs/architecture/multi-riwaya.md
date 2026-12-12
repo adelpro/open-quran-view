@@ -58,8 +58,10 @@ setDataBaseUrl("https://cdn.example/quran-packs/");
 ```
 
 The loader then requests `<base>/<packId>/pages/001.json`,
-`<base>/<packId>/index.json` and `<base>/<packId>/manifest.json`. Without a
-base URL, `getTextPackRoot()` throws and names `setDataBaseUrl`.
+`<base>/<packId>/index.json` and `<base>/<packId>/manifest.json`. Font packs
+resolve the same way (`<base>/<riwaya>-text/manifest.json` and the face files
+beside it), so text and fonts are uploaded under one root. Without a base URL,
+`getTextPackRoot()` and `loadFont()` throw and name `setDataBaseUrl`.
 
 React Native reads bundled thunks only, so the five layouts are web-only
 (`platforms: { web: true, rn: false }`). RN support needs a remote pack loader

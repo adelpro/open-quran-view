@@ -1,5 +1,5 @@
 import type { PackRef } from "../registry/types";
-import { fetchJson } from "./packs";
+import { fetchJson, getDataBaseUrl } from "./packs";
 import { staticData } from "./static/data";
 import { staticFonts } from "./static/fonts";
 import type { FontPackManifest } from "./font-packs.shared";
@@ -17,8 +17,19 @@ export function getFontFileUrl(packId: string, key: string | number): string {
   return url;
 }
 
+/**
+ * Manifest URL: the bundled one when the pack ships, otherwise the CDN root
+ * from setDataBaseUrl(). Opt-in riwayat keep their fonts beside their text.
+ */
+function manifestUrl(packId: string): string | undefined {
+  const bundled = manifestUrls[packId];
+  if (typeof bundled === "string") return bundled;
+  const base = getDataBaseUrl();
+  return base ? `${base}${packId}/manifest.json` : undefined;
+}
+
 export async function loadFontPack(ref: PackRef): Promise<FontPackManifest | null> {
-  const url = manifestUrls[ref.id];
+  const url = manifestUrl(ref.id);
   if (typeof url !== "string") return null;
 
   let pending = cache.get(url);

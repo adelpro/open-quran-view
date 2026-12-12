@@ -4,7 +4,7 @@
 // manifest.json, index.json and pages/NNN.json (see
 // docs/architecture/package-layout.md).
 
-import { getTextPackId } from "../../registry/layouts";
+import { getLayout, getTextPackId } from "../../registry/layouts";
 import type { OrnamentAsset } from "../../registry/types";
 
 const fontPackManifests = {
@@ -103,8 +103,11 @@ export function getTextPackPageCount(layout: string): number {
   const packId = getTextPackId(layout);
   const counts: Record<string, number | undefined> = staticData.textPackPageCounts;
   const count = counts[packId];
-  if (typeof count !== "number") throw new Error(`Data pack not found: ${packId}`);
-  return count;
+  if (typeof count === "number") return count;
+  // An opt-in riwaya has no bundled data, but its printed grid is fixed.
+  const pageCount = getLayout(layout)?.pageCount;
+  if (typeof pageCount === "number") return pageCount;
+  throw new Error(`Data pack not found: ${packId}`);
 }
 
 /**

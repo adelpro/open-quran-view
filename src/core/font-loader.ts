@@ -1,7 +1,8 @@
 import { getLayout, usesGlobalFont } from "../registry/layouts";
 import type { PackRef } from "../registry/types";
-import { getFontFileUrl } from "./font-packs";
-import { getFontVariant } from "./static/font-defaults";
+import { getFontFileUrl, loadFontPack, pickFontVariant } from "./font-packs";
+import { getDataBaseUrl } from "./packs";
+import { getFontVariant, listFontVariants } from "./static/font-defaults";
 import { getSurahNameFontUrl as getSurahNameFontUrlStatic } from "./static/data";
 import type { MushafLayout } from "./types";
 
@@ -33,13 +34,7 @@ function loadOnce(family: string, load: () => Promise<void>): Promise<void> {
   return pending;
 }
 
-function loadSingleFont(
-  ref: PackRef & { variant?: string },
-  requested?: string,
-): Promise<void> {
-  const { id, family } = getFontVariant(ref.id, requested ?? ref.variant, ref.variant);
-  const url = getFontFileUrl(ref.id, id);
-
+function fetchFont(family: string, url: string): Promise<void> {
   return loadOnce(family, async () => {
     const response = await fetch(url);
     if (!response.ok) {
@@ -49,6 +44,38 @@ function loadSingleFont(
     }
     await registerFont(family, await response.arrayBuffer());
   });
+}
+
+/**
+ * An opt-in riwaya's faces are not in the package: its manifest and files come
+ * from the same base URL as its text pack.
+ */
+async function loadRemoteFont(
+  ref: PackRef & { variant?: string },
+  requested?: string,
+): Promise<void> {
+  const base = getDataBaseUrl();
+  if (!base) {
+    throw new Error(
+      `Font pack ${ref.id} is not bundled. Call setDataBaseUrl() with its pack root before loading ${ref.id}.`,
+    );
+  }
+  const manifest = await loadFontPack(ref);
+  if (!manifest) {
+    throw new Error(`Font pack ${ref.id} is not available under ${base}`);
+  }
+  const variant = pickFontVariant(manifest, requested);
+  return fetchFont(variant.family, `${base}${ref.id}/${variant.file}`);
+}
+
+function loadSingleFont(
+  ref: PackRef & { variant?: string },
+  requested?: string,
+): Promise<void> {
+  const wanted = requested ?? ref.variant;
+  if (listFontVariants(ref.id).length === 0) return loadRemoteFont(ref, wanted);
+  const { id, family } = getFontVariant(ref.id, wanted, ref.variant);
+  return fetchFont(family, getFontFileUrl(ref.id, id));
 }
 
 export function surahNumberToFontCode(surahNumber: number): string {

@@ -63,7 +63,7 @@ function generateData(): string {
   output += `// Each text pack id maps to a directory holding\n`;
   output += `// manifest.json, index.json and pages/NNN.json (see\n`;
   output += `// docs/architecture/package-layout.md).\n\n`;
-  output += `import { getTextPackId } from "../../registry/layouts";\n`;
+  output += `import { getLayout, getTextPackId } from "../../registry/layouts";\n`;
   output += `import type { OrnamentAsset } from "../../registry/types";\n\n`;
   const fontManifests = readFontPackManifests().filter(({ pack }) =>
     isBundledFontPack(pack),
@@ -173,8 +173,11 @@ function generateData(): string {
   output += `  const packId = getTextPackId(layout);\n`;
   output += `  const counts: Record<string, number | undefined> = staticData.textPackPageCounts;\n`;
   output += `  const count = counts[packId];\n`;
-  output += `  if (typeof count !== "number") throw new Error(\`Data pack not found: \${packId}\`);\n`;
-  output += `  return count;\n`;
+  output += `  if (typeof count === "number") return count;\n`;
+  output += `  // An opt-in riwaya has no bundled data, but its printed grid is fixed.\n`;
+  output += `  const pageCount = getLayout(layout)?.pageCount;\n`;
+  output += `  if (typeof pageCount === "number") return pageCount;\n`;
+  output += `  throw new Error(\`Data pack not found: \${packId}\`);\n`;
   output += `}\n\n`;
   output += `/**\n`;
   output += ` * Backwards-compatible alias. Older builds returned the URL of a single\n`;
