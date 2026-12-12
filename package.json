@@ -55,7 +55,7 @@
     "playground:rn": "yarn workspace rn-expo start",
     "clean": "rimraf --glob node_modules dist playground/*/node_modules playground/*/dist playground/*/.expo playground/rn-expo/android playground/rn-expo/ios",
     "prepublishOnly": "tsx scripts/check-publish-gate.ts",
-    "publish": "npm publish"
+    "release": "npm publish"
   },
   "workspaces": [
     "playground/*",
