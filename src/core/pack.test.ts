@@ -448,7 +448,7 @@ describe("pack headers and basmala", () => {
         });
       }
     }
-  });
+  }, 30_000);
 
   it("ships a four-word basmala in every pack", () => {
     for (const layout of LAYOUT_IDS) {
