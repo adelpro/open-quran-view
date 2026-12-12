@@ -8,9 +8,14 @@
  */
 import { LAYOUT_IDS, type LayoutId } from "./ids";
 import { LAYOUTS } from "./layouts";
+import type { LayoutDescriptor } from "./types";
 
 export function isBundledLayout(id: LayoutId): boolean {
-  return LAYOUTS[id].bundled !== false;
+  // `LAYOUTS` is `as const`, so its inferred members only carry the keys the
+  // literals actually spell today. Widening to the descriptor keeps the
+  // optional flag visible before any layout sets it.
+  const layout: LayoutDescriptor = LAYOUTS[id];
+  return layout.bundled !== false;
 }
 
 export function bundledLayoutIds(): LayoutId[] {
