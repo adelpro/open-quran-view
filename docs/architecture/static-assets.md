@@ -16,8 +16,8 @@ src/
 │       └── data.rn.ts    # generated: React Native page requires
 ├── data/
 │   ├── packs/
-│   │   ├── text/         # four text packs
-│   │   └── fonts/        # three font packs
+│   │   ├── text/         # four bundled + five opt-in text packs
+│   │   └── fonts/        # three bundled + five opt-in font packs
 │   ├── metadata/         # surahs, juz and their provenance
 │   ├── shared/           # surah-name face
 │   └── assets/           # quran-assets ornaments + legacy frame SVG

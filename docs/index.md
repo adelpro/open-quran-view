@@ -21,6 +21,7 @@ docs/
 │   ├── data-structure.md       # Data structures & file formats
 │   ├── package-layout.md       # Layout registry, packs, delivery, add-a-layout
 │   ├── warsh-v30.md            # V30 Warsh edition, ahkam re-projection, the two-ayah fix
+│   ├── multi-riwaya.md         # The five opt-in riwayat, packaging, fonts
 │   └── static-assets.md        # Static assets architecture
 └── guides/
     ├── simple-guide.md         # Simple integration guide
@@ -29,7 +30,7 @@ docs/
     ├── data-provenance.md      # Upstream sources, hashes, verification
     ├── font-loading.md         # Font loading strategy
     ├── font-compatibility.md   # Coverage measurements and the dropped faces
-    ├── mushaf-comparison.md    # Choosing between the four editions
+    ├── mushaf-comparison.md    # Choosing between the nine layouts
     └── responsive-sizing.md    # Responsive sizing guide
 ```
 
@@ -75,21 +76,36 @@ function App() {
 ></open-quran-view>
 ```
 
-## The four editions
+## The nine layouts
 
-| Layout id | Text pack | Text | Ahkam | Font pack |
-| --- | --- | --- | --- | --- |
-| `hafs-tanzil-unicode` | `hafs-tanzil-604` | Tanzil Uthmani 1.0.2 | cpfair, exact | `hafs-text` |
-| `hafs-madani-unicode` | `hafs-madani-print-604` | printed DOCX | none | `hafs-text` |
-| `warsh-azraq-qud-unicode` | `warsh-v30-604` | King Fahd Warsh V30 | QUD, re-projected | `warsh-text` |
-| `warsh-azraq-madani-unicode` | `warsh-v30-print-604` | King Fahd Warsh V30 | none | `warsh-text` |
+Four ship inside the package; five are opt-in and load from the CDN after
+`setDataBaseUrl("<root>/")`. All nine draw a 604-page King Fahd grid, each in
+its own ayah space.
 
-All four draw the King Fahd Hafs or Warsh grid (604 pages, 15 lines) with the
-KFGQPC face; the options differ by the text edition and by whether the pack
-carries ahkam ranges. Both Warsh layouts now carry the rebuilt Warsh 3.0 text:
-cleaner typeface, standard Unicode encoding, and the same ahkam carried over by
-letter alignment. Migration notes, including what changed for consumers, are in
-[warsh-v30.md](architecture/warsh-v30.md).
+| Layout id | Text pack | Text | Ayat | Ahkam | Font pack | Bundled |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hafs-tanzil-unicode` | `hafs-tanzil-604` | Tanzil Uthmani 1.0.2 | 6,236 | cpfair, exact | `hafs-text` | yes |
+| `hafs-madani-unicode` | `hafs-madani-print-604` | printed DOCX | 6,236 | none | `hafs-text` | yes |
+| `warsh-azraq-qud-unicode` | `warsh-v30-604` | King Fahd Warsh V30 | 6,214 | QUD, re-projected | `warsh-text` | yes |
+| `warsh-azraq-madani-unicode` | `warsh-v30-print-604` | King Fahd Warsh V30 | 6,214 | none | `warsh-text` | yes |
+| `qalun-madani-unicode` | `qalun-v30-604` | King Fahd Qalun 3.0 | 6,214 | none | `qalun-text` | opt-in |
+| `duri-madani-unicode` | `duri-v20-604` | King Fahd Duri 2.0 | 6,217 | none | `duri-text` | opt-in |
+| `susi-madani-unicode` | `susi-v30-604` | King Fahd Susi 3.0 | 6,218 | none | `susi-text` | opt-in |
+| `shubah-madani-unicode` | `shubah-v30-604` | King Fahd Shubah 3.0 | 6,236 | none | `shubah-text` | opt-in |
+| `bazzi-madani-unicode` | `bazzi-v30-604` | King Fahd Bazzi 3.0 | 6,220 | none | `bazzi-text` | opt-in |
+
+The four bundled ids differ by text edition and by whether the pack carries
+ahkam ranges; both Warsh layouts carry the rebuilt Warsh 3.0 text, with its
+migration notes in [warsh-v30.md](architecture/warsh-v30.md).
+
+The five opt-in ids carry the printed King Fahd edition with no ahkam layer:
+`quranic-phonemizer` supports Hafs and Warsh only. Their fonts resolve from the
+same base URL as their text (`<root>/<packId>/manifest.json` and the face
+files beside it). Packaging, per-edition ayah spaces and the missing Bazzi
+ornament are covered in [multi-riwaya.md](architecture/multi-riwaya.md).
+
+The bundled React playground is branded **عارض القرآن**, with the open-mushaf
+mark at `playground/vite-react/src/assets/mushaf-mark.png` used as a CSS mask.
 
 ## Features
 

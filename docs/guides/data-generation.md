@@ -11,11 +11,17 @@ Every input is pinned by SHA-256 and recorded in the pack's
 | Layer | Source | Pin |
 | --- | --- | --- |
 | Hafs layout + font | `hafs-3.0.zip` from fonts.qurancomplex.gov.sa | `db6329e4…`, DOCX `6e54d881…`, TTF `c9dd7e71…` |
-| Warsh layout + font | `warsh-2.1.zip` from fonts.qurancomplex.gov.sa | `45ee1b4f…`, DOCX `647c7b73…`, TTF `57e48b5a…` |
+| Warsh layout | `warsh-2.1.zip` (the printed grid the V30 text is placed on) | `45ee1b4f…`, DOCX `647c7b73…` |
+| Warsh text + font | `warsh-3.0.zip` | `e5d46d18…`, TTF `3bbbc532…` |
 | Hafs text | Tanzil Uthmani 1.0.2 (cpfair's copy) | `abe6447a…` |
 | Hafs ahkam | cpfair/quran-tajweed `6689c33` | `151d616a…` |
-| Warsh text | QUD corpus blob `bf2da89a…` | `c6526730…` |
-| Warsh ahkam | QUD phonemizer 3.0.5, al-Azraq | `52af8dd1…` (LF form) |
+| Warsh ahkam | QUD phonemizer 3.0.5, al-Azraq, re-projected onto V30 | `52af8dd1…` |
+| Warsh ahkam anchor | QUD corpus blob `bf2da89a…` (base-letter alignment source) | `c6526730…` |
+| Qalun 3.0 | `qalun-3.0.zip` | `db8b4aa6…`, DOCX `5ac38df2…`, TTF `8a9e3d5e…` |
+| Duri 2.0 | `duri-2.0.zip` | `89fe6773…`, DOCX `da8b19ea…`, TTF `3a862f8e…` |
+| Susi 3.0 | `susi-3.0.zip` | `18adbe39…`, DOCX `1a2e230d…`, TTF `307d92fe…` |
+| Shubah 3.0 | `shubah-3.0.zip` | `cc65fec3…`, DOCX `bbf84f67…`, TTF `33d18146…` |
+| Bazzi 3.0 | `bazzi-3.0.zip` | `2fba9493…`, DOCX `6315cc2c…`, TTF `af5c64eb…` |
 
 The exact URLs are in [data-sources.md](../data-sources.md) and
 [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md).
@@ -29,33 +35,34 @@ npx tsx scripts/build-hafs-pack.ts
 # 2. Hafs printed pack: the DOCX characters, no ahkam
 npx tsx scripts/build-hafs-pack.ts --text=docx
 
-# 3. Warsh corpus pack: QUD text and ahkam on the printed grid
-npx tsx scripts/build-warsh-pack.ts
-
-# 4. Warsh printed pack: the DOCX characters, no ahkam
-npx tsx scripts/build-warsh-print-pack.ts
-
-# 5. Warsh V30: the rebuilt edition, ahkam re-projected from the QUD pack
+# 3. Warsh V30: both Warsh packs, ahkam re-projected from the QUD ranges
 npx tsx scripts/build-warsh-v30-pack.ts
 
-# 6. Chunks, index, manifest and docs/data-sources.md
+# 4. The five opt-in riwayat, pinned in scripts/riwaya-editions.ts
+npx tsx scripts/build-riwaya-pack.ts --check          # verify pins, write nothing
+npx tsx scripts/build-riwaya-pack.ts --all            # or --edition=qalun
+
+# 5. Chunks, index, manifest and docs/data-sources.md
 npx tsx scripts/build-page-chunks.ts
 
-# 7. Font packs and their coverage gates
+# 6. Font packs and their coverage gates
 npx tsx scripts/build-font-packs.ts
 
-# 8. Surah metadata from the printed headers and the pack index
+# 7. Surah metadata from the printed headers and the pack index
 npx tsx scripts/build-metadata.ts
 
-# 9. URL modules used by the loaders
+# 8. URL modules used by the loaders (bundled packs only)
 yarn generate:static
 ```
 
-Steps 1–4 write a `pages.json`, call `build-page-chunks.ts` for their pack, and
-write `provenance.json`. Step 5 is the only writer of chunks, `index.json` and
-`manifest.json`.
+The pack builders write a `pages.json`, call `build-page-chunks.ts` for their
+pack, and write `provenance.json`. `build-riwaya-pack.ts` reads the archive,
+parses the DOCX with `kfgqpc-docx.ts`, asserts page/line/word/ayah counts and
+font coverage against `RIWAYA_EDITIONS`, and refuses to write on a mismatch.
 
-Shared code: `scripts/kfgqpc-docx.ts` parses both DOCX files and
+Shared code: `scripts/kfgqpc-docx.ts` parses every King Fahd DOCX,
+`scripts/kfgqpc-print-pages.ts` turns it into page records,
+`scripts/font-coverage.ts` reads a face's cmap, and
 `scripts/text-pack-totals.ts` holds `EXPECTED`, the counts that must not move
 silently.
 

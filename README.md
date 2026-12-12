@@ -16,6 +16,8 @@ High-performance universal Quran rendering library built on the King Fahd printe
 
 `open-quran-view` provides React and Web Component views for rendering Quran pages with high fidelity.
 
+The bundled React playground is branded **عارض القرآن** (Quran viewer). Its mark is an open-mushaf line drawing at `playground/vite-react/src/assets/mushaf-mark.png`, applied as a CSS mask so it follows the light and dark theme.
+
 ---
 
 ## 🌟 Advanced Showcase: Mubin
@@ -289,6 +291,24 @@ Each edition keeps its own ayah space (Qalun and Warsh 6,214; Duri 6,217; Susi
 riwaya. None of the five carries an ahkam layer: `quranic-phonemizer` supports
 Hafs and Warsh only.
 
+### Fonts per edition
+
+Each layout draws from its own pack. The build refuses to ship a face that
+misses any printed codepoint.
+
+| Layout group | Font pack | Faces |
+| --- | --- | --- |
+| Hafs | `hafs-text` | KFGQPC Hafs V3.0, Amiri, Scheherazade New, Noto Naskh Arabic (the ahkam layout excludes KFGQPC because it cannot draw U+06DF) |
+| Warsh | `warsh-text` | KFGQPC Warsh V30, Scheherazade New, Noto Naskh Arabic |
+| Qalun | `qalun-text` | KFGQPC Qalun V3.0, Scheherazade New, Noto Naskh Arabic |
+| Duri | `duri-text` | KFGQPC Douri V2.0, Amiri, Scheherazade New, Noto Naskh Arabic |
+| Susi | `susi-text` | KFGQPC Susi V3.0, Scheherazade New, Noto Naskh Arabic |
+| Shubah | `shubah-text` | KFGQPC Shubah V3.0, Amiri, Scheherazade New, Noto Naskh Arabic |
+| Bazzi | `bazzi-text` | KFGQPC Bazzi V3.0, Scheherazade New, Noto Naskh Arabic |
+
+Amiri is present only for Duri and Shubah: it covers 100% of those two editions
+but misses 9/81 Qalun, 7/91 Susi and 3/86 Bazzi codepoints.
+
 The ids `hafs-v2`, `hafs-v4`, `hafs-unicode`, `hafs-uthmani` and
 `warsh-azraq-unicode` were removed in 0.8.0; see
 [docs/index.md](docs/index.md#breaking-change-in-080) for the replacements.
@@ -305,9 +325,10 @@ Bismillah is rendered correctly across all layouts following Quranic rules:
 | Surah 9 (At-Tawbah) | No Bismillah shown | ✅ |
 | All other Surahs | Decorative centered Bismillah line after Surah header | ✅ |
 
-Every Hafs layout draws the bismillah with the same `hafs-text` face; the
-Warsh layouts use `warsh-text`. The ayah-end marker is a separate
-`ayah-quran-2` face, loaded once per layout.
+Every layout draws the bismillah with its own text pack's face (`hafs-text`,
+`warsh-text`, `qalun-text`, `duri-text`, `susi-text`, `shubah-text` or
+`bazzi-text`). The ayah-end marker is a separate `ayah-quran-2` face, loaded
+once per layout.
 
 ---
 
@@ -367,7 +388,7 @@ If you are a mobile developer (Flutter, Swift, Kotlin) or a frontend developer u
 
 ### How to Port:
 1.  **Consume the Specification**: Read the [Data Structure Reference](docs/architecture/data-structure.md) to understand the coordinate mapping, word elements, line structure, and metadata arrays.
-2.  **Retrieve the Font Assets**: Each edition uses one face for the whole mushaf (`hafs-text` or `warsh-text`) plus an ayah-marker face; no per-page fonts.
+2.  **Retrieve the Font Assets**: Each edition uses one face for the whole mushaf from its own pack (`hafs-text`, `warsh-text`, `qalun-text`, `duri-text`, `susi-text`, `shubah-text` or `bazzi-text`) plus the shared ayah-marker face; no per-page fonts.
 3.  **Map Coordinates & Tap Handlers**:
     *   In **Flutter**, draw the page structure inside a `CustomPainter` and use a `GestureDetector` to map coordinates to word boundaries.
     *   In **Vue/Svelte**, wrap the Vanilla Web Component (`open-quran-view/view/web`) or build native canvas/SVG-based components.

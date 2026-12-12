@@ -49,8 +49,14 @@ fonts: {
 Every variant in a text pack is at **zero missing** on the text packs it draws.
 The build refuses to write a manifest with a gap; there is no unselectable
 fallback. `hafs-text` is measured against the union of both Hafs packs (75
-codepoints) and `warsh-text` against both Warsh packs (67 codepoints), because
-one face serves both editions.
+codepoints) and `warsh-text` against both Warsh packs (73 codepoints after the
+V30 rebuild), because one face serves both editions. The opt-in packs are
+measured against their own printed set: Qalun 81, Duri 83, Susi 91, Shubah 81,
+Bazzi 86 codepoints.
+
+An opt-in pack has no bundled manifest. `loadFont()` then fetches
+`<base>/<fontPackId>/manifest.json` from `setDataBaseUrl` and the face file
+beside it, so the same loader serves bundled and CDN riwayat.
 
 ## Web
 

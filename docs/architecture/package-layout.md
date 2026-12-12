@@ -37,6 +37,14 @@ totals (6,236 vs 6,214). A verse prop is always read in the layout's own space.
 | `hafs-madani-unicode` | `hafs-madani-print-604` | none | `hafs-text` |
 | `warsh-azraq-qud-unicode` | `warsh-v30-604` | QUD, re-projected | `warsh-text` |
 | `warsh-azraq-madani-unicode` | `warsh-v30-print-604` | none | `warsh-text` |
+| `qalun-madani-unicode` | `qalun-v30-604` | none | `qalun-text` |
+| `duri-madani-unicode` | `duri-v20-604` | none | `duri-text` |
+| `susi-madani-unicode` | `susi-v30-604` | none | `susi-text` |
+| `shubah-madani-unicode` | `shubah-v30-604` | none | `shubah-text` |
+| `bazzi-madani-unicode` | `bazzi-v30-604` | none | `bazzi-text` |
+
+The last five set `bundled: false`: their packs live in the repository but not
+in `dist`, and the loader reads them from `setDataBaseUrl`.
 
 Rules:
 
@@ -179,10 +187,11 @@ mismatch or a missing manifest entry. Hashing is skipped when
 ## Delivery
 
 1. **Bundled** (default) — `src/core/static/data.ts` maps pack ids to URLs
-   built from `import.meta.url`; `tsup` copies the files into
+   built from `import.meta.url`; `tsup` copies only the bundled packs into
    `dist/data/packs/`.
 2. **Self-hosted** — `setDataBaseUrl(base)` makes the loader read
-   `<base>/<packId>/pages/NNN.json`.
+   `<base>/<packId>/pages/NNN.json` and, for opt-in riwayat, the font manifest
+   and faces under `<base>/<fontPackId>/`.
 3. **CDN-pinned** — jsDelivr with an immutable commit, e.g.
    `https://cdn.jsdelivr.net/gh/adelpro/open-quran-view@<commit>/src/data/packs/text`.
    Pin a commit or tag, never a branch.
@@ -212,7 +221,7 @@ RN does not fetch: `src/core/static/data.rn.ts` holds one lazy
 
 ## Compatibility promises
 
-- The four ids in the table above are the public layout surface. Removing or
+- The nine ids in the table above are the public layout surface. Removing or
   renaming one is a major version.
 - `loadPage`, `loadPages`, `loadAllPages`, `getPackBaseUrl` and
   `getPagesUrl` stay exported; `getPagesUrl` returns the pack root.

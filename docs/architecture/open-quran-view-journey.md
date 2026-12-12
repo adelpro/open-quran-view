@@ -134,7 +134,7 @@ The Web Component mirrors React props as attributes and events. The RN entry
 point renders the same page layout with `react-native` primitives and loads the
 same font packs through `expo-font`.
 
-## The four editions
+## The four bundled editions
 
 | Layout | Text | Ahkam |
 | --- | --- | --- |
@@ -145,6 +145,11 @@ same font packs through `expo-font`.
 
 The two printed editions answer "show me the page"; the two corpus editions
 answer "let me colour and search the letters the annotator saw".
+
+Five more King Fahd editions — Qalun, Duri, Susi, Shubah and Bazzi — now ship
+as opt-in layouts: the printed page, its own ayah space, and its own face,
+loaded from the same CDN root as their text. They carry no ahkam layer.
+See [multi-riwaya.md](multi-riwaya.md).
 
 ## Extensibility: tafsir and translations
 

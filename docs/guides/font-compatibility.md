@@ -166,9 +166,24 @@ face against that union. Four faces, each at 75/75:
 | Scheherazade New | 331,504 | OFL-1.1 | 75/75 |
 | Noto Naskh Arabic | 307,592 | OFL-1.1 | 75/75 |
 
-`warsh-text` does the same for the two Warsh packs (67 codepoints) with the
-KFGQPC Warsh V21 default plus the same three OFL faces, all at 67/67.
-`ayah-quran-2` is a separate marker face, not a word face.
+`warsh-text` does the same for the two Warsh packs (73 codepoints after the
+V30 rebuild) with KFGQPC Warsh V30 plus Scheherazade New and Noto Naskh
+Arabic, all at 73/73. Amiri is not in that pack: it has no Arabic Extended-B
+alefs. `ayah-quran-2` is a separate marker face, not a word face.
+
+The five opt-in editions are gated the same way, each against its own printed
+codepoint set:
+
+| Pack | Printed codepoints | Faces shipped | Amiri |
+| --- | --- | --- | --- |
+| `qalun-text` | 81 | KFGQPC Qalun V3.0, Scheherazade New, Noto Naskh Arabic | excluded (72/81) |
+| `duri-text` | 83 | KFGQPC Douri V2.0, Amiri, Scheherazade New, Noto Naskh Arabic | 83/83 |
+| `susi-text` | 91 | KFGQPC Susi V3.0, Scheherazade New, Noto Naskh Arabic | excluded (84/91) |
+| `shubah-text` | 81 | KFGQPC Shubah V3.0, Amiri, Scheherazade New, Noto Naskh Arabic | 81/81 |
+| `bazzi-text` | 86 | KFGQPC Bazzi V3.0, Scheherazade New, Noto Naskh Arabic | excluded (83/86) |
+
+`scripts/build-font-packs.ts` refuses to write a pack whose face misses one
+printed codepoint, so the table above is enforced, not advisory.
 
 **Amiri Quran is also out**, at 71/72 on the printed pack: it lacks `U+065E`,
 so 1,807 tanween marks would fall back. It covers the Tanzil pack, but a face is
