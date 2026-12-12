@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   I18nManager,
@@ -75,6 +75,11 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   const [observed, setObserved] = useState({ width: 0, height: 0 });
   const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
   const [fitScale, setFitScale] = useState(1);
+  // Which (page, layout, face, page size) the current fitScale belongs to. The
+  // page is painted only once this key has been measured: painting first drew
+  // the text at the unscaled size, which overflowed every line and React Native
+  // truncated with an ellipsis until the measure pass caught up.
+  const [fitKey, setFitKey] = useState<string | null>(null);
 
   // 1. Resolve container size (mirrors src/view/react/index.tsx:151-220)
   const { containerWidth, containerHeight } = computeSizing({
@@ -139,6 +144,18 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   const isLoading = pageData.loading || !fontsState.ready;
   const baseFontSize = (pageLayout?.metrics.lineHeight ?? 24) / 1.7;
   const fontSize = baseFontSize * fitScale;
+  const measureKey = `${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}`;
+  const hasFit = fitKey === measureKey;
+  const isReady = !isLoading && hasFit;
+  // setState bails out on an unchanged value, so repeated reports from the
+  // measure pass stay render-free.
+  const handleFitScale = useCallback(
+    (scale: number) => {
+      setFitScale(scale);
+      setFitKey(measureKey);
+    },
+    [measureKey],
+  );
 
   return (
     <View
@@ -151,7 +168,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           backgroundColor ?? (theme === "dark" ? "#1a1a2e" : "#fafafa"),
       }}
     >
-      {isLoading && (
+      {!isReady && (
         <ActivityIndicator
           size="large"
           color={theme === "dark" ? "#fff" : "#34495e"}
@@ -159,15 +176,15 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
       )}
       {!isLoading && pageLayout && (
         <MeasureLines
-          key={`${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}`}
+          key={measureKey}
           layout={pageLayout}
           baseFontSize={baseFontSize}
           mushafLayout={mushafLayout}
           fontVariant={effectiveVariant}
-          onScale={setFitScale}
+          onScale={handleFitScale}
         />
       )}
-      {!isLoading && pageLayout && pageData.data && (
+      {isReady && pageLayout && pageData.data && (
         <Page
           layout={pageLayout}
           mushafLayout={mushafLayout}

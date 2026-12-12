@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { Text, View } from "react-native";
 import type { MushafLayout } from "../../core/types";
 import type { PageLayout } from "../../core/layout-calculator";
@@ -13,10 +13,51 @@ export type MeasureLinesProps = {
 };
 
 /**
+ * Fallback delay before the page is drawn even when a line never reports its
+ * width. React Native fires onLayout after the native pass; a line that is
+ * never laid out must not keep the reader on a spinner forever.
+ */
+const FALLBACK_MS = 1500;
+
+/** The line box widths the page needs to fit, in page units. */
+export type FitLineBox = { lineNumber: number; width: number };
+
+/**
+ * The single font scale the page may use, from the measured width of each
+ * line at the unscaled base size. Returns null while a line is still missing
+ * unless `allowPartial` is set, which is the escape hatch for a line that
+ * never reports.
+ */
+export function scaleFromLineWidths(
+  lines: readonly FitLineBox[],
+  widths: ReadonlyMap<number, number>,
+  allowPartial = false,
+): number | null {
+  let min = 1;
+  let found = 0;
+  for (const line of lines) {
+    const measured = widths.get(line.lineNumber);
+    if (measured === undefined || measured <= 0) {
+      if (allowPartial) continue;
+      return null;
+    }
+    found += 1;
+    min = Math.min(min, line.width / measured);
+  }
+  if (found === 0) return null;
+  return Math.max(0.5, Math.min(1, min * 0.99));
+}
+
+/**
  * Measures each text line as ONE Text at the exact font and content the page
  * draws, then reports the page-wide scale that keeps the widest line inside
  * its box. Measuring the whole line (not per-word sums) is what matches the
  * shaper's real width; React Native has no canvas measureText.
+ *
+ * Widths collect in a ref and are reported from onLayout, so measuring the
+ * page costs one layout pass instead of one full re-render per line. The host
+ * paints the page only after this pass reports, which keeps the first frame
+ * from overflowing its lines.
  */
 export function MeasureLines({
   layout,
@@ -26,7 +67,7 @@ export function MeasureLines({
   onScale,
 }: MeasureLinesProps) {
   const widths = useRef(new Map<number, number>());
-  const [tick, setTick] = useState(0);
+  const reported = useRef(false);
 
   const lines = useMemo(
     () =>
@@ -35,16 +76,41 @@ export function MeasureLines({
       ),
     [layout],
   );
+  const boxes = useMemo<FitLineBox[]>(
+    () => lines.map((line) => ({ lineNumber: line.lineNumber, width: line.width })),
+    [lines],
+  );
+
+  // A new line set (page, layout, face or page size) starts a fresh pass.
+  // The box width is part of the signature so a resize that leaves the rounded
+  // base font size unchanged still re-measures instead of reusing stale widths.
+  const signature = useMemo(
+    () =>
+      lines
+        .map((line) => `${line.lineNumber}:${Math.round(line.width)}`)
+        .join(","),
+    [lines],
+  );
+  useEffect(() => {
+    widths.current = new Map();
+    reported.current = false;
+  }, [signature]);
+
+  const report = useCallback(
+    (allowPartial: boolean) => {
+      if (reported.current) return;
+      const scale = scaleFromLineWidths(boxes, widths.current, allowPartial);
+      if (scale === null) return;
+      reported.current = true;
+      onScale(scale);
+    },
+    [boxes, onScale],
+  );
 
   useEffect(() => {
-    let min = 1;
-    for (const line of lines) {
-      const measured = widths.current.get(line.lineNumber);
-      if (measured === undefined) return;
-      min = Math.min(min, line.width / measured);
-    }
-    onScale(Math.max(0.5, Math.min(1, min * 0.99)));
-  }, [tick, lines, onScale]);
+    const timer = setTimeout(() => report(true), FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [report]);
 
   return (
     <View
@@ -78,10 +144,10 @@ export function MeasureLines({
             }}
             onLayout={(event) => {
               const width = event.nativeEvent.layout.width;
-              if (width > 0 && widths.current.get(line.lineNumber) !== width) {
-                widths.current.set(line.lineNumber, width);
-                setTick((value) => value + 1);
-              }
+              if (width <= 0) return;
+              if (widths.current.get(line.lineNumber) === width) return;
+              widths.current.set(line.lineNumber, width);
+              report(false);
             }}
           >
             <LineContent

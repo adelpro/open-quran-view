@@ -1,7 +1,7 @@
 import React from "react";
 import { Text } from "react-native";
 import type { MushafLayout, Word, WordClickedData } from "../../core";
-import { wordSegments } from "../../core/word-tajweed";
+import { wordAhkamColor } from "../../core/word-tajweed";
 import { getLayout, getTextFontFamily } from "../../registry";
 
 export type LineContentProps = {
@@ -57,18 +57,13 @@ export function LineContent({
         const text = isAyahEnd
           ? `﴾${word.verse}﴿`
           : word.text || `[${word.id}]`;
-        const content =
-          !isAyahEnd && word.tajweed && word.tajweed.length > 0
-            ? wordSegments(word, ahkamPrecedence).map((segment, i) => (
-                <Text
-                  key={i}
-                  allowFontScaling={false}
-                  style={segment.color ? { color: segment.color } : undefined}
-                >
-                  {segment.text}
-                </Text>
-              ))
-            : text;
+        // One run per word, never a run per tajweed segment: React Native
+        // shapes each styled nested Text on its own, so splitting inside a
+        // word breaks its joins (the ح of ٱلرَّحِيمِ stops joining the ي).
+        // The word keeps the rule that covers most of its letters.
+        const ahkamColor = isAyahEnd
+          ? null
+          : wordAhkamColor(word, ahkamPrecedence);
         const highlight =
           interactive && word.id === selectedWordId
             ? { backgroundColor: "rgba(255,215,0,0.5)" }
@@ -93,11 +88,11 @@ export function LineContent({
               }
               style={[
                 family ? { fontFamily: family } : null,
-                color ? { color } : null,
+                { color: ahkamColor ?? color ?? undefined },
                 highlight,
               ]}
             >
-              {content}
+              {text}
             </Text>
             {index < words.length - 1 ? " " : null}
           </React.Fragment>

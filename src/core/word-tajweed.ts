@@ -176,3 +176,63 @@ export function wordSegments(
   }
   return segments;
 }
+
+/**
+ * The colour a whole word may carry when it can only be drawn as one run.
+ *
+ * React Native shapes each styled nested Text fragment on its own, so splitting
+ * a word at a tajweed boundary breaks the joins inside it (the ح of
+ * ٱلرَّحِيمِ stops joining the ي). React Native therefore colours at word
+ * granularity: the rule covering the most codepoints wins, and a tie goes to
+ * the earlier rule in the pack's precedence order. The web views keep the
+ * per-character split.
+ */
+export function wordAhkamColor(
+  word: Word,
+  precedence?: readonly string[],
+): string | null {
+  const chars = Array.from(word.text ?? "");
+  const runs = word.tajweed;
+  if (!chars.length || !runs || runs.length === 0) return null;
+
+  const ranks = precedence ? ranksFor(precedence) : undefined;
+  const ungrouped = precedence?.length ?? 0;
+  const owner: (string | null)[] = new Array(chars.length).fill(null);
+  const rank: number[] = new Array(chars.length).fill(Number.POSITIVE_INFINITY);
+
+  for (const [start, end, rule] of runs) {
+    const value = ranks ? (ranks.get(rule) ?? ungrouped) : 0;
+    for (let i = Math.max(0, start); i < Math.min(end, chars.length); i++) {
+      if (value <= rank[i]) {
+        owner[i] = rule;
+        rank[i] = value;
+      }
+    }
+  }
+
+  // Writing marks (hamzat_wasl, lam_shamsiyyah, silent) carry no colour and
+  // must not win a tie against a rule that does: on page 1 nearly every word
+  // has one codepoint per rule, so counting them would leave the page black.
+  const counts = new Map<string, number>();
+  const ranksByRule = new Map<string, number>();
+  for (let i = 0; i < owner.length; i++) {
+    const rule = owner[i];
+    if (!rule || !TAJWEED_COLORS[rule]) continue;
+    counts.set(rule, (counts.get(rule) ?? 0) + 1);
+    ranksByRule.set(rule, rank[i]);
+  }
+  if (counts.size === 0) return null;
+
+  let best: string | null = null;
+  let bestCount = 0;
+  let bestRank = Number.POSITIVE_INFINITY;
+  for (const [rule, count] of counts) {
+    const ruleRank = ranksByRule.get(rule) ?? ungrouped;
+    if (count > bestCount || (count === bestCount && ruleRank < bestRank)) {
+      best = rule;
+      bestCount = count;
+      bestRank = ruleRank;
+    }
+  }
+  return best ? (TAJWEED_COLORS[best] ?? null) : null;
+}
