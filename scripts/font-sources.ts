@@ -60,8 +60,8 @@ const SCHEHERAZADE = {
   bytes: 331504,
   license: "OFL-1.1",
   licenseUrl: "https://raw.githubusercontent.com/google/fonts/main/ofl/scheherazadenew/OFL.txt",
-  licenseSha256: "5b9fd21ce2377fc542debebd9edfe1c48f2d3525e78a2a8abdba4a0ec3280163",
-  licenseBytes: 4495,
+  licenseSha256: "43a9d664d0d2551f5f446bfa9b7c50416e0bf0966ccfb830c7f2356ca9db6328",
+  licenseBytes: 4401,
 } satisfies SingleFontSource;
 
 const NOTO_NASKH = {

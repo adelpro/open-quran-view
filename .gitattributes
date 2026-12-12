@@ -4,3 +4,5 @@
 src/data/packs/text/*/manifest.json text eol=lf
 src/data/packs/text/*/index.json text eol=lf
 src/data/packs/text/*/pages/*.json text eol=lf
+# Font licences are hashed bytes: pin them too, or a Windows checkout breaks the pin.
+src/data/packs/**/licenses/*.txt text eol=lf
