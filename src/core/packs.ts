@@ -1,4 +1,5 @@
 import { getLayout, getTextPackId } from "../registry/layouts";
+import { isBundledTextPack } from "../registry/bundled";
 import { getTextPackBaseUrl, getTextPackPageCount } from "./static/data";
 import type { Page } from "./types";
 
@@ -108,7 +109,13 @@ export function getDataBaseUrl(): string | null {
 /** Effective text pack root for this layout and the current data source. */
 export function getTextPackRoot(layout: string): string {
   const packId = getTextPackId(layout);
-  return baseUrlOverride ? `${baseUrlOverride}${packId}/` : getTextPackBaseUrl(packId);
+  if (baseUrlOverride) return `${baseUrlOverride}${packId}/`;
+  if (!isBundledTextPack(packId)) {
+    throw new Error(
+      `Text pack ${packId} is not bundled. Call setDataBaseUrl() with its pack root before using ${layout}.`,
+    );
+  }
+  return getTextPackBaseUrl(packId);
 }
 
 const pageChunkPath = (page: number) =>
