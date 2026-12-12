@@ -33,12 +33,12 @@ const SYSTEM_NUMBERING = (() => {
 // `auto` follows the reader's locale. The system's own explicit option is
 // hidden: listing both would put two identical choices in the picker.
 const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
-  { value: "auto", label: "Numbers: system" },
+  { value: "auto", label: "System" },
   ...(
     [
-      { value: "arabext", label: "Numbers: Eastern Arabic (123)" },
-      { value: "arab", label: "Numbers: Arabic-Indic (١٢٣)" },
-      { value: "latn", label: "Numbers: Latin (123)" },
+      { value: "arabext", label: "Eastern Arabic (123)" },
+      { value: "arab", label: "Arabic-Indic (١٢٣)" },
+      { value: "latn", label: "Latin (123)" },
     ] as { value: NumberingSystem; label: string }[]
   ).filter((option) => option.value !== SYSTEM_NUMBERING),
 ];
@@ -220,6 +220,9 @@ function App() {
         <div className="header-content">
           <div className="header-left">
             <h1 className={`title ${theme}`}>Open Quran View</h1>
+            <p className="brand-sub">
+              {MUSHAF_OPTIONS.length} printed editions · King Fahd sources
+            </p>
           </div>
 
           {isMobile ? (
@@ -273,7 +276,7 @@ function App() {
               >
                 {fontOptions.map((option) => (
                   <option key={option.id} value={option.id}>
-                    Font: {option.label}
+                    {option.label}
                   </option>
                 ))}
               </select>
@@ -285,11 +288,11 @@ function App() {
                 className={`select ${theme}`}
                 title="Decoration set"
               >
-                <option value="auto">Ornaments: match layout</option>
-                <option value="none">Ornaments: none</option>
+                <option value="auto">Match layout</option>
+                <option value="none">None</option>
                 {listOrnamentStyles().map((style) => (
                   <option key={style.id} value={style.id}>
-                    Ornaments: {style.label}
+                    {style.label}
                   </option>
                 ))}
               </select>
@@ -382,7 +385,7 @@ function App() {
               >
                 {fontOptions.map((option) => (
                   <option key={option.id} value={option.id}>
-                    Font: {option.label}
+                    {option.label}
                   </option>
                 ))}
               </select>
@@ -395,11 +398,11 @@ function App() {
                 className={`select ${theme}`}
                 title="Decoration set"
               >
-                <option value="auto">Ornaments: match layout</option>
-                <option value="none">Ornaments: none</option>
+                <option value="auto">Match layout</option>
+                <option value="none">None</option>
                 {listOrnamentStyles().map((style) => (
                   <option key={style.id} value={style.id}>
-                    Ornaments: {style.label}
+                    {style.label}
                   </option>
                 ))}
               </select>

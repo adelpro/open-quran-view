@@ -400,3 +400,123 @@
   justify-content: center;
   margin-top: 8px;
 }
+
+/* Header polish: one quiet toolbar, brand block on the left, a single
+   instrument cluster on the right. */
+.header {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+}
+
+.header-content {
+  gap: 16px;
+  align-items: center;
+}
+
+.header-left {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.title {
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  opacity: 0.55;
+}
+
+.header.dark .brand-sub {
+  opacity: 0.65;
+}
+
+.controls {
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.header.dark .controls {
+  border-color: var(--color-border-dark);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.controls .select {
+  height: 38px;
+  min-width: 140px;
+  padding: 0 32px 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.controls .select:first-child {
+  min-width: 190px;
+}
+
+.controls .select:hover {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: transparent;
+}
+
+.controls .select:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-dim);
+}
+
+.header.dark .controls .select {
+  background: transparent;
+}
+
+.header.dark .controls .select:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.controls .theme-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.controls .theme-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.header.dark .controls .theme-btn {
+  background: transparent;
+}
+
+.header.dark .controls .theme-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mobile-controls .select {
+  width: 100%;
+}
+
+@media (max-width: 1180px) {
+  .controls {
+    flex-wrap: wrap;
+  }
+}
+
+.header.dark .title,
+.title.dark {
+  color: var(--color-text-dark);
+}
