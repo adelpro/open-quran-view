@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "fs";
 import { join } from "path";
+import { bundledFontPackIds, bundledTextPackIds } from "./src/registry/bundled";
 
 const SHARED_SRC = "src/data/shared";
 const SHARED_DIST = "dist/data/shared";
@@ -59,10 +60,26 @@ function copySharedData() {
   }
 }
 
+/**
+ * Copies one pack kind, but only the packs the bundled layouts reference. An
+ * opt-in riwaya keeps its data in the repository and is served from the CDN,
+ * so it must never reach the published tree.
+ */
+function copyPackKind(kind: "text" | "fonts", ids: readonly string[]) {
+  const src = join(PACKS_SRC, kind);
+  const dst = join(PACKS_DIST, kind);
+  for (const id of ids) {
+    const from = join(src, id);
+    if (!existsSync(from)) continue;
+    mkdirSync(join(dst, id), { recursive: true });
+    copyDir(from, join(dst, id));
+  }
+}
+
 function copyData() {
   if (existsSync(PACKS_SRC)) {
-    mkdirSync(PACKS_DIST, { recursive: true });
-    copyDir(PACKS_SRC, PACKS_DIST);
+    copyPackKind("text", bundledTextPackIds());
+    copyPackKind("fonts", bundledFontPackIds());
   }
   if (existsSync(METADATA_SRC)) {
     mkdirSync(METADATA_DIST, { recursive: true });
