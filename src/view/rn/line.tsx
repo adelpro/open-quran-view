@@ -5,6 +5,7 @@ import type {
   MushafLayout,
   Word,
   WordClickedData,
+  WordLocation,
 } from "../../core";
 import type { NumberingSystem } from "../../core/verse-number";
 import { getTextFontFamily, resolveSurahName, type SurahNameFontId } from "../../registry";
@@ -19,6 +20,10 @@ export type LineProps = {
   bismillahWords?: Word[];
   mushafLayout: MushafLayout;
   selectedWordId: number | null;
+  highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  wordHighlightColor?: string;
+  verseHighlightColor?: string;
   fontVariant?: string;
   /** Centre the line horizontally (page rule or line.isCentered). */
   centered?: boolean;
@@ -43,6 +48,10 @@ export const Line: React.FC<LineProps> = ({
   bismillahWords,
   mushafLayout,
   selectedWordId,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
   fontVariant,
   centered: forceCenter,
   numberingSystem,
@@ -104,6 +113,10 @@ export const Line: React.FC<LineProps> = ({
           mushafLayout={mushafLayout}
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
+          highlightedWords={highlightedWords}
+          highlightedVerse={highlightedVerse}
+          wordHighlightColor={wordHighlightColor}
+          verseHighlightColor={verseHighlightColor}
           onWordPress={onWordPress}
           color={color}
           fontSize={fontSize}
@@ -127,6 +140,10 @@ export const Line: React.FC<LineProps> = ({
             mushafLayout={mushafLayout}
             fontVariant={fontVariant}
             selectedWordId={selectedWordId}
+            highlightedWords={highlightedWords}
+            highlightedVerse={highlightedVerse}
+            wordHighlightColor={wordHighlightColor}
+            verseHighlightColor={verseHighlightColor}
             onWordPress={onWordPress}
             color={color}
             numberingSystem={numberingSystem}

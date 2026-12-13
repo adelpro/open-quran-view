@@ -7,7 +7,11 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import { createLayoutCalculator } from "../../core/layout-calculator";
-import type { MushafLayout, WordClickedData } from "../../core/types";
+import type {
+  MushafLayout,
+  WordClickedData,
+  WordLocation,
+} from "../../core/types";
 import type { NumberingSystem } from "../../core/verse-number";
 import {
   defaultFontVariant,
@@ -25,7 +29,7 @@ export type {
   OrnamentChoice,
   SurahNameFontId,
 };
-export type { WordClickedData } from "../../core/types";
+export type { WordClickedData, WordLocation } from "../../core/types";
 export {
   listSurahNameFonts,
   resolveSurahName,
@@ -89,6 +93,10 @@ export type OpenQuranViewRNProps = {
   onPageChange?: (page: number) => void;
   onWordPress?: (data: WordClickedData) => void;
   onLoad?: (pageNumber: number) => void;
+  highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  wordHighlightColor?: string;
+  verseHighlightColor?: string;
   /**
    * Text face id for this layout's word text, for example `"amiri"`.
    * Omit to use the layout's choice. See `listFontVariants(layout)`.
@@ -116,6 +124,10 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   onPageChange: _onPageChange,
   onWordPress,
   onLoad,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
   fontVariant,
   surahNameFont,
 }) => {
@@ -250,6 +262,10 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           ornamentStyle={resolvedOrnamentStyle}
           bismillahWords={bismillahWords}
           selectedWordId={selectedWordId}
+          highlightedWords={highlightedWords}
+          highlightedVerse={highlightedVerse}
+          wordHighlightColor={wordHighlightColor}
+          verseHighlightColor={verseHighlightColor}
           fontVariant={effectiveVariant}
           numberingSystem={numberingSystem}
           surahNameFont={surahNameFont}

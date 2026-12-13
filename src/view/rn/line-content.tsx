@@ -1,14 +1,26 @@
 import React from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
-import type { MushafLayout, Word, WordClickedData } from "../../core";
+import type {
+  MushafLayout,
+  Word,
+  WordClickedData,
+  WordLocation,
+} from "../../core";
 import { formatVerseNumber, type NumberingSystem } from "../../core/verse-number";
 import { getLayout, getTextFontFamily } from "../../registry";
+
+const DEFAULT_WORD_HIGHLIGHT = "rgba(255, 215, 0, 0.5)";
+const DEFAULT_VERSE_HIGHLIGHT = "rgba(135, 206, 250, 0.25)";
 
 type WordRunProps = {
   word: Word;
   mushafLayout: MushafLayout;
   fontVariant?: string;
   selectedWordId?: number | null;
+  highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  wordHighlightColor?: string;
+  verseHighlightColor?: string;
   onWordPress?: (data: WordClickedData) => void;
   interactive: boolean;
   color?: string;
@@ -24,6 +36,10 @@ function WordRun({
   mushafLayout,
   fontVariant,
   selectedWordId,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
   onWordPress,
   interactive,
   color,
@@ -37,12 +53,31 @@ function WordRun({
     isAyahEnd,
     fontVariant,
   );
+  // AyatMarker (ayat-quran-2.ttf) ligates bare verse digits into the ornate
+  // rosette glyph; U+FD3E/U+FD3F are empty 1103-UPM glyphs in that face and
+  // add wide blank margins on both sides of every ayah marker.
   const text = isAyahEnd
-    ? `﴾${formatVerseNumber(word.verse, numberingSystem)}﴿`
+    ? formatVerseNumber(word.verse, numberingSystem)
     : word.text || `[${word.id}]`;
-  const highlight =
-    interactive && word.id === selectedWordId
-      ? { backgroundColor: "rgba(255,215,0,0.5)" }
+  const isWordHighlighted =
+    interactive &&
+    (word.id === selectedWordId ||
+      (highlightedWords?.some(
+        (hw) =>
+          hw.surah === word.surah &&
+          hw.verse === word.verse &&
+          hw.position === word.position,
+      ) ??
+        false));
+  const isVerseHighlighted =
+    interactive &&
+    highlightedVerse != null &&
+    highlightedVerse.surah === word.surah &&
+    highlightedVerse.verse === word.verse;
+  const highlight = isWordHighlighted
+    ? { backgroundColor: wordHighlightColor ?? DEFAULT_WORD_HIGHLIGHT }
+    : isVerseHighlighted
+      ? { backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT }
       : undefined;
   return (
     <Text
@@ -81,6 +116,10 @@ export type LineContentProps = {
   mushafLayout: MushafLayout;
   fontVariant?: string;
   selectedWordId?: number | null;
+  highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  wordHighlightColor?: string;
+  verseHighlightColor?: string;
   onWordPress?: (data: WordClickedData) => void;
   interactive?: boolean;
   color?: string;
@@ -114,6 +153,10 @@ export function LineContent({
   mushafLayout,
   fontVariant,
   selectedWordId,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
   onWordPress,
   interactive = false,
   color,
@@ -129,6 +172,10 @@ export function LineContent({
             mushafLayout={mushafLayout}
             fontVariant={fontVariant}
             selectedWordId={selectedWordId}
+            highlightedWords={highlightedWords}
+            highlightedVerse={highlightedVerse}
+            wordHighlightColor={wordHighlightColor}
+            verseHighlightColor={verseHighlightColor}
             onWordPress={onWordPress}
             interactive={interactive}
             color={color}
@@ -157,6 +204,10 @@ export function WordRow({
   mushafLayout,
   fontVariant,
   selectedWordId,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
   onWordPress,
   interactive = false,
   color,
@@ -188,6 +239,10 @@ export function WordRow({
           mushafLayout={mushafLayout}
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
+          highlightedWords={highlightedWords}
+          highlightedVerse={highlightedVerse}
+          wordHighlightColor={wordHighlightColor}
+          verseHighlightColor={verseHighlightColor}
           onWordPress={onWordPress}
           interactive={interactive}
           color={color}
