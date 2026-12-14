@@ -24,6 +24,8 @@ export type PageProps = {
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
+  ahkam?: boolean;
   fontVariant?: string;
   numberingSystem?: NumberingSystem;
   surahNameFont?: SurahNameFontId;
@@ -48,6 +50,7 @@ export const Page: React.FC<PageProps> = ({
   highlightedVerse,
   wordHighlightColor,
   verseHighlightColor,
+  ahkam,
   fontVariant,
   numberingSystem,
   surahNameFont,
@@ -77,6 +80,7 @@ export const Page: React.FC<PageProps> = ({
           highlightedVerse={highlightedVerse}
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
+          ahkam={ahkam}
           fontVariant={fontVariant}
           centered={line.isCentered || pageCentered}
           numberingSystem={numberingSystem}

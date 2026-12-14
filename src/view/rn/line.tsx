@@ -24,6 +24,8 @@ export type LineProps = {
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
+  ahkam?: boolean;
   fontVariant?: string;
   /** Centre the line horizontally (page rule or line.isCentered). */
   centered?: boolean;
@@ -52,6 +54,7 @@ export const Line: React.FC<LineProps> = ({
   highlightedVerse,
   wordHighlightColor,
   verseHighlightColor,
+  ahkam,
   fontVariant,
   centered: forceCenter,
   numberingSystem,
@@ -117,6 +120,7 @@ export const Line: React.FC<LineProps> = ({
           highlightedVerse={highlightedVerse}
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
+          ahkam={ahkam}
           onWordPress={onWordPress}
           color={color}
           fontSize={fontSize}
@@ -144,6 +148,7 @@ export const Line: React.FC<LineProps> = ({
             highlightedVerse={highlightedVerse}
             wordHighlightColor={wordHighlightColor}
             verseHighlightColor={verseHighlightColor}
+            ahkam={ahkam}
             onWordPress={onWordPress}
             color={color}
             numberingSystem={numberingSystem}

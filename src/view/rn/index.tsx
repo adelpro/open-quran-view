@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { assignAyahWordPositions } from "./ayah-word-position";
 import {
   ActivityIndicator,
   I18nManager,
@@ -97,6 +98,8 @@ export type OpenQuranViewRNProps = {
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
+  ahkam?: boolean;
   /**
    * Text face id for this layout's word text, for example `"amiri"`.
    * Omit to use the layout's choice. See `listFontVariants(layout)`.
@@ -128,6 +131,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   highlightedVerse,
   wordHighlightColor,
   verseHighlightColor,
+  ahkam = true,
   fontVariant,
   surahNameFont,
 }) => {
@@ -184,7 +188,9 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   );
   const pageLayout = useMemo(() => {
     if (!pageData.data) return null;
-    return calculator.calculatePageLayout(pageData.data);
+    const computed = calculator.calculatePageLayout(pageData.data);
+    assignAyahWordPositions(computed.lines);
+    return computed;
   }, [pageData.data, calculator]);
 
   // 4. Notify on first valid layout
@@ -266,6 +272,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           highlightedVerse={highlightedVerse}
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
+          ahkam={ahkam}
           fontVariant={effectiveVariant}
           numberingSystem={numberingSystem}
           surahNameFont={surahNameFont}

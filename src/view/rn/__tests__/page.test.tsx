@@ -178,7 +178,7 @@ describe("Page", () => {
     expect(container.textContent).toContain("بِسْمِ");
   });
 
-  it("draws ahkam words in ink, not tajweed colours", () => {
+  it("draws ahkam words in plain ink when ahkam is off", () => {
     const { getByText } = render(
       <Page
         layout={{
@@ -202,10 +202,10 @@ describe("Page", () => {
         fontSize={16}
         theme="light"
         selectedWordId={null}
+        ahkam={false}
       />,
     );
-    // The RN view cannot colour inside a word without breaking the Arabic
-    // joins, so the ahkam edition draws in the same ink as the plain one.
+    // Opting out keeps the ahkam edition in the same ink as the plain one.
     expect(getByText("ٱلرَّحِيمِ").style.color).toBe(
       getByText("رَحِيمٌ").style.color,
     );
