@@ -124,6 +124,72 @@ function ranksFor(precedence: readonly string[]): ReadonlyMap<string, number> {
   return ranks;
 }
 
+const ZWJ = "\u200D";
+const DUAL_JOINING = new Set(Array.from("ئبتثجحخسشصضطظعغفقكلمنهىيـٮٯپچکگی"));
+const RIGHT_JOINING = new Set(Array.from("اأإآٱةدذرزوؤےٲٳٵۀۃۓ"));
+const ALIF_CHARS = new Set(Array.from("اأإآٱ"));
+
+function isArabicMark(ch: string): boolean {
+  const cp = ch.codePointAt(0);
+  if (cp === undefined) return false;
+  return (
+    (cp >= 0x0610 && cp <= 0x061a) ||
+    (cp >= 0x064b && cp <= 0x065f) ||
+    cp === 0x0670 ||
+    (cp >= 0x06d6 && cp <= 0x06dc) ||
+    (cp >= 0x06df && cp <= 0x06e4) ||
+    (cp >= 0x06e7 && cp <= 0x06e8) ||
+    (cp >= 0x06ea && cp <= 0x06ed) ||
+    (cp >= 0x08d3 && cp <= 0x08ff)
+  );
+}
+
+function isDualJoining(ch: string): boolean {
+  return DUAL_JOINING.has(ch);
+}
+
+function isRightJoining(ch: string): boolean {
+  if (RIGHT_JOINING.has(ch)) return true;
+  const cp = ch.codePointAt(0);
+  return cp !== undefined && cp >= 0x0870 && cp <= 0x088e;
+}
+
+function isAlif(ch: string): boolean {
+  return ALIF_CHARS.has(ch);
+}
+
+function resolveWordOwners(
+  word: Word,
+  precedence?: readonly string[],
+): {
+  chars: string[];
+  owner: (string | null)[];
+  rank: number[];
+  hasRuns: boolean;
+} {
+  const chars = Array.from(word.text ?? "");
+  const runs = word.tajweed;
+  const hasRuns = Boolean(runs && runs.length > 0);
+  const owner: (string | null)[] = new Array(chars.length).fill(null);
+  const rank: number[] = new Array(chars.length).fill(Number.POSITIVE_INFINITY);
+  if (!chars.length || !runs || !hasRuns) {
+    return { chars, owner, rank, hasRuns };
+  }
+
+  const ranks = precedence ? ranksFor(precedence) : undefined;
+  const ungrouped = precedence?.length ?? 0;
+  for (const [start, end, rule] of runs) {
+    const value = ranks ? (ranks.get(rule) ?? ungrouped) : 0;
+    for (let i = Math.max(0, start); i < Math.min(end, chars.length); i++) {
+      if (value <= rank[i]) {
+        owner[i] = rule;
+        rank[i] = value;
+      }
+    }
+  }
+  return { chars, owner, rank, hasRuns };
+}
+
 /**
  * Splits a word into coloured runs.
  *
@@ -139,26 +205,10 @@ export function wordSegments(
   word: Word,
   precedence?: readonly string[],
 ): WordSegment[] {
-  const chars = Array.from(word.text ?? "");
-  const runs = word.tajweed;
+  const { chars, owner, hasRuns } = resolveWordOwners(word, precedence);
   if (!chars.length) return [];
-  if (!runs || runs.length === 0) {
+  if (!hasRuns) {
     return [{ text: word.text, rule: null, color: null }];
-  }
-
-  const ranks = precedence ? ranksFor(precedence) : undefined;
-  const ungrouped = precedence?.length ?? 0;
-  const owner: (string | null)[] = new Array(chars.length).fill(null);
-  const rank: number[] = new Array(chars.length).fill(Number.POSITIVE_INFINITY);
-
-  for (const [start, end, rule] of runs) {
-    const value = ranks ? (ranks.get(rule) ?? ungrouped) : 0;
-    for (let i = Math.max(0, start); i < Math.min(end, chars.length); i++) {
-      if (value <= rank[i]) {
-        owner[i] = rule;
-        rank[i] = value;
-      }
-    }
   }
 
   const segments: WordSegment[] = [];
@@ -178,37 +228,130 @@ export function wordSegments(
 }
 
 /**
- * The colour a whole word may carry when it can only be drawn as one run.
+ * Splits a word into coloured runs that React Native can shape safely.
  *
- * React Native shapes each styled nested Text fragment on its own, so splitting
- * a word at a tajweed boundary breaks the joins inside it (the ح of
- * ٱلرَّحِيمِ stops joining the ي). React Native therefore colours at word
- * granularity: the rule covering the most codepoints wins, and a tie goes to
- * the earlier rule in the pack's precedence order. The web views keep the
- * per-character split.
+ * React Native shapes each styled nested Text run on its own, so a colour
+ * boundary inside an Arabic word breaks joins unless the runs carry their
+ * joining context. This helper keeps combining marks with their base letter,
+ * keeps lam-alif ligatures in one run, and inserts U+200D at boundaries where
+ * the two sides must still join. Strip U+200D to recover the original text.
+ */
+export function rnWordSegments(
+  word: Word,
+  precedence?: readonly string[],
+): WordSegment[] {
+  const { chars, owner, rank, hasRuns } = resolveWordOwners(word, precedence);
+  if (!chars.length) return [];
+  if (!hasRuns) {
+    return [{ text: word.text, rule: null, color: null }];
+  }
+
+  interface Cluster {
+    start: number;
+    end: number;
+    base: string;
+    rule: string | null;
+    rank: number;
+  }
+
+  const clusters: Cluster[] = [];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (isArabicMark(ch) && clusters.length > 0) {
+      const current = clusters[clusters.length - 1];
+      current.end = i + 1;
+      if (owner[i] && (!current.rule || rank[i] < current.rank)) {
+        current.rule = owner[i];
+        current.rank = rank[i];
+      }
+    } else {
+      clusters.push({
+        start: i,
+        end: i + 1,
+        base: ch,
+        rule: owner[i],
+        rank: rank[i],
+      });
+    }
+  }
+
+  for (let k = 0; k < clusters.length - 1; k++) {
+    const first = clusters[k];
+    const second = clusters[k + 1];
+    if (
+      first.base === "ل" &&
+      isAlif(second.base) &&
+      first.rule !== second.rule
+    ) {
+      const winner = !first.rule
+        ? second
+        : !second.rule
+          ? first
+          : second.rank < first.rank
+            ? second
+            : first;
+      first.rule = winner.rule;
+      first.rank = winner.rank;
+      second.rule = winner.rule;
+      second.rank = winner.rank;
+    }
+  }
+
+  interface RnSegment {
+    text: string;
+    rule: string | null;
+    color: string | null;
+    firstBase: string;
+    lastBase: string;
+  }
+
+  const segments: RnSegment[] = [];
+  for (const cluster of clusters) {
+    const text = chars.slice(cluster.start, cluster.end).join("");
+    const prev = segments[segments.length - 1];
+    if (prev && prev.rule === cluster.rule) {
+      prev.text += text;
+      prev.lastBase = cluster.base;
+    } else {
+      segments.push({
+        text,
+        rule: cluster.rule,
+        color: cluster.rule ? (TAJWEED_COLORS[cluster.rule] ?? null) : null,
+        firstBase: cluster.base,
+        lastBase: cluster.base,
+      });
+    }
+  }
+
+  if (segments.length > 1) {
+    for (let i = 0; i < segments.length - 1; i++) {
+      if (
+        isDualJoining(segments[i].lastBase) &&
+        (isDualJoining(segments[i + 1].firstBase) ||
+          isRightJoining(segments[i + 1].firstBase))
+      ) {
+        segments[i].text += ZWJ;
+        segments[i + 1].text = ZWJ + segments[i + 1].text;
+      }
+    }
+  }
+
+  return segments.map(({ text, rule, color }) => ({ text, rule, color }));
+}
+/**
+ * The colour a whole word may carry when a host draws it as one run.
+ *
+ * Kept for hosts that prefer whole-word colouring; the RN view colours exact
+ * letters with rnWordSegments. The rule covering the most codepoints wins, and
+ * a tie goes to the earlier rule in the pack's precedence order.
  */
 export function wordAhkamColor(
   word: Word,
   precedence?: readonly string[],
 ): string | null {
-  const chars = Array.from(word.text ?? "");
-  const runs = word.tajweed;
-  if (!chars.length || !runs || runs.length === 0) return null;
-
-  const ranks = precedence ? ranksFor(precedence) : undefined;
+  const { chars, owner, rank, hasRuns } = resolveWordOwners(word, precedence);
+  if (!chars.length || !hasRuns) return null;
   const ungrouped = precedence?.length ?? 0;
-  const owner: (string | null)[] = new Array(chars.length).fill(null);
-  const rank: number[] = new Array(chars.length).fill(Number.POSITIVE_INFINITY);
-
-  for (const [start, end, rule] of runs) {
-    const value = ranks ? (ranks.get(rule) ?? ungrouped) : 0;
-    for (let i = Math.max(0, start); i < Math.min(end, chars.length); i++) {
-      if (value <= rank[i]) {
-        owner[i] = rule;
-        rank[i] = value;
-      }
-    }
-  }
 
   // Writing marks (hamzat_wasl, lam_shamsiyyah, silent) carry no colour and
   // must not win a tie against a rule that does: on page 1 nearly every word
