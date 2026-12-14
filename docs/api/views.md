@@ -1,14 +1,15 @@
 # Views Module API
 
-> Reference for `@open-quran-view/view` React and Web Component views.
+> Reference for the `@open-quran-view/view` React, Web Component and React Native views.
 
 ## Table of Contents
 
 1. [Export Paths](#export-paths)
 2. [React View](#react-view)
 3. [Web Component](#web-component)
-4. [Comparison](#comparison)
-5. [Type Definitions](#type-definitions)
+4. [React Native View](#react-native-view)
+5. [Comparison](#comparison)
+6. [Type Definitions](#type-definitions)
 
 ---
 
@@ -19,6 +20,10 @@
 | `@open-quran-view/view` | React component (default) | `import { OpenQuranView }` |
 | `@open-quran-view/view/react` | React component (explicit) | Same as default |
 | `@open-quran-view/view/web` | Web Component | `import { registerOpenQuranView }` |
+| `@open-quran-view/view/rn` | React Native view | `import { OpenQuranViewRN }` |
+| `@open-quran-view/core` | Shared helpers | Layout registry, loaders, ahkam segments (`wordSegments`, `rnWordSegments`, `wordAhkamColor`), formatting |
+
+React and RN require peer dependencies `react >= 18`, `react-native >= 0.74` and `expo-font >= 12`.
 
 ---
 
@@ -55,10 +60,10 @@ function App() {
 | `ratio` | `boolean \| number` | `true` | Aspect ratio behavior. `true` (default) uses mushaf ratio (0.7) to derive missing dimension. `false` fills container dimensions without ratio derivation. A number overrides the ratio value (e.g., `0.8`) |
 | `fit` | `"width" \| "height"` | `"width"` | Which dimension to fill when neither `width` nor `height` is provided. `"width"` (default) fills container width and derives height. `"height"` fills container height and derives width. |
 | `theme` | `"light" \| "dark"` | `"light"` | Color theme |
-| `mushafLayout` | `"hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode"` | `"hafs-tanzil-unicode"` | Mushaf layout |
+| `mushafLayout` | `MushafLayout` (nine ids) | `"hafs-tanzil-unicode"` | Mushaf layout |
 | `onPageChange` | `(page: number) => void` | - | Called when page changes |
 | `onLoad` | `(layout: PageLayout) => void` | - | Called when page loads |
-| `onWordClick` | `(word: WordInfo) => void` | - | Called when word is clicked |
+| `onWordClick` | `(word: WordClickedData) => void` | - | Called when word is clicked |
 | `highlightedWords` | `WordLocation[]` | `[]` | List of words to highlight |
 | `highlightedVerse` | `{ surah: number, verse: number } \| null` | `null` | Verse to highlight (line background) |
 | `wordHighlightColor` | `string` | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
@@ -66,6 +71,10 @@ function App() {
 | `ornamentStyle` | `"auto" \| OrnamentStyle \| "none"` | `"auto"` | Decoration set for ayah markers and surah headers. `auto` uses the layout's printed mushaf; `none` draws plain text |
 | `numberingSystem` | `"auto" \| "arab" \| "arabext" \| "latn"` | `"auto"` | Digits for ayah numbers. `auto` follows the host locale through `Intl.NumberFormat` |
 | `fontVariant` | string | layout's choice | Text face id from `listFontVariants(layout)`. Omit to use the layout's own face |
+| `surahNameFont` | `"v4" \| "v2" \| "qul"` | `"v4"` | Surah-header face |
+| `fullscreen` | boolean | `false` | Enter fullscreen mode |
+| `onFullscreenToggle` | `(isFullscreen: boolean) => void` | - | Called when fullscreen changes |
+| `navigationControls` | boolean | `false` | Show built-in page navigation |
 | `className` | string | - | CSS class for container |
 
 ### Decorations
@@ -117,11 +126,18 @@ An unknown id falls back to the layout's face (not the pack default). The
 selected face is loaded before the page is drawn, so a switch does not flash a
 fallback typeface.
 
-### Colouring
+### Colouring and layers
 
 Colour is a property of the data, not a prop. Packs that carry ahkam store
-`word.tajweed` ranges into the exact text, and the renderer paints them. There
-is no `tajweed` prop and no run-time alignment. See
+`word.tajweed` ranges into the exact text, and the renderer paints them with
+`wordSegments`. There is no `tajweed` prop and no run-time alignment; the
+React and Web views always paint the pack's ahkam.
+
+The React view composes independent layers: ornaments (ayah markers and surah
+headers via `ornamentStyle`), live ayah digits (`numberingSystem`), the
+surah-header face (`surahNameFont`), word and verse highlight layers, and
+inline ahkam runs. Word highlights paint above verse highlights. See
+[Ahkam and rendering layers](../guides/ahkam-and-layers.md) and
 [Mushaf Comparison](../guides/mushaf-comparison.md#ahkam-and-precedence).
 
 ### Ratio Prop Behavior
@@ -166,19 +182,24 @@ This approach ensures:
 - The 15-line Al-Madinah Mushaf standard is preserved
 
 ```typescript
-type WordInfo = {
+type WordClickedData = {
   id: number;
-  surahNumber?: number;
-  ayahNumber?: number;
+  surahNumber: number;
+  ayahNumber: number;
+  position: number;
+  text: string;
+  charType: "word" | "end" | "pause" | "rub" | "sajdah";
 };
 ```
 
 ### Navigation Controls
 
-The React view includes built-in navigation controls:
+With `navigationControls` set, the React view shows built-in navigation
+controls:
 - Previous/Next page buttons
 - Page number input
 - Total pages indicator
+- Fullscreen toggle
 
 ---
 
@@ -219,6 +240,7 @@ registerOpenQuranView();
 | `highlighted-verse` | string | `undefined` | JSON string of `{ surah: number, verse: number }` |
 | `word-highlight-color` | string | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
 | `verse-highlight-color` | string | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
+| `navigation-controls` | string | `"false"` | Show built-in page navigation |
 | `ornament-style` | string | `"auto"` | Decoration set (`auto`, a style id, or `none`) |
 | `numbering-system` | string | `"auto"` | Ayah digits (`auto`, `arab`, `arabext`, `latn`) |
 | `font-variant` | string | _(layout's choice)_ | Text face id from `listFontVariants(layout)` |
@@ -228,12 +250,12 @@ registerOpenQuranView();
 | Event | Detail | Description |
 |-------|--------|-------------|
 | `load` | `PageLayout` | Fired when page loads |
-| `pagechange` | `{ page: number }` | Fired when page changes |
-| `wordclick` | `WordInfo` | Fired when a word is clicked |
+| `pageChange` | `number` | Fired when page changes |
+| `wordClick` | `WordClickedData` | Fired when a word is clicked |
 
 ```typescript
 const viewer = document.querySelector('open-quran-view');
-viewer.addEventListener('wordclick', (e: CustomEvent) => {
+viewer.addEventListener('wordClick', (e: CustomEvent) => {
   console.log('Word clicked:', e.detail);
 });
 ```
@@ -269,17 +291,156 @@ viewer.verseHighlightColorOverride = 'rgba(135, 206, 250, 0.25)';
 
 ---
 
+## React Native View
+
+### Basic Usage
+
+```tsx
+import { OpenQuranViewRN } from '@open-quran-view/view/rn';
+
+function App() {
+  return (
+    <OpenQuranViewRN
+      page={1}
+      mushafLayout="hafs-tanzil-unicode"
+      width={400}
+      height={600}
+      theme="light"
+      ahkam
+      ornamentStyle="auto"
+      numberingSystem="auto"
+      fontVariant="scheherazade-new"
+      surahNameFont="v4"
+      onWordPress={(word) => console.log('Word:', word)}
+      onWordLongPress={(word) => console.log('Long press:', word)}
+      onLoad={(page) => console.log('Loaded page:', page)}
+    />
+  );
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `page` | number | `1` | Page number (1-604) |
+| `mushafLayout` | `MushafLayout` (the four bundled ids) | `"hafs-tanzil-unicode"` | Mushaf layout; the five opt-in editions are web-only |
+| `width` | number | derived | Component width in pixels |
+| `height` | number | derived | Component height in pixels |
+| `ratio` | `boolean \| number` | `true` | `true` uses the 0.7 mushaf ratio; `false` fills the host box on both axes |
+| `fit` | `"width" \| "height"` | `"width"` | Axis to fit when neither `width` nor `height` is set |
+| `theme` | `"light" \| "dark"` | `"light"` | Color theme |
+| `ornamentStyle` | `"auto" \| OrnamentStyle \| "none"` | `"auto"` | Decoration set for ayah markers and surah headers |
+| `numberingSystem` | `"auto" \| "arab" \| "arabext" \| "latn"` | `"auto"` | Digits for ayah numbers |
+| `verticalPadding` | number | printed 5% | Fraction of the page height left blank above and below the text; `0` is flush |
+| `backgroundColor` | string | theme colour | Container background |
+| `fontVariant` | string | layout's choice | Text face id from `listFontVariants(layout)` |
+| `surahNameFont` | `"v4" \| "v2" \| "qul"` | `"v4"` | Surah-header face |
+| `ahkam` | boolean | `true` | Colour letters per ahkam rule when the pack ships ranges |
+| `highlightedWords` | `WordLocation[]` | `[]` | Words to highlight; matched by `id` when set |
+| `highlightedVerse` | `{ surah: number, verse: number } \| null` | `null` | Verse to highlight |
+| `wordHighlightColor` | `string` | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
+| `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
+| `onWordPress` | `(word: WordClickedData) => void` | - | Called when a word is pressed; the word is also selected internally |
+| `onWordLongPress` | `(word: WordClickedData) => void` | - | Called when a word is long-pressed |
+| `onLoad` | `(pageNumber: number) => void` | - | Called once the page layout is ready |
+| `onPageChange` | `(page: number) => void` | - | Declared for API parity; the RN view does not emit page changes itself |
+
+### Ahkam layer
+
+`OpenQuranViewRN` colours ahkam letters per rule with `rnWordSegments`.
+Unlike the React and Web views' `wordSegments`, the RN helper keeps combining
+marks with their base letter, merges lam-alif clusters that carry different
+rules into one winning colour, and inserts U+200D (ZWJ) at joining run
+boundaries. This keeps Arabic cursive joins intact when React Native shapes
+each styled nested `Text` run on its own.
+
+Set `ahkam={false}` to draw the page in ink only. Ayah markers always stay in
+ink. `wordSegments` is unchanged for the React and Web views; `wordAhkamColor`
+stays exported from `core` for hosts that want a single dominant rule per word.
+
+```ts
+import { rnWordSegments, wordAhkamColor } from "open-quran-view/core";
+```
+
+### Highlight layers and word matching
+
+`highlightedVerse` paints the verse backdrop and `highlightedWords` paints
+individual words above it. React and Web identify a word by
+`{ surah, verse, position }` using the pack position. React Native matches by
+`WordLocation.id` when present and falls back to the same key otherwise.
+
+```tsx
+const id = await getWordIdForAyahPosition(2, 255, 4, "hafs-tanzil-unicode");
+
+<OpenQuranViewRN
+  page={42}
+  highlightedWords={[{ surah: 2, verse: 255, position: 4, id: id ?? undefined }]}
+  highlightedVerse={{ surah: 2, verse: 255 }}
+/>
+```
+
+`getWordIdForAyahPosition` resolves a pack-unique word id from a 1-based
+ayah word position (useful for audio follow-along across multi-line or
+multi-page ayat). `getAyahWordPosition` is its inverse for word-by-word tafsir
+keys.
+
+### RN exports
+
+`open-quran-view/view/rn` also exports:
+
+```ts
+import {
+  defaultFontVariant,
+  listFontVariants,
+  listSurahNameFonts,
+  resolveSurahName,
+  surahNameCode,
+  getLayoutPageCount,
+  getTextFontFamily,
+  listSurahs,
+  getPageRangeForSurah,
+  getAyahWordPosition,
+  getWordIdForAyahPosition,
+  getFirstVerseOfPage,
+  loadSurahNameFont,
+  surahNumberToFontCode,
+  formatVerseNumber,
+  type MushafLayout,
+  type NumberingSystem,
+  type OrnamentChoice,
+  type SurahNameFontId,
+  type SurahSummary,
+  type VerseLocation,
+  type WordClickedData,
+  type WordLocation,
+} from "open-quran-view/view/rn";
+```
+
+### Rendering behaviour
+
+The RN reader measures every shaped line once at the base font size and paints
+the page only after the fit scale for its
+`(layout, page, face, baseSize)` key is known, with a 1.5 s partial fallback
+if a hidden line never reports. Body lines are justified with `space-between`
+in a reversed row; centred pages (1, 2, 602-604) and bismillah lines keep
+their natural width. The view reads the four bundled editions through lazy
+`require` thunks from `src/core/static/*.rn.ts`.
+
+---
+
 ## Comparison
 
-| Feature | React View | Web Component |
-|---------|------------|---------------|
-| Framework | React | Vanilla JS / Any |
-| Bundle Size | ~18KB | ~19KB |
-| Custom Styling | CSS-in-JS, classes | Shadow DOM, encapsulated |
-| State Management | React hooks | Internal state |
-| Event Handling | React props | Custom events |
-| Accessibility | Keyboard + ARIA | Built-in |
-| Theming | Prop-based | Attribute-based |
+| Feature | React View | Web Component | React Native |
+|---------|------------|---------------|--------------|
+| Framework | React | Vanilla JS / Any | React Native + expo-font |
+| Bundle Size | ~18KB | ~19KB | app bundle (lazy page thunks) |
+| Custom Styling | CSS-in-JS, classes | Shadow DOM, encapsulated | React Native styles |
+| State Management | React hooks | Internal state | React hooks |
+| Event Handling | React props | Custom events | React props |
+| Accessibility | Keyboard + ARIA | Built-in | Native text |
+| Theming | Prop-based | Attribute-based | Prop-based |
+| Layouts | all nine | all nine | the four bundled |
 
 ### When to Use React View
 
@@ -296,9 +457,51 @@ viewer.verseHighlightColorOverride = 'rgba(135, 206, 250, 0.25)';
 - Want framework-agnostic component
 - Need to use in static HTML
 
+### When to Use React Native
+
+- Expo or bare React Native apps
+- Need native touch interactions (`onWordPress`, `onWordLongPress`) and per-letter ahkam with shape-safe runs
+- Want the four bundled King Fahd editions loaded from lazy require thunks (web-only opt-in editions are not bundled)
+
 ---
 
 ## Type Definitions
+
+### Shared Types
+
+```typescript
+export type MushafLayout =
+  | "hafs-tanzil-unicode"
+  | "hafs-madani-unicode"
+  | "warsh-azraq-qud-unicode"
+  | "warsh-azraq-madani-unicode"
+  | "qalun-madani-unicode"
+  | "duri-madani-unicode"
+  | "susi-madani-unicode"
+  | "shubah-madani-unicode"
+  | "bazzi-madani-unicode";
+
+export type NumberingSystem = "auto" | "arab" | "arabext" | "latn";
+export type SurahNameFontId = "v4" | "v2" | "qul";
+export type OrnamentChoice = OrnamentStyle | "auto" | "none";
+
+export type WordLocation = {
+  surah: number;
+  verse: number;
+  position: number;
+  /** Optional pack-unique word id; React Native matches by id when set. */
+  id?: number;
+};
+
+export type WordClickedData = {
+  id: number;
+  surahNumber: number;
+  ayahNumber: number;
+  position: number;
+  text: string;
+  charType: "word" | "end" | "pause" | "rub" | "sajdah";
+};
+```
 
 ### React Props
 
@@ -310,22 +513,22 @@ export type OpenQuranViewProps = {
   ratio?: boolean | number;
   fit?: "width" | "height";
   theme?: "light" | "dark";
-  mushafLayout?: "hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode";
+  mushafLayout?: MushafLayout;
+  ornamentStyle?: OrnamentChoice;
+  numberingSystem?: NumberingSystem;
   fontVariant?: string;
+  surahNameFont?: SurahNameFontId;
   onPageChange?: (page: number) => void;
   onLoad?: (layout: PageLayout) => void;
-  onWordClick?: (word: WordInfo) => void;
+  onWordClick?: (word: WordClickedData) => void;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  fullscreen?: boolean;
+  onFullscreenToggle?: (isFullscreen: boolean) => void;
+  navigationControls?: boolean;
   className?: string;
-};
-
-export type WordLocation = {
-  surah: number;
-  verse: number;
-  position: number;
 };
 ```
 
@@ -334,15 +537,17 @@ export type WordLocation = {
 ```typescript
 export type OpenQuranViewProps = {
   page?: string;
-  mushafLayout?: "hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode";
+  mushafLayout?: MushafLayout;
   width?: string;
   height?: string;
+  fit?: "height" | "width" | "fill";
   theme?: "light" | "dark";
+  fontVariant?: string;
 };
 
 export class OpenQuranView extends HTMLElement {
   page: number;
-  mushafLayoutAttr: "hafs-tanzil-unicode" | "hafs-madani-unicode" | "warsh-azraq-qud-unicode" | "warsh-azraq-madani-unicode";
+  mushafLayoutAttr: MushafLayout;
   wordsHighlight: WordLocation[];
   verseHighlight: { surah: number; verse: number } | null;
   wordHighlightColorOverride: string;
@@ -353,11 +558,40 @@ export class OpenQuranView extends HTMLElement {
 export function registerOpenQuranView(): void;
 ```
 
+### React Native Props
+
+```typescript
+export type OpenQuranViewRNProps = {
+  page?: number;
+  mushafLayout?: MushafLayout;
+  width?: number;
+  height?: number;
+  ratio?: boolean | number;
+  fit?: "width" | "height";
+  theme?: "light" | "dark";
+  ornamentStyle?: OrnamentChoice;
+  numberingSystem?: NumberingSystem;
+  verticalPadding?: number;
+  backgroundColor?: string;
+  onPageChange?: (page: number) => void;
+  onWordPress?: (data: WordClickedData) => void;
+  onWordLongPress?: (data: WordClickedData) => void;
+  onLoad?: (pageNumber: number) => void;
+  highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  wordHighlightColor?: string;
+  verseHighlightColor?: string;
+  ahkam?: boolean;
+  fontVariant?: string;
+  surahNameFont?: SurahNameFontId;
+};
+```
+
 ---
 
 ## Dependencies
 
-Both views depend on internal core modules:
+All three views depend on internal core modules:
 
 ```typescript
 import {
@@ -391,8 +625,14 @@ See [Static Assets Architecture](../architecture/static-assets.md) for details.
 src/view/
 ├── react/
 │   └── index.tsx    # OpenQuranView component
-└── web/
-    └── index.ts     # OpenQuranView + registerOpenQuranView
+├── web/
+│   └── index.ts     # OpenQuranView + registerOpenQuranView
+└── rn/
+    ├── index.tsx    # OpenQuranViewRN + RN entry exports
+    ├── line-content.tsx  # WordRun, LineContent, WordRow (ahkam runs, highlights)
+    ├── measure-lines.tsx # fit pass at base font size
+    ├── page.tsx / line.tsx / surah-header.tsx / sizing.ts
+    └── hooks/       # use-page-data, use-fonts, use-bismillah
 ```
 
 ---
@@ -449,13 +689,13 @@ function CustomQuranView() {
     const viewer = document.getElementById('my-viewer');
 
     // Listen for word clicks
-    viewer.addEventListener('wordclick', (e) => {
+    viewer.addEventListener('wordClick', (e) => {
       console.log('Clicked:', e.detail);
     });
 
-    // Listen for page changes
-    viewer.addEventListener('pagechange', (e) => {
-      console.log('Page changed to:', e.detail.page);
+    // Listen for page changes (detail is the page number)
+    viewer.addEventListener('pageChange', (e) => {
+      console.log('Page changed to:', e.detail);
     });
 
     // Navigate after 3 seconds
@@ -477,7 +717,7 @@ function CustomQuranView() {
     mushaf-layout="hafs-tanzil-unicode"
     theme="light"
     @load="handleLoad"
-    @wordclick="handleWordClick"
+    @wordClick="handleWordClick"
   />
 </template>
 
@@ -545,5 +785,7 @@ Fonts are managed internally based on the selected layout.
 
 ## Related Documentation
 
+- [Ahkam and Layers](../guides/ahkam-and-layers.md) - Data/view layers, per-letter ahkam, highlights, ornaments
+- [Mushaf Comparison](../guides/mushaf-comparison.md) - Choosing between the nine layouts
 - [Static Assets Architecture](../architecture/static-assets.md) - Font and data URL generation
 - [Data Structure](../architecture/data-structure.md) - Data formats and structures

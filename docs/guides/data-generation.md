@@ -86,7 +86,7 @@ pack's manifest states the exact licence position.
 
 | Gate | Where | Fails when |
 | --- | --- | --- |
-| Grid counts | `build-hafs-pack.ts`, `build-warsh-pack.ts` | pages, lines, headers, basmala, words or ayat differ from `EXPECTED` |
+| Grid counts | `build-hafs-pack.ts`, `build-warsh-v30-pack.ts`, `build-riwaya-pack.ts` | pages, lines, headers, basmala, words or ayat differ from `EXPECTED` |
 | Ahkam | same | an input hash differs, or a range falls outside its word |
 | Word-count exceptions | `build-hafs-pack.ts` | an unlisted ayah disagrees between print and corpus |
 | Provenance | `build-page-chunks.ts` | an output hash or input pin disagrees |

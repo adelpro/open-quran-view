@@ -40,7 +40,9 @@ onto it by letter alignment, so colours sit on the same letters.
 
 - **You want colour and searchable text that matches a corpus.**
   `hafs-tanzil-unicode` or `warsh-azraq-qud-unicode`. The text is the string the
-  ahkam ranges are offsets into, so colour never drifts from the letters.
+  ahkam ranges are offsets into, so colour never drifts from the letters. These
+  are the two layouts whose ahkam layer is rendered per letter on every view,
+  including React Native.
 - **You want the page exactly as King Fahd prints it.**
   `hafs-madani-unicode` or `warsh-azraq-madani-unicode`. Copy and search return
   the printed characters; there is no ahkam layer.
@@ -78,6 +80,15 @@ taqlil > hamz > lam_raa > qalqalah > iqlab > ikhfa > idgham > ghunnah > madd
 The renderer reads that order from `layout.ahkamPrecedence`; there is no
 `tajweed` prop and no run-time alignment. Colours are a data property of each
 word (`word.tajweed`).
+
+All three views paint ahkam per letter. React and Web split each word with
+`wordSegments` into inline spans. React Native uses `rnWordSegments`, which
+keeps combining marks and lam-alif ligatures in one run and inserts U+200D at
+joining boundaries so nested `Text` runs keep their Arabic shaping; pass
+`ahkam={false}` to `OpenQuranViewRN` to draw the text in ink only. The
+`wordAhkamColor` helper remains exported for hosts that want a whole-word
+dominant colour. See [Ahkam and Layers](ahkam-and-layers.md) for the data and
+view layers.
 
 ## Ayah-marker font
 

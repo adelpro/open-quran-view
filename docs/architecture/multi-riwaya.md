@@ -71,7 +71,11 @@ first.
 
 `quranic-phonemizer` 3.0.5 supports Hafs and Warsh only, and no public
 per-letter tajweed dataset exists for the other riwayat. The five layouts ship
-without a `tajweed` layer, exactly like the printed Hafs/Warsh twins.
+without a `tajweed` layer, exactly like the printed Hafs/Warsh twins. The two
+ahkam-carrying layouts (`hafs-tanzil-unicode` and `warsh-azraq-qud-unicode`)
+paint per-letter ahkam in the React, Web and React Native views; React Native
+adds an `ahkam` toggle and shape-safe `rnWordSegments` runs (see
+[Ahkam and Layers](../guides/ahkam-and-layers.md)).
 
 ## Fonts
 

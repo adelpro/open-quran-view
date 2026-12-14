@@ -1,6 +1,6 @@
 # Simple Integration Guide
 
-This guide describes how to quickly get started with `open-quran-view` using standard React components or Vanilla Web Components. 
+This guide describes how to quickly get started with `open-quran-view` using standard React components, Vanilla Web Components or React Native.
 
 ---
 
@@ -71,12 +71,44 @@ export default function QuranReader() {
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `page` | `number` | `1` | Page number to display (1 to 604). |
-| `mushafLayout` | `"hafs-tanzil-unicode" \| "hafs-madani-unicode" \| "warsh-azraq-qud-unicode" \| "warsh-azraq-madani-unicode"` | `"hafs-tanzil-unicode"` | Which edition to render. |
+| `mushafLayout` | `MushafLayout` (nine ids) | `"hafs-tanzil-unicode"` | Which edition to render. |
 | `theme` | `"light" \| "dark"` | `"light"` | Visual color mode. |
-| `width` | `number` | `600` | Canvas layout width in pixels. |
-| `height` | `number` | `850` | Canvas layout height in pixels. |
+| `width` | `number` | derived | Canvas layout width in pixels. |
+| `height` | `number` | derived | Canvas layout height in pixels. |
 | `onPageChange` | `(page: number) => void` | - | Callback when page navigation is triggered inside the viewer. |
-| `onWordClick` | `(word: WordInfo) => void` | - | Callback triggered when a single word is clicked. |
+| `onWordClick` | `(word: WordClickedData) => void` | - | Callback triggered when a single word is clicked. |
+
+The React view also takes `ornamentStyle`, `numberingSystem`, `fontVariant`,
+`surahNameFont`, highlight props and fullscreen options; see the
+[Views API](../api/views.md) for the full list.
+
+---
+
+## 📱 React Native Integration
+
+```tsx
+import { OpenQuranViewRN } from 'open-quran-view/view/rn';
+
+export default function QuranScreen() {
+  return (
+    <OpenQuranViewRN
+      page={1}
+      mushafLayout="hafs-tanzil-unicode"
+      width={400}
+      height={600}
+      theme="light"
+      ahkam
+      onWordPress={(word) => console.log('Word:', word)}
+      onWordLongPress={(word) => console.log('Long press:', word)}
+    />
+  );
+}
+```
+
+The RN view ships the four bundled editions, paints ahkam per letter with
+shape-safe runs, and can switch the layer off with `ahkam={false}`. See
+[React Native View](../api/views.md#react-native-view) for props, highlight
+matching and exports.
 
 ---
 
@@ -136,13 +168,13 @@ If you are using Vanilla JavaScript, HTML, or another framework (like Vue, Angul
        });
 
        // Listen for word click events
-       viewer.addEventListener('wordclick', (event) => {
+       viewer.addEventListener('wordClick', (event) => {
          console.log('Word Clicked (Web Component):', event.detail);
        });
 
-       // Listen for internal page change triggers
-       viewer.addEventListener('pagechange', (event) => {
-         console.log('Page Changed:', event.detail.page);
+       // Listen for internal page change triggers (detail is the page number)
+       viewer.addEventListener('pageChange', (event) => {
+         console.log('Page Changed:', event.detail);
        });
      </script>
    </body>

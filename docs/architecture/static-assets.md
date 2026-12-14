@@ -17,10 +17,10 @@ src/
 ├── data/
 │   ├── packs/
 │   │   ├── text/         # four bundled + five opt-in text packs
-│   │   └── fonts/        # three bundled + five opt-in font packs
+│   │   └── fonts/        # bundled hafs/warsh/ayah packs + five opt-in text packs
 │   ├── metadata/         # surahs, juz and their provenance
-│   ├── shared/           # surah-name face
-│   └── assets/           # quran-assets ornaments + legacy frame SVG
+│   ├── shared/           # surah-name faces (v4, v2, qul) and the legacy frame SVG
+│   └── assets/           # quran-assets ornaments
 └── scripts/
     └── generate-static-*.ts
 ```
@@ -52,13 +52,13 @@ export const staticData = {
   textPacks: {
     "hafs-tanzil-604": "<url>/",       // pack root, always ends in a slash
     "hafs-madani-print-604": "<url>/",
-    "warsh-qud-604": "<url>/",
-    "warsh-madani-print-604": "<url>/",
+    "warsh-v30-604": "<url>/",
+    "warsh-v30-print-604": "<url>/",
   },
   textPackPageCounts: { "hafs-tanzil-604": 604, /* … */ },
   fontPackManifests: { "hafs-text": "<url>/manifest.json", /* … */ },
   metadata: { juz: "<url>", surahs: "<url>" },
-  shared: { surahname: "<url>" },
+  shared: { surahNames: { v4: "<url>", v2: "<url>", qul: "<url>" } },
   assets: { surahFrame: "<url>" },
   ornaments: {
     "mushaf-hafs-madinah-mumtaza": {
@@ -74,7 +74,7 @@ export function getPackBaseUrl(layout: string): string;
 export function getTextPackPageCount(layout: string): number;
 export function getPagesUrl(layout: string): string; // alias of getPackBaseUrl
 export function getMetadataUrl(type: "surahs" | "juz"): string;
-export function getSurahNameFontUrl(): string;
+export function getSurahNameFontUrl(fontId?: SurahNameFontId): string;
 export function getSurahFrameUrl(): string;
 export function getAyahMarker(style: string): OrnamentAsset | undefined;
 export function getSurahHeader(style: string): OrnamentAsset | undefined;
@@ -100,14 +100,18 @@ const face = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
 ```
 
 `setDataBaseUrl` can point text packs at a self-hosted mirror or an
-immutable CDN commit; it does not rewrite the font map, which stays bundled.
+immutable CDN commit. It does not rewrite the bundled font map; opt-in font
+packs are fetched from the same base URL because they have no bundled map
+entry.
 
 ## React Native
 
 `fonts.rn.ts` and `data.rn.ts` use `() => require("…")` thunks so Metro
-bundles the files lazily. The static `*.rn.ts` modules are externalized in
-`tsup.config.ts` (regex `/static/(fonts|data).rn/`) so those thunks are not
-inlined into `dist/view/rn/index.js`.
+bundles the files lazily. The generated RN font thunks include the text and
+ayah faces plus the three surah-name faces (`surahNameAssets`). The static
+`*.rn.ts` modules are externalized in `tsup.config.ts` (regex
+`/static/(fonts|data).rn/`) so those thunks are not inlined into
+`dist/view/rn/index.js`. Only the four bundled layouts have RN data thunks.
 
 ## Scripts
 

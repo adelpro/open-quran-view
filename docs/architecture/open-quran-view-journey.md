@@ -140,16 +140,19 @@ same font packs through `expo-font`.
 | --- | --- | --- |
 | `hafs-tanzil-unicode` | Tanzil Uthmani 1.0.2 | cpfair |
 | `hafs-madani-unicode` | printed King Fahd | none |
-| `warsh-azraq-qud-unicode` | QUD corpus | QUD |
-| `warsh-azraq-madani-unicode` | printed King Fahd | none |
+| `warsh-azraq-qud-unicode` | King Fahd Warsh V30 | QUD, re-projected |
+| `warsh-azraq-madani-unicode` | printed King Fahd Warsh V30 | none |
 
 The two printed editions answer "show me the page"; the two corpus editions
-answer "let me colour and search the letters the annotator saw".
+answer "let me colour and search the letters the annotator saw". All three
+views paint those ahkam per letter: React and Web use `wordSegments`, React
+Native uses the shape-safe `rnWordSegments` with an `ahkam` toggle. See
+[Ahkam and Layers](../guides/ahkam-and-layers.md).
 
 Five more King Fahd editions — Qalun, Duri, Susi, Shubah and Bazzi — now ship
 as opt-in layouts: the printed page, its own ayah space, and its own face,
-loaded from the same CDN root as their text. They carry no ahkam layer.
-See [multi-riwaya.md](multi-riwaya.md).
+loaded from the same CDN root as their text. They carry no ahkam layer and are
+web-only. See [multi-riwaya.md](multi-riwaya.md).
 
 ## Extensibility: tafsir and translations
 

@@ -34,6 +34,7 @@ docs/
     ├── data-provenance.md      # Upstream sources, hashes, verification
     ├── font-loading.md         # Font loading strategy
     ├── font-compatibility.md   # Coverage measurements and the dropped faces
+    ├── ahkam-and-layers.md     # Data/view layers, per-letter ahkam, highlights, ornaments
     ├── mushaf-comparison.md    # Choosing between the nine layouts
     └── responsive-sizing.md    # Responsive sizing guide
 ```
@@ -80,6 +81,23 @@ function App() {
 ></open-quran-view>
 ```
 
+### React Native
+
+```tsx
+import { OpenQuranViewRN } from "open-quran-view/view/rn";
+
+<OpenQuranViewRN
+  page={1}
+  mushafLayout="hafs-tanzil-unicode"
+  ahkam
+  onWordPress={(word) => console.log(word)}
+/>
+```
+
+The RN view supports the four bundled layouts; the five opt-in editions are
+web-only. Per-letter ahkam is shape-safe and can be turned off with
+`ahkam={false}`.
+
 ## The nine layouts
 
 Four ship inside the package; five are opt-in and load from the CDN after
@@ -100,7 +118,9 @@ its own ayah space.
 
 The four bundled ids differ by text edition and by whether the pack carries
 ahkam ranges; both Warsh layouts carry the rebuilt Warsh 3.0 text, with its
-migration notes in [warsh-v30.md](architecture/warsh-v30.md).
+migration notes in [warsh-v30.md](architecture/warsh-v30.md). Only the bundled
+four can render in React Native; the five opt-in editions need the web
+`setDataBaseUrl` loader.
 
 The five opt-in ids carry the printed King Fahd edition with no ahkam layer:
 `quranic-phonemizer` supports Hafs and Warsh only. Their fonts resolve from the
@@ -110,6 +130,8 @@ ornament are covered in [multi-riwaya.md](architecture/multi-riwaya.md).
 
 The bundled React playground is branded **عارض القرآن**, with the open-mushaf
 mark at `playground/vite-react/src/assets/mushaf-mark.png` used as a CSS mask.
+The Expo React Native playground (`playground/rn-expo`) exposes the reader
+layers as settings, including a persisted **Ahkam colours** toggle.
 
 ## Features
 
@@ -118,8 +140,16 @@ mark at `playground/vite-react/src/assets/mushaf-mark.png` used as a CSS mask.
   credentials at build or run time.
 - **Ahkam as data** — codepoint ranges into the exact stored text, so nothing
   is aligned at render time.
+- **Per-letter ahkam in every view** — React and Web split words with
+  `wordSegments`; React Native uses `rnWordSegments` (ZWJ-joined, shape-safe
+  runs) and exposes an `ahkam` toggle. `wordAhkamColor` stays exported for
+  whole-word hosts.
+- **Highlight and ornament layers** — word/verse highlight layers on all views,
+  printed-mushaf SVG ornaments (`ornamentStyle`), locale-aware ayah digits
+  (`numberingSystem`), selectable text faces (`fontVariant`) and three
+  surah-name faces (`surahNameFont`).
 - **Universal views** — React component, Web Component and React Native entry
-  points with the same props.
+  points with consistent props.
 - **TypeScript first** — the layout registry is the single source of truth and
   `MushafLayout` is derived from it.
 - **Chunked packs** — one file per page; first paint fetches one page, not the
@@ -150,12 +180,14 @@ open-quran-view/
 │   │   ├── static/         # Generated static asset URLs
 │   │   ├── data-loader.ts  # Data loading with caching
 │   │   ├── font-loader.ts  # Font loading utilities
-│   │   └── lookup.ts       # Navigation & verse lookup
-│   ├── registry/           # Layout descriptors (single source of truth)
+│   │   ├── lookup.ts       # Navigation & verse lookup
+│   │   └── word-tajweed.ts # Ahkam segments (wordSegments, rnWordSegments, wordAhkamColor)
+│   ├── registry/           # Layout descriptors and font faces (single source of truth)
 │   ├── view/
 │   │   ├── react/          # React component
-│   │   └── web/            # Web Component
-│   └── data/               # Text packs, font packs and metadata (generated)
+│   │   ├── web/            # Web Component
+│   │   └── rn/             # React Native reader
+│   └── data/               # Text packs, font packs, metadata and ornaments (generated)
 ├── docs/                   # Documentation
 ├── scripts/                # Data generation scripts
 ├── playground/             # Development playgrounds
@@ -198,4 +230,5 @@ Flutter, Swift, Kotlin or Vue view can read the same data:
 - [Data Generation](guides/data-generation.md)
 - [Data Provenance](guides/data-provenance.md)
 - [Mushaf Comparison](guides/mushaf-comparison.md)
+- [Ahkam and Layers](guides/ahkam-and-layers.md)
 - [CHANGELOG](../CHANGELOG.md)

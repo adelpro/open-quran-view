@@ -1,87 +1,89 @@
 # Data Structure & File Structure
 
-> Complete reference for the project directory structure, data organization, and file formats.
+> Reference for the project directory, pack formats, layers and metadata.
 
 ---
 
 ## Project Root Structure
 
-```
+```text
 open-quran-view/
-├── src/                          # Source code
+├── src/
 │   ├── core/                     # Framework-agnostic core module
-│   │   ├── index.ts              # Main exports
-│   │   ├── types.ts              # TypeScript type definitions
-│   │   ├── data-loader.ts        # Data loading with caching
-│   │   ├── font-loader.ts        # Font URL generation
-│   │   ├── lookup.ts             # Navigation & verse lookup
-│   │   ├── tajweed.ts            # Tajweed rule layer + run splitting
-│   │   └── static/               # Generated static assets (v0.2.0+)
-│   │       ├── fonts.ts           # Static font URLs
-│   │       └── data.ts            # Static data URLs
-│   ├── view/                     # View implementations
-│   │   ├── react/                # React components
-│   │   │   ├── index.tsx
-│   │   │   └── adapter.ts
-│   │   └── web/                  # Web Components
-│   │       └── index.ts
-│   ├── data/                     # Generated data, committed
-│   │   ├── pages/                # Page data per layout
-│   │   ├── metadata/             # Surah and juz metadata
-│   │   ├── shared/               # Surah-name font
-│   │   ├── assets/               # Decorative SVGs
-│   │   ├── tajweed/              # Tajweed runs per word
-│   │   └── fonts/                # Font files per layout
-│   ├── core.test.ts              # Test suite
-│   └── test/                     # Test utilities
-│       └── setup.ts
+│   │   ├── index.ts              # Web entry exports
+│   │   ├── index.rn.ts           # React Native entry exports
+│   │   ├── types.ts              # Shared TypeScript types
+│   │   ├── data-loader.ts        # Web pack loading with caching
+│   │   ├── data-loader.rn.ts     # RN bundled thunk loader
+│   │   ├── packs.ts              # Pack manifest/index/integrity helpers
+│   │   ├── font-loader.ts        # Web font loading
+│   │   ├── font-loader.rn.ts     # RN font loading via expo-font
+│   │   ├── lookup.ts / lookup.rn.ts / lookup-shared.ts
+│   │   ├── layout-calculator.ts  # Shared line and word geometry
+│   │   ├── page-fit.ts           # Page/line fit scale helpers
+│   │   ├── verse-number.ts       # formatVerseNumber + NumberingSystem
+│   │   ├── word-tajweed.ts       # wordSegments, rnWordSegments, wordAhkamColor
+│   │   └── static/               # Generated asset URL maps / RN thunks
+│   ├── registry/
+│   │   ├── ids.ts                # LAYOUT_IDS / LayoutId
+│   │   ├── types.ts              # LayoutDescriptor, Riwaya, ...
+│   │   ├── layouts.ts            # LAYOUTS + ornament styles
+│   │   ├── font-variants.ts      # Face filtering per layout
+│   │   ├── surah-name-fonts.ts   # v4 / v2 / qul header faces
+│   │   └── index.ts              # Registry barrel
+│   ├── view/
+│   │   ├── react/                # OpenQuranView React component
+│   │   ├── web/                  # OpenQuranView Web Component
+│   │   └── rn/                   # OpenQuranViewRN React Native reader
+│   └── data/                     # Committed packs, metadata, faces, ornaments
 ├── docs/                         # Documentation
-│   ├── index.md                  # Documentation entry point
-│   ├── api/
-│   │   └── views.md              # Views module API reference
-│   ├── architecture/
-│   │   ├── data-structure.md     # This file
-│   │   └── static-assets.md      # Static assets architecture
-│   └── guides/
-│       ├── data-generation.md     # Data generation scripts
-│       ├── mushaf-comparison.md  # Mushaf versions comparison
-│       └── font-loading.md       # Font loading strategy
-├── playground/                   # Development playground
-├── dist/                         # Build output (generated)
-├── package.json
-├── .yarnrc.yml
-├── tsconfig.json
-├── vitest.config.ts
-└── README.md
+├── scripts/                      # Pack/font/metadata generation scripts
+├── playground/                   # React, Web Component and Expo RN playgrounds
+└── dist/                         # Build output
 ```
 
 ---
 
 ## Data Directory Structure
 
-```
+```text
 src/data/
 ├── packs/
-│   ├── text/                     # page packs, one directory per edition
+│   ├── text/                     # one directory per layout's text pack
 │   │   ├── hafs-tanzil-604/
-│   │   │   ├── manifest.json    # pack id, totals, per-file sha256, sources
-│   │   │   ├── index.json       # verse -> page lookup, surah page spans
-│   │   │   ├── provenance.json  # input pins and output hashes
-│   │   │   └── pages/           # 604 chunks: 001.json ... 604.json
+│   │   │   ├── manifest.json     # pack id, totals, per-file sha256, sources
+│   │   │   ├── index.json        # verse -> page lookup, ayahEndPages, surahs
+│   │   │   ├── provenance.json   # input pins and output hashes
+│   │   │   ├── bismillah.json    # the basmala words for this pack
+│   │   │   └── pages/            # 604 chunks: 001.json ... 604.json
 │   │   ├── hafs-madani-print-604/
-│   │   ├── warsh-qud-604/
-│   │   └── warsh-madani-print-604/
+│   │   ├── warsh-v30-604/
+│   │   ├── warsh-v30-print-604/
+│   │   ├── qalun-v30-604/
+│   │   ├── duri-v20-604/
+│   │   ├── susi-v30-604/
+│   │   ├── shubah-v30-604/
+│   │   └── bazzi-v30-604/
 │   └── fonts/                    # font packs
-│       ├── hafs-text/            # KFGQPC Hafs V30 + 3 OFL faces
-│       ├── warsh-text/           # KFGQPC Warsh V21 + 3 OFL faces
-│       └── ayah-quran-2/         # ayah-marker face
+│       ├── hafs-text/            # KFGQPC Hafs V30, Amiri, Scheherazade New, Noto Naskh Arabic
+│       ├── warsh-text/           # KFGQPC Warsh V30, Scheherazade New, Noto Naskh Arabic
+│       ├── qalun-text/           # KFGQPC Qalun V3.0, Scheherazade New, Noto Naskh Arabic
+│       ├── duri-text/            # KFGQPC Douri V2.0, Amiri, Scheherazade New, Noto Naskh Arabic
+│       ├── susi-text/            # KFGQPC Susi V3.0, Scheherazade New, Noto Naskh Arabic
+│       ├── shubah-text/          # KFGQPC Shubah V3.0, Amiri, Scheherazade New, Noto Naskh Arabic
+│       ├── bazzi-text/           # KFGQPC Bazzi V3.0, Scheherazade New, Noto Naskh Arabic
+│       └── ayah-quran-2/         # ayah-marker face (AyatQuran2)
 ├── metadata/                     # Quran metadata
-│   ├── surahs.json              # 114 surahs, from the printed headers
-│   ├── juz.json                 # 30 juz (60 entries)
-│   └── provenance.json          # where the names and spans came from
-├── shared/                       # surah-name face
-└── assets/                       # frame SVG
+│   ├── surahs.json               # 114 surahs, from the printed headers
+│   ├── juz.json                  # 30 juz (60 entries)
+│   └── provenance.json           # where the names and spans came from
+├── shared/                       # surah-name faces (v4, v2, qul) + legacy frame SVG
+└── assets/                       # vendored quran-ws/quran-assets ornaments
 ```
+
+The four bundled text packs and their font packs ship in the npm tarball. The
+five opt-in riwayat (Qalun, Duri, Susi, Shubah, Bazzi) are committed in the
+repository and served from the CDN via `setDataBaseUrl`.
 
 ---
 
@@ -112,7 +114,7 @@ type PageChunk = Page;
 ```typescript
 {
   pageNumber: number,       // 1-604
-  lines: Line[]             // 15 lines per page
+  lines: Line[]             // 15 line records per page
 }
 ```
 
@@ -121,11 +123,14 @@ type PageChunk = Page;
 ```typescript
 {
   lineNumber: number,       // 1-15
+  lineType?: "text" | "header" | "bismillah" | "empty",
   words: Word[],            // Words on this line
+  isCentered?: boolean,
+  surahNumber?: number,     // header lines: the surah the header opens
   metadata: {
-    verseId: number,        // Unique verse ID
-    verseKey: string,        // "surah:verse"
-    chapterId: number       // Chapter number
+    verseId?: number,       // Unique verse ID
+    verseKey?: string,      // "surah:verse"
+    chapterId?: number      // Chapter number
   }
 }
 ```
@@ -134,18 +139,22 @@ type PageChunk = Page;
 
 ```typescript
 {
-  id: number,               // Unique word ID
-  position: number,         // Position in verse
+  id: number,               // Pack-unique word ID
+  position: number,         // Position in verse within the pack line
   text: string,             // Arabic text
-  code_v2?: string,        // QCF glyph (glyph layouts)
   pageNumber: number,       // Page number
-  charType: string,         // "word", "end", "pause", etc.
+  charType: "word" | "end" | "pause" | "rub" | "sajdah",
   surah: number,            // Chapter (from verseKey)
-  verse: number             // Verse number
+  verse: number,            // Verse number
+  tajweed?: readonly [start: number, end: number, rule: string][]
 }
 ```
 
-### Complete Example (Page 1, Line 2)
+`position` restarts on every line in a pack; use `id` or
+`getAyahWordPosition()` when a key must span the whole ayah across lines.
+`tajweed` is present only on packs that carry an ahkam layer.
+
+### Complete Example (page 1, line 2)
 
 ```json
 {
@@ -153,22 +162,12 @@ type PageChunk = Page;
   "lines": [
     {
       "lineNumber": 2,
+      "lineType": "text",
       "words": [
         {
           "id": 1,
           "position": 1,
           "text": "بِسْمِ",
-          "code_v2": "ﱁ",
-          "pageNumber": 1,
-          "charType": "word",
-          "surah": 1,
-          "verse": 1
-        },
-        {
-          "id": 2,
-          "position": 2,
-          "text": "ٱللَّهِ",
-          "code_v2": "﷽",
           "pageNumber": 1,
           "charType": "word",
           "surah": 1,
@@ -204,7 +203,7 @@ type SurahsJSON = Surah[];
   "id": 1,
   "nameSimple": "Al-Fatihah",
   "nameComplex": "The Opening",
-  "nameArabic": "ٱلْفَاتِحَة",
+  "nameArabic": "الفاتحة",
   "versesCount": 7,
   "revelationPlace": "makkah",
   "revelationOrder": 5,
@@ -216,6 +215,9 @@ type SurahsJSON = Surah[];
   }
 }
 ```
+
+Surah names and revelation data are shared Hafs-space metadata; per-layout
+verse counts and page spans come from each pack's `index.json`.
 
 ### File: `src/data/metadata/juz.json`
 
@@ -237,16 +239,10 @@ type JuzJSON = Juz[];
   "verseMapping": {
     "1": "1",
     "2": "1",
-    "3": "1",
-    ...
+    "3": "1"
   }
 }
 ```
-
-**Note:** Each juz appears twice in the array:
-
-- First 30 entries: `id` = 1-30 (first half of Quran)
-- Last 30 entries: `id` = 61-90 (second half of Quran)
 
 | Index Range | Juz Numbers | Description |
 |-------------|-------------|-------------|
@@ -261,19 +257,32 @@ type JuzJSON = Juz[];
 
 One face serves every page: there are no per-page fonts.
 
-| Pack | Role | Variants | Example file |
-|------|------|----------|--------------|
-| `hafs-text` | Word text for both Hafs editions | KFGQPC Hafs V30 (pack default), Amiri, Scheherazade New, Noto Naskh Arabic | `KFGQPC-Hafs-V30.ttf` |
+| Pack | Role | Variants |
+|------|------|----------|
+| `hafs-text` | Word text for both Hafs editions | KFGQPC Hafs V30 (default), Amiri, Scheherazade New, Noto Naskh Arabic |
+| `warsh-text` | Word text for both Warsh editions | KFGQPC Warsh V30 (default), Scheherazade New, Noto Naskh Arabic |
+| `qalun-text` | Word text for Qalun (opt-in) | KFGQPC Qalun V3.0 (default), Scheherazade New, Noto Naskh Arabic |
+| `duri-text` | Word text for Duri (opt-in) | KFGQPC Douri V2.0 (default), Amiri, Scheherazade New, Noto Naskh Arabic |
+| `susi-text` | Word text for Susi (opt-in) | KFGQPC Susi V3.0 (default), Scheherazade New, Noto Naskh Arabic |
+| `shubah-text` | Word text for Shubah (opt-in) | KFGQPC Shubah V3.0 (default), Amiri, Scheherazade New, Noto Naskh Arabic |
+| `bazzi-text` | Word text for Bazzi (opt-in) | KFGQPC Bazzi V3.0 (default), Scheherazade New, Noto Naskh Arabic |
+| `ayah-quran-2` | Ayah-end markers | AyatQuran2 |
 
-`hafs-tanzil-unicode` names the `scheherazade-new` variant in its layout
-descriptor because KFGQPC Hafs V3 encodes `U+06DF` as a placeholder;
-`hafs-madani-unicode` uses the pack default.
-| `warsh-text` | Word text for both Warsh editions | KFGQPC Warsh V21 (default), Amiri, Scheherazade New, Noto Naskh Arabic | `UthmanicWarsh.ttf` |
-| `ayah-quran-2` | Ayah-end markers | AyatQuran2 | `ayat-quran-2.ttf` |
+`hafs-tanzil-unicode` selects the `scheherazade-new` variant and excludes
+`kfgqpc-hafs-v30` because KFGQPC Hafs V3 paints `U+06DF` as a placeholder;
+`hafs-madani-unicode` keeps the pack default because its printed DOCX
+characters are written for KFGQPC.
 
 Each `manifest.json` records every variant's `file`, `bytes`, `sha256`,
 licence and `coverage: { required, present, missing }`. A variant with a
 missing codepoint is a build error.
+
+### Surah-name faces
+
+`src/data/shared/` holds three surah-name ligature faces: `v4`
+(`surah-name-v4.ttf` / `.woff2`, default), `v2` (`surah-name-v2.ttf`,
+KFGQPC) and `qul` (`header-surah-name.ttf` / `.woff2`, CC BY 4.0, no
+Al-Fatiha glyph so surah 1 falls back to `v4`).
 
 ### Font URL pattern
 
@@ -290,38 +299,55 @@ ignores `page` for single-face layouts. See
 
 ---
 
-## File sizes
+## Data layers
 
-| Directory | Files | Size |
-|-----------|-------|------|
-| `data/packs/text/` | 2,428 (4 packs × 604 chunks + manifests) | 43 MB |
-| `data/packs/fonts/` | 14 binaries + licence texts | 3.4 MB |
-| `data/metadata/` + `data/shared/` + `data/assets/` | 6 | under 1 MB |
+| Layer | Owners | What it carries |
+| --- | --- | --- |
+| Layout | `src/registry/layouts.ts` | Descriptor: riwaya, tariq, textEdition, ayahSpace, ornamentStyle, ahkamPrecedence, bundled, platforms |
+| Text | `pages/NNN.json` | Words, line geometry, header/bismillah lines |
+| Ahkam | `word.tajweed` on those words | Codepoint ranges into `word.text` (not a separate file) |
+| Font | `packs/fonts/<pack>/` | Faces, manifests, cmap coverage |
+| Metadata | `metadata/` | Surahs, juz, provenance |
+| Ornaments | `assets/` + `shared/` | Vendored SVG markers/headers + surah-name faces |
+
+See [Ahkam and Layers](../guides/ahkam-and-layers.md) for how each view composes
+these into visual layers.
 
 ---
 
-## Committed data
+## File sizes and totals
 
-Everything under `src/data/` is committed: about 2,450 files, 47 MB. The root `.gitignore` has no rules for `src/data`, so pages, fonts and metadata are all tracked and shipped inside the package.
+| Directory | Files | Size |
+|-----------|-------|------|
+| `data/packs/text/` | 5,471 (9 packs × 604 chunks + manifests) | 93 MB |
+| `data/packs/fonts/` | 52 (8 packs, faces + licences + manifests) | 8.2 MB |
+| `data/metadata/` | 3 | 0.1 MB |
+| `data/shared/` | 5 | 1.1 MB |
+| `data/assets/` | 21 | 0.4 MB |
 
-That is deliberate. The data is the product, and committing it makes every release reproducible byte for byte: each pack's `manifest.json` records the SHA-256 of every chunk and of `index.json`, and the upstream sources travel with it. See [Data Provenance](../guides/data-provenance.md). Regenerating replaces those files in place, so a data change always shows up as a reviewable diff.
+Everything under `src/data/` is committed. The data is the product, and
+committing it makes every release reproducible byte for byte: each pack's
+`manifest.json` records the SHA-256 of every chunk and of `index.json`, and
+the upstream sources travel with it. Regenerating replaces those files in
+place, so a data change always shows up as a reviewable diff. The five opt-in
+packs live in the repository but not in the npm tarball.
 
 ---
 
 ## Data Generation Scripts
 
-See [Data Generation Guide](../guides/data-generation.md) for complete scripts reference:
-
 | Script | Generates | Output |
 |--------|-----------|--------|
 | `build-hafs-pack.ts` | Hafs text packs and ahkam | `packs/text/hafs-*` |
-| `build-warsh-pack.ts` | QUD Warsh pack and ahkam | `packs/text/warsh-qud-604` |
-| `build-warsh-print-pack.ts` | Printed Warsh pack | `packs/text/warsh-madani-print-604` |
+| `build-warsh-pack.ts` / `build-warsh-v30.ts` | Warsh 3.0 packs and re-projected ahkam | `packs/text/warsh-v30-*` |
+| `build-riwaya-pack.ts` | The five opt-in printed packs | `packs/text/<riwaya>-*` |
 | `build-page-chunks.ts` | Chunks, index, manifest, docs | `packs/text/<pack>/{manifest,index}.json` + `pages/` |
 | `build-font-packs.ts` | Font manifests and coverage | `packs/fonts/*/manifest.json` |
 | `build-metadata.ts` | Surah metadata | `metadata/surahs.json` + `provenance.json` |
-| `generate-static-fonts.ts` | Static font map | `core/static/fonts.ts` |
-| `generate-static-data.ts` | Static data map | `core/static/data.ts` |
+| `generate-static-fonts.ts` / `generate-static-fonts-rn.ts` | Static font maps | `core/static/fonts.ts`, `fonts.rn.ts` |
+| `generate-static-data.ts` / `generate-static-data-rn.ts` | Static data maps | `core/static/data.ts`, `data.rn.ts` |
+
+See [Data Generation](../guides/data-generation.md) for the full pipeline.
 
 ---
 
@@ -334,8 +360,10 @@ See [Data Generation Guide](../guides/data-generation.md) for complete scripts r
 | Total Juz | 30 |
 | Total Juz Entries | 60 (duplicated) |
 | Lines per Page | 15 |
-| Supported Layouts | 4 |
+| Supported Layouts | 9 (4 bundled, 5 opt-in) |
 | Word faces per layout | 1 |
+| Hafs ahkam ranges | 70,085 |
+| Warsh ahkam ranges | 50,083 (re-projected) |
 
 ---
 
@@ -344,12 +372,18 @@ See [Data Generation Guide](../guides/data-generation.md) for complete scripts r
 | Feature | `hafs-tanzil-unicode` | `hafs-madani-unicode` | `warsh-azraq-qud-unicode` | `warsh-azraq-madani-unicode` |
 |---------|---------|---------|---------|---------|
 | Encoding | Unicode | Unicode | Unicode | Unicode |
-| Text | Tanzil 1.0.2 | printed DOCX | QUD corpus | printed DOCX |
-| Ahkam | cpfair ranges | none | QUD ranges | none |
-| Face | `hafs-text` | `hafs-text` | `warsh-text` | `warsh-text` |
+| Text | Tanzil 1.0.2 | printed DOCX | King Fahd Warsh V30 | King Fahd Warsh V30 |
+| Ahkam | cpfair ranges | none | QUD ranges, re-projected | none |
+| Face pack | `hafs-text` | `hafs-text` | `warsh-text` | `warsh-text` |
 | Ayah space | 6,236 | 6,236 | 6,214 | 6,214 |
+| Ornament style | `mushaf-hafs-madinah-mumtaza` | `mushaf-hafs-madinah-mumtaza` | `mushaf-warsh` | `mushaf-warsh` |
+| RN | yes | yes | yes | yes |
 
-See [Mushaf Comparison](../guides/mushaf-comparison.md) for the full table.
+The five opt-in layouts (`qalun-madani-unicode`, `duri-madani-unicode`,
+`susi-madani-unicode`, `shubah-madani-unicode`, `bazzi-madani-unicode`)
+are printed King Fahd editions with their own font packs, ayah spaces and no
+ahkam layer; they are web-only. See
+[Mushaf Comparison](../guides/mushaf-comparison.md) for the full table.
 
 ---
 
@@ -359,7 +393,6 @@ Ahkam travel inside the page chunk, on the word they annotate:
 
 ```typescript
 type Word = {
-  // …
   text: string;
   tajweed?: readonly [start: number, end: number, rule: string][];
 };
@@ -368,9 +401,25 @@ type Word = {
 `start` is inclusive, `end` exclusive, both counting codepoints of that word's
 `text`. The Hafs pack has 70,085 non-overlapping ranges; the Warsh QUD pack has
 50,083, with overlaps resolved by `layout.ahkamPrecedence`.
+
 ```json
-{ "text": "هُدًى", "tajweed": [[0, 4, "ghunnah"]] }
+{ "text": "هُمُ", "tajweed": [[0, 2, "ghunnah"]] }
 ```
+
+How the helper layer reads them (`src/core/word-tajweed.ts`):
+
+- `wordSegments(word, precedence?)` — codepoint-exact runs for the React and
+  Web views; a later range wins when ranges overlap, unless `precedence` is
+  given (Warsh: `taqlil > hamz > lam_raa > qalqalah > iqlab > ikhfa > idgham >
+  ghunnah > madd`).
+- `rnWordSegments(word, precedence?)` — shape-safe runs for React Native:
+  combining marks stay attached to their base, lam-alif ligatures with mixed
+  rules take one winner, and U+200D is inserted at joining boundaries.
+  Stripping U+200D recovers the original word text.
+- `wordAhkamColor(word, precedence?)` — whole-word dominant colour for hosts
+  that want one colour; kept exported for backward compatibility.
+- `TAJWEED_COLORS` and `WARSH_AHKAM_GROUPS` — the rule colour table and
+  Warsh precedence classes, exported from `open-quran-view/core`.
 
 ---
 
@@ -381,11 +430,9 @@ type Word = {
 ```typescript
 import { loadPage, loadAllPages } from 'open-quran-view/core';
 
-// Load single page
 const page = await loadPage('hafs-tanzil-unicode', 1);
 console.log(page.lines.length); // 15
 
-// Load all pages
 const allPages = await loadAllPages('hafs-tanzil-unicode');
 console.log(allPages.length); // 604
 ```
@@ -395,12 +442,10 @@ console.log(allPages.length); // 604
 ```typescript
 import { loadSurahs, loadJuzs } from 'open-quran-view/core';
 
-// Load surahs
 const surahs = await loadSurahs();
 console.log(surahs.length); // 114
 console.log(surahs[0].nameSimple); // "Al-Fatihah"
 
-// Load juzs
 const juzs = await loadJuzs();
 console.log(juzs.length); // 60
 console.log(juzs[0].juzNumber); // 1
@@ -412,13 +457,14 @@ console.log(juzs[0].juzNumber); // 1
 import { getFontFileUrl } from 'open-quran-view/core/font-packs';
 
 const url = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
-// Returns the emitted URL of the KFGQPC Hafs V30 face
 ```
 
 ---
 
 ## Related Documentation
 
+- [Ahkam and Layers](../guides/ahkam-and-layers.md) - Data and view layers, per-letter ahkam, highlights, ornaments
 - [Static Assets Architecture](static-assets.md) - How static URLs are generated
+- [Package Layout](package-layout.md) - Registry, packs and delivery
 - [Data Generation Guide](../guides/data-generation.md) - Script usage and examples
 - [Mushaf Comparison](../guides/mushaf-comparison.md) - Choosing the right Mushaf layout
