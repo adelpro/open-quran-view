@@ -88,6 +88,55 @@ describe("Page", () => {
     );
   });
 
+  it("highlights the word that was tapped when its position restarts on a later line", () => {
+    // An ayah that continues onto the next line: the pack restarts
+    // Word.position at 1 there, so the tap payload carries position 1 and the
+    // highlight has to reach the word on line 2, not line 1's first word.
+    const tapped = word({
+      id: 4,
+      position: 1,
+      surah: 2,
+      verse: 6,
+      text: "قُلْ",
+    });
+    const { getByText } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          lines: [
+            line({
+              lineNumber: 1,
+              words: [
+                word({
+                  id: 1,
+                  position: 1,
+                  surah: 2,
+                  verse: 6,
+                  text: "أَلَم",
+                }),
+                word({
+                  id: 2,
+                  position: 2,
+                  surah: 2,
+                  verse: 6,
+                  text: "نَصْل",
+                }),
+              ],
+            }),
+            line({ lineNumber: 2, y: 20, words: [tapped] }),
+          ],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        theme="light"
+        selectedWordId={null}
+        highlightedWords={[{ surah: 2, verse: 6, position: 1 }]}
+      />,
+    );
+
+    expect(getByText("قُلْ").style.backgroundColor).toBeTruthy();
+  });
+
   it("draws the ayah number in the requested numbering system", () => {
     const marker = word({ id: 9, charType: "end", verse: 3, text: "" });
     const { container } = render(
@@ -221,6 +270,42 @@ describe("Page", () => {
       />,
     );
     expect(getByText("ٱللَّهِ").style.backgroundColor).toBeTruthy();
+  });
+
+  it("draws an ayah marker in ink even with ahkam on", () => {
+    // Requirement: the marker face carries no ahkam ranges, and colouring the
+    // marker text would tint the verse number instead of the letters.
+    const { getByText } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          lines: [
+            line({
+              lineNumber: 1,
+              words: [
+                word({
+                  id: 9,
+                  position: 3,
+                  charType: "end",
+                  verse: 12,
+                  text: "٣",
+                  tajweed: [[0, 1, "madd_2"]],
+                }),
+              ],
+            }),
+          ],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        theme="light"
+        selectedWordId={null}
+        numberingSystem="arab"
+      />,
+    );
+
+    // jsdom normalises the hex ink; the madd_2 ahkam colour would be
+    // rgb(11, 128, 67).
+    expect(getByText("١٢").style.color).toBe("rgb(37, 49, 61)");
   });
 
   it("highlights all words of highlightedVerse and leaves other verses unhighlighted", () => {

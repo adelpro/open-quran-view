@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { assignAyahWordPositions } from "./ayah-word-position";
 import {
   ActivityIndicator,
   I18nManager,
@@ -189,7 +188,6 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   const pageLayout = useMemo(() => {
     if (!pageData.data) return null;
     const computed = calculator.calculatePageLayout(pageData.data);
-    assignAyahWordPositions(computed.lines);
     return computed;
   }, [pageData.data, calculator]);
 

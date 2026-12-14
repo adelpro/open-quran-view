@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import { Page } from "../page";
-import { assignAyahWordPositions } from "../ayah-word-position";
 import { firstVerseLocation } from "../../../core/lookup-shared";
 import type { LineLayout, PageLayout, Word, WordLayout } from "../../../core";
 
@@ -14,39 +13,6 @@ const word = (overrides: Partial<Word>): Word => ({
   surah: 2,
   verse: 1,
   ...overrides,
-});
-
-describe("assignAyahWordPositions", () => {
-  it("numbers an ayah continuously when the pack restarts position per line", () => {
-    const lines = [
-      {
-        words: [
-          word({ id: 1, verse: 1, position: 1 }),
-          word({ id: 2, verse: 1, position: 0, charType: "end" }),
-          word({ id: 3, verse: 2, position: 1 }),
-          word({ id: 4, verse: 2, position: 2 }),
-        ],
-      },
-      {
-        words: [
-          word({ id: 5, verse: 2, position: 1 }),
-          word({ id: 6, verse: 2, position: 2 }),
-          word({ id: 7, verse: 2, position: 0, charType: "end" }),
-        ],
-      },
-    ];
-    assignAyahWordPositions(lines);
-    expect(lines[0].words.map((w) => w.ayahWordPosition)).toEqual([1, 0, 1, 2]);
-    expect(lines[1].words.map((w) => w.ayahWordPosition)).toEqual([3, 4, 0]);
-  });
-
-  it("continues from the pack's own position when a page opens mid-ayah", () => {
-    const lines = [
-      { words: [word({ id: 1, verse: 44, position: 15 }), word({ id: 2, verse: 44, position: 16 })] },
-    ];
-    assignAyahWordPositions(lines);
-    expect(lines[0].words.map((w) => w.ayahWordPosition)).toEqual([15, 16]);
-  });
 });
 
 describe("firstVerseLocation", () => {

@@ -57,9 +57,9 @@ function WordRun({
     isAyahEnd,
     fontVariant,
   );
-  // AyatMarker (ayat-quran-2.ttf) ligates bare verse digits into the ornate
-  // rosette glyph; U+FD3E/U+FD3F are empty 1103-UPM glyphs in that face and
-  // add wide blank margins on both sides of every ayah marker.
+  // AyatMarker (ayat-quran-2.ttf) draws the verse digits as plain numerals;
+  // U+FD3E/U+FD3F are empty glyphs (1103 of 2048 units) in that face, so
+  // wrapping the number in them only added wide blank margins beside it.
   const text = isAyahEnd
     ? formatVerseNumber(word.verse, numberingSystem)
     : word.text || `[${word.id}]`;
@@ -70,7 +70,9 @@ function WordRun({
         (hw) =>
           hw.surah === word.surah &&
           hw.verse === word.verse &&
-          hw.position === (word.ayahWordPosition ?? word.position),
+          // The pack position, the same key the React and web views match and
+          // the one `onWordPress` reports back, so a tap round-trips.
+          hw.position === word.position,
       ) ??
         false));
   const isVerseHighlighted =
