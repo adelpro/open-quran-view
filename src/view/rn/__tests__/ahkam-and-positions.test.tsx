@@ -71,8 +71,8 @@ describe("ahkam colouring", () => {
     tajweed: [[2, 4, "ikhfa"]],
   });
 
-  it("colours ahkam words via wordAhkamColor without splitting the word run", () => {
-    const { container, getByText } = render(
+  it("colours ahkam letters per run while keeping the word in one text node", () => {
+    const { container } = render(
       <Page
         layout={pageOf([tajweedWord])}
         mushafLayout="hafs-tanzil-unicode"
@@ -81,8 +81,55 @@ describe("ahkam colouring", () => {
         selectedWordId={null}
       />,
     );
-    expect(getByText("مِنْهُمْ").style.color).toBe("rgb(132, 48, 206)");
-    expect(container.textContent).toContain("مِنْهُمْ");
+    const spans = Array.from(container.querySelectorAll("span"));
+    const colored = spans.filter(
+      (span) => span.style.color === "rgb(132, 48, 206)",
+    );
+    expect(colored).toHaveLength(1);
+    expect(colored[0].textContent?.replace(/\u200D/g, "")).toBe("نْ");
+    expect(
+      spans.some(
+        (span) =>
+          span.style.color === "rgb(37, 49, 61)" &&
+          span.textContent?.replace(/\u200D/g, "") === "مِنْهُمْ",
+      ),
+    ).toBe(true);
+    expect(container.textContent?.replace(/\u200D/g, "")).toContain(
+      "مِنْهُمْ",
+    );
+  });
+
+  it("separates multiple ahkam runs in one word", () => {
+    const twoColorWord = wordLayout({
+      id: 11,
+      text: "بِسْمِ",
+      tajweed: [
+        [0, 2, "ghunnah"],
+        [2, 4, "ikhfa"],
+      ],
+    });
+    const { container } = render(
+      <Page
+        layout={pageOf([twoColorWord])}
+        mushafLayout="hafs-tanzil-unicode"
+        theme="light"
+        fontSize={16}
+        selectedWordId={null}
+      />,
+    );
+    const colored = Array.from(container.querySelectorAll("span")).filter(
+      (span) =>
+        span.style.color !== "" &&
+        span.style.color !== "rgb(37, 49, 61)",
+    );
+    expect(colored.map((span) => span.style.color)).toEqual([
+      "rgb(30, 142, 62)",
+      "rgb(132, 48, 206)",
+    ]);
+    expect(
+      colored.map((span) => span.textContent?.replace(/\u200D/g, "")),
+    ).toEqual(["بِ", "سْ"]);
+    expect(container.textContent?.replace(/\u200D/g, "")).toContain("بِسْمِ");
   });
 
   it("stays uncoloured when ahkam is switched off", () => {

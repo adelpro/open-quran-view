@@ -7,7 +7,7 @@ import type {
   WordLocation,
 } from "../../core";
 import { formatVerseNumber, type NumberingSystem } from "../../core/verse-number";
-import { wordAhkamColor } from "../../core/word-tajweed";
+import { rnWordSegments } from "../../core/word-tajweed";
 import { getLayout, getTextFontFamily } from "../../registry";
 
 const DEFAULT_WORD_HIGHLIGHT = "rgba(255, 215, 0, 0.5)";
@@ -32,9 +32,10 @@ type WordRunProps = {
   numberingSystem?: NumberingSystem;
 };
 
-/** One word as its own Text run, so taps, highlights and ahkam colours stay
- * per-word without nested Text runs (which break cursive joins and clip
- * trailing Arabic glyphs on Android Fabric). */
+/** One word as its own Text run, so taps and highlights stay per-word.
+ * Ahkam runs are nested coloured Text spans whose boundaries carry U+200D, so
+ * Android shapes each run in its joining form without splitting marks or
+ * lam-alif ligatures. */
 function WordRun({
   word,
   mushafLayout,
@@ -89,8 +90,12 @@ function WordRun({
       ? { backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT }
       : undefined;
   const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
-  const ahkamColor =
-    ahkam && !isAyahEnd ? wordAhkamColor(word, ahkamPrecedence) : null;
+  const ahkamSegments =
+    ahkam && !isAyahEnd && word.tajweed && word.tajweed.length > 0
+      ? rnWordSegments(word, ahkamPrecedence)
+      : null;
+  const hasPerLetterAhkam =
+    ahkamSegments?.some((segment) => segment.color != null) ?? false;
   const payload: WordClickedData = {
     id: word.id,
     surahNumber: word.surah,
@@ -101,6 +106,7 @@ function WordRun({
   };
   return (
     <Text
+      numberOfLines={1}
       allowFontScaling={false}
       suppressHighlighting
       onPress={interactive && onWordPress ? () => onWordPress(payload) : undefined}
@@ -112,11 +118,21 @@ function WordRun({
       style={[
         family ? { fontFamily: family } : null,
         fontSize ? { fontSize } : null,
-        { color: ahkamColor ?? color ?? undefined },
+        { color: color ?? undefined },
         highlight,
       ]}
     >
-      {text}
+      {hasPerLetterAhkam && ahkamSegments
+        ? ahkamSegments.map((segment, index) =>
+            segment.color ? (
+              <Text key={index} style={{ color: segment.color }}>
+                {segment.text}
+              </Text>
+            ) : (
+              segment.text
+            ),
+          )
+        : text}
     </Text>
   );
 }
