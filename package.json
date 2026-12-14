@@ -1,6 +1,6 @@
 {
   "name": "open-quran-view",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "Universal, cross-platform Quran component library for high-fidelity Mushaf rendering.",
   "type": "module",
   "main": "./dist/view/react/index.js",

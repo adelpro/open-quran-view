@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
-## [Unreleased]
+## [1.0.0-rc.2] - 2026-12-14
 
 ### Changed
 
@@ -33,6 +33,18 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
   ayat the edition splits. See `docs/architecture/warsh-v30.md`.
 
 ### Fixed
+
+- **A tap on the second line of an ayah highlights the tapped word.** The RN
+  view matched `highlightedWords` on a continuous index of its own while the
+  tap payload carried the pack's `Word.position`, which restarts on every line,
+  so the highlight landed on the ayah's first word instead. RN now matches the
+  pack position, the key the React and web views use. The helper that guessed
+  the continuous index is gone: one page cannot know how many words came before
+  it.
+- **Ayah markers in React Native carry no blank padding.** The marker face
+  draws plain numerals, and the U+FD3E/U+FD3F parentheses wrapped around every
+  verse number are empty glyphs in it, so each marker reserved about one em of
+  blank space. The marker also keeps the ink colour under ahkam.
 
 - **React Native body lines justify to the page column.** Each body line now
   draws its words as separate runs in a reversed row and spreads the leftover
