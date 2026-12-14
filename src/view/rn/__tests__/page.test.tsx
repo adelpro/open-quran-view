@@ -102,7 +102,35 @@ describe("Page", () => {
         numberingSystem="arab"
       />,
     );
-    expect(container.textContent).toContain("﴾٣﴿");
+    expect(container.textContent).toContain("٣");
+    expect(container.textContent).not.toContain("\uFD3E");
+    expect(container.textContent).not.toContain("\uFD3F");
+  });
+
+  it("renders justified ayah-end markers without U+FD3E/U+FD3F padding", () => {
+    const marker = word({ id: 9, charType: "end", verse: 12, text: "" });
+    const { container } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          pageNumber: 3,
+          lines: [
+            line({
+              lineNumber: 1,
+              words: [word({ id: 1, text: "بِسْمِ" }), marker],
+            }),
+          ],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        theme="light"
+        selectedWordId={null}
+        numberingSystem="arab"
+      />,
+    );
+    expect(container.textContent).toContain("١٢");
+    expect(container.textContent).not.toContain("\uFD3E");
+    expect(container.textContent).not.toContain("\uFD3F");
   });
 
   it("spreads a text line's words across its line box", () => {
@@ -150,7 +178,7 @@ describe("Page", () => {
     expect(container.textContent).toContain("بِسْمِ");
   });
 
-  it("draws ahkam words in ink, not tajweed colours", () => {
+  it("draws ahkam words in plain ink when ahkam is off", () => {
     const { getByText } = render(
       <Page
         layout={{
@@ -174,10 +202,10 @@ describe("Page", () => {
         fontSize={16}
         theme="light"
         selectedWordId={null}
+        ahkam={false}
       />,
     );
-    // The RN view cannot colour inside a word without breaking the Arabic
-    // joins, so the ahkam edition draws in the same ink as the plain one.
+    // Opting out keeps the ahkam edition in the same ink as the plain one.
     expect(getByText("ٱلرَّحِيمِ").style.color).toBe(
       getByText("رَحِيمٌ").style.color,
     );
@@ -193,6 +221,70 @@ describe("Page", () => {
       />,
     );
     expect(getByText("ٱللَّهِ").style.backgroundColor).toBeTruthy();
+  });
+
+  it("highlights all words of highlightedVerse and leaves other verses unhighlighted", () => {
+    const { getByText } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          pageNumber: 3,
+          lines: [
+            line({
+              lineNumber: 1,
+              words: [
+                word({ id: 1, surah: 1, verse: 1, position: 1, text: "بِسْمِ" }),
+                word({ id: 2, surah: 1, verse: 2, position: 1, text: "ٱلْحَمْدُ" }),
+              ],
+            }),
+          ],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        theme="light"
+        selectedWordId={null}
+        highlightedVerse={{ surah: 1, verse: 2 }}
+        verseHighlightColor="rgba(30, 82, 67, 0.2)"
+      />,
+    );
+    expect(getByText("ٱلْحَمْدُ").style.backgroundColor).toBe(
+      "rgba(30, 82, 67, 0.2)",
+    );
+    expect(getByText("بِسْمِ").style.backgroundColor).toBeFalsy();
+  });
+
+  it("highlights highlightedWords over highlightedVerse", () => {
+    const { getByText } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          pageNumber: 3,
+          lines: [
+            line({
+              lineNumber: 1,
+              words: [
+                word({ id: 1, surah: 1, verse: 2, position: 1, text: "ٱلْحَمْدُ" }),
+                word({ id: 2, surah: 1, verse: 2, position: 2, text: "لِلَّهِ" }),
+              ],
+            }),
+          ],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        theme="light"
+        selectedWordId={null}
+        highlightedVerse={{ surah: 1, verse: 2 }}
+        verseHighlightColor="rgba(135, 206, 250, 0.25)"
+        highlightedWords={[{ surah: 1, verse: 2, position: 2 }]}
+        wordHighlightColor="rgba(255, 215, 0, 0.5)"
+      />,
+    );
+    expect(getByText("ٱلْحَمْدُ").style.backgroundColor).toBe(
+      "rgba(135, 206, 250, 0.25)",
+    );
+    expect(getByText("لِلَّهِ").style.backgroundColor).toBe(
+      "rgba(255, 215, 0, 0.5)",
+    );
   });
 
   it("renders the pack basmala words instead of the ligature", () => {

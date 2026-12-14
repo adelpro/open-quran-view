@@ -1,14 +1,29 @@
 import React from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
-import type { MushafLayout, Word, WordClickedData } from "../../core";
+import type {
+  MushafLayout,
+  Word,
+  WordClickedData,
+  WordLocation,
+} from "../../core";
 import { formatVerseNumber, type NumberingSystem } from "../../core/verse-number";
+import { wordAhkamColor } from "../../core/word-tajweed";
 import { getLayout, getTextFontFamily } from "../../registry";
+
+const DEFAULT_WORD_HIGHLIGHT = "rgba(255, 215, 0, 0.5)";
+const DEFAULT_VERSE_HIGHLIGHT = "rgba(135, 206, 250, 0.25)";
 
 type WordRunProps = {
   word: Word;
   mushafLayout: MushafLayout;
   fontVariant?: string;
   selectedWordId?: number | null;
+  highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  wordHighlightColor?: string;
+  verseHighlightColor?: string;
+  /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
+  ahkam?: boolean;
   onWordPress?: (data: WordClickedData) => void;
   interactive: boolean;
   color?: string;
@@ -17,13 +32,18 @@ type WordRunProps = {
 };
 
 /** One word as its own Text run, so taps, highlights and ahkam colours stay
- * per-word. Never split inside a word: React Native shapes each styled nested
- * Text on its own, so a run per tajweed segment breaks the joins. */
+ * per-word without nested Text runs (which break cursive joins and clip
+ * trailing Arabic glyphs on Android Fabric). */
 function WordRun({
   word,
   mushafLayout,
   fontVariant,
   selectedWordId,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
+  ahkam = true,
   onWordPress,
   interactive,
   color,
@@ -37,13 +57,35 @@ function WordRun({
     isAyahEnd,
     fontVariant,
   );
+  // AyatMarker (ayat-quran-2.ttf) ligates bare verse digits into the ornate
+  // rosette glyph; U+FD3E/U+FD3F are empty 1103-UPM glyphs in that face and
+  // add wide blank margins on both sides of every ayah marker.
   const text = isAyahEnd
-    ? `﴾${formatVerseNumber(word.verse, numberingSystem)}﴿`
+    ? formatVerseNumber(word.verse, numberingSystem)
     : word.text || `[${word.id}]`;
-  const highlight =
-    interactive && word.id === selectedWordId
-      ? { backgroundColor: "rgba(255,215,0,0.5)" }
+  const isWordHighlighted =
+    interactive &&
+    (word.id === selectedWordId ||
+      (highlightedWords?.some(
+        (hw) =>
+          hw.surah === word.surah &&
+          hw.verse === word.verse &&
+          hw.position === (word.ayahWordPosition ?? word.position),
+      ) ??
+        false));
+  const isVerseHighlighted =
+    interactive &&
+    highlightedVerse != null &&
+    highlightedVerse.surah === word.surah &&
+    highlightedVerse.verse === word.verse;
+  const highlight = isWordHighlighted
+    ? { backgroundColor: wordHighlightColor ?? DEFAULT_WORD_HIGHLIGHT }
+    : isVerseHighlighted
+      ? { backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT }
       : undefined;
+  const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
+  const ahkamColor =
+    ahkam && !isAyahEnd ? wordAhkamColor(word, ahkamPrecedence) : null;
   return (
     <Text
       allowFontScaling={false}
@@ -64,10 +106,7 @@ function WordRun({
       style={[
         family ? { fontFamily: family } : null,
         fontSize ? { fontSize } : null,
-        // Ink only: an ahkam pack's ranges are drawn per letter on the web,
-        // but React Native shapes each styled nested Text on its own, so any
-        // per-letter split fragments the word. The RN view stays uncoloured.
-        { color: color ?? undefined },
+        { color: ahkamColor ?? color ?? undefined },
         highlight,
       ]}
     >
@@ -81,6 +120,12 @@ export type LineContentProps = {
   mushafLayout: MushafLayout;
   fontVariant?: string;
   selectedWordId?: number | null;
+  highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  wordHighlightColor?: string;
+  verseHighlightColor?: string;
+  /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
+  ahkam?: boolean;
   onWordPress?: (data: WordClickedData) => void;
   interactive?: boolean;
   color?: string;
@@ -114,6 +159,11 @@ export function LineContent({
   mushafLayout,
   fontVariant,
   selectedWordId,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
+  ahkam,
   onWordPress,
   interactive = false,
   color,
@@ -129,6 +179,11 @@ export function LineContent({
             mushafLayout={mushafLayout}
             fontVariant={fontVariant}
             selectedWordId={selectedWordId}
+            highlightedWords={highlightedWords}
+            highlightedVerse={highlightedVerse}
+            wordHighlightColor={wordHighlightColor}
+            verseHighlightColor={verseHighlightColor}
+            ahkam={ahkam}
             onWordPress={onWordPress}
             interactive={interactive}
             color={color}
@@ -157,6 +212,11 @@ export function WordRow({
   mushafLayout,
   fontVariant,
   selectedWordId,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
+  ahkam,
   onWordPress,
   interactive = false,
   color,
@@ -188,6 +248,11 @@ export function WordRow({
           mushafLayout={mushafLayout}
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
+          highlightedWords={highlightedWords}
+          highlightedVerse={highlightedVerse}
+          wordHighlightColor={wordHighlightColor}
+          verseHighlightColor={verseHighlightColor}
+          ahkam={ahkam}
           onWordPress={onWordPress}
           interactive={interactive}
           color={color}

@@ -31,6 +31,8 @@ export type Word = {
   charType: CharType;
   /** Ahkam ranges into `text`, only present on packs that ship them. */
   tajweed?: readonly TajweedRun[];
+  /** 1-based index of a `word` inside its ayah across lines. Set by the RN view. */
+  ayahWordPosition?: number;
 } & WordLocation;
 
 export type WordClickedData = {

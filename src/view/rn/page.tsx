@@ -5,6 +5,7 @@ import type {
   PageLayout,
   Word,
   WordClickedData,
+  WordLocation,
 } from "../../core";
 import { isHorizontallyCenteredPage } from "../../core/centered-pages";
 import type { NumberingSystem } from "../../core/verse-number";
@@ -19,6 +20,12 @@ export type PageProps = {
   ornamentStyle?: string;
   bismillahWords?: Word[];
   selectedWordId: number | null;
+  highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  wordHighlightColor?: string;
+  verseHighlightColor?: string;
+  /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
+  ahkam?: boolean;
   fontVariant?: string;
   numberingSystem?: NumberingSystem;
   surahNameFont?: SurahNameFontId;
@@ -39,6 +46,11 @@ export const Page: React.FC<PageProps> = ({
   ornamentStyle,
   bismillahWords,
   selectedWordId,
+  highlightedWords,
+  highlightedVerse,
+  wordHighlightColor,
+  verseHighlightColor,
+  ahkam,
   fontVariant,
   numberingSystem,
   surahNameFont,
@@ -64,6 +76,11 @@ export const Page: React.FC<PageProps> = ({
           bismillahWords={bismillahWords}
           mushafLayout={mushafLayout}
           selectedWordId={selectedWordId}
+          highlightedWords={highlightedWords}
+          highlightedVerse={highlightedVerse}
+          wordHighlightColor={wordHighlightColor}
+          verseHighlightColor={verseHighlightColor}
+          ahkam={ahkam}
           fontVariant={fontVariant}
           centered={line.isCentered || pageCentered}
           numberingSystem={numberingSystem}

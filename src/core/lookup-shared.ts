@@ -46,13 +46,20 @@ export function findVerseLine(
 export function firstVerseLocation(page: Page): VerseLocation | null {
   const firstLine = page.lines.find((line) => line.words.length > 0);
   if (!firstLine) return null;
-  const { surah, verse } = parseVerseKeyFromLine(firstLine);
+  // `metadata.verseKey` names the line's closing verse in some packs, so the
+  // first word carries the verse the page really opens with.
+  const firstWord =
+    firstLine.words.find((word) => word.charType === "word") ??
+    firstLine.words[0];
+  const fallback = parseVerseKeyFromLine(firstLine);
+  const surah = Number.isInteger(firstWord.surah) ? firstWord.surah : fallback.surah;
+  const verse = Number.isInteger(firstWord.verse) ? firstWord.verse : fallback.verse;
   return {
     surah,
     verse,
     pageNumber: page.pageNumber,
     lineNumber: firstLine.lineNumber,
-    wordPosition: firstLine.words[0].position,
+    wordPosition: firstWord.position > 1 ? firstWord.position : 1,
   };
 }
 
