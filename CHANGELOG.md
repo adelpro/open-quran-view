@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.0.0-rc.4] - 2026-12-14
+
+### Added
+
+- **Per-letter ahkam colours in React Native.** `OpenQuranViewRN` now draws
+  each tajweed rule on its exact letters like the React and web views. A new
+  `rnWordSegments` helper keeps combining marks and lam-alif ligatures intact
+  and inserts U+200D (ZWJ) at joining run boundaries, so nested `Text` spans
+  keep their Arabic shaping on Android. `wordSegments` is unchanged for other
+  views; `wordAhkamColor` stays exported for whole-word hosts.
+- **Ahkam colours toggle in the RN playground.** The settings screen can turn
+  the per-letter ahkam layer on or off, persisted between sessions.
+
+### Fixed
+
+- **React Native per-letter ahkam keeps Arabic joins.** Previously React
+  Native painted a whole word with one dominant rule colour because nested
+  styled runs broke cursive joins; the new joined runs render per-letter
+  colours without fragmenting words.
+
+
 ## [1.0.0-rc.3] - 2026-12-14
 
 ### Added
@@ -17,12 +38,12 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 ### Changed
 
-- **React Native colours ahkam letters individually.** The RN view now draws
-  per-letter ahkam runs like the React and web views, using nested `Text`
-  spans with U+200D (ZWJ) at joining run boundaries so Android keeps Arabic
-  joins and lam-alif ligatures intact. `wordSegments` is unchanged for the
-  other views; `wordAhkamColor` stays exported for hosts that prefer
-  whole-word colouring.
+- **React Native draws the ahkam editions in ink.** Per-letter tajweed colour
+  needs nested styled runs, and Android shapes each styled run on its own, so
+  every word fragmented at a colour boundary (verified on page 1). The RN view
+  now draws the pack's text uncoloured; the React and web views keep per-letter
+  colours. `wordAhkamColor` stays exported for hosts that want the dominant
+  rule per word.
 - **React Native can fill the host box.** `ratio={false}` now means "no
   dimension derivation" (page = container on both axes), matching the React
   view, and the RN playground uses it, so the sheet no longer keeps the printed
