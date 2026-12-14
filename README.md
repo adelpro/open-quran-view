@@ -24,11 +24,21 @@ The package mark is the Kufic monogram at `docs/assets/quran-mark.png`, also use
 
 ---
 
+## Screenshots
+
+| React playground — Hafs (Tanzil, ahkam) | React playground — Warsh (V30, ahkam) |
+| --- | --- |
+| ![Hafs Tanzil with per-letter ahkam](screenshots/hafs-tanzil-ahkam.png) | ![Warsh V30 with per-letter ahkam](screenshots/warsh-azraq-ahkam.png) |
+
+| React Native on Android — Al-Fatiha | React Native on Android — Ali 'Imran, page 50 |
+| --- | --- |
+| ![React Native reader on Android showing Al-Fatiha with per-letter ahkam](screenshots/rn-android-ahkam.png) | ![React Native reader on Android showing the first page of Ali 'Imran with per-letter ahkam](screenshots/rn-al-imran-first-page.png) |
+
+---
+
 ## 🌟 Advanced Showcase: Mubin
 
 For a fully-featured, production-grade application leveraging `open-quran-view` for advanced interactions, check out **[Mubin](https://mubin.adelpro.us.kg)** ([GitHub Repository](https://github.com/adelpro/mubin)).
-
-![Mubin Showcase Preview](screenshots/mubin-desktop-audio.png)
 
 Mubin demonstrates production-grade features built on top of this package, including:
 - **Word-Level Audio Highlight Synchronization**: Synchronized reciter audio driven by word timestamps.
