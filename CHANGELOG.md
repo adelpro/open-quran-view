@@ -17,12 +17,12 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 ### Changed
 
-- **React Native draws the ahkam editions in ink.** Per-letter tajweed colour
-  needs nested styled runs, and Android shapes each styled run on its own, so
-  every word fragmented at a colour boundary (verified on page 1). The RN view
-  now draws the pack's text uncoloured; the React and web views keep per-letter
-  colours. `wordAhkamColor` stays exported for hosts that want the dominant
-  rule per word.
+- **React Native colours ahkam letters individually.** The RN view now draws
+  per-letter ahkam runs like the React and web views, using nested `Text`
+  spans with U+200D (ZWJ) at joining run boundaries so Android keeps Arabic
+  joins and lam-alif ligatures intact. `wordSegments` is unchanged for the
+  other views; `wordAhkamColor` stays exported for hosts that prefer
+  whole-word colouring.
 - **React Native can fill the host box.** `ratio={false}` now means "no
   dimension derivation" (page = container on both axes), matching the React
   view, and the RN playground uses it, so the sheet no longer keeps the printed
