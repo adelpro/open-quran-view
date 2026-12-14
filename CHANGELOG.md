@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.0.0-rc.3] - 2026-12-14
+
+### Added
+
+- **`onWordLongPress` callback in React Native (`OpenQuranViewRN`).** Words now support long-press callbacks threaded through `Page`, `Line`, `LineContent`, `WordRow`, and `WordRun`. `onPress` and `onLongPress` handlers are attached only when their corresponding prop is supplied, allowing host single-tap gestures to bubble cleanly when only `onWordLongPress` is wired.
+- **Exact multi-line audio word highlight matching (`WordLocation.id` + `getWordIdForAyahPosition`).** Added optional `id?: number` to `WordLocation` so `WordRun` can match `highlightedWords` by pack-unique word id across multi-line and multi-page ayahs, along with `getWordIdForAyahPosition(surah, verse, ayahWordPosition, layout)` exported from `open-quran-view/view/rn`.
+
+
 ## [1.0.0-rc.2] - 2026-12-14
 
 ### Changed
