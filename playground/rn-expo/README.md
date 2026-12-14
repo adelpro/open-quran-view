@@ -24,8 +24,9 @@ yarn android   # or yarn ios
 
 - **Page 1 (Al-Fatiha) renders** with all 7 lines, tashkeel correct, no tofu.
 - **Tap a word** — selection highlight appears at the tap position.
-- **Switch `mushafLayout`** in `App.tsx` — the printed editions show the page
-  characters alone, the Tanzil and QUD editions show coloured ahkam.
+- **Toggle Ahkam colours in Settings** — the Tanzil and QUD editions show
+  per-letter ahkam colours; switch the toggle off (or pick a printed edition)
+  to compare plain ink.
 
 ## The four editions
 

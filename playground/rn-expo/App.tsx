@@ -77,6 +77,7 @@ type Copy = {
   edition: string;
   font: string;
   ornaments: string;
+  ahkam: string;
   theme: string;
   numbers: string;
   page: string;
@@ -137,6 +138,7 @@ const STRINGS: Record<Language, Copy> = {
     edition: "Edition",
     font: "Font",
     ornaments: "Ornaments",
+    ahkam: "Ahkam colours",
     theme: "Theme",
     numbers: "Numbers",
     page: "Page",
@@ -208,6 +210,7 @@ const STRINGS: Record<Language, Copy> = {
     edition: "الرواية",
     font: "الخط",
     ornaments: "الزخارف",
+    ahkam: "تلوين الأحكام",
     theme: "المظهر",
     numbers: "الأرقام",
     page: "الصفحة",
@@ -302,6 +305,7 @@ const STORAGE_KEYS = {
   layout: "open-quran-view.rn.layout",
   font: "open-quran-view.rn.font",
   ornament: "open-quran-view.rn.ornament",
+  ahkam: "open-quran-view.rn.ahkam",
   theme: "open-quran-view.rn.theme",
   language: "open-quran-view.rn.language",
   numbers: "open-quran-view.rn.numbers",
@@ -526,6 +530,7 @@ export default function Home() {
   const [layout, setLayout] = useState<MushafLayout>("hafs-tanzil-unicode");
   const [fontVariant, setFontVariant] = useState<string | undefined>(undefined);
   const [ornament, setOrnament] = useState<OrnamentChoice>("auto");
+  const [ahkam, setAhkam] = useState(true);
   const [theme, setTheme] = useState<ThemeChoice>("light");
   const [language, setLanguage] = useState<Language>("en");
   const [numberingSystem, setNumberingSystem] =
@@ -605,8 +610,9 @@ export default function Home() {
         if (storedNumbers && NUMBERING_IDS.includes(storedNumbers)) {
           setNumberingSystem(storedNumbers);
         }
-        // Absent means the default: per-word tafsir on.
+        // Absent means the default: per-word tafsir and ahkam colours on.
         setPerWord(saved[STORAGE_KEYS.wordTafsir] !== "false");
+        setAhkam(saved[STORAGE_KEYS.ahkam] !== "false");
         const storedHeader = saved[STORAGE_KEYS.headerFont];
         if (
           storedHeader &&
@@ -631,6 +637,7 @@ export default function Home() {
       [STORAGE_KEYS.layout, layout],
       [STORAGE_KEYS.font, fontVariant ?? ""],
       [STORAGE_KEYS.ornament, ornament],
+      [STORAGE_KEYS.ahkam, ahkam ? "true" : "false"],
       [STORAGE_KEYS.theme, theme],
       [STORAGE_KEYS.language, language],
       [STORAGE_KEYS.numbers, numberingSystem],
@@ -643,6 +650,7 @@ export default function Home() {
     layout,
     fontVariant,
     ornament,
+    ahkam,
     theme,
     language,
     numberingSystem,
@@ -923,6 +931,7 @@ export default function Home() {
                 fontVariant={selectedVariant}
                 surahNameFont={surahNameFont}
                 ornamentStyle={ornament}
+                ahkam={ahkam}
                 numberingSystem={numberingSystem}
                 verticalPadding={0}
                 ratio={false}
@@ -943,6 +952,7 @@ export default function Home() {
           fontVariant={selectedVariant}
           defaultVariant={defaultFontVariant(layout)}
           ornament={ornament}
+          ahkam={ahkam}
           surahNameFont={surahNameFont}
           surahNumber={surahNumber ?? 2}
           perWord={perWord}
@@ -974,6 +984,7 @@ export default function Home() {
           onLayout={selectLayout}
           onFontVariant={setFontVariant}
           onOrnament={setOrnament}
+          onAhkam={setAhkam}
           onSurahNameFont={setSurahNameFont}
           onPerWord={setPerWord}
         />

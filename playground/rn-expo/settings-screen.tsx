@@ -29,6 +29,7 @@ type Strings = {
   edition: string;
   font: string;
   ornaments: string;
+  ahkam: string;
   tafsir: string;
   tafsirWordByWord: string;
   theme: string;
@@ -53,6 +54,7 @@ type Props = {
   fontVariant?: string;
   defaultVariant?: string;
   ornament: OrnamentChoice;
+  ahkam: boolean;
   surahNameFont: SurahNameFontId;
   surahNumber: number;
   perWord: boolean;
@@ -68,6 +70,7 @@ type Props = {
   onLayout: (value: MushafLayout) => void;
   onFontVariant: (value: string) => void;
   onOrnament: (value: OrnamentChoice) => void;
+  onAhkam: (value: boolean) => void;
   onSurahNameFont: (value: SurahNameFontId) => void;
   onPerWord: (value: boolean) => void;
 };
@@ -120,6 +123,7 @@ export function SettingsScreen({
   fontVariant,
   defaultVariant,
   ornament,
+  ahkam,
   surahNameFont,
   surahNumber,
   perWord,
@@ -135,6 +139,7 @@ export function SettingsScreen({
   onLayout,
   onFontVariant,
   onOrnament,
+  onAhkam,
   onSurahNameFont,
   onPerWord,
 }: Props) {
@@ -214,6 +219,12 @@ export function SettingsScreen({
             ]}
             onChange={(value) => onOrnament(value as OrnamentChoice)}
           />
+          <ListItem>
+            <Text>{strings.ahkam}</Text>
+            <ListItem.Trailing>
+              <Switch value={ahkam} onValueChange={onAhkam} />
+            </ListItem.Trailing>
+          </ListItem>
         </FieldGroup.Section>
 
         <FieldGroup.Section title={strings.tafsir}>
