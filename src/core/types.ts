@@ -18,6 +18,8 @@ export type WordLocation = {
   surah: number;
   verse: number;
   position: number;
+  /** Optional pack-unique word id. When supplied, RN matches the exact word by id across multi-line/multi-page ayahs. */
+  id?: number;
 };
 
 export type TajweedRun = readonly [start: number, end: number, rule: string];

@@ -39,6 +39,7 @@ export { getLayoutPageCount, getTextFontFamily } from "../../registry";
 export {
   getAyahWordPosition,
   getPageRangeForSurah,
+  getWordIdForAyahPosition,
   listSurahs,
   type SurahSummary,
 } from "../../core/lookup.rn";
@@ -92,6 +93,7 @@ export type OpenQuranViewRNProps = {
   backgroundColor?: string;
   onPageChange?: (page: number) => void;
   onWordPress?: (data: WordClickedData) => void;
+  onWordLongPress?: (data: WordClickedData) => void;
   onLoad?: (pageNumber: number) => void;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
@@ -125,6 +127,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   backgroundColor,
   onPageChange: _onPageChange,
   onWordPress,
+  onWordLongPress,
   onLoad,
   highlightedWords,
   highlightedVerse,
@@ -274,10 +277,22 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           fontVariant={effectiveVariant}
           numberingSystem={numberingSystem}
           surahNameFont={surahNameFont}
-          onWordPress={(d) => {
-            setSelectedWordId(d.id);
-            onWordPress?.(d);
-          }}
+          onWordPress={
+            onWordPress
+              ? (d) => {
+                  setSelectedWordId(d.id);
+                  onWordPress(d);
+                }
+              : undefined
+          }
+          onWordLongPress={
+            onWordLongPress
+              ? (d) => {
+                  setSelectedWordId(d.id);
+                  onWordLongPress(d);
+                }
+              : undefined
+          }
         />
       )}
     </View>

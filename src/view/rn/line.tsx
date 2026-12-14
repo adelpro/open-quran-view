@@ -32,6 +32,7 @@ export type LineProps = {
   numberingSystem?: NumberingSystem;
   surahNameFont?: SurahNameFontId;
   onWordPress?: (data: WordClickedData) => void;
+  onWordLongPress?: (data: WordClickedData) => void;
 };
 
 /**
@@ -60,6 +61,7 @@ export const Line: React.FC<LineProps> = ({
   numberingSystem,
   surahNameFont,
   onWordPress,
+  onWordLongPress,
 }) => {
   if (line.lineType === "header") {
     const name = resolveSurahName(surahNameFont, line.surahNumber ?? 0);
@@ -122,6 +124,7 @@ export const Line: React.FC<LineProps> = ({
           verseHighlightColor={verseHighlightColor}
           ahkam={ahkam}
           onWordPress={onWordPress}
+          onWordLongPress={onWordLongPress}
           color={color}
           fontSize={fontSize}
           numberingSystem={numberingSystem}
@@ -150,6 +153,7 @@ export const Line: React.FC<LineProps> = ({
             verseHighlightColor={verseHighlightColor}
             ahkam={ahkam}
             onWordPress={onWordPress}
+            onWordLongPress={onWordLongPress}
             color={color}
             numberingSystem={numberingSystem}
             interactive={line.lineType === "text"}

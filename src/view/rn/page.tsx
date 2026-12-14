@@ -30,6 +30,7 @@ export type PageProps = {
   numberingSystem?: NumberingSystem;
   surahNameFont?: SurahNameFontId;
   onWordPress?: (data: WordClickedData) => void;
+  onWordLongPress?: (data: WordClickedData) => void;
 };
 
 /**
@@ -55,6 +56,7 @@ export const Page: React.FC<PageProps> = ({
   numberingSystem,
   surahNameFont,
   onWordPress,
+  onWordLongPress,
 }) => {
   const pageCentered = isHorizontallyCenteredPage(layout.pageNumber);
 
@@ -86,6 +88,7 @@ export const Page: React.FC<PageProps> = ({
           numberingSystem={numberingSystem}
           surahNameFont={surahNameFont}
           onWordPress={onWordPress}
+          onWordLongPress={onWordLongPress}
         />
       ))}
     </View>

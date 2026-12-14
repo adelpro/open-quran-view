@@ -394,4 +394,63 @@ describe("Page", () => {
     expect(container.textContent).toContain("ٱللَّهِ");
     expect(container.textContent).not.toContain("﷽");
   });
+
+  it("invokes onWordLongPress with WordClickedData and omits onPress when onWordPress is undefined", () => {
+    const onWordLongPress = vi.fn();
+    const { getByText } = render(
+      <Page
+        layout={pageLayout}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        selectedWordId={null}
+        onWordLongPress={onWordLongPress}
+      />,
+    );
+    const wordEl = getByText("بِسْمِ");
+    expect(wordEl.onclick).toBeNull();
+    fireEvent.contextMenu(wordEl);
+    expect(onWordLongPress).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 1,
+        surahNumber: 1,
+        ayahNumber: 1,
+        position: 1,
+        text: "بِسْمِ",
+      }),
+    );
+  });
+
+  it("highlights only the word matching WordLocation.id when two words share position 1 in an ayah", () => {
+    const { getByText } = render(
+      <Page
+        layout={{
+          ...pageLayout,
+          pageNumber: 3,
+          lines: [
+            line({
+              lineNumber: 1,
+              words: [
+                word({ id: 10, surah: 2, verse: 6, position: 1, text: "إِنَّ" }),
+              ],
+            }),
+            line({
+              lineNumber: 2,
+              words: [
+                word({ id: 14, surah: 2, verse: 6, position: 1, text: "قُلْ" }),
+              ],
+            }),
+          ],
+        }}
+        mushafLayout="hafs-tanzil-unicode"
+        fontSize={16}
+        selectedWordId={null}
+        highlightedWords={[{ surah: 2, verse: 6, position: 1, id: 14 }]}
+        wordHighlightColor="rgba(255, 215, 0, 0.5)"
+      />,
+    );
+    expect(getByText("إِنَّ").style.backgroundColor).toBeFalsy();
+    expect(getByText("قُلْ").style.backgroundColor).toBe(
+      "rgba(255, 215, 0, 0.5)",
+    );
+  });
 });

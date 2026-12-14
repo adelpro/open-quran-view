@@ -28,15 +28,30 @@ export const View = passthrough("View");
 export const Text = ({
   children,
   onPress,
+  onLongPress,
   style,
   allowFontScaling: _allowFontScaling,
   numberOfLines: _numberOfLines,
   suppressHighlighting: _suppressHighlighting,
   ...rest
-}: AnyProps & { onPress?: () => void; style?: unknown }) =>
+}: AnyProps & {
+  onPress?: () => void;
+  onLongPress?: () => void;
+  style?: unknown;
+}) =>
   React.createElement(
     "span",
-    { onClick: onPress, style: flattenStyle(style), ...rest },
+    {
+      onClick: onPress,
+      onContextMenu: onLongPress
+        ? (e: React.MouseEvent) => {
+            e.preventDefault();
+            onLongPress();
+          }
+        : undefined,
+      style: flattenStyle(style),
+      ...rest,
+    },
     children,
   );
 Text.displayName = "Text";

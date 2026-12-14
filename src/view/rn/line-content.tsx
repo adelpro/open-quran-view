@@ -25,6 +25,7 @@ type WordRunProps = {
   /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
   ahkam?: boolean;
   onWordPress?: (data: WordClickedData) => void;
+  onWordLongPress?: (data: WordClickedData) => void;
   interactive: boolean;
   color?: string;
   fontSize?: number;
@@ -45,6 +46,7 @@ function WordRun({
   verseHighlightColor,
   ahkam = true,
   onWordPress,
+  onWordLongPress,
   interactive,
   color,
   fontSize,
@@ -66,13 +68,14 @@ function WordRun({
   const isWordHighlighted =
     interactive &&
     (word.id === selectedWordId ||
-      (highlightedWords?.some(
-        (hw) =>
-          hw.surah === word.surah &&
-          hw.verse === word.verse &&
-          // The pack position, the same key the React and web views match and
-          // the one `onWordPress` reports back, so a tap round-trips.
-          hw.position === word.position,
+      (highlightedWords?.some((hw) =>
+        hw.id != null
+          ? hw.id === word.id
+          : hw.surah === word.surah &&
+            hw.verse === word.verse &&
+            // The pack position, the same key the React and web views match and
+            // the one `onWordPress` reports back, so a tap round-trips.
+            hw.position === word.position,
       ) ??
         false));
   const isVerseHighlighted =
@@ -88,21 +91,22 @@ function WordRun({
   const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
   const ahkamColor =
     ahkam && !isAyahEnd ? wordAhkamColor(word, ahkamPrecedence) : null;
+  const payload: WordClickedData = {
+    id: word.id,
+    surahNumber: word.surah,
+    ayahNumber: word.verse,
+    position: word.position,
+    text: word.text,
+    charType: word.charType,
+  };
   return (
     <Text
       allowFontScaling={false}
       suppressHighlighting
-      onPress={
-        interactive
-          ? () =>
-              onWordPress?.({
-                id: word.id,
-                surahNumber: word.surah,
-                ayahNumber: word.verse,
-                position: word.position,
-                text: word.text,
-                charType: word.charType,
-              })
+      onPress={interactive && onWordPress ? () => onWordPress(payload) : undefined}
+      onLongPress={
+        interactive && onWordLongPress
+          ? () => onWordLongPress(payload)
           : undefined
       }
       style={[
@@ -129,6 +133,7 @@ export type LineContentProps = {
   /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
   ahkam?: boolean;
   onWordPress?: (data: WordClickedData) => void;
+  onWordLongPress?: (data: WordClickedData) => void;
   interactive?: boolean;
   color?: string;
   /** Word text size; the justified row draws each word as its own Text. */
@@ -167,6 +172,7 @@ export function LineContent({
   verseHighlightColor,
   ahkam,
   onWordPress,
+  onWordLongPress,
   interactive = false,
   color,
   fontSize,
@@ -187,6 +193,7 @@ export function LineContent({
             verseHighlightColor={verseHighlightColor}
             ahkam={ahkam}
             onWordPress={onWordPress}
+            onWordLongPress={onWordLongPress}
             interactive={interactive}
             color={color}
             fontSize={fontSize}
@@ -220,6 +227,7 @@ export function WordRow({
   verseHighlightColor,
   ahkam,
   onWordPress,
+  onWordLongPress,
   interactive = false,
   color,
   fontSize,
@@ -256,6 +264,7 @@ export function WordRow({
           verseHighlightColor={verseHighlightColor}
           ahkam={ahkam}
           onWordPress={onWordPress}
+          onWordLongPress={onWordLongPress}
           interactive={interactive}
           color={color}
           fontSize={fontSize}

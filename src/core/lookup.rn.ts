@@ -144,18 +144,12 @@ export async function getPageRangeForSurah(
   return range ? [range.startPage, range.endPage] : null;
 }
 
-/**
- * The word's index inside its ayah, which is what the tafsir dataset keys on.
- * A pack's own `Word.position` restarts on every line, so a word on the second
- * line of an ayah reports 1 again; counting the ayah's words in reading order
- * from the verse's start page gives the dataset's position.
- */
-export async function getAyahWordPosition(
+async function scanAyahWords<T>(
   surah: number,
   verse: number,
-  wordId: number,
-  layout: MushafLayout = "hafs-tanzil-unicode",
-): Promise<number | null> {
+  layout: MushafLayout,
+  visitor: (wordId: number, ayahWordPosition: number) => T | undefined,
+): Promise<T | null> {
   const startPage = getPackIndexFromJson(layout)?.versePages[
     `${surah}:${verse}`
   ];
@@ -177,7 +171,8 @@ export async function getAyahWordPosition(
         if (word.charType !== "word") continue;
         position += 1;
         started = true;
-        if (word.id === wordId) return position;
+        const result = visitor(word.id, position);
+        if (result !== undefined) return result;
       }
     }
 
@@ -187,6 +182,40 @@ export async function getAyahWordPosition(
   }
 
   return null;
+}
+
+/**
+ * The word's index inside its ayah, which is what the tafsir dataset keys on.
+ * A pack's own `Word.position` restarts on every line, so a word on the second
+ * line of an ayah reports 1 again; counting the ayah's words in reading order
+ * from the verse's start page gives the dataset's position.
+ */
+export async function getAyahWordPosition(
+  surah: number,
+  verse: number,
+  wordId: number,
+  layout: MushafLayout = "hafs-tanzil-unicode",
+): Promise<number | null> {
+  return scanAyahWords(surah, verse, layout, (id, position) =>
+    id === wordId ? position : undefined,
+  );
+}
+
+/**
+ * Resolves the pack-unique `Word.id` from a 1-based ayah word position
+ * (inverse of `getAyahWordPosition`), used by audio word follow-along so
+ * `highlightedWords` can target the exact word on multi-line ayahs.
+ */
+export async function getWordIdForAyahPosition(
+  surah: number,
+  verse: number,
+  ayahWordPosition: number,
+  layout: MushafLayout = "hafs-tanzil-unicode",
+): Promise<number | null> {
+  if (ayahWordPosition < 1) return null;
+  return scanAyahWords(surah, verse, layout, (id, position) =>
+    position === ayahWordPosition ? id : undefined,
+  );
 }
 
 export async function getFirstVerseOfPage(
