@@ -108,6 +108,14 @@ export type OpenQuranViewRNProps = {
   fontVariant?: string;
   /** Surah-header face id. Omit for v4, the legacy family and code. */
   surahNameFont?: SurahNameFontId;
+  /**
+   * Optional shared fit scale used to keep spread pages at the same text
+   * height. When set, the page paints at this scale instead of its own
+   * measured scale.
+   */
+  fitScaleOverride?: number;
+  /** Reports this page's measured fit scale before any override. */
+  onFitScale?: (scale: number) => void;
 };
 
 // The official Al-Madinah Mushaf standard medium edition is ~14x20 cm
@@ -136,11 +144,17 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   ahkam = true,
   fontVariant,
   surahNameFont,
+  fitScaleOverride,
+  onFitScale,
 }) => {
   const window = useWindowDimensions();
   const [observed, setObserved] = useState({ width: 0, height: 0 });
   const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
-  const [fitScale, setFitScale] = useState(1);
+  const [measuredFitScale, setMeasuredFitScale] = useState(1);
+  const fitScale =
+    typeof fitScaleOverride === "number"
+      ? fitScaleOverride
+      : measuredFitScale;
   // Which (page, layout, face, page size) the current fitScale belongs to. The
   // page is painted only once this key has been measured: painting first drew
   // the text at the unscaled size, which overflowed every line and React Native
@@ -218,7 +232,16 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
         : ornamentStyle;
 
   const isLoading = pageData.loading || !fontsState.ready;
-  const baseFontSize = (pageLayout?.metrics.lineHeight ?? 24) / 1.7;
+  // Base the type size on the height of a real text line, not the printed
+  // line rhythm: pages with surah headers compress every line height, and the
+  // header's lineHeight would size the glyphs too small for their boxes.
+  // Line positions/heights stay at the full page height; fitScale only scales
+  // the glyph font size to the width, so every page fills its height.
+  const textLineHeight = pageLayout?.lines.find(
+    (line) => line.lineType === "text" && line.words.length > 0,
+  )?.height;
+  const baseFontSize =
+    (textLineHeight ?? pageLayout?.metrics.lineHeight ?? 24) / 1.7;
   const fontSize = baseFontSize * fitScale;
   const measureKey = `${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}`;
   const hasFit = fitKey === measureKey;
@@ -227,10 +250,11 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   // measure pass stay render-free.
   const handleFitScale = useCallback(
     (scale: number) => {
-      setFitScale(scale);
+      setMeasuredFitScale(scale);
       setFitKey(measureKey);
+      onFitScale?.(scale);
     },
-    [measureKey],
+    [measureKey, onFitScale],
   );
 
   return (

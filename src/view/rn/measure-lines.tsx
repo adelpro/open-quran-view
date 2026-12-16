@@ -46,7 +46,7 @@ export function scaleFromLineWidths(
     min = Math.min(min, line.width / measured);
   }
   if (found === 0) return null;
-  return Math.max(0.5, Math.min(1, min * 0.99));
+  return Math.max(0.2, Math.min(1, min * 0.99));
 }
 
 /**

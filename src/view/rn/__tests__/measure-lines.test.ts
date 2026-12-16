@@ -21,7 +21,7 @@ describe("scaleFromLineWidths", () => {
     expect(scaleFromLineWidths(lines, widths)).toBeCloseTo(0.799, 3);
   });
 
-  it("never enlarges text and never shrinks past half", () => {
+  it("never enlarges text and never shrinks past the floor", () => {
     const short = new Map([
       [2, 100],
       [3, 120],
@@ -32,7 +32,7 @@ describe("scaleFromLineWidths", () => {
       [2, 3454],
       [3, 3454],
     ]);
-    expect(scaleFromLineWidths(lines, tiny)).toBe(0.5);
+    expect(scaleFromLineWidths(lines, tiny)).toBe(0.2);
   });
 
   it("reports a partial pass only when asked", () => {

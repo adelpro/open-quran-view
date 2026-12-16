@@ -374,6 +374,8 @@ import { OpenQuranViewRN } from 'open-quran-view/view/rn';
 | `onWordLongPress` | `(word: WordClickedData) => void` | - | Called when a word is long-pressed |
 | `onLoad` | `(pageNumber: number) => void` | - | Called when the page layout is ready |
 | `onPageChange` | `(page: number) => void` | - | Declared for parity; the RN view does not emit page changes itself |
+| `fitScaleOverride` | number | measured scale | Shared fit scale so spread pages keep the same text height |
+| `onFitScale` | `(scale: number) => void` | - | Reports the page's measured fit scale before any override |
 
 Per-letter ahkam uses shape-safe runs: colour boundaries keep combining marks
 and lam-alif ligatures intact and insert U+200D at joining boundaries, so

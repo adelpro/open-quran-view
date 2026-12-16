@@ -109,7 +109,7 @@ export const Line: React.FC<LineProps> = ({
         width: line.width,
         height: line.height,
         justifyContent: "center",
-        overflow: "hidden",
+        overflow: "visible",
       }}
     >
       {justified ? (
