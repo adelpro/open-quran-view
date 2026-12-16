@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.0.0-rc.5] - 2026-12-16
+
+### Added
+
+- **Shared fit scale props on `OpenQuranViewRN`.** `fitScaleOverride` lets
+  hosts render two spread pages at the same text height, and `onFitScale`
+  reports each page's measured scale before any override is applied.
+
+### Fixed
+
+- **React Native pages fill their height like mobile.** Line positions and
+  heights stay at the full page height instead of being scaled down with the
+  glyph size. The base font size now uses the actual text-line height, so pages
+  with surah headers no longer shrink or clip their glyphs, and body lines can
+  paint outside their line box without clipping. The minimum fit scale is
+  lowered from 0.5 to 0.2 for wide or tall pages.
+
+
 ## [1.0.0-rc.4] - 2026-12-14
 
 ### Added
