@@ -34,6 +34,14 @@ The package mark is the Kufic monogram at `docs/assets/quran-mark.png`, also use
 | --- | --- |
 | ![React Native reader on Android showing Al-Fatiha with per-letter ahkam](screenshots/rn-android-ahkam.png) | ![React Native reader on Android showing the first page of Ali 'Imran with per-letter ahkam](screenshots/rn-al-imran-first-page.png) |
 
+| Open Mushaf Native — folded phone | Open Mushaf Native — unfolded portrait |
+| --- | --- |
+| ![Mubin reader on a folded phone showing Al-Fatiha](screenshots/mubin-phone-reader.png) | ![Mubin reader unfolded in portrait showing Al-Fatiha](screenshots/mubin-foldable-portrait.png) |
+
+| Open Mushaf Native — foldable spread, pages 53–54 | Open Mushaf Native — foldable spread, pages 603–604 |
+| --- | --- |
+| ![Mubin on an unfolded foldable showing pages 53 and 54 side by side](screenshots/mubin-foldable-spread-53-54.png) | ![Mubin on an unfolded foldable showing pages 603 and 604 side by side](screenshots/mubin-foldable-spread-603-604.png) |
+
 ---
 
 ## 🌟 Advanced Showcase: Mubin
