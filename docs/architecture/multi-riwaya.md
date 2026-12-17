@@ -9,11 +9,11 @@ CDN.
 
 | Layout | Pack | Archive | Ayat | Words | Printed codepoints |
 | --- | --- | --- | --- | --- | --- |
-| `qalun-madani-unicode` | `qalun-v30-604` | `qalun-3.0.zip` | 6,214 | 77,427 | 81 |
-| `duri-madani-unicode` | `duri-v20-604` | `duri-2.0.zip` | 6,217 | 77,425 | 83 |
-| `susi-madani-unicode` | `susi-v30-604` | `susi-3.0.zip` | 6,218 | 77,427 | 91 |
-| `shubah-madani-unicode` | `shubah-v30-604` | `shubah-3.0.zip` | 6,236 | 77,432 | 81 |
-| `bazzi-madani-unicode` | `bazzi-v30-604` | `bazzi-3.0.zip` | 6,220 | 77,429 | 86 |
+| `qalun-madani-unicode` | [`qalun-v30-604`](../../src/data/packs/text/qalun-v30-604/) | [`qalun-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip) | 6,214 | 77,427 | 81 |
+| `duri-madani-unicode` | [`duri-v20-604`](../../src/data/packs/text/duri-v20-604/) | [`duri-2.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/duri-2.0.zip) | 6,217 | 77,425 | 83 |
+| `susi-madani-unicode` | [`susi-v30-604`](../../src/data/packs/text/susi-v30-604/) | [`susi-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/susi-3.0.zip) | 6,218 | 77,427 | 91 |
+| `shubah-madani-unicode` | [`shubah-v30-604`](../../src/data/packs/text/shubah-v30-604/) | [`shubah-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/shubah-3.0.zip) | 6,236 | 77,432 | 81 |
+| `bazzi-madani-unicode` | [`bazzi-v30-604`](../../src/data/packs/text/bazzi-v30-604/) | [`bazzi-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/bazzi-3.0.zip) | 6,220 | 77,429 | 86 |
 
 All five print 604 pages on the same Madinah grid shape (9,046 line records,
 114 headers). Their identities are pinned in `scripts/riwaya-editions.ts`:
@@ -84,6 +84,8 @@ Noto Naskh Arabic, which draw 100% of every edition. Amiri is added only for
 Duri and Shubah, where it also covers 100%; it is absent from Qalun (72/81),
 Susi (84/91) and Bazzi (83/86). The font build refuses to ship a face that
 misses a printed codepoint.
+
+Committed faces and per-variant pins live in [`src/data/packs/fonts/`](../../src/data/packs/fonts/); upstream and licence links are in [Data sources](../data-sources.md).
 
 ## Gaps
 

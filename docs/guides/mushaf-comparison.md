@@ -1,18 +1,18 @@
 # Mushaf comparison: choosing an edition
 
 Nine layouts ship: four bundled and five opt-in. They share one printed grid
-per riwaya (604 pages, 15 line records) and differ in the text they store, the
+per riwaya (604 pages, 9,046 line records) and differ in the text they store, the
 ahkam they carry, and the face that draws them.
 
 The five opt-in layouts are printed King Fahd editions with no ahkam layer:
 
-| Layout | Riwaya | Ayat | Font pack |
-| --- | --- | --- | --- |
-| `qalun-madani-unicode` | Qalun 'an Nafi' | 6,214 | `qalun-text` |
-| `duri-madani-unicode` | Duri 'an Abi 'Amr | 6,217 | `duri-text` |
-| `susi-madani-unicode` | Susi 'an Abi 'Amr | 6,218 | `susi-text` |
-| `shubah-madani-unicode` | Shubah 'an 'Asim | 6,236 | `shubah-text` |
-| `bazzi-madani-unicode` | Bazzi 'an Abi 'Amr | 6,220 | `bazzi-text` |
+| Layout | Riwaya | Ayat | Font pack | Data |
+| --- | --- | --- | --- | --- |
+| `qalun-madani-unicode` | Qalun 'an Nafi' | 6,214 | `qalun-text` | [`qalun-v30-604`](../../src/data/packs/text/qalun-v30-604/) |
+| `duri-madani-unicode` | Duri 'an Abi 'Amr | 6,217 | `duri-text` | [`duri-v20-604`](../../src/data/packs/text/duri-v20-604/) |
+| `susi-madani-unicode` | Susi 'an Abi 'Amr | 6,218 | `susi-text` | [`susi-v30-604`](../../src/data/packs/text/susi-v30-604/) |
+| `shubah-madani-unicode` | Shubah 'an 'Asim | 6,236 | `shubah-text` | [`shubah-v30-604`](../../src/data/packs/text/shubah-v30-604/) |
+| `bazzi-madani-unicode` | Bazzi 'an Abi 'Amr | 6,220 | `bazzi-text` | [`bazzi-v30-604`](../../src/data/packs/text/bazzi-v30-604/) |
 
 They load from the CDN after `setDataBaseUrl("<root>/")`; packaging and the
 per-edition caveats are in [multi-riwaya.md](../architecture/multi-riwaya.md).
@@ -31,6 +31,7 @@ per-edition caveats are in [multi-riwaya.md](../architecture/multi-riwaya.md).
 | Ahkam ranges | 70,085 | — | 50,083 | — |
 | Printed lines | 9,046 | 9,046 | 9,046 | 9,046 |
 | Public pack | yes | yes | yes (KFGQPC EULA) | yes |
+| Data | [pack](../../src/data/packs/text/hafs-tanzil-604/) | [pack](../../src/data/packs/text/hafs-madani-print-604/) | [pack](../../src/data/packs/text/warsh-v30-604/) | [pack](../../src/data/packs/text/warsh-v30-print-604/) |
 
 The two Warsh layouts used to carry the V21 corpus and the V21 print. Both now
 carry the rebuilt Warsh 3.0 text under the same ids; the ahkam layer was moved

@@ -37,6 +37,7 @@
     "dev": "tsup --watch",
     "lint": "eslint src",
     "test": "vitest",
+    "check:docs-links": "node scripts/check-docs-links.mjs",
     "generate:all": "tsx scripts/generate-all.ts",
     "generate:packs": "tsx scripts/build-page-chunks.ts",
     "generate:font-packs": "tsx scripts/build-font-packs.ts",

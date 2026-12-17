@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+    color: #f2f7f4;
+    background:
+      radial-gradient(900px 520px at 88% 8%, rgba(64, 178, 138, 0.28), transparent 65%),
+      radial-gradient(700px 500px at 6% 100%, rgba(242, 201, 109, 0.14), transparent 60%),
+      linear-gradient(135deg, #061a15 0%, #0a2b22 50%, #0e382c 100%);
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: linear-gradient(120deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15));
+  }
+  .content { position: relative; width: 1280px; height: 640px; }
+  .copy { position: absolute; left: 64px; top: 118px; width: 430px; }
+  .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+  .mark-tile {
+    width: 72px; height: 72px; border-radius: 18px;
+    background: linear-gradient(160deg, #f6e7bd, #d9b45f);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+  .mark-tile img { width: 54px; height: 54px; display: block; }
+  .eyebrow { font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 22px; line-height: 1; color: #a9d8c5; font-weight: 700; margin-bottom: 14px; direction: rtl; unicode-bidi: isolate; }
+  h1 { font-size: 50px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 750; color: #ffffff; white-space: nowrap; }
+  h1 span { color: #8fe0bf; }
+  .sub { margin-top: 18px; font-size: 20px; line-height: 1.45; color: #cfe6dc; max-width: 390px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .pill {
+    padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    color: #eaf7f0; background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.16);
+  }
+  .foot { margin-top: 24px; font-size: 14px; color: #96bdb0; }
+  .visual { position: absolute; right: 0; top: 0; width: 780px; height: 640px; }
+  .glow {
+    position: absolute; right: 80px; top: 90px; width: 560px; height: 440px;
+    background: radial-gradient(closest-side, rgba(93, 209, 166, 0.30), transparent);
+    filter: blur(10px);
+  }
+  .frame {
+    position: absolute; overflow: hidden; background: #fdf8ec;
+    border: 1px solid rgba(255,255,255,0.28);
+    box-shadow: 0 28px 60px rgba(0,0,0,0.45), 0 2px 0 rgba(255,255,255,0.18) inset;
+  }
+  .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .portrait { width: 248px; height: 297px; left: 8px; top: 292px; border-radius: 20px; z-index: 1; }
+  .spread { width: 642px; height: 289px; left: 118px; top: 96px; border-radius: 18px; z-index: 2; }
+  .phone {
+    width: 156px; height: 347px; left: 584px; top: 232px; border-radius: 26px; z-index: 3;
+    border: 6px solid #0a1210; box-shadow: 0 30px 55px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.22);
+  }
+  .phone img { border-radius: 20px; }
+  .caption {
+    position: absolute; z-index: 4; left: 140px; top: 56px;
+    padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    color: #dff5ea; background: rgba(6, 26, 21, 0.72); border: 1px solid rgba(143, 224, 191, 0.35);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="content">
+    <div class="copy">
+      <div class="brand">
+        <div class="mark-tile"><img src="quran-mark.png" alt="" /></div>
+        <div class="eyebrow" dir="rtl" lang="ar">عارض القرآن</div>
+      </div>
+      <h1>open-quran-<span>view</span></h1>
+      <p class="sub">Universal Quran rendering for React, Web and React Native. Real page layouts from committed, content-pinned packs.</p>
+      <div class="pills">
+        <span class="pill">9 riwayat</span>
+        <span class="pill">604 pages</span>
+        <span class="pill">Per-letter ahkam</span>
+      </div>
+      <div class="foot">No API · no credentials · no network at render time</div>
+    </div>
+    <div class="visual">
+      <div class="glow"></div>
+      <div class="caption">Open Mushaf Native · Mubin reader</div>
+      <div class="frame portrait"><img src="../../screenshots/mubin-foldable-portrait.png" alt="" /></div>
+      <div class="frame spread"><img src="../../screenshots/mubin-foldable-spread-603-604.png" alt="" /></div>
+      <div class="frame phone"><img src="../../screenshots/mubin-phone-reader.png" alt="" /></div>
+    </div>
+  </div>
+</body>
+</html>

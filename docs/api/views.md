@@ -92,8 +92,9 @@ system locale is Arabic and `24` for an English one.
 
 ### Choosing the text face
 
-Every layout's font pack ships four faces. Omit `fontVariant` to draw with the
-layout's own choice; pass an id to override it:
+Each layout draws from its `<riwaya>-text` pack: the King Fahd face plus
+Scheherazade New and Noto Naskh Arabic; Hafs, Duri and Shubah also ship Amiri.
+Omit `fontVariant` to draw with the layout's own choice; pass an id to override it:
 
 ```tsx
 <OpenQuranView
@@ -345,6 +346,8 @@ function App() {
 | `onWordLongPress` | `(word: WordClickedData) => void` | - | Called when a word is long-pressed |
 | `onLoad` | `(pageNumber: number) => void` | - | Called once the page layout is ready |
 | `onPageChange` | `(page: number) => void` | - | Declared for API parity; the RN view does not emit page changes itself |
+| `fitScaleOverride` | number | measured scale | Shared fit scale so spread pages keep the same text height |
+| `onFitScale` | `(scale: number) => void` | - | Reports the page's measured fit scale before any override |
 
 ### Ahkam layer
 
@@ -577,6 +580,8 @@ export type OpenQuranViewRNProps = {
   onWordPress?: (data: WordClickedData) => void;
   onWordLongPress?: (data: WordClickedData) => void;
   onLoad?: (pageNumber: number) => void;
+  fitScaleOverride?: number;
+  onFitScale?: (scale: number) => void;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;

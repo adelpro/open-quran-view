@@ -1,32 +1,38 @@
 <p align="center">
-  <img src="docs/assets/quran-mark.png" alt="open-quran-view mark" width="120" />
+  <a href="https://adelpro.us.kg/open-quran-view/">
+    <img src="docs/assets/readme-hero.png" alt="open-quran-view — Quran rendering for React, Web and React Native" width="100%" />
+  </a>
 </p>
 
 # open-quran-view
 
-[NPM Package](https://www.npmjs.com/package/open-quran-view)
-·
-[Interactive Docs](https://adelpro.us.kg/open-quran-view/)
-·
-[Advanced Demo (Mubin)](https://mubin.adelpro.us.kg)
-·
-[Advanced Source (Mubin)](https://github.com/adelpro/mubin)
-·
-[Basic Demo](https://open-quran-view-react.netlify.app/)
-·
-[Basic Source](https://github.com/adelpro/open-quran-view-react)
+[![npm version](https://img.shields.io/npm/v/open-quran-view)](https://www.npmjs.com/package/open-quran-view)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-first-3178c6.svg)](https://www.typescriptlang.org/)
 
-High-performance universal Quran rendering library built on the King Fahd printed mushaf. No API, no credentials.
+[Documentation](https://adelpro.us.kg/open-quran-view/) · [Mubin demo](https://mubin.adelpro.us.kg) · [Mubin source](https://github.com/adelpro/mubin) · [Basic demo](https://open-quran-view-react.netlify.app/) · [Basic source](https://github.com/adelpro/open-quran-view-react) · [npm](https://www.npmjs.com/package/open-quran-view)
 
-`open-quran-view` provides React, Web Component and React Native views for rendering Quran pages with high fidelity.
+High-performance universal Quran rendering library on the King Fahd printed mushaf. Nine riwayat, 604 pages, offline data — no API, no credentials.
 
-The package mark is the Kufic monogram at `docs/assets/quran-mark.png`, also used as the app icon and each playground's brand. The React playground applies it as a CSS mask so it follows the light and dark theme.
+`open-quran-view` provides React, Web Component and React Native views that render real Unicode Quran text on the printed page grid, with word-level interactivity and per-letter ahkam.
 
 ---
 
 ## Screenshots
 
-| React playground — Hafs (Tanzil, ahkam) | React playground — Warsh (V30, ahkam) |
+**Mubin on Open Mushaf Native — folded phone, unfolded portrait and foldable spreads**
+
+| Folded phone | Unfolded portrait |
+| --- | --- |
+| ![Mubin reader on a folded phone showing Al-Fatiha](screenshots/mubin-phone-reader.png) | ![Mubin reader unfolded in portrait showing Al-Fatiha](screenshots/mubin-foldable-portrait.png) |
+
+| Foldable spread — pages 53–54 | Foldable spread — pages 603–604 |
+| --- | --- |
+| ![Mubin on an unfolded foldable showing pages 53 and 54 side by side](screenshots/mubin-foldable-spread-53-54.png) | ![Mubin on an unfolded foldable showing pages 603 and 604 side by side](screenshots/mubin-foldable-spread-603-604.png) |
+
+**Views and riwayat**
+
+| React playground — Hafs Tanzil, ahkam | React playground — Warsh V30, ahkam |
 | --- | --- |
 | ![Hafs Tanzil with per-letter ahkam](screenshots/hafs-tanzil-ahkam.png) | ![Warsh V30 with per-letter ahkam](screenshots/warsh-azraq-ahkam.png) |
 
@@ -34,115 +40,39 @@ The package mark is the Kufic monogram at `docs/assets/quran-mark.png`, also use
 | --- | --- |
 | ![React Native reader on Android showing Al-Fatiha with per-letter ahkam](screenshots/rn-android-ahkam.png) | ![React Native reader on Android showing the first page of Ali 'Imran with per-letter ahkam](screenshots/rn-al-imran-first-page.png) |
 
-| Open Mushaf Native — folded phone | Open Mushaf Native — unfolded portrait |
+**Mubin showcase — word audio sync, tafseer and mobile controls**
+
+| Word-level audio and controls | Word-level tafseer popup |
 | --- | --- |
-| ![Mubin reader on a folded phone showing Al-Fatiha](screenshots/mubin-phone-reader.png) | ![Mubin reader unfolded in portrait showing Al-Fatiha](screenshots/mubin-foldable-portrait.png) |
+| ![Mubin desktop word audio highlight and controls drawer](screenshots/mubin-desktop-audio.png) | ![Mubin desktop word tafseer popup](screenshots/mubin-desktop-tafseer.png) |
 
-| Open Mushaf Native — foldable spread, pages 53–54 | Open Mushaf Native — foldable spread, pages 603–604 |
+| Mobile reading layout | Mobile controls drawer |
 | --- | --- |
-| ![Mubin on an unfolded foldable showing pages 53 and 54 side by side](screenshots/mubin-foldable-spread-53-54.png) | ![Mubin on an unfolded foldable showing pages 603 and 604 side by side](screenshots/mubin-foldable-spread-603-604.png) |
+| ![Mubin mobile reading layout](screenshots/mubin-mobile-reading.png) | ![Mubin mobile controls drawer](screenshots/mubin-mobile-drawer.png) |
 
----
-
-## 🌟 Advanced Showcase: Mubin
-
-For a fully-featured, production-grade application leveraging `open-quran-view` for advanced interactions, check out **[Mubin](https://mubin.adelpro.us.kg)** ([GitHub Repository](https://github.com/adelpro/mubin)).
-
-Mubin demonstrates production-grade features built on top of this package, including:
-- **Word-Level Audio Highlight Synchronization**: Synchronized reciter audio driven by word timestamps.
-- **Word-Level Tafseer Popup**: Clicking individual words overlays a translation and Tafseer definition.
-- **Ayah-Level Tafseer trigger**: Tapping the verse markers shows full Ayah-level translation and commentary.
-- **Responsive Layout**: Adapts dynamically across desktop, tablet, and mobile screens.
-
-Read our [Advanced Showcase Guide](docs/guides/advanced-guide.md) to learn how to implement these patterns in your own app.
+The package logomark is the Kufic monogram at [`docs/assets/quran-mark.png`](docs/assets/quran-mark.png).
 
 ---
 
 ## Features
 
-- **King Fahd sources** - Layout and fonts from the King Fahd Complex, text from Tanzil (Hafs) and the rebuilt King Fahd Warsh 3.0 edition (with QUD ahkam re-projected).
-- **Universal Views** - React component, Vanilla Web Component and React Native with consistent props and word-level interactivity.
-- **TypeScript First** - Built with TypeScript; the layout registry is the single source of truth.
-- **Static Assets** - Self-contained text packs, font packs and metadata included in the package.
-- **Word-Level Interactivity** - Click on words for tafseer and explanations.
-- **Four Bundled Editions, Five Opt-in** - Tanzil and printed Hafs, QUD and printed Warsh ship in the package; Qalun, Duri, Susi, Shubah and Bazzi are printed King Fahd editions served from the CDN.
-- **Ahkam as Data** - Exact codepoint ranges into the stored text; no render-time alignment.
-- **Per-letter Ahkam in Every View** - React, Web Component and React Native colour each tajweed rule on its exact letters. React Native uses shape-safe runs (ZWJ boundaries, intact marks and lam-alif ligatures) and exposes an `ahkam={false}` toggle; `wordAhkamColor` remains exported for whole-word hosts.
-- **Highlight, Ornament and Header Layers** - Word and verse highlight layers, printed-mushaf SVG ornaments (`ornamentStyle`), locale-aware ayah digits (`numberingSystem`), per-edition text faces (`fontVariant`) and three surah-name faces (`surahNameFont`).
+- **Three official views** — React component, Vanilla Web Component and React Native reader with consistent props and word-level interactivity.
+- **Nine riwayat** — Hafs, Warsh (al-Azraq), Qalun, Duri, Susi, Shubah and Bazzi; four bundled layouts and five opt-in King Fahd editions.
+- **Offline, self-contained packs** — page chunks, text packs, font packs, metadata and ornaments ship in the package or load from your own base URL. No API and no credentials at build or run time.
+- **Ahkam as data** — exact codepoint ranges into the stored text, so nothing is aligned at render time. Per-letter colouring works on every view; React Native uses shape-safe runs and an `ahkam` toggle.
+- **Layered rendering** — word and verse highlight layers, printed-mushaf SVG ornaments (`ornamentStyle`), locale-aware ayah digits (`numberingSystem`), per-edition text faces (`fontVariant`) and three surah-name faces (`surahNameFont`).
+- **TypeScript first** — the layout registry is the single source of truth and `MushafLayout` is derived from it.
+- **Provenance you can check** — every pack is content-pinned with SHA-256 hashes; verify a checkout offline.
 
 ---
 
-## Sources and pins
-
-Every text pack and face is content-pinned: the build refuses a different byte.
-Hashes below are the archives and font files as published, not the derived packs.
-The full inventory, including licence links and the alternative faces, is
-generated into [docs/data-sources.md](docs/data-sources.md); terms are in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-**Text archives** — King Fahd Complex, <https://fonts.qurancomplex.gov.sa>
-
-| Packs | Archive | SHA-256 |
-| --- | --- | --- |
-| `hafs-tanzil-604`, `hafs-madani-print-604` | `hafs-3.0.zip` | `db6329e457b912e012160ec1eaa5cf15bd2116f47ea0f466a6c8951ea5f95c29` |
-| `warsh-v30-604`, `warsh-v30-print-604` | `warsh-3.0.zip` | `e5d46d18336b16eb8d8e3a2585ed5cb7fe9c91b9149a43d7b319069c43fb0777` |
-| `qalun-v30-604` | `qalun-3.0.zip` | `db8b4aa65797431af98fed3cfb5ed9b402c2f6adef3dbf631dc277f9e7884bae` |
-| `duri-v20-604` | `duri-2.0.zip` | `89fe6773ada1a8c153d24005453fa8c183bc33919887664c102e5a9c9c2c5e67` |
-| `susi-v30-604` | `susi-3.0.zip` | `18adbe3965b2836b88802e50f385cad244e3327fbc860d2e3a2cb4b29126acfb` |
-| `shubah-v30-604` | `shubah-3.0.zip` | `cc65fec3a9f5cd3f16d1369686183b19cfa7dd2d46f551e9933c5aa6d00f3e59` |
-| `bazzi-v30-604` | `bazzi-3.0.zip` | `2fba9493fc4d199a6de44566a7e9cea009a421df48d48499daefa10596be5340` |
-
-**King Fahd faces** — committed unmodified under the King Fahd EULA
-
-| Face | File | SHA-256 |
-| --- | --- | --- |
-| Hafs V3.0 | `KFGQPC-Hafs-V30.ttf` | `c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a` |
-| Warsh V3.0 | `KFGQPC-Warsh-V30.ttf` | `3bbbc5322c3f6d7db55747500d81ee3717431c56f830cf141afde957c6410675` |
-| Qalun V3.0 | `KFGQPC-Qalun-V30.ttf` | `8a9e3d5e098d861991022b80c4980f6ecacb540a7218aae0052ba82935238d36` |
-| Douri V2.0 | `KFGQPC-Douri-V20.ttf` | `3a862f8e4ba9b7fd024e2b74981026eb5a901cb292e2b43766795112a35a6b45` |
-| Susi V3.0 | `KFGQPC-Susi-V30.ttf` | `307d92fed0c658e4361a522e2907529463831cebfd6c26b805060ab6b28938d1` |
-| Shubah V3.0 | `KFGQPC-Shubah-V30.ttf` | `33d18146ea1a7f6bb61acf580697bb10f816a1273acbd72f2b069ab76c9d7b9b` |
-| Bazzi V3.0 | `KFGQPC-Bazzi-V30.ttf` | `af5c64eb81cef698f308312ade9a4d3de98a6e3d810aab33b54c7ac51289edf1` |
-
-Alternative faces (Amiri, Scheherazade New, Noto Naskh Arabic) are SIL OFL 1.1;
-their pins are in [docs/data-sources.md](docs/data-sources.md#font-packs).
-
----
-
-## Project Structure
-
-```
-open-quran-view/
-├── src/
-│   ├── core/               # Platform-agnostic core logic
-│   │   ├── static/         # Generated static asset URLs
-│   │   ├── data-loader.ts  # Data loading with caching
-│   │   ├── font-loader.ts  # Font loading
-│   │   ├── lookup.ts       # Navigation & verse lookup
-│   │   └── word-tajweed.ts # Ahkam segments (wordSegments, rnWordSegments, wordAhkamColor)
-│   ├── view/
-│   │   ├── react/          # React component
-│   │   ├── web/            # Web Component
-│   │   └── rn/             # React Native reader
-│   ├── registry/           # Layout descriptors and font faces (single source of truth)
-│   ├── data/               # Text packs, font packs, metadata and ornaments (generated)
-├── docs/                   # Documentation
-├── scripts/                # Data generation scripts
-├── playground/             # React & Web Component development playgrounds
-└── dist/                   # Build output
-```
-
----
-
-## Getting Started
-
-### Installation
+## Quick start
 
 ```bash
 npm install open-quran-view
 ```
 
-### React Component
+### React
 
 ```tsx
 import { OpenQuranView } from 'open-quran-view/view';
@@ -160,11 +90,7 @@ function App() {
 }
 ```
 
-Explicit imports:
-
-```tsx
-import { OpenQuranView } from 'open-quran-view/view/react';
-```
+Explicit import: `import { OpenQuranView } from 'open-quran-view/view/react';`
 
 ### Web Component
 
@@ -177,9 +103,7 @@ import { OpenQuranView } from 'open-quran-view/view/react';
 <open-quran-view page="1" mushaf-layout="hafs-tanzil-unicode" width="600" height="850"></open-quran-view>
 ```
 
-TypeScript:
-
-```tsx
+```ts
 import { registerOpenQuranView, type OpenQuranViewElement } from 'open-quran-view/view/web';
 registerOpenQuranView();
 
@@ -206,237 +130,27 @@ export default function App() {
 }
 ```
 
-React Native reads the four bundled editions from lazy `require` thunks; the
-five opt-in editions are web-only. The page fills the host box with
-`ratio={false}`, or derives the printed 0.7 ratio by default.
+React Native reads the four bundled editions from lazy `require` thunks; the five opt-in editions are web-only. The page fills the host box with `ratio={false}`, or derives the printed 0.7 ratio by default.
+
+Every prop, attribute, event, type definition and rendering layer is documented in the **[Views API](docs/api/views.md)**.
 
 ---
 
-## API Reference
+## Supported riwayat
 
-### React Component (`@open-quran-view/view`)
+| Layout id | Riwaya | Text edition | Ayat | Ahkam | Font pack | Ships in npm | Data |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `hafs-tanzil-unicode` | Hafs 'an Asim | Tanzil Uthmani 1.0.2 + cpfair ahkam | 6,236 | cpfair, exact | `hafs-text` | yes | [`hafs-tanzil-604`](src/data/packs/text/hafs-tanzil-604/) |
+| `hafs-madani-unicode` | Hafs 'an Asim | King Fahd printed page | 6,236 | none | `hafs-text` | yes | [`hafs-madani-print-604`](src/data/packs/text/hafs-madani-print-604/) |
+| `warsh-azraq-qud-unicode` | Warsh 'an Nafi, al-Azraq | King Fahd Warsh V30 + QUD ahkam | 6,214 | QUD, re-projected | `warsh-text` | yes | [`warsh-v30-604`](src/data/packs/text/warsh-v30-604/) |
+| `warsh-azraq-madani-unicode` | Warsh 'an Nafi, al-Azraq | King Fahd Warsh V30 printed | 6,214 | none | `warsh-text` | yes | [`warsh-v30-print-604`](src/data/packs/text/warsh-v30-print-604/) |
+| `qalun-madani-unicode` | Qalun 'an Nafi | King Fahd Qalun 3.0 | 6,214 | none | `qalun-text` | opt-in | [`qalun-v30-604`](src/data/packs/text/qalun-v30-604/) |
+| `duri-madani-unicode` | Duri 'an Abi 'Amr | King Fahd Duri 2.0 | 6,217 | none | `duri-text` | opt-in | [`duri-v20-604`](src/data/packs/text/duri-v20-604/) |
+| `susi-madani-unicode` | Susi 'an Abi 'Amr | King Fahd Susi 3.0 | 6,218 | none | `susi-text` | opt-in | [`susi-v30-604`](src/data/packs/text/susi-v30-604/) |
+| `shubah-madani-unicode` | Shubah 'an 'Asim | King Fahd Shubah 3.0 | 6,236 | none | `shubah-text` | opt-in | [`shubah-v30-604`](src/data/packs/text/shubah-v30-604/) |
+| `bazzi-madani-unicode` | Bazzi 'an Abi 'Amr | King Fahd Bazzi 3.0 | 6,220 | none | `bazzi-text` | opt-in | [`bazzi-v30-604`](src/data/packs/text/bazzi-v30-604/) |
 
-```tsx
-import { OpenQuranView, type OpenQuranViewProps } from 'open-quran-view/view';
-
-<OpenQuranView
-  page={1}
-  width={600}
-  height={850}
-  theme="light"
-  mushafLayout="hafs-tanzil-unicode"
-  ornamentStyle="auto"
-  numberingSystem="auto"
-  fontVariant="scheherazade-new"
-  surahNameFont="v4"
-  onPageChange={(page) => console.log(page)}
-  onLoad={(layout) => console.log(layout)}
-  onWordClick={(word) => console.log(word)}
-/>
-```
-
-**Props:**
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `page` | number | `1` | Page number (1-604) |
-| `width` | number | derived | Component width in pixels |
-| `height` | number | derived | Component height in pixels |
-| `ratio` | `boolean \| number` | `true` | `true` uses the 0.7 mushaf ratio; a number overrides it; `false` fills container dimensions |
-| `fit` | `"width" \| "height"` | `"width"` | Axis to fill when neither `width` nor `height` is passed |
-| `theme` | `"light" \| "dark"` | `"light"` | Color theme |
-| `mushafLayout` | `MushafLayout` (nine ids) | `"hafs-tanzil-unicode"` | Mushaf layout |
-| `onPageChange` | `(page: number) => void` | - | Called when page changes |
-| `onLoad` | `(layout: PageLayout) => void` | - | Called when page loads |
-| `onWordClick` | `(word: WordClickedData) => void` | - | Called when word is clicked |
-| `highlightedWords` | `WordLocation[]` | `[]` | List of words to highlight |
-| `highlightedVerse` | `{ surah: number, verse: number } \| null` | `null` | Verse to highlight (line background) |
-| `wordHighlightColor` | `string` | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
-| `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
-| `ornamentStyle` | `"auto" \| OrnamentStyle \| "none"` | `"auto"` | Decoration set for ayah markers and surah headers |
-| `numberingSystem` | `"auto" \| "arab" \| "arabext" \| "latn"` | `"auto"` | Digits for ayah numbers |
-| `fontVariant` | string | layout's face | Text face id from `listFontVariants(layout)` |
-| `surahNameFont` | `"v4" \| "v2" \| "qul"` | `"v4"` | Surah-header face |
-| `fullscreen` | boolean | `false` | Enter fullscreen mode |
-| `onFullscreenToggle` | `(isFullscreen: boolean) => void` | - | Called when fullscreen changes |
-| `navigationControls` | boolean | `false` | Show built-in page navigation |
-| `className` | string | - | CSS class for container |
-
-```ts
-type WordClickedData = {
-  id: number;
-  surahNumber: number;
-  ayahNumber: number;
-  position: number;
-  text: string;
-  charType: "word" | "end" | "pause" | "rub" | "sajdah";
-};
-
-type WordLocation = {
-  surah: number;
-  verse: number;
-  position: number;
-  /** Optional pack-unique word id; used by React Native for exact matching. */
-  id?: number;
-};
-```
-
-### Web Component (`@open-quran-view/view/web`)
-
-```typescript
-import { registerOpenQuranView, type OpenQuranViewProps } from 'open-quran-view/view/web';
-registerOpenQuranView();
-```
-
-**Attributes:**
-
-| Attribute | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `page` | string | `"1"` | Page number (1-604) |
-| `mushaf-layout` | string | `"hafs-tanzil-unicode"` | Mushaf layout |
-| `width` | string | derived | Component width in pixels |
-| `height` | string | derived | Component height in pixels |
-| `fit` | string | `"height"` | `height`/`width` keep the 0.7 ratio and centre the page; `fill` uses the whole element box |
-| `theme` | string | `"light"` | Color theme (`light` or `dark`) |
-| `highlighted-words` | string | `undefined` | JSON string of `WordLocation[]` |
-| `highlighted-verse` | string | `undefined` | JSON string of `{ surah: number, verse: number }` |
-| `word-highlight-color` | string | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
-| `verse-highlight-color` | string | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
-| `navigation-controls` | string | `"false"` | Show built-in page navigation |
-| `ornament-style` | string | `"auto"` | Decoration set (`auto`, a style id, or `none`) |
-| `numbering-system` | string | `"auto"` | Ayah digits (`auto`, `arab`, `arabext`, `latn`) |
-| `font-variant` | string | layout's face | Text face id from `listFontVariants(layout)` |
-
-**Events:**
-
-| Event | Detail | Description |
-|-------|--------|-------------|
-| `load` | `PageLayout` | Fired when page loads |
-| `pageChange` | `number` | Fired when page changes |
-| `wordClick` | `WordClickedData` | Fired when a word is clicked |
-
-**JavaScript API:**
-
-```typescript
-const viewer = document.querySelector('open-quran-view') as OpenQuranView;
-
-viewer.page = 10;
-viewer.goToPage(10);
-console.log(viewer.page);
-viewer.setAttribute('mushaf-layout', 'warsh-azraq-qud-unicode');
-viewer.setAttribute('theme', 'dark');
-viewer.setAttribute('font-variant', 'scheherazade-new');
-viewer.setAttribute('ornament-style', 'auto');
-viewer.setAttribute('numbering-system', 'auto');
-
-// Highlighting API
-viewer.wordsHighlight = [{ surah: 1, verse: 1, position: 1 }];
-viewer.verseHighlight = { surah: 1, verse: 1 };
-viewer.wordHighlightColorOverride = 'rgba(255, 0, 0, 0.3)';
-viewer.verseHighlightColorOverride = 'rgba(135, 206, 250, 0.25)';
-```
-
-### React Native (`@open-quran-view/view/rn`)
-
-```tsx
-import { OpenQuranViewRN } from 'open-quran-view/view/rn';
-
-<OpenQuranViewRN
-  page={1}
-  mushafLayout="hafs-tanzil-unicode"
-  width={400}
-  height={600}
-  theme="light"
-  ahkam
-  highlightedWords={[{ surah: 1, verse: 1, position: 1, id: 1 }]}
-  highlightedVerse={{ surah: 1, verse: 1 }}
-  onWordPress={(word) => console.log(word)}
-  onWordLongPress={(word) => console.log(word)}
-  onLoad={(page) => console.log(page)}
-/>
-```
-
-**Props:**
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `page` | number | `1` | Page number (1-604) |
-| `mushafLayout` | `MushafLayout` (four bundled ids) | `"hafs-tanzil-unicode"` | Mushaf layout |
-| `width` | number | derived | Component width in pixels |
-| `height` | number | derived | Component height in pixels |
-| `ratio` | `boolean \| number` | `true` | `false` makes the page fill the host box on both axes |
-| `fit` | `"width" \| "height"` | `"width"` | Axis to fit when no explicit dimension is passed |
-| `theme` | `"light" \| "dark"` | `"light"` | Color theme |
-| `ornamentStyle` | `"auto" \| OrnamentStyle \| "none"` | `"auto"` | Decoration set for ayah markers and surah headers |
-| `numberingSystem` | `"auto" \| "arab" \| "arabext" \| "latn"` | `"auto"` | Digits for ayah numbers |
-| `verticalPadding` | number | printed 5% | Fraction of page height left blank above/below the text |
-| `backgroundColor` | string | theme colour | Container background |
-| `fontVariant` | string | layout's face | Text face id from `listFontVariants(layout)` |
-| `surahNameFont` | `"v4" \| "v2" \| "qul"` | `"v4"` | Surah-header face |
-| `ahkam` | boolean | `true` | Colour letters per ahkam rule when the pack ships ranges |
-| `highlightedWords` | `WordLocation[]` | `[]` | Words to highlight; matched by `id` when set |
-| `highlightedVerse` | `{ surah: number, verse: number } \| null` | `null` | Verse to highlight |
-| `wordHighlightColor` | `string` | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
-| `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
-| `onWordPress` | `(word: WordClickedData) => void` | - | Called when a word is pressed |
-| `onWordLongPress` | `(word: WordClickedData) => void` | - | Called when a word is long-pressed |
-| `onLoad` | `(pageNumber: number) => void` | - | Called when the page layout is ready |
-| `onPageChange` | `(page: number) => void` | - | Declared for parity; the RN view does not emit page changes itself |
-| `fitScaleOverride` | number | measured scale | Shared fit scale so spread pages keep the same text height |
-| `onFitScale` | `(scale: number) => void` | - | Reports the page's measured fit scale before any override |
-
-Per-letter ahkam uses shape-safe runs: colour boundaries keep combining marks
-and lam-alif ligatures intact and insert U+200D at joining boundaries, so
-Arabic joins survive React Native's per-run shaping. Set `ahkam={false}` to
-draw the text in ink only. `wordAhkamColor` remains exported from
-`open-quran-view/core` for whole-word hosts.
-
-The RN entry also exports `listFontVariants`, `defaultFontVariant`,
-`listSurahNameFonts`, `resolveSurahName`, `surahNameCode`,
-`getLayoutPageCount`, `getTextFontFamily`, `listSurahs`,
-`getPageRangeForSurah`, `getAyahWordPosition`, `getWordIdForAyahPosition`,
-`getFirstVerseOfPage`, `loadSurahNameFont`, `surahNumberToFontCode` and
-`formatVerseNumber`. See [Ahkam and rendering layers](docs/guides/ahkam-and-layers.md)
-and [Views API](docs/api/views.md).
-
----
-
-## Ahkam and layers
-
-Every layout is made of independent data layers — layout descriptor, text pack,
-ahkam ranges, font pack, metadata and ornaments — and each view composes them
-into visual layers:
-
-- **Ahkam layer** — React and Web paint each rule with `wordSegments`; React
-  Native paints per-letter runs with `rnWordSegments` (ZWJ-joined, shape-safe)
-  and can switch the layer off with `ahkam={false}`.
-- **Highlight layer** — word highlights sit above verse highlights on all views.
-  React Native can match a word by its pack-unique `id` to cover multi-line
-  ayat; `getWordIdForAyahPosition` resolves it from an ayah word position.
-- **Ornament and header layer** — `ornamentStyle` picks a printed-mushaf
-  decoration set (or `none`), `numberingSystem` formats the ayah digits and
-  `surahNameFont` picks `v4`, `v2` or `qul`.
-
-See the full [Ahkam and rendering layers guide](docs/guides/ahkam-and-layers.md).
-
----
-
-## Mushaf Layouts
-
-| Layout | Description |
-|--------|-------------|
-| `hafs-tanzil-unicode` | Hafs text from Tanzil Uthmani 1.0.2, cpfair ahkam, on the King Fahd grid |
-| `hafs-madani-unicode` | The printed King Fahd Hafs page, characters and all, no ahkam |
-| `warsh-azraq-qud-unicode` | Warsh 'an Nafi' al-Azraq from the QUD corpus, QUD ahkam |
-| `warsh-azraq-madani-unicode` | The printed King Fahd Warsh page, no ahkam |
-| `qalun-madani-unicode` | The printed King Fahd Qalun 3.0 page, no ahkam |
-| `duri-madani-unicode` | The printed King Fahd Duri 2.0 page, no ahkam |
-| `susi-madani-unicode` | The printed King Fahd Susi 3.0 page, no ahkam |
-| `shubah-madani-unicode` | The printed King Fahd Shubah 3.0 page, no ahkam |
-| `bazzi-madani-unicode` | The printed King Fahd Bazzi 3.0 page, no ahkam |
-
-The last five layouts are opt-in. Their packs live in the repository but not in
-the npm tarball, so point the loader at them before rendering:
+The five opt-in packs live in this repository but not in the npm tarball. Serve them from your own base URL before rendering:
 
 ```ts
 import { setDataBaseUrl } from "open-quran-view/core";
@@ -445,121 +159,120 @@ setDataBaseUrl("https://your-cdn.example/quran-packs/");
 // <open-quran-view mushaf-layout="qalun-madani-unicode" ...>
 ```
 
-Each edition keeps its own ayah space (Qalun and Warsh 6,214; Duri 6,217; Susi
-6,218; Shubah 6,236; Bazzi 6,220), so verse keys only resolve inside their
-riwaya. None of the five carries an ahkam layer: `quranic-phonemizer` supports
-Hafs and Warsh only. React Native reads bundled thunks only, so these five
-layouts are web-only.
-
-### Fonts per edition
-
-Each layout draws from its own pack; a pack ships one to four faces. The build
-refuses to ship a face that misses any printed codepoint.
-
-| Layout group | Font pack | Faces |
-| --- | --- | --- |
-| Hafs | `hafs-text` | KFGQPC Hafs V3.0, Amiri, Scheherazade New, Noto Naskh Arabic (the ahkam layout excludes KFGQPC because it cannot draw U+06DF) |
-| Warsh | `warsh-text` | KFGQPC Warsh V30, Scheherazade New, Noto Naskh Arabic |
-| Qalun | `qalun-text` | KFGQPC Qalun V3.0, Scheherazade New, Noto Naskh Arabic |
-| Duri | `duri-text` | KFGQPC Douri V2.0, Amiri, Scheherazade New, Noto Naskh Arabic |
-| Susi | `susi-text` | KFGQPC Susi V3.0, Scheherazade New, Noto Naskh Arabic |
-| Shubah | `shubah-text` | KFGQPC Shubah V3.0, Amiri, Scheherazade New, Noto Naskh Arabic |
-| Bazzi | `bazzi-text` | KFGQPC Bazzi V3.0, Scheherazade New, Noto Naskh Arabic |
-
-Amiri is present only for Duri and Shubah: it covers 100% of those two editions
-but misses 9/81 Qalun, 7/91 Susi and 3/86 Bazzi codepoints.
-
-The ids `hafs-v2`, `hafs-v4`, `hafs-unicode`, `hafs-uthmani` and
-`warsh-azraq-unicode` were removed in 0.8.0; see
-[docs/index.md](docs/index.md#breaking-change-in-080) for the replacements.
+- Each riwaya keeps its own ayah space (numbers above), so verse keys only resolve inside their layout.
+- Only the four bundled layouts render in React Native; the five opt-in layouts are web-only.
+- Only `hafs-tanzil-unicode` and `warsh-azraq-qud-unicode` carry an ahkam layer: `quranic-phonemizer` supports Hafs and Warsh only.
+- Each layout draws from its `<riwaya>-text` pack: the King Fahd face plus Scheherazade New and Noto Naskh Arabic; Hafs, Duri and Shubah also include Amiri. See the [mushaf comparison](docs/guides/mushaf-comparison.md), [multi-riwaya notes](docs/architecture/multi-riwaya.md) and [font compatibility](docs/guides/font-compatibility.md).
+- Layout ids `hafs-v2`, `hafs-v4`, `hafs-unicode`, `hafs-uthmani` and `warsh-azraq-unicode` were removed in 0.8.0; see [replacement ids](docs/index.md#breaking-change-in-080).
 
 ---
 
-### Bismillah Rendering
+## Data and provenance
 
-Bismillah is rendered correctly across all layouts following Quranic rules:
+Every generated page and font is traceable to a committed directory in this repository and to its primary upstream source. The full per-file table, versions, licences and SHA-256 pins is generated into **[Data sources](docs/data-sources.md)**.
 
-| Surah | Behavior |
-|-------|----------|
-| Surah 1 (Al-Fatiha) | Bismillah shown as Ayah 1 | ✅ |
-| Surah 9 (At-Tawbah) | No Bismillah shown | ✅ |
-| All other Surahs | Decorative centered Bismillah line after Surah header | ✅ |
+| Dataset | In this repository | Primary source | Licence |
+| --- | --- | --- | --- |
+| Hafs print layout & text | [`hafs-madani-print-604/`](src/data/packs/text/hafs-madani-print-604/) | [`hafs-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/hafs-3.0.zip) | King Fahd EULA |
+| Hafs text (Tanzil Uthmani 1.0.2) | [`hafs-tanzil-604/`](src/data/packs/text/hafs-tanzil-604/) | [cpfair pinned copy](https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt) (Tanzil terms) | CC-BY-3.0 / Tanzil |
+| Hafs ahkam | [`hafs-tanzil-604/`](src/data/packs/text/hafs-tanzil-604/) | [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) @ `6689c33` | CC BY 4.0 |
+| Warsh text & layout | [`warsh-v30-604/`](src/data/packs/text/warsh-v30-604/), [`warsh-v30-print-604/`](src/data/packs/text/warsh-v30-print-604/) | [`warsh-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/warsh-3.0.zip), grid [`warsh-2.1.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/warsh-2.1.zip) | King Fahd EULA |
+| Warsh ahkam | [`warsh-v30-604/`](src/data/packs/text/warsh-v30-604/) | [quranic-phonemizer 3.0.5](https://github.com/QUD-Technologies/quranic-phonemizer) | MIT |
+| Qalun, Duri, Susi, Shubah, Bazzi print packs | [`qalun-v30-604/`](src/data/packs/text/qalun-v30-604/), [`duri-v20-604/`](src/data/packs/text/duri-v20-604/), [`susi-v30-604/`](src/data/packs/text/susi-v30-604/), [`shubah-v30-604/`](src/data/packs/text/shubah-v30-604/), [`bazzi-v30-604/`](src/data/packs/text/bazzi-v30-604/) | [`qalun-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/qalun-3.0.zip), [`duri-2.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/duri-2.0.zip), [`susi-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/susi-3.0.zip), [`shubah-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/shubah-3.0.zip), [`bazzi-3.0.zip`](https://fonts.qurancomplex.gov.sa/files/fonts/bazzi-3.0.zip) | King Fahd EULA |
+| Font packs | [`src/data/packs/fonts/`](src/data/packs/fonts/) | King Fahd archives above; Amiri, Scheherazade New, Noto Naskh Arabic from [google/fonts](https://github.com/google/fonts) | KFGQPC EULA / SIL OFL 1.1 |
+| Metadata | [`surahs.json`](src/data/metadata/surahs.json), [`juz.json`](src/data/metadata/juz.json), [`provenance.json`](src/data/metadata/provenance.json) | Hafs V30 DOCX headers + pack index; committed juz table | see provenance |
+| Shared surah-name faces & ornaments | [`src/data/shared/`](src/data/shared/), [`src/data/assets/`](src/data/assets/) | King Fahd faces; [quran-ws/quran-assets](https://github.com/quran-ws/quran-assets) | see notices |
 
-Every layout draws the bismillah with its own text pack's face (`hafs-text`,
-`warsh-text`, `qalun-text`, `duri-text`, `susi-text`, `shubah-text` or
-`bazzi-text`). The ayah-end marker is a separate `ayah-quran-2` face, loaded
-once per layout.
+Every pack's `manifest.json` records its source URLs, versions, licences and SHA-256 pins. Verify a checkout offline with the build check, or enforce pins at runtime with `setDataIntegrity("strict")`:
+
+```bash
+npx tsx scripts/build-page-chunks.ts --check   # recompute every manifest and index hash, write nothing
+npx vitest run                                 # provenance, coverage, grid and ahkam assertions
+```
+
+See [Data provenance](docs/guides/data-provenance.md) for every pin and verification step, and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for licence terms and attribution.
 
 ---
 
 ## Documentation
 
-See [`docs/`](docs/) directory for:
-
-- [API Reference](docs/api/views.md) - React, Web Component and React Native views
-- [Ahkam and Layers](docs/guides/ahkam-and-layers.md) - Data and view layers, per-letter ahkam, highlights, ornaments
-- [Mushaf Comparison](docs/guides/mushaf-comparison.md) - Choosing between the nine layouts
-- [Architecture](docs/architecture/data-structure.md) - Data structures and file formats
-- [Package Layout](docs/architecture/package-layout.md) - Layout registry, packs and delivery
-- [Architecture](docs/architecture/static-assets.md) - Static assets system
-- [Guides](docs/guides/font-loading.md) - Font loading strategy
-- [Font Compatibility](docs/guides/font-compatibility.md) - Coverage measurements and dropped faces
+| Document | What it covers |
+| --- | --- |
+| [Docs hub](docs/index.md) | Map of all documentation and the 0.8.0 migration table |
+| [Data sources](docs/data-sources.md) | Generated per-pack sources, versions, repository paths, primary links and hashes |
+| [Views API](docs/api/views.md) | React, Web Component and React Native props, attributes, events and types |
+| [Data structure](docs/architecture/data-structure.md) | Page chunks, word elements, line records and metadata formats |
+| [Package layout](docs/architecture/package-layout.md) | Layout registry, bundled vs opt-in packs, delivery and adding a layout |
+| [Multi-riwaya](docs/architecture/multi-riwaya.md) | Five opt-in King Fahd editions, ayah spaces, fonts and packaging |
+| [Warsh V30](docs/architecture/warsh-v30.md) | Rebuilt Warsh 3.0 edition, ahkam re-projection and the two-ayah fix |
+| [Static assets](docs/architecture/static-assets.md) | Generated font/data URL modules and CDN base URLs |
+| [Project journey](docs/architecture/open-quran-view-journey.md) | Design decisions and history |
+| [Simple guide](docs/guides/simple-guide.md) | Minimal integration walkthrough |
+| [Advanced guide](docs/guides/advanced-guide.md) | Mubin showcase patterns: word audio sync, tafseer, responsive layouts |
+| [Ahkam and layers](docs/guides/ahkam-and-layers.md) | Ahkam ranges, per-letter runs, highlights, ornaments and numbering |
+| [Mushaf comparison](docs/guides/mushaf-comparison.md) | Choosing between the nine layouts |
+| [Responsive sizing](docs/guides/responsive-sizing.md) | Ratio, fit and container sizing rules |
+| [Font loading](docs/guides/font-loading.md) | Font loading strategy for web and React Native |
+| [Font compatibility](docs/guides/font-compatibility.md) | Coverage measurements and dropped faces |
+| [Data generation](docs/guides/data-generation.md) | Build scripts and data pipeline |
+| [Data provenance](docs/guides/data-provenance.md) | Upstream pins, hashes and verification |
+| [Third-party notices](THIRD-PARTY-NOTICES.md) | Licence terms and attribution |
+| [Changelog](CHANGELOG.md) | Release history |
 
 ---
 
 ## Scripts
 
 | Script | Description |
-|--------|-------------|
+| --- | --- |
+| `yarn generate:all` | Regenerate text packs, font packs, metadata and static modules |
 | `yarn generate:packs` | Rebuild page chunks from a pack's `pages.json` |
 | `yarn generate:font-packs` | Rebuild font manifests and coverage |
-| `yarn generate:metadata` | Write `surahs.json` from the printed headers and pack index |
-| `yarn generate:static` | Regenerate the static fonts and data URL modules |
+| `yarn generate:metadata` | Write `surahs.json` from printed headers and pack index |
+| `yarn generate:static` | Regenerate static font and data URL modules |
 | `yarn build` | Build the package |
-| `yarn prepare` | Auto-generate + build on install |
 | `yarn test` | Run tests |
-| `yarn lint` | Lint code |
-
----
+| `yarn lint` | Lint source |
+| `yarn check:docs-links` | Check relative links and images in README and docs |
+| `yarn prepare` | Auto-generate and build on install |
 
 ## Development
 
 ```bash
-# Install dependencies
 yarn install
-
-# Generate static assets
 yarn generate:all
-
-# Build package
 yarn build
 
-# Run development playground
 yarn playground:setup
-yarn playground:react
-yarn playground:web
+yarn playground:react   # React playground
+yarn playground:web     # Web Component playground
+yarn playground:rn      # Expo React Native playground
+```
+
+The README hero at `docs/assets/readme-hero.png` is composed from real Mubin screenshots in `docs/assets/readme-hero.html`; regenerate it with headless Chrome:
+
+```bash
+chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+  --window-size=1280,640 --screenshot=docs/assets/readme-hero.png \
+  file:///$(pwd)/docs/assets/readme-hero.html
 ```
 
 ---
 
-## 🚀 Porting to Other Frameworks (Flutter, Swift, Kotlin, Vue...)
+## Porting to other frameworks
 
-`open-quran-view` is built on a **data-first and specification-first architecture**. 
+`open-quran-view` is data-first and specification-first. The page packs, font packs and metadata are framework-agnostic files, so a Flutter, Swift, Kotlin or Vue view can read the same data:
 
-While this repository maintains official rendering views for **React** and **Vanilla Web Components**, the underlying Quranic page layouts, metadata, and font glyph structures are completely framework-agnostic. 
+1. **Read the specification** — [Data Structure Reference](docs/architecture/data-structure.md) covers coordinate mapping, word elements, line structure and metadata.
+2. **Load the fonts** — each edition uses one King Fahd face plus the shared ayah-marker face and a surah-name face; no per-page fonts.
+3. **Map coordinates and taps** — draw lines and words from the page chunks and hit-test word boxes; see [Package layout](docs/architecture/package-layout.md) for the registry.
 
-If you are a mobile developer (Flutter, Swift, Kotlin) or a frontend developer using other frameworks (Vue, Svelte, Angular, SolidJS), we highly encourage you to build your own native views using our pre-generated specifications:
-
-### How to Port:
-1.  **Consume the Specification**: Read the [Data Structure Reference](docs/architecture/data-structure.md) to understand the coordinate mapping, word elements, line structure, and metadata arrays.
-2.  **Retrieve the Font Assets**: Each edition uses one face for the whole mushaf from its own pack (`hafs-text`, `warsh-text`, `qalun-text`, `duri-text`, `susi-text`, `shubah-text` or `bazzi-text`) plus the shared ayah-marker face and a surah-name face; no per-page fonts.
-3.  **Map Coordinates & Tap Handlers**:
-    *   In **Flutter**, draw the page structure inside a `CustomPainter` and use a `GestureDetector` to map coordinates to word boundaries.
-    *   In **Vue/Svelte**, wrap the Vanilla Web Component (`open-quran-view/view/web`) or build native canvas/SVG-based components.
-    *   In **native iOS (Swift) / Android (Kotlin)**, draw the text layouts using native Canvas text rendering.
-
-If you build an adapter, wrapper, or port for another framework, submit a PR! We would love to link your repository as an official community-supported view in this section.
+If you build an adapter, wrapper or port for another framework, submit a PR so it can be linked as a community-supported view.
 
 ---
 
-Jazakum Allahu Khairan
+## License and attribution
+
+The code is licensed under the [MIT License](LICENSE). Quran text, fonts and ornaments keep their upstream terms — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [Data sources](docs/data-sources.md).
+
+Jazakum Allahu Khairan.
