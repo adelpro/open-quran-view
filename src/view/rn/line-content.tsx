@@ -10,6 +10,15 @@ import { formatVerseNumber, type NumberingSystem } from "../../core/verse-number
 import { rnWordSegments } from "../../core/word-tajweed";
 import { getLayout, getTextFontFamily } from "../../registry";
 
+/**
+ * Vertical margin, as a fraction of the font size, added above and below every
+ * text run. Android clips glyph ink at the Text view's own bounds, and the
+ * Quran faces draw marks and descenders (lam, jim, ha, kha) close to or past
+ * the font's ascent and descent, so the view is made taller than the font box
+ * instead of relying on the line box overflowing.
+ */
+export const INK_PADDING_EM = 0.2;
+
 const DEFAULT_WORD_HIGHLIGHT = "rgba(255, 215, 0, 0.5)";
 const DEFAULT_VERSE_HIGHLIGHT = "rgba(135, 206, 250, 0.25)";
 
@@ -117,7 +126,9 @@ function WordRun({
       }
       style={[
         family ? { fontFamily: family } : null,
-        fontSize ? { fontSize } : null,
+        fontSize
+          ? { fontSize, paddingVertical: fontSize * INK_PADDING_EM }
+          : null,
         { color: color ?? undefined },
         highlight,
       ]}

@@ -22,14 +22,16 @@ const h = vi.hoisted(() => {
         x: 8,
         y: 40,
         width: 184,
-        height: 24,
+        // A header page scales every line down to fit, so this text line is
+        // shorter than the unscaled page line height in the metrics below.
+        height: 20,
         words: [{ id: 1 }],
       },
     ],
     metrics: {
       pageWidth: 200,
       pageHeight: 300,
-      lineHeight: 10,
+      lineHeight: 24,
       baselineOffset: 5,
       pagePadding: { top: 0, bottom: 0, left: 0, right: 0 },
     },
@@ -91,7 +93,7 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
     h.captured.measure.length = 0;
   });
 
-  it("keeps line metrics full height and sizes text from the first text line", async () => {
+  it("keeps line metrics full height and sizes text from the unscaled page line height", async () => {
     const onFitScale = vi.fn();
     const { findByText } = render(
       <OpenQuranViewRN page={3} width={200} height={300} onFitScale={onFitScale} />,
@@ -104,7 +106,7 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
     const page = h.captured.page.at(-1)!;
     expect(page.layout).toBe(h.layout);
     expect(page.layout.lines[1].y).toBe(40);
-    expect(page.layout.lines[1].height).toBe(24);
+    expect(page.layout.lines[1].height).toBe(20);
     expect(page.fontSize).toBeCloseTo((24 / 1.42) * 0.8, 6);
     expect(onFitScale).toHaveBeenCalledWith(0.8);
   });

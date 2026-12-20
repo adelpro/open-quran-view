@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [Unreleased]
+
+### Fixed
+
+- **Pages with surah ornaments no longer draw smaller text.** `OpenQuranViewRN`
+  sized the font from the first text line's height. A page with surah headers
+  gives each header 1.8 lines and scales every line down to fit, so page 604
+  (three headers) drew its text about 14% smaller than a plain page. The base
+  font size now comes from the unscaled page line height.
+- **Tall letters and marks are no longer cut at the line edges.** Android
+  clips glyph ink at the Text view's own bounds, and the Quran faces draw
+  descenders (lam, jim, ha, kha) and marks near or past the font's ascent and
+  descent. Every text run now carries a vertical margin of 0.2 em, so the view
+  is taller than the font box.
+
+
 ## [1.0.0-rc.5] - 2026-12-16
 
 ### Added
