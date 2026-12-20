@@ -241,7 +241,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
     (line) => line.lineType === "text" && line.words.length > 0,
   )?.height;
   const baseFontSize =
-    (textLineHeight ?? pageLayout?.metrics.lineHeight ?? 24) / 1.7;
+    (textLineHeight ?? pageLayout?.metrics.lineHeight ?? 24) / 1.42;
   const fontSize = baseFontSize * fitScale;
   const measureKey = `${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}`;
   const hasFit = fitKey === measureKey;

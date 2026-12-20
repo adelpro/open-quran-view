@@ -99,13 +99,13 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
     await findByText("page");
 
     expect(h.captured.measure[0].layout).toBe(h.layout);
-    expect(h.captured.measure[0].baseFontSize).toBeCloseTo(24 / 1.7, 6);
+    expect(h.captured.measure[0].baseFontSize).toBeCloseTo(24 / 1.42, 6);
 
     const page = h.captured.page.at(-1)!;
     expect(page.layout).toBe(h.layout);
     expect(page.layout.lines[1].y).toBe(40);
     expect(page.layout.lines[1].height).toBe(24);
-    expect(page.fontSize).toBeCloseTo((24 / 1.7) * 0.8, 6);
+    expect(page.fontSize).toBeCloseTo((24 / 1.42) * 0.8, 6);
     expect(onFitScale).toHaveBeenCalledWith(0.8);
   });
 
@@ -123,7 +123,7 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
     await findByText("page");
 
     expect(onFitScale).toHaveBeenCalledWith(0.8);
-    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((24 / 1.7) * 0.5, 6);
+    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((24 / 1.42) * 0.5, 6);
     expect(h.captured.page.at(-1)!.layout).toBe(h.layout);
 
     rerender(
@@ -136,6 +136,6 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
       />,
     );
     await findByText("page");
-    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((24 / 1.7) * 0.65, 6);
+    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((24 / 1.42) * 0.65, 6);
   });
 });
