@@ -5,10 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
-## [Unreleased]
+## [1.0.0-rc.7] - 2026-12-21
 
 ### Fixed
 
+- **Surah headers follow the page theme.** The ornament slot no longer paints
+  a cream panel over the transparent SVG; the surah-name ink uses the dark-page
+  or light-page colour, and `Line` forwards the page theme to `SurahHeader`.
+- **Android surah names are centred optically.** `SurahHeader` centres the
+  line box explicitly, drops Android font padding, and shifts each face/surah
+  name by its measured glyph-ink offset so QUL, V2 and V4 sit centred in the
+  ornament slot.
+- **QUL headers load their Al-Fatiha fallback.** `loadSurahNameFont("qul")`
+  now loads the default v4 face alongside QUL, so surah 1 never falls back to
+  an unloaded family.
 - **Pages with surah ornaments no longer draw smaller text.** `OpenQuranViewRN`
   sized the font from the first text line's height. A page with surah headers
   gives each header 1.8 lines and scales every line down to fit, so page 604

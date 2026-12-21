@@ -1,6 +1,6 @@
 {
   "name": "open-quran-view",
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.7",
   "description": "Universal, cross-platform Quran component library for high-fidelity Mushaf rendering.",
   "type": "module",
   "main": "./dist/view/react/index.js",
@@ -119,5 +119,6 @@
   ],
   "author": "adelpro <adelpro@github.com>",
   "license": "MIT",
-  "packageManager": "yarn@4.13.0+sha512.5c20ba010c99815433e5c8453112165e673f1c7948d8d2b267f4b5e52097538658388ebc9f9580656d9b75c5cc996f990f611f99304a2197d4c56d21eea370e7"
+  "packageManager": "yarn@4.13.0+sha512.5c20ba010c99815433e5c8453112165e673f1c7948d8d2b267f4b5e52097538658388ebc9f9580656d9b75c5cc996f990f611f99304a2197d4c56d21eea370e7",
+  "stableVersion": "1.0.0-rc.6"
 }
