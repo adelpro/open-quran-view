@@ -36,10 +36,17 @@ describe("loadSurahNameFont", () => {
     expect(loadAsync).toHaveBeenCalledWith({ SurahNameV2: 2 });
   });
 
+  it("loads the default fallback face alongside QUL", async () => {
+    await loadSurahNameFont("qul");
+    expect(loadAsync).toHaveBeenCalledTimes(2);
+    expect(loadAsync).toHaveBeenCalledWith({ SurahNameQul: 3 });
+    expect(loadAsync).toHaveBeenCalledWith({ SurahNameFont: 1 });
+  });
+
   it("loads each face once", async () => {
     await loadSurahNameFont("qul");
     await loadSurahNameFont("qul");
-    expect(loadAsync).toHaveBeenCalledTimes(1);
+    expect(loadAsync).toHaveBeenCalledTimes(2);
   });
 
   it("treats an unknown id as v4", async () => {

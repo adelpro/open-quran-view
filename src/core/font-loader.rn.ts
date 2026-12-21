@@ -68,7 +68,18 @@ export async function loadSurahNameFont(
   const font = getSurahNameFont(id);
   const asset = surahNameAssets[font.id];
   if (!asset) throw new Error(`No surah-name asset for ${font.id}`);
-  return loadOnce(font.family, asset);
+  // Faces with gaps (QUL has no Al-Fatiha glyph) fall back to the default
+  // face per surah, so keep that face loaded alongside the requested one.
+  const fallback = getSurahNameFont();
+  if (fallback.id === font.id) return loadOnce(font.family, asset);
+  const fallbackAsset = surahNameAssets[fallback.id];
+  if (!fallbackAsset) {
+    throw new Error(`No surah-name asset for ${fallback.id}`);
+  }
+  await Promise.all([
+    loadOnce(font.family, asset),
+    loadOnce(fallback.family, fallbackAsset),
+  ]);
 }
 
 export async function loadAyatMarkerFont(

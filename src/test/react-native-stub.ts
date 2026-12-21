@@ -72,6 +72,12 @@ export const I18nManager = {
 };
 export const useWindowDimensions = () => ({ width: 320, height: 640 });
 
+export const Platform = {
+  OS: "ios",
+  select: <T,>(specifics: { ios?: T; android?: T; default?: T }): T | undefined =>
+    specifics.ios ?? specifics.android ?? specifics.default,
+};
+
 // Pressable keeps its role so testing-library can still find it.
 type PressableProps = AnyProps & { onPress?: () => void };
 export const Pressable = ({

@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
 
 vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
+  Image: (props: Record<string, unknown>) => React.createElement("img", props),
   View: (props: { children?: React.ReactNode; style?: Record<string, unknown> }) =>
     React.createElement(
       "div",

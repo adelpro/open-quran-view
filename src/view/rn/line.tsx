@@ -86,6 +86,7 @@ export const Line: React.FC<LineProps> = ({
           height={line.height}
           fontFamily={name.family}
           code={name.code}
+          theme={theme}
         />
       </View>
     );
