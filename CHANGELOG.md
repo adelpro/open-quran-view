@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.0.0-rc.9] - 2026-12-22
+
+### Added
+
+- **Shared ahkam palette constants (`AHKAM_PALETTE`).** Added reusable semantic
+  hex constants in `src/core/ahkam-palette.ts` for ahkam colour roles across
+  riwayat, preserving existing Hafs colours for backward compatibility.
+- **Per-riwaya ahkam colour classes and JSON export.** Added
+  `AhkamColorClass`, `HAFS_AHKAM_CLASSES` (8 classes), `WARSH_AHKAM_CLASSES`
+  (9 classes matching `ahkamPrecedence`, excluding `ishmam`),
+  `AHKAM_COLOR_CLASSES`, `getAhkamRuleColors(riwaya)`, `layoutHasAhkam(layoutId)`,
+  and `getAhkamClassesForLayout(layoutId)`, exported from `open-quran-view/core`
+  and `open-quran-view/view/rn`, plus static `open-quran-view/ahkam.json`.
+- **Documentation and tests.** Updated `README.md`, `docs/api/views.md`, and
+  `docs/guides/ahkam-and-layers.md`, and added `src/core/ahkam-classes.test.ts`.
+
+### Fixed
+
+- **Warsh `madd` colour split.** Derived `TAJWEED_COLORS` and
+  `WARSH_AHKAM_GROUPS` from the per-riwaya definitions and resolved Warsh calls
+  (when `precedence` is passed) through `getAhkamRuleColors("warsh")`, unifying
+  all 10 Warsh madd rules under `AHKAM_PALETTE.madd` without changing Hafs.
+
+
 ## [1.0.0-rc.8] - 2026-12-22
 
 ### Fixed
