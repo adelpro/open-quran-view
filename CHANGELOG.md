@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.0.0-rc.8] - 2026-12-22
+
+### Fixed
+
+- **Android Quran words are no longer clipped vertically.** Removed the `0.2 em`
+  `paddingVertical` (`INK_PADDING_EM`) that pushed baselines down and sliced off
+  the bottom half of justified words and bottom dots/kasras on Page 1. Disabled
+  Android font padding on `WordRun` (`includeFontPadding: false`) and set
+  `overflow: "visible"` on `WordRow`.
+- **Surah-header pages size glyphs from the actual text row height.** Restored
+  `textLineHeight` in `OpenQuranViewRN` `baseFontSize` so multi-surah pages keep
+  glyphs fitted to their compressed row slots.
+- **Tight centred lines no longer truncate with an ellipsis on Android.** Widened
+  the `scaleFromLineWidths` horizontal fit safety factor from `0.99` to `0.96`
+  so lines like Al-Masad line 1 on page 603 keep their final ayah marker visible.
+- **Surah ornament banners use natural proportions and wider text lines.** Lowered
+  `HEADER_LINE_HEIGHT_MULTIPLIER` from `1.8` to `1.35` and tightened horizontal
+  page padding from `0.08` to `0.065` per side.
+
+
 ## [1.0.0-rc.7] - 2026-12-21
 
 ### Fixed
