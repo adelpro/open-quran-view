@@ -21,7 +21,8 @@
 | `@open-quran-view/view/react` | React component (explicit) | Same as default |
 | `@open-quran-view/view/web` | Web Component | `import { registerOpenQuranView }` |
 | `@open-quran-view/view/rn` | React Native view | `import { OpenQuranViewRN }` |
-| `@open-quran-view/core` | Shared helpers | Layout registry, loaders, ahkam segments (`wordSegments`, `rnWordSegments`, `wordAhkamColor`), formatting |
+| `@open-quran-view/core` | Shared helpers | Layout registry, loaders, ahkam segments (`wordSegments`, `rnWordSegments`, `wordAhkamColor`), ahkam metadata (`AHKAM_PALETTE`, `AHKAM_COLOR_CLASSES`, `layoutHasAhkam`, `getAhkamClassesForLayout`), formatting |
+| `open-quran-view/ahkam.json` | Static JSON | Per-riwaya ahkam colour-class dataset matching `AHKAM_COLOR_CLASSES` |
 
 React and RN require peer dependencies `react >= 18`, `react-native >= 0.74` and `expo-font >= 12`.
 
@@ -363,8 +364,20 @@ ink. `wordSegments` is unchanged for the React and Web views; `wordAhkamColor`
 stays exported from `core` for hosts that want a single dominant rule per word.
 
 ```ts
-import { rnWordSegments, wordAhkamColor } from "open-quran-view/core";
+import {
+  AHKAM_COLOR_CLASSES,
+  AHKAM_PALETTE,
+  getAhkamClassesForLayout,
+  layoutHasAhkam,
+  rnWordSegments,
+  wordAhkamColor,
+} from "open-quran-view/core";
 ```
+
+`layoutHasAhkam(layoutId)` and `getAhkamClassesForLayout(layoutId)` are also
+re-exported from `open-quran-view/view/rn` for React Native hosts that avoid
+importing the web `./core` barrel. Each `AhkamColorClass` entry has shape
+`{ riwaya, id, color, ar, en, rules }`, matching `open-quran-view/ahkam.json`.
 
 ### Highlight layers and word matching
 

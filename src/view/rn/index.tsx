@@ -59,6 +59,16 @@ export {
   formatVerseNumber,
   type NumberingSystem,
 } from "../../core/verse-number";
+export {
+  AHKAM_COLOR_CLASSES,
+  HAFS_AHKAM_CLASSES,
+  WARSH_AHKAM_CLASSES,
+  getAhkamClassesForLayout,
+  getAhkamRuleColors,
+  layoutHasAhkam,
+  type AhkamColorClass,
+} from "../../core/ahkam-classes";
+export { AHKAM_PALETTE, type AhkamPaletteKey } from "../../core/ahkam-palette";
 import { usePageData } from "./hooks/use-page-data";
 import { useBismillah } from "./hooks/use-bismillah";
 import { useFonts } from "./hooks/use-fonts";

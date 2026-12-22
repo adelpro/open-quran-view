@@ -1,0 +1,160 @@
+{
+  "hafs": [
+    {
+      "riwaya": "hafs",
+      "id": "madd_natural",
+      "color": "#0b8043",
+      "ar": "مد طبيعي ولازم",
+      "en": "Natural & Necessary Madd",
+      "rules": ["madd_2", "madd_6"]
+    },
+    {
+      "riwaya": "hafs",
+      "id": "madd_secondary",
+      "color": "#e37400",
+      "ar": "مد فرعي",
+      "en": "Secondary Madd",
+      "rules": ["madd_246", "madd_muttasil", "madd_munfasil"]
+    },
+    {
+      "riwaya": "hafs",
+      "id": "ghunnah",
+      "color": "#1e8e3e",
+      "ar": "غنة",
+      "en": "Ghunnah",
+      "rules": ["ghunnah"]
+    },
+    {
+      "riwaya": "hafs",
+      "id": "qalqalah",
+      "color": "#d01884",
+      "ar": "قلقلة",
+      "en": "Qalqalah",
+      "rules": ["qalqalah"]
+    },
+    {
+      "riwaya": "hafs",
+      "id": "idgham",
+      "color": "#c5221f",
+      "ar": "إدغام",
+      "en": "Idgham",
+      "rules": ["idghaam_ghunnah", "idghaam_no_ghunnah"]
+    },
+    {
+      "riwaya": "hafs",
+      "id": "idgham_shafawi",
+      "color": "#b06000",
+      "ar": "إدغام شفوي ومتجانس",
+      "en": "Labial & Assimilated Idgham",
+      "rules": ["idghaam_shafawi", "idghaam_mutajanisayn", "idghaam_mutaqaribayn"]
+    },
+    {
+      "riwaya": "hafs",
+      "id": "ikhfa",
+      "color": "#8430ce",
+      "ar": "إخفاء",
+      "en": "Ikhfa",
+      "rules": ["ikhfa", "ikhfa_shafawi"]
+    },
+    {
+      "riwaya": "hafs",
+      "id": "iqlab",
+      "color": "#1967d2",
+      "ar": "إقلاب",
+      "en": "Iqlab",
+      "rules": ["iqlab"]
+    }
+  ],
+  "warsh": [
+    {
+      "riwaya": "warsh",
+      "id": "taqlil",
+      "color": "#b84a0c",
+      "ar": "تقليل وإمالة",
+      "en": "Taqlil & Imalah",
+      "rules": ["taqlil", "imala"]
+    },
+    {
+      "riwaya": "warsh",
+      "id": "hamz",
+      "color": "#357a1c",
+      "ar": "نقل وإبدال وتسهيل",
+      "en": "Naql, Ibdal & Tashil",
+      "rules": ["naql", "ibdal_hamza", "tashil"]
+    },
+    {
+      "riwaya": "warsh",
+      "id": "lam_raa",
+      "color": "#1d4f91",
+      "ar": "لام وراء",
+      "en": "Lam & Raa",
+      "rules": ["warsh_lam_taghliz", "warsh_raa_tarqeeq"]
+    },
+    {
+      "riwaya": "warsh",
+      "id": "qalqalah",
+      "color": "#d96a6a",
+      "ar": "قلقلة",
+      "en": "Qalqalah",
+      "rules": ["qalqala_sughra", "qalqala_kubra", "qalqala_akbar"]
+    },
+    {
+      "riwaya": "warsh",
+      "id": "iqlab",
+      "color": "#1967d2",
+      "ar": "إقلاب",
+      "en": "Iqlab",
+      "rules": ["iqlab"]
+    },
+    {
+      "riwaya": "warsh",
+      "id": "ikhfa",
+      "color": "#6a9fd9",
+      "ar": "إخفاء",
+      "en": "Ikhfa",
+      "rules": ["ikhfaa", "ikhfaa_shafawi"]
+    },
+    {
+      "riwaya": "warsh",
+      "id": "idgham",
+      "color": "#8f7fd4",
+      "ar": "إدغام",
+      "en": "Idgham",
+      "rules": [
+        "idgham_bi_ghunnah",
+        "idgham_bila_ghunnah",
+        "idgham_shafawi",
+        "idgham_mutajanisayn_kamil",
+        "idgham_mutajanisayn_naqis",
+        "idgham_mutaqaribayn"
+      ]
+    },
+    {
+      "riwaya": "warsh",
+      "id": "ghunnah",
+      "color": "#58b4ae",
+      "ar": "غنة",
+      "en": "Ghunnah",
+      "rules": ["ghunnah_mushaddadah"]
+    },
+    {
+      "riwaya": "warsh",
+      "id": "madd",
+      "color": "#e0a63c",
+      "ar": "مد",
+      "en": "Madd",
+      "rules": [
+        "madd_muttasil",
+        "madd_munfasil",
+        "madd_lazim",
+        "madd_arid_lissukun",
+        "madd_leen",
+        "madd_silah",
+        "madd_badal",
+        "madd_mim_al_jam",
+        "madd_leen_mahmuz",
+        "madd_yaa_zawaid"
+      ]
+    }
+  ]
+}

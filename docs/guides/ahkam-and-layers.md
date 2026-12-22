@@ -54,8 +54,18 @@ taqlil > hamz > lam_raa > qalqalah > iqlab > ikhfa > idgham > ghunnah > madd
 ```
 
 Rules are grouped into those nine Warsh classes by `WARSH_AHKAM_GROUPS`;
-`TAJWEED_COLORS` maps every rule id to its light/dark-safe colour. Both are
-exported from `open-quran-view/core`.
+shared hex values live in `AHKAM_PALETTE`, and per-riwaya colour classes
+(including Arabic and English labels plus raw `rules` ids) are exported from
+`open-quran-view/core` and `open-quran-view/view/rn`:
+
+- `AHKAM_PALETTE` — shared reusable hex constants for tajweed/ahkam roles.
+- `AHKAM_COLOR_CLASSES`, `HAFS_AHKAM_CLASSES`, `WARSH_AHKAM_CLASSES` — ordered `AhkamColorClass[]` metadata per riwaya (also shipped as `open-quran-view/ahkam.json`).
+- `layoutHasAhkam(layoutId)` — returns `true` only for `hafs-tanzil-unicode` and `warsh-azraq-qud-unicode`.
+- `getAhkamClassesForLayout(layoutId)` — returns the ordered `AhkamColorClass[]` for ahkam-capable layouts or `[]` for print-only and opt-in layouts.
+- `getAhkamRuleColors(riwaya)` — rule-id to hex lookup for one riwaya (all ten Warsh madd rules resolve to `AHKAM_PALETTE.madd`).
+- `TAJWEED_COLORS` — backward-compatible flat map derived from `WARSH_AHKAM_CLASSES` and `HAFS_AHKAM_CLASSES`.
+
+`ishmam` remains deliberately omitted because it stays uncoloured.
 
 ## How the views paint ahkam
 

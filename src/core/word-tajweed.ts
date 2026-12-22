@@ -1,107 +1,43 @@
+import { WARSH_AHKAM_CLASSES, getAhkamRuleColors } from "./ahkam-classes";
 import type { Word } from "./types";
+
+const HAFS_RULE_COLORS = getAhkamRuleColors("hafs") ?? {};
+const WARSH_RULE_COLORS = getAhkamRuleColors("warsh") ?? {};
 
 /**
  * Colours for the ahkam rule ids carried by word-level packs.
  * Rules that describe the writing rather than the voice (hamzat_wasl,
  * lam_shamsiyyah, silent) stay uncoloured on purpose.
  *
- * The Hafs pack uses cpfair's ids; the Warsh pack uses the phonemizer's, which
- * are grouped into the nine Warsh classes below rather than given their own
- * palettes. \`iqlab\` is shared by both packs and keeps the colour it has.
+ * Derived from per-riwaya `AhkamColorClass` definitions (backed by
+ * `AHKAM_PALETTE`). Kept as a backward-compatible flat map where Hafs wins on
+ * shared keys (`madd_muttasil`, `madd_munfasil`). Callers passing a Warsh
+ * `precedence` resolve Warsh colours via `getAhkamRuleColors("warsh")` so
+ * Warsh madd rules stay unified under `AHKAM_PALETTE.madd`.
  */
-const MADD = "#e0a63c";
-const GHUNNAH = "#58b4ae";
-const QALQALAH = "#d96a6a";
-const IDGHAM = "#8f7fd4";
-const IKHFA = "#6a9fd9";
-const HAMZ = "#357a1c";
-const TAQLIL = "#b84a0c";
-const LAM_RAA = "#1d4f91";
-
 export const TAJWEED_COLORS: Readonly<Record<string, string>> = {
-  madd_2: "#0b8043",
-  madd_246: "#e37400",
-  madd_6: "#0b8043",
-  madd_muttasil: "#e37400",
-  madd_munfasil: "#e37400",
-  ghunnah: "#1e8e3e",
-  qalqalah: "#d01884",
-  idghaam_ghunnah: "#c5221f",
-  idghaam_no_ghunnah: "#c5221f",
-  idghaam_shafawi: "#b06000",
-  idghaam_mutajanisayn: "#b06000",
-  idghaam_mutaqaribayn: "#b06000",
-  ikhfa: "#8430ce",
-  ikhfa_shafawi: "#8430ce",
-  iqlab: "#1967d2",
-
-  // Warsh (quranic-phonemizer 3.0.5): one colour per class.
-  madd_lazim: MADD,
-  madd_arid_lissukun: MADD,
-  madd_leen: MADD,
-  madd_silah: MADD,
-  madd_badal: MADD,
-  madd_mim_al_jam: MADD,
-  madd_leen_mahmuz: MADD,
-  madd_yaa_zawaid: MADD,
-  ghunnah_mushaddadah: GHUNNAH,
-  qalqala_sughra: QALQALAH,
-  qalqala_kubra: QALQALAH,
-  qalqala_akbar: QALQALAH,
-  idgham_bi_ghunnah: IDGHAM,
-  idgham_bila_ghunnah: IDGHAM,
-  idgham_shafawi: IDGHAM,
-  idgham_mutajanisayn_kamil: IDGHAM,
-  idgham_mutajanisayn_naqis: IDGHAM,
-  idgham_mutaqaribayn: IDGHAM,
-  ikhfaa: IKHFA,
-  ikhfaa_shafawi: IKHFA,
-  naql: HAMZ,
-  ibdal_hamza: HAMZ,
-  tashil: HAMZ,
-  taqlil: TAQLIL,
-  imala: TAQLIL,
-  warsh_lam_taghliz: LAM_RAA,
-  warsh_raa_tarqeeq: LAM_RAA,
+  ...WARSH_RULE_COLORS,
+  ...HAFS_RULE_COLORS,
 };
 
 /**
  * Warsh rule classes. A class, not a rule, is the unit of colour precedence:
- * the pack's ranges overlap on 4,041 covering pairs, and \`taqlil\` must win
- * over the \`madd\` it sits inside even though madd is emitted later.
+ * the pack's ranges overlap on 4,041 covering pairs, and `taqlil` must win
+ * over the `madd` it sits inside even though madd is emitted later.
  *
- * \`ishmam\` is deliberately absent: it is a rare lexical mark that stays
+ * `ishmam` is deliberately absent: it is a rare lexical mark that stays
  * uncoloured instead of claiming a legend entry.
  */
-export const WARSH_AHKAM_GROUPS: Readonly<Record<string, readonly string[]>> = {
-  taqlil: ["taqlil", "imala"],
-  hamz: ["naql", "ibdal_hamza", "tashil"],
-  lam_raa: ["warsh_lam_taghliz", "warsh_raa_tarqeeq"],
-  qalqalah: ["qalqala_sughra", "qalqala_kubra", "qalqala_akbar"],
-  iqlab: ["iqlab"],
-  ikhfa: ["ikhfaa", "ikhfaa_shafawi"],
-  idgham: [
-    "idgham_bi_ghunnah",
-    "idgham_bila_ghunnah",
-    "idgham_shafawi",
-    "idgham_mutajanisayn_kamil",
-    "idgham_mutajanisayn_naqis",
-    "idgham_mutaqaribayn",
-  ],
-  ghunnah: ["ghunnah_mushaddadah"],
-  madd: [
-    "madd_muttasil",
-    "madd_munfasil",
-    "madd_lazim",
-    "madd_arid_lissukun",
-    "madd_leen",
-    "madd_silah",
-    "madd_badal",
-    "madd_mim_al_jam",
-    "madd_leen_mahmuz",
-    "madd_yaa_zawaid",
-  ],
-};
+export const WARSH_AHKAM_GROUPS: Readonly<Record<string, readonly string[]>> =
+  Object.fromEntries(
+    WARSH_AHKAM_CLASSES.map((entry) => [entry.id, entry.rules]),
+  );
+
+function ruleColorMap(
+  precedence?: readonly string[],
+): Readonly<Record<string, string>> {
+  return precedence ? WARSH_RULE_COLORS : TAJWEED_COLORS;
+}
 
 export interface WordSegment {
   text: string;
@@ -211,6 +147,7 @@ export function wordSegments(
     return [{ text: word.text, rule: null, color: null }];
   }
 
+  const colors = ruleColorMap(precedence);
   const segments: WordSegment[] = [];
   let index = 0;
   while (index < chars.length) {
@@ -220,7 +157,7 @@ export function wordSegments(
     segments.push({
       text: chars.slice(index, end).join(""),
       rule,
-      color: rule ? (TAJWEED_COLORS[rule] ?? null) : null,
+      color: rule ? (colors[rule] ?? null) : null,
     });
     index = end;
   }
@@ -305,6 +242,7 @@ export function rnWordSegments(
     lastBase: string;
   }
 
+  const colors = ruleColorMap(precedence);
   const segments: RnSegment[] = [];
   for (const cluster of clusters) {
     const text = chars.slice(cluster.start, cluster.end).join("");
@@ -316,7 +254,7 @@ export function rnWordSegments(
       segments.push({
         text,
         rule: cluster.rule,
-        color: cluster.rule ? (TAJWEED_COLORS[cluster.rule] ?? null) : null,
+        color: cluster.rule ? (colors[cluster.rule] ?? null) : null,
         firstBase: cluster.base,
         lastBase: cluster.base,
       });
@@ -356,11 +294,12 @@ export function wordAhkamColor(
   // Writing marks (hamzat_wasl, lam_shamsiyyah, silent) carry no colour and
   // must not win a tie against a rule that does: on page 1 nearly every word
   // has one codepoint per rule, so counting them would leave the page black.
+  const colors = ruleColorMap(precedence);
   const counts = new Map<string, number>();
   const ranksByRule = new Map<string, number>();
   for (let i = 0; i < owner.length; i++) {
     const rule = owner[i];
-    if (!rule || !TAJWEED_COLORS[rule]) continue;
+    if (!rule || !colors[rule]) continue;
     counts.set(rule, (counts.get(rule) ?? 0) + 1);
     ranksByRule.set(rule, rank[i]);
   }
@@ -377,5 +316,5 @@ export function wordAhkamColor(
       bestRank = ruleRank;
     }
   }
-  return best ? (TAJWEED_COLORS[best] ?? null) : null;
+  return best ? (colors[best] ?? null) : null;
 }

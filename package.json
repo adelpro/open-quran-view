@@ -25,7 +25,8 @@
     "./core": {
       "types": "./dist/core/index.d.ts",
       "import": "./dist/core/index.js"
-    }
+    },
+    "./ahkam.json": "./dist/data/metadata/ahkam.json"
   },
   "files": [
     "dist",

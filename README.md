@@ -59,7 +59,7 @@ The package logomark is the Kufic monogram at [`docs/assets/quran-mark.png`](doc
 - **Three official views** — React component, Vanilla Web Component and React Native reader with consistent props and word-level interactivity.
 - **Nine riwayat** — Hafs, Warsh (al-Azraq), Qalun, Duri, Susi, Shubah and Bazzi; four bundled layouts and five opt-in King Fahd editions.
 - **Offline, self-contained packs** — page chunks, text packs, font packs, metadata and ornaments ship in the package or load from your own base URL. No API and no credentials at build or run time.
-- **Ahkam as data** — exact codepoint ranges into the stored text, so nothing is aligned at render time. Per-letter colouring works on every view; React Native uses shape-safe runs and an `ahkam` toggle.
+- **Ahkam as data** — exact codepoint ranges into the stored text, so nothing is aligned at render time. Per-letter colouring works on every view; React Native uses shape-safe runs and an `ahkam` toggle. Shared palette constants (`AHKAM_PALETTE`), per-riwaya colour classes (`AHKAM_COLOR_CLASSES`, `open-quran-view/ahkam.json`), and layout helpers (`layoutHasAhkam`, `getAhkamClassesForLayout`) keep legends in sync with rendered glyphs.
 - **Layered rendering** — word and verse highlight layers, printed-mushaf SVG ornaments (`ornamentStyle`), locale-aware ayah digits (`numberingSystem`), per-edition text faces (`fontVariant`) and three surah-name faces (`surahNameFont`).
 - **TypeScript first** — the layout registry is the single source of truth and `MushafLayout` is derived from it.
 - **Provenance you can check** — every pack is content-pinned with SHA-256 hashes; verify a checkout offline.

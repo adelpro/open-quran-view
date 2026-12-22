@@ -6,6 +6,16 @@
 // yarn workspace symlink).
 
 export * from "./types";
+export { AHKAM_PALETTE, type AhkamPaletteKey } from "./ahkam-palette";
+export {
+  AHKAM_COLOR_CLASSES,
+  HAFS_AHKAM_CLASSES,
+  WARSH_AHKAM_CLASSES,
+  getAhkamClassesForLayout,
+  getAhkamRuleColors,
+  layoutHasAhkam,
+  type AhkamColorClass,
+} from "./ahkam-classes";
 
 export { formatVerseNumber, type NumberingSystem } from "./verse-number";
 
