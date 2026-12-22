@@ -26,6 +26,7 @@ vi.mock("react-native", () => ({
       {
         "data-testid": "line-text",
         "data-padding-vertical": String(style.paddingVertical),
+        "data-include-font-padding": String(style.includeFontPadding),
       },
       props.children,
     );
@@ -33,7 +34,6 @@ vi.mock("react-native", () => ({
 }));
 
 import type { WordLayout } from "../../../core";
-import { INK_PADDING_EM } from "../line-content";
 import { Line } from "../line";
 
 describe("Line", () => {
@@ -70,7 +70,7 @@ describe("Line", () => {
     charType: "word",
   } as unknown as WordLayout;
 
-  it("pads centred text vertically so descenders and marks are not clipped", () => {
+  it("omits vertical padding and disables Android font padding on centred text", () => {
     const { getAllByTestId } = render(
       <Line
         line={{
@@ -89,17 +89,13 @@ describe("Line", () => {
         centered
       />,
     );
-    // The Text view is the clip region on Android, so it must be taller than
-    // the font's own ascent and descent by this proportional margin.
     // The first Text is the centred line itself; the rest are nested words.
     const lineText = getAllByTestId("line-text")[0];
-    expect(Number(lineText.getAttribute("data-padding-vertical"))).toBeCloseTo(
-      20 * INK_PADDING_EM,
-      6,
-    );
+    expect(lineText.getAttribute("data-padding-vertical")).toBe("undefined");
+    expect(lineText.getAttribute("data-include-font-padding")).toBe("false");
   });
 
-  it("pads each word of a justified line vertically", () => {
+  it("allows overflow on justified word rows and disables Android font padding per word", () => {
     const { getAllByTestId } = render(
       <Line
         line={{
@@ -117,13 +113,16 @@ describe("Line", () => {
         selectedWordId={null}
       />,
     );
+    const views = getAllByTestId("line-view");
+    expect(views.length).toBeGreaterThanOrEqual(2);
+    for (const view of views) {
+      expect(view.getAttribute("data-overflow")).toBe("visible");
+    }
     const texts = getAllByTestId("line-text");
     expect(texts.length).toBeGreaterThan(0);
     for (const text of texts) {
-      expect(Number(text.getAttribute("data-padding-vertical"))).toBeCloseTo(
-        20 * INK_PADDING_EM,
-        6,
-      );
+      expect(text.getAttribute("data-padding-vertical")).toBe("undefined");
+      expect(text.getAttribute("data-include-font-padding")).toBe("false");
     }
   });
 });

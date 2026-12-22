@@ -59,7 +59,7 @@ export type LayoutCalculatorOptions = {
 };
 
 const NAV_BAR_MIN_HEIGHT = 80;
-const HEADER_LINE_HEIGHT_MULTIPLIER = 1.8;
+const HEADER_LINE_HEIGHT_MULTIPLIER = 1.35;
 
 export function createLayoutCalculator(options: LayoutCalculatorOptions): {
   calculatePageLayout: (page: Page) => PageLayout;
@@ -74,8 +74,8 @@ export function createLayoutCalculator(options: LayoutCalculatorOptions): {
   const paddingBottom = reserveNavBar
     ? Math.max(pageHeight * verticalPadding, NAV_BAR_MIN_HEIGHT)
     : pageHeight * verticalPadding;
-  const paddingLeft = pageWidth * 0.08;
-  const paddingRight = pageWidth * 0.08;
+  const paddingLeft = pageWidth * 0.065;
+  const paddingRight = pageWidth * 0.065;
 
   const availableHeight = Math.max(0, pageHeight - paddingTop - paddingBottom);
   // Al-Madinah Mushaf standard is 15 lines per page
