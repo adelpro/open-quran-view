@@ -232,12 +232,15 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
         : ornamentStyle;
 
   const isLoading = pageData.loading || !fontsState.ready;
-  // Base the type size on the unscaled page line height. A page with surah
-  // headers gives each header 1.8 lines and then scales every line down to fit,
-  // so sizing from a scaled text line drew those pages about 14% smaller than
-  // the rest. Line positions/heights stay at the full page height and fitScale
-  // only scales the glyph font size to the width.
-  const baseFontSize = (pageLayout?.metrics.lineHeight ?? 24) / 1.42;
+  // Base the type size on the height of a real text line so pages with
+  // surah headers (which compress all line heights) keep glyphs fitted to
+  // their actual row slots. Line positions/heights stay at full page height
+  // and fitScale scales the glyph font size to the width.
+  const textLineHeight = pageLayout?.lines.find(
+    (line) => line.lineType === "text" && line.words.length > 0,
+  )?.height;
+  const baseFontSize =
+    (textLineHeight ?? pageLayout?.metrics.lineHeight ?? 24) / 1.42;
   const fontSize = baseFontSize * fitScale;
   const measureKey = `${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}`;
   const hasFit = fitKey === measureKey;

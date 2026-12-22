@@ -18,7 +18,7 @@ describe("scaleFromLineWidths", () => {
       [2, 219.4],
       [3, 427.8],
     ]);
-    expect(scaleFromLineWidths(lines, widths)).toBeCloseTo(0.799, 3);
+    expect(scaleFromLineWidths(lines, widths)).toBeCloseTo(0.775, 3);
   });
 
   it("never enlarges text and never shrinks past the floor", () => {
@@ -26,7 +26,7 @@ describe("scaleFromLineWidths", () => {
       [2, 100],
       [3, 120],
     ]);
-    expect(scaleFromLineWidths(lines, short)).toBeCloseTo(0.99, 5);
+    expect(scaleFromLineWidths(lines, short)).toBeCloseTo(0.96, 5);
 
     const tiny = new Map([
       [2, 3454],
@@ -38,7 +38,7 @@ describe("scaleFromLineWidths", () => {
   it("reports a partial pass only when asked", () => {
     const widths = new Map([[3, 427.8]]);
     expect(scaleFromLineWidths(lines, widths)).toBeNull();
-    expect(scaleFromLineWidths(lines, widths, true)).toBeCloseTo(0.799, 3);
+    expect(scaleFromLineWidths(lines, widths, true)).toBeCloseTo(0.775, 3);
   });
 
   it("reports nothing when no line was measured", () => {

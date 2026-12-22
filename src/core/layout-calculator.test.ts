@@ -151,3 +151,17 @@ describe("vertical centering", () => {
     );
   });
 });
+
+describe("page padding and header proportions", () => {
+  it("uses 6.5% horizontal padding on each side", () => {
+    expect(metrics.pagePadding.left).toBe(Math.round(500 * 0.065));
+    expect(metrics.pagePadding.right).toBe(Math.round(500 * 0.065));
+  });
+
+  it("gives surah headers 1.35 lines of height", () => {
+    const layout = calculator.calculatePageLayout(
+      page(1, [textLine(1, "header"), textLine(2), textLine(3)]),
+    );
+    expect(layout.lines[0].height).toBeCloseTo(metrics.lineHeight * 1.35, 6);
+  });
+});

@@ -9,12 +9,7 @@ import type {
 } from "../../core";
 import type { NumberingSystem } from "../../core/verse-number";
 import { getTextFontFamily, resolveSurahName, type SurahNameFontId } from "../../registry";
-import {
-  INK_PADDING_EM,
-  LineContent,
-  WordRow,
-  wordFamily,
-} from "./line-content";
+import { LineContent, WordRow, wordFamily } from "./line-content";
 import { SurahHeader } from "./surah-header";
 
 export type LineProps = {
@@ -143,7 +138,6 @@ export const Line: React.FC<LineProps> = ({
           style={{
             fontFamily: textFamily,
             fontSize,
-            paddingVertical: fontSize * INK_PADDING_EM,
             color,
             includeFontPadding: false,
             textAlign: centered ? "center" : "right",
