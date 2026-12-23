@@ -452,7 +452,11 @@ export function WordRow({
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
           highlightedWords={highlightedWords}
-          highlightedVerse={null}
+          highlightedVerse={
+            hasVerse && layoutsRef.current[word.id] == null
+              ? highlightedVerse
+              : null
+          }
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
           ahkam={ahkam}
