@@ -437,11 +437,19 @@ import {
 
 The RN reader measures every shaped line once at the base font size and paints
 the page only after the fit scale for its
-`(layout, page, face, baseSize)` key is known, with a 1.5 s partial fallback
-if a hidden line never reports. Body lines are justified with `space-between`
-in a reversed row; centred pages (1, 2, 602-604) and bismillah lines keep
-their natural width. The view reads the four bundled editions through lazy
-`require` thunks from `src/core/static/*.rn.ts`.
+`(layout, page, face, baseSize, width)` key is known, with a 300 ms partial
+fallback if a hidden line never reports (partial scales unblock paint without
+being cached, so the complete pass still updates and caches the final scale).
+Previously loaded pages, global font combinations, and complete fit scales are
+read synchronously from module-level caches to prevent spinner flashes across
+page flips; hosts can warm adjacent pages with `prefetchPage(layout, page)`.
+Body lines are justified with `space-between` in a reversed row with contiguous
+verse-highlight backdrops spanning inter-word gaps; centred pages (1, 2,
+602-604) and bismillah lines keep their natural width and group consecutive
+highlighted words into one background `Text`. The view reads all nine bundled
+editions from compressed `pack.zip` archives via `src/core/static/*.rn.ts`
+(`expo-file-system` on native file URIs, `fetch` on Web and HTTP(S)/root-relative
+URIs).
 
 ---
 

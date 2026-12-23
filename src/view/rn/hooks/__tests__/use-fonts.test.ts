@@ -24,7 +24,7 @@ vi.mock("../../../../core/font-loader.rn", () => ({
   __resetFontCacheForTests: vi.fn(),
 }));
 
-import { useFonts } from "../use-fonts";
+import { clearReadyFontsCache, useFonts } from "../use-fonts";
 import { __resetFontCacheForTests } from "../../../../core/font-loader.rn";
 
 describe("useFonts", () => {
@@ -33,6 +33,7 @@ describe("useFonts", () => {
     loadBismillahFont.mockClear();
     loadSurahNameFont.mockClear();
     loadAyatMarkerFont.mockClear();
+    clearReadyFontsCache();
     __resetFontCacheForTests();
   });
 
@@ -65,7 +66,7 @@ describe("useFonts", () => {
     expect(loadFont).toHaveBeenCalledWith("hafs-tanzil-unicode", 1, "amiri");
   });
 
-  it("re-loads when (layout, page) changes", async () => {
+  it("stays synchronously ready across pages for global-font layouts and reloads when layout changes", async () => {
     const { result, rerender } = renderHook(
       ({ layout, page }: { layout: "hafs-tanzil-unicode" | "hafs-madani-unicode"; page: number }) =>
         useFonts(layout, page),
@@ -76,8 +77,12 @@ describe("useFonts", () => {
     expect(loadFont).toHaveBeenCalledTimes(1);
 
     rerender({ layout: "hafs-tanzil-unicode", page: 50 });
+    expect(result.current.ready).toBe(true);
+    expect(loadFont).toHaveBeenCalledTimes(1);
+
+    rerender({ layout: "hafs-madani-unicode", page: 50 });
     await waitFor(() => expect(loadFont).toHaveBeenCalledTimes(2));
-    expect(loadFont).toHaveBeenLastCalledWith("hafs-tanzil-unicode", 50);
+    expect(loadFont).toHaveBeenLastCalledWith("hafs-madani-unicode", 1);
   });
 
   it("loads the selected surah-name face", async () => {
@@ -124,8 +129,8 @@ describe("useFonts", () => {
       { initialProps: { layout: "hafs-tanzil-unicode" as const, page: 1 } },
     );
 
-    // Trigger a re-render with a new page BEFORE the first load resolves.
-    rerender({ layout: "hafs-tanzil-unicode", page: 50 });
+    // Trigger a re-render with a new layout BEFORE the first load resolves.
+    rerender({ layout: "hafs-madani-unicode", page: 1 });
     // Restore the default mock so the second load resolves immediately.
     loadFont.mockResolvedValue(undefined);
     await waitFor(() => expect(result.current.ready).toBe(true));

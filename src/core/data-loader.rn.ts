@@ -116,6 +116,16 @@ export function getBismillahFromJson(layout: string): Word[] | null {
 }
 
 /**
+ * Synchronously returns a previously loaded page from `pageCache`, or null.
+ */
+export function getCachedPageFromJson(
+  layout: string,
+  pageNumber: number,
+): Page | null {
+  return pageCache.get(`${layout}:${pageNumber}`) ?? null;
+}
+
+/**
  * Loads one page (1-indexed) from the bundled `pack.zip` archive, inflating
  * only that single page entry on demand. Returns null when the page is out of
  * range or the layout ships no data.

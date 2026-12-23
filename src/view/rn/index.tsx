@@ -6,6 +6,7 @@ import {
   useWindowDimensions,
   type LayoutChangeEvent,
 } from "react-native";
+import { getPageFromJson } from "../../core/data-loader.rn";
 import { createLayoutCalculator } from "../../core/layout-calculator";
 import type {
   MushafLayout,
@@ -128,6 +129,33 @@ export type OpenQuranViewRNProps = {
   onFitScale?: (scale: number) => void;
 };
 
+const MAX_FIT_SCALE_CACHE = 2000;
+const fitScaleCache = new Map<string, number>();
+
+function cacheFitScale(key: string, scale: number): void {
+  if (fitScaleCache.size >= MAX_FIT_SCALE_CACHE) {
+    const oldestKey = fitScaleCache.keys().next().value;
+    if (oldestKey !== undefined) fitScaleCache.delete(oldestKey);
+  }
+  fitScaleCache.set(key, scale);
+}
+
+/** Clears the cached fitScale measurements (intended for tests). */
+export function clearFitScaleCache(): void {
+  fitScaleCache.clear();
+}
+
+/**
+ * Warms the RN view's page cache and pack archive so subsequent page flips
+ * render synchronously without flashing a loading indicator.
+ */
+export async function prefetchPage(
+  layout: MushafLayout,
+  page: number,
+): Promise<void> {
+  await getPageFromJson(layout, page);
+}
+
 // The official Al-Madinah Mushaf standard medium edition is ~14x20 cm
 // (1:1.43 ratio). The constant lives in ./sizing.ts for unit testing.
 
@@ -161,15 +189,13 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   const [observed, setObserved] = useState({ width: 0, height: 0 });
   const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
   const [measuredFitScale, setMeasuredFitScale] = useState(1);
-  const fitScale =
-    typeof fitScaleOverride === "number"
-      ? fitScaleOverride
-      : measuredFitScale;
-  // Which (page, layout, face, page size) the current fitScale belongs to. The
-  // page is painted only once this key has been measured: painting first drew
-  // the text at the unscaled size, which overflowed every line and React Native
-  // truncated with an ellipsis until the measure pass caught up.
+  // Which (page, layout, face, page size, width) the current fitScale belongs
+  // to. The page is painted only once this key has been measured (or hit in
+  // fitScaleCache): painting first drew the text at the unscaled size, which
+  // overflowed every line and React Native truncated with an ellipsis until
+  // the measure pass caught up.
   const [fitKey, setFitKey] = useState<string | null>(null);
+  const [completeFitKey, setCompleteFitKey] = useState<string | null>(null);
 
   // 1. Resolve container size (mirrors src/view/react/index.tsx:151-220)
   const { containerWidth, containerHeight } = computeSizing({
@@ -251,14 +277,38 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   )?.height;
   const baseFontSize =
     (textLineHeight ?? pageLayout?.metrics.lineHeight ?? 24) / 1.42;
+  const measureKey = `${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}:${Math.round(containerWidth)}`;
+  const cachedFitScale = fitScaleCache.get(measureKey);
+  const resolvedMeasuredFitScale =
+    cachedFitScale !== undefined ? cachedFitScale : measuredFitScale;
+  const fitScale =
+    typeof fitScaleOverride === "number"
+      ? fitScaleOverride
+      : resolvedMeasuredFitScale;
   const fontSize = baseFontSize * fitScale;
-  const measureKey = `${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}`;
-  const hasFit = fitKey === measureKey;
+  const hasCompleteFit =
+    cachedFitScale !== undefined || completeFitKey === measureKey;
+  const hasFit =
+    hasCompleteFit ||
+    fitKey === measureKey ||
+    typeof fitScaleOverride === "number";
   const isReady = !isLoading && hasFit;
-  // setState bails out on an unchanged value, so repeated reports from the
-  // measure pass stay render-free.
+
+  useEffect(() => {
+    if (cachedFitScale !== undefined) {
+      onFitScale?.(cachedFitScale);
+    }
+  }, [cachedFitScale, measureKey, onFitScale]);
+
+  // Only persist complete measurements into fitScaleCache and unmount
+  // MeasureLines once every line has reported; partial fallback unblocks
+  // initial paint without permanently poisoning the cache.
   const handleFitScale = useCallback(
-    (scale: number) => {
+    (scale: number, isComplete = true) => {
+      if (isComplete) {
+        cacheFitScale(measureKey, scale);
+        setCompleteFitKey(measureKey);
+      }
       setMeasuredFitScale(scale);
       setFitKey(measureKey);
       onFitScale?.(scale);
@@ -283,7 +333,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           color={theme === "dark" ? "#fff" : "#34495e"}
         />
       )}
-      {!isLoading && pageLayout && (
+      {!isLoading && pageLayout && !hasCompleteFit && (
         <MeasureLines
           key={measureKey}
           layout={pageLayout}

@@ -13,9 +13,14 @@ const fakePage = (n: number): Page => ({
 const loadPageMock = vi.fn<(layout: string, page: number) => Promise<Page>>(
   (layout, page) => Promise.resolve(fakePage(page)),
 );
+const cachedPageMock = vi.fn<(layout: string, page: number) => Page | null>(
+  () => null,
+);
 
 vi.mock("../../../../core/data-loader.rn", () => ({
   getPageFromJson: (layout: string, page: number) => loadPageMock(layout, page),
+  getCachedPageFromJson: (layout: string, page: number) =>
+    cachedPageMock(layout, page),
 }));
 
 import { usePageData } from "../use-page-data";
@@ -23,9 +28,22 @@ import { usePageData } from "../use-page-data";
 describe("usePageData", () => {
   beforeEach(() => {
     loadPageMock.mockClear();
+    cachedPageMock.mockClear();
+    cachedPageMock.mockImplementation(() => null);
     loadPageMock.mockImplementation((layout, page) =>
       Promise.resolve(fakePage(page)),
     );
+  });
+
+  it("returns cached pages synchronously without calling getPageFromJson", () => {
+    const cached = fakePage(7);
+    cachedPageMock.mockReturnValue(cached);
+
+    const { result } = renderHook(() => usePageData("hafs-tanzil-unicode", 7));
+    expect(result.current.loading).toBe(false);
+    expect(result.current.data).toBe(cached);
+    expect(result.current.error).toBeNull();
+    expect(loadPageMock).not.toHaveBeenCalled();
   });
 
   it("starts in loading state", () => {

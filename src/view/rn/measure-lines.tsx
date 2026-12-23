@@ -10,7 +10,7 @@ export type MeasureLinesProps = {
   baseFontSize: number;
   mushafLayout: MushafLayout;
   fontVariant?: string;
-  onScale: (scale: number) => void;
+  onScale: (scale: number, isComplete?: boolean) => void;
 };
 
 /**
@@ -18,7 +18,7 @@ export type MeasureLinesProps = {
  * width. React Native fires onLayout after the native pass; a line that is
  * never laid out must not keep the reader on a spinner forever.
  */
-const FALLBACK_MS = 1500;
+const FALLBACK_MS = 300;
 
 /** The line box widths the page needs to fit, in page units. */
 export type FitLineBox = { lineNumber: number; width: number };
@@ -106,8 +106,9 @@ export function MeasureLines({
       // A partial pass (the fallback for a line that never reports) must not
       // block the full pass that follows: it under-counts lines that are still
       // laying out, and its scale would then be too large.
-      if (!allowPartial) reported.current = true;
-      onScale(scale);
+      const isComplete = !allowPartial;
+      if (isComplete) reported.current = true;
+      onScale(scale, isComplete);
     },
     [boxes, onScale],
   );

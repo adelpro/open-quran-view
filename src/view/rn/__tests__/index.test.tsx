@@ -1,6 +1,6 @@
 import React from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, render } from "@testing-library/react";
 
 const h = vi.hoisted(() => {
   (globalThis as unknown as { __DEV__: boolean }).__DEV__ = true;
@@ -38,6 +38,9 @@ const h = vi.hoisted(() => {
   };
   return {
     layout,
+    nextScale: 0.8,
+    autoReport: true,
+    latestOnScale: null as ((scale: number, isComplete?: boolean) => void) | null,
     captured: { page: [] as Array<Record<string, unknown>>, measure: [] as Array<Record<string, unknown>> },
   };
 });
@@ -83,22 +86,34 @@ vi.mock("../page", () => ({
 vi.mock("../measure-lines", async () => {
   const React = await import("react");
   return {
-    MeasureLines: (props: { onScale: (scale: number) => void }) => {
+    MeasureLines: (props: {
+      onScale: (scale: number, isComplete?: boolean) => void;
+    }) => {
+      const { onScale } = props;
       h.captured.measure.push(props as unknown as Record<string, unknown>);
+      h.latestOnScale = onScale;
       React.useEffect(() => {
-        props.onScale(0.8);
-      }, [props.onScale]);
+        if (h.autoReport) onScale(h.nextScale, true);
+      }, [onScale]);
       return null;
     },
   };
 });
 
-import { OpenQuranViewRN } from "../index";
+import { clearFitScaleCache, OpenQuranViewRN } from "../index";
 
 describe("OpenQuranViewRN fit scale and full-height metrics", () => {
   beforeEach(() => {
+    clearFitScaleCache();
+    h.nextScale = 0.8;
+    h.autoReport = true;
+    h.latestOnScale = null;
     h.captured.page.length = 0;
     h.captured.measure.length = 0;
+  });
+
+  afterEach(() => {
+    cleanup();
   });
 
   it("keeps line metrics full height and sizes text from the text line height", async () => {
@@ -147,5 +162,83 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
     );
     await findByText("page");
     expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((20 / 1.42) * 0.65, 6);
+  });
+
+  it("reuses cached fitScale without remounting MeasureLines and still calls onFitScale", async () => {
+    const firstOnFitScale = vi.fn();
+    const first = render(
+      <OpenQuranViewRN
+        page={3}
+        width={200}
+        height={300}
+        onFitScale={firstOnFitScale}
+      />,
+    );
+    await first.findByText("page");
+    expect(h.captured.measure).toHaveLength(1);
+    first.unmount();
+
+    h.captured.measure.length = 0;
+    const secondOnFitScale = vi.fn();
+    const second = render(
+      <OpenQuranViewRN
+        page={3}
+        width={200}
+        height={300}
+        onFitScale={secondOnFitScale}
+      />,
+    );
+    await second.findByText("page");
+    expect(h.captured.measure).toHaveLength(0);
+    expect(secondOnFitScale).toHaveBeenCalledWith(0.8);
+    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((20 / 1.42) * 0.8, 6);
+  });
+
+  it("misses fitScaleCache when container width changes at the same height", async () => {
+    const first = render(<OpenQuranViewRN page={3} width={200} height={300} />);
+    await first.findByText("page");
+    expect(h.captured.measure).toHaveLength(1);
+    first.unmount();
+
+    h.captured.measure.length = 0;
+    h.nextScale = 0.6;
+    const second = render(<OpenQuranViewRN page={3} width={160} height={300} />);
+    await second.findByText("page");
+    expect(h.captured.measure).toHaveLength(1);
+    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((20 / 1.42) * 0.6, 6);
+  });
+
+  it("paints on partial fallback without caching or unmounting MeasureLines until complete", async () => {
+    h.autoReport = false;
+    const onFitScale = vi.fn();
+    const first = render(
+      <OpenQuranViewRN page={3} width={200} height={300} onFitScale={onFitScale} />,
+    );
+
+    expect(h.latestOnScale).not.toBeNull();
+    act(() => {
+      h.latestOnScale!(0.95, false);
+    });
+    await first.findByText("page");
+    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((20 / 1.42) * 0.95, 6);
+    // MeasureLines must remain mounted after a partial report.
+    expect(h.latestOnScale).not.toBeNull();
+
+    const beforeCompleteCount = h.captured.measure.length;
+    act(() => {
+      h.latestOnScale!(0.72, true);
+    });
+    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((20 / 1.42) * 0.72, 6);
+    first.unmount();
+
+    // Revisiting should now hit the complete cached scale (0.72), not 0.95.
+    h.captured.measure.length = 0;
+    const revisit = render(
+      <OpenQuranViewRN page={3} width={200} height={300} onFitScale={onFitScale} />,
+    );
+    await revisit.findByText("page");
+    expect(beforeCompleteCount).toBeGreaterThanOrEqual(1);
+    expect(h.captured.measure).toHaveLength(0);
+    expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((20 / 1.42) * 0.72, 6);
   });
 });
