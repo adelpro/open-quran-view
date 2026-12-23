@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { Asset } from "expo-asset";
 import { File } from "expo-file-system";
 import { staticData } from "./static/data.rn";
@@ -36,8 +37,28 @@ async function readAssetBytes(assetModule: unknown): Promise<Uint8Array> {
   if (assetModule instanceof ArrayBuffer) return new Uint8Array(assetModule);
 
   const asset = Asset.fromModule(assetModule as number | string);
+  if (!asset.localUri && !asset.uri) await asset.downloadAsync();
+  if (Platform.OS === "web") {
+    const targetUri = asset.localUri ?? asset.uri;
+    const response = await fetch(targetUri);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} loading pack archive`);
+    }
+    return new Uint8Array(await response.arrayBuffer());
+  }
   if (!asset.localUri) await asset.downloadAsync();
   const uri = asset.localUri ?? asset.uri;
+  if (
+    uri.startsWith("http://") ||
+    uri.startsWith("https://") ||
+    uri.startsWith("/")
+  ) {
+    const response = await fetch(uri);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} loading pack archive`);
+    }
+    return new Uint8Array(await response.arrayBuffer());
+  }
   const buffer = await new File(uri).arrayBuffer();
   return new Uint8Array(buffer);
 }
