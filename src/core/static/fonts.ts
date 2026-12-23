@@ -4,15 +4,42 @@ export const staticFonts = {
   "ayah-quran-2": {
     "ayat-quran-2": new URL("../../data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf", import.meta.url).href,
   },
+  "bazzi-text": {
+    "kfgqpc-bazzi-v30": new URL("../../data/packs/fonts/bazzi-text/KFGQPC-Bazzi-V30.ttf", import.meta.url).href,
+    "scheherazade-new": new URL("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
+    "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf", import.meta.url).href,
+  },
+  "duri-text": {
+    "kfgqpc-douri-v20": new URL("../../data/packs/fonts/duri-text/KFGQPC-Douri-V20.ttf", import.meta.url).href,
+    "amiri": new URL("../../data/packs/fonts/hafs-text/Amiri-Regular.ttf", import.meta.url).href,
+    "scheherazade-new": new URL("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
+    "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf", import.meta.url).href,
+  },
   "hafs-text": {
     "kfgqpc-hafs-v30": new URL("../../data/packs/fonts/hafs-text/KFGQPC-Hafs-V30.ttf", import.meta.url).href,
     "amiri": new URL("../../data/packs/fonts/hafs-text/Amiri-Regular.ttf", import.meta.url).href,
     "scheherazade-new": new URL("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
     "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf", import.meta.url).href,
   },
+  "qalun-text": {
+    "kfgqpc-qalun-v30": new URL("../../data/packs/fonts/qalun-text/KFGQPC-Qalun-V30.ttf", import.meta.url).href,
+    "scheherazade-new": new URL("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
+    "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf", import.meta.url).href,
+  },
+  "shubah-text": {
+    "kfgqpc-shubah-v30": new URL("../../data/packs/fonts/shubah-text/KFGQPC-Shubah-V30.ttf", import.meta.url).href,
+    "amiri": new URL("../../data/packs/fonts/hafs-text/Amiri-Regular.ttf", import.meta.url).href,
+    "scheherazade-new": new URL("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
+    "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf", import.meta.url).href,
+  },
+  "susi-text": {
+    "kfgqpc-susi-v30": new URL("../../data/packs/fonts/susi-text/KFGQPC-Susi-V30.ttf", import.meta.url).href,
+    "scheherazade-new": new URL("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
+    "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf", import.meta.url).href,
+  },
   "warsh-text": {
     "kfgqpc-warsh-v30": new URL("../../data/packs/fonts/warsh-text/KFGQPC-Warsh-V30.ttf", import.meta.url).href,
-    "scheherazade-new": new URL("../../data/packs/fonts/warsh-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
-    "noto-naskh-arabic": new URL("../../data/packs/fonts/warsh-text/NotoNaskhArabic.ttf", import.meta.url).href,
+    "scheherazade-new": new URL("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf", import.meta.url).href,
+    "noto-naskh-arabic": new URL("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf", import.meta.url).href,
   },
 } as const;

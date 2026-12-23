@@ -5,16 +5,43 @@ export const staticFonts = {
   "ayah-quran-2": {
     "ayat-quran-2": () => require("../../data/packs/fonts/ayah-quran-2/ayat-quran-2.ttf"),
   },
+  "bazzi-text": {
+    "kfgqpc-bazzi-v30": () => require("../../data/packs/fonts/bazzi-text/KFGQPC-Bazzi-V30.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
+  },
+  "duri-text": {
+    "kfgqpc-douri-v20": () => require("../../data/packs/fonts/duri-text/KFGQPC-Douri-V20.ttf"),
+    "amiri": () => require("../../data/packs/fonts/hafs-text/Amiri-Regular.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
+  },
   "hafs-text": {
     "kfgqpc-hafs-v30": () => require("../../data/packs/fonts/hafs-text/KFGQPC-Hafs-V30.ttf"),
     "amiri": () => require("../../data/packs/fonts/hafs-text/Amiri-Regular.ttf"),
     "scheherazade-new": () => require("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf"),
     "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
   },
+  "qalun-text": {
+    "kfgqpc-qalun-v30": () => require("../../data/packs/fonts/qalun-text/KFGQPC-Qalun-V30.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
+  },
+  "shubah-text": {
+    "kfgqpc-shubah-v30": () => require("../../data/packs/fonts/shubah-text/KFGQPC-Shubah-V30.ttf"),
+    "amiri": () => require("../../data/packs/fonts/hafs-text/Amiri-Regular.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
+  },
+  "susi-text": {
+    "kfgqpc-susi-v30": () => require("../../data/packs/fonts/susi-text/KFGQPC-Susi-V30.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
+  },
   "warsh-text": {
     "kfgqpc-warsh-v30": () => require("../../data/packs/fonts/warsh-text/KFGQPC-Warsh-V30.ttf"),
-    "scheherazade-new": () => require("../../data/packs/fonts/warsh-text/ScheherazadeNew-Regular.ttf"),
-    "noto-naskh-arabic": () => require("../../data/packs/fonts/warsh-text/NotoNaskhArabic.ttf"),
+    "scheherazade-new": () => require("../../data/packs/fonts/hafs-text/ScheherazadeNew-Regular.ttf"),
+    "noto-naskh-arabic": () => require("../../data/packs/fonts/hafs-text/NotoNaskhArabic.ttf"),
   },
 } as const;
 

@@ -1,26 +1,24 @@
+import { Asset } from "expo-asset";
+import { File } from "expo-file-system";
 import { staticData } from "./static/data.rn";
 import { isLayoutId } from "../registry/ids";
+import { parseZip, type ZipArchive } from "./zip-reader";
 import type { Page, Word } from "./types";
 import type { PackIndex } from "./packs";
 
-type PageMap = Record<string, () => unknown>;
-
 type LayoutEntry = {
   pageCount: number;
-  index: () => unknown;
-  pages: PageMap;
+  archive: () => unknown;
   bismillah?: () => unknown;
 };
 
 const pageCache = new Map<string, Page>();
 const indexCache = new Map<string, PackIndex | null>();
 const bismillahCache = new Map<string, Word[]>();
+const archiveCache = new Map<string, Promise<ZipArchive | null>>();
 
 function entryFor(layout: string): LayoutEntry | undefined {
   if (!isLayoutId(layout)) return undefined;
-  // The static map only carries bundled packs; an opt-in layout is a valid id
-  // with no bundled data, so look it up defensively instead of calling through
-  // a missing key.
   const layouts = staticData.layouts as unknown as Record<
     string,
     (() => LayoutEntry) | undefined
@@ -33,16 +31,47 @@ function pageKey(page: number): string {
   return String(page).padStart(3, "0");
 }
 
+async function readAssetBytes(assetModule: unknown): Promise<Uint8Array> {
+  if (assetModule instanceof Uint8Array) return assetModule;
+  if (assetModule instanceof ArrayBuffer) return new Uint8Array(assetModule);
+
+  const asset = Asset.fromModule(assetModule as number | string);
+  if (!asset.localUri) await asset.downloadAsync();
+  const uri = asset.localUri ?? asset.uri;
+  const buffer = await new File(uri).arrayBuffer();
+  return new Uint8Array(buffer);
+}
+
+function loadArchive(layout: string): Promise<ZipArchive | null> {
+  const cached = archiveCache.get(layout);
+  if (cached) return cached;
+
+  const entry = entryFor(layout);
+  if (!entry) return Promise.resolve(null);
+
+  const pending = (async (): Promise<ZipArchive | null> => {
+    const bytes = await readAssetBytes(entry.archive());
+    return parseZip(bytes);
+  })().catch((error) => {
+    if (archiveCache.get(layout) === pending) archiveCache.delete(layout);
+    throw error;
+  });
+
+  archiveCache.set(layout, pending);
+  return pending;
+}
+
 /**
- * Loads the pack index bundled with the app (`index.json`). Synchronous
- * because Metro resolves `require` at bundle time; declared async to mirror the
- * web loader.
+ * Loads the pack index (`index.json`) from the bundled compressed archive.
+ * Mirrors the web loader's `loadPackIndex`.
  */
-export function getPackIndexFromJson(layout: string): PackIndex | null {
+export async function getPackIndexFromJson(
+  layout: string,
+): Promise<PackIndex | null> {
   if (indexCache.has(layout)) return indexCache.get(layout) ?? null;
 
-  const load = entryFor(layout)?.index;
-  const index = load ? (load() as PackIndex) : null;
+  const archive = await loadArchive(layout);
+  const index = archive ? archive.readJson<PackIndex>("index.json") : null;
   indexCache.set(layout, index);
   return index;
 }
@@ -66,8 +95,9 @@ export function getBismillahFromJson(layout: string): Word[] | null {
 }
 
 /**
- * Loads one page (1-indexed) from its bundled chunk. Returns null when the
- * page is out of range or the layout ships no data.
+ * Loads one page (1-indexed) from the bundled `pack.zip` archive, inflating
+ * only that single page entry on demand. Returns null when the page is out of
+ * range or the layout ships no data.
  */
 export async function getPageFromJson(
   layout: string,
@@ -81,10 +111,12 @@ export async function getPageFromJson(
   const cached = pageCache.get(key);
   if (cached) return cached;
 
-  const load = entry.pages[pageKey(pageNumber)];
-  if (!load) return null;
+  const archive = await loadArchive(layout);
+  if (!archive) return null;
 
-  const page = load() as Page;
+  const page = archive.readJson<Page>(`pages/${pageKey(pageNumber)}.json`);
+  if (!page) return null;
+
   pageCache.set(key, page);
   return page;
 }
@@ -108,9 +140,11 @@ export function clearPageCache(layout?: string): void {
     }
     indexCache.delete(layout);
     bismillahCache.delete(layout);
+    archiveCache.delete(layout);
     return;
   }
   pageCache.clear();
   indexCache.clear();
   bismillahCache.clear();
+  archiveCache.clear();
 }

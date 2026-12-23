@@ -132,9 +132,6 @@ export const LAYOUTS = {
   /**
    * Qalun 'an Nafi' as King Fahd prints it (Qalun 3.0). A printed edition with
    * no ahkam layer: quranic-phonemizer supports Hafs and Warsh only.
-   *
-   * The pack is opt-in: it lives in the repository and is served from the CDN,
-   * never from the npm tarball. Call `setDataBaseUrl()` before rendering it.
    */
   "qalun-madani-unicode": {
     id: "qalun-madani-unicode",
@@ -159,11 +156,10 @@ export const LAYOUTS = {
       },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
-    bundled: false,
-    platforms: { web: true, rn: false },
+    platforms: { web: true, rn: true },
   },
   /**
-   * Susi 'an Abi 'Amr as King Fahd prints it (Susi 3.0), opt-in like Qalun.
+   * Susi 'an Abi 'Amr as King Fahd prints it (Susi 3.0).
    * Its own ayah space: the print numbers al-Mulk as 31 ayat (6,218 total).
    */
   "susi-madani-unicode": {
@@ -189,10 +185,9 @@ export const LAYOUTS = {
       },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
-    bundled: false,
-    platforms: { web: true, rn: false },
+    platforms: { web: true, rn: true },
   },
-  /** Shubah 'an 'Asim as King Fahd prints it (Shubah 3.0), opt-in. */
+  /** Shubah 'an 'Asim as King Fahd prints it (Shubah 3.0). */
   "shubah-madani-unicode": {
     id: "shubah-madani-unicode",
     riwaya: "shubah",
@@ -216,11 +211,10 @@ export const LAYOUTS = {
       },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
-    bundled: false,
-    platforms: { web: true, rn: false },
+    platforms: { web: true, rn: true },
   },
   /**
-   * Bazzi 'an Abi 'Amr as King Fahd prints it (Bazzi 3.0), opt-in. No frame
+   * Bazzi 'an Abi 'Amr as King Fahd prints it (Bazzi 3.0). No frame
    * for this print is vendored yet, so `ornamentStyle: "none"` and
    * `getOrnamentStyle()` returns undefined.
    */
@@ -247,11 +241,10 @@ export const LAYOUTS = {
       },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
-    bundled: false,
-    platforms: { web: true, rn: false },
+    platforms: { web: true, rn: true },
   },
   /**
-   * Duri 'an Abi 'Amr as King Fahd prints it (Duri 2.0), opt-in. The only
+   * Duri 'an Abi 'Amr as King Fahd prints it (Duri 2.0). The only
    * edition that numbers ayat with bare Arabic-Indic digits instead of U+06DD.
    */
   "duri-madani-unicode": {
@@ -277,8 +270,7 @@ export const LAYOUTS = {
       },
       ayah: { id: "ayah-quran-2", version: "1.0.0" },
     },
-    bundled: false,
-    platforms: { web: true, rn: false },
+    platforms: { web: true, rn: true },
   },
 } as const satisfies Record<LayoutId, LayoutDescriptor>;
 

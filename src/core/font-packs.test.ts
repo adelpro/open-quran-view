@@ -10,9 +10,17 @@ import { getFontVariant, listFontVariants } from "./static/font-defaults";
 import type { PackManifest } from "./packs";
 import type { Page } from "./types";
 
-// Only the packs a layout still references: the QCF page packs are no longer
-// mapped by the generated static data, so they are not fetchable.
-const packIds = ["hafs-text", "warsh-text", "ayah-quran-2"];
+// All bundled font packs across the 9 riwayat.
+const packIds = [
+  "ayah-quran-2",
+  "bazzi-text",
+  "duri-text",
+  "hafs-text",
+  "qalun-text",
+  "shubah-text",
+  "susi-text",
+  "warsh-text",
+];
 
 function packFile(packId: string, file: string): string {
   return resolve("src/data/packs/fonts", packId, file);

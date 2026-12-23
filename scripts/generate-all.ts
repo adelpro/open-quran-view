@@ -41,6 +41,7 @@ async function main() {
   const scripts = [
     { name: "Metadata", path: "scripts/build-metadata.ts" },
     { name: "Page Packs", path: "scripts/build-page-chunks.ts" },
+    { name: "Pack Archives", path: "scripts/build-pack-archives.ts" },
     { name: "Font Packs", path: "scripts/build-font-packs.ts" },
     { name: "Static Fonts", path: "scripts/generate-static-fonts.ts" },
     { name: "Static Data", path: "scripts/generate-static-data.ts" },

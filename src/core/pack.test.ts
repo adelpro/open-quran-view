@@ -262,7 +262,7 @@ describe("chunk loader", () => {
 });
 
 describe("verse lookup", () => {
-  it("resolves a verse through the index and fetches two files", async () => {
+  it("resolves a verse through the index in one archive fetch", async () => {
     serveDisk();
     const { page, verseLocation } = await getPageForVerse("1:1", "hafs-tanzil-unicode");
     expect(page?.pageNumber).toBe(1);
@@ -272,7 +272,7 @@ describe("verse lookup", () => {
       pageNumber: 1,
       wordPosition: 1,
     });
-    expect((globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(2);
+    expect((globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
 
   it("returns nothing for a verse outside the layout's ayah space", async () => {
@@ -341,15 +341,15 @@ describe("data base URL", () => {
 
   it("reads a page from the new root after switching sources", async () => {
     serveDisk();
-    const bundledUrl = getPageChunkUrl("hafs-tanzil-unicode", 1);
+    const bundledRoot = getPackBaseUrl("hafs-tanzil-unicode");
     expect(await loadPage("hafs-tanzil-unicode", 1)).toMatchObject({ pageNumber: 1 });
 
     setDataBaseUrl("https://cdn.example/src/data/packs/text");
     expect(await loadPage("hafs-tanzil-unicode", 1)).toMatchObject({ pageNumber: 1 });
     const calls = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls;
     expect(calls.map(([url]) => url)).toEqual([
-      bundledUrl,
-      "https://cdn.example/src/data/packs/text/hafs-tanzil-604/pages/001.json",
+      bundledRoot + "pack.zip",
+      "https://cdn.example/src/data/packs/text/hafs-tanzil-604/pack.zip",
     ]);
   });
 
@@ -365,10 +365,9 @@ describe("data base URL", () => {
     expect(await getBismillahWords("hafs-madani-unicode")).not.toBe(words);
     const calls = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls;
     const root = "https://cdn.example/src/data/packs/text/hafs-madani-print-604/";
-    expect(calls.slice(3).map(([url]) => url)).toEqual([
-      root + "index.json",
+    expect(calls.slice(2).map(([url]) => url)).toEqual([
+      root + "pack.zip",
       root + "manifest.json",
-      root + "bismillah.json",
     ]);
   });
 
@@ -382,7 +381,7 @@ describe("data base URL", () => {
     setDataBaseUrl("https://cdn.example/src/data/packs/text");
     await expect(page).resolves.toMatchObject({ pageNumber: 1 });
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      bundledRoot + "pages/001.json",
+      bundledRoot + "pack.zip",
       bundledRoot + "manifest.json",
     ]);
   });

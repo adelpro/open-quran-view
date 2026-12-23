@@ -9,6 +9,8 @@ import {
 } from "fs";
 import { join } from "path";
 import { bundledFontPackIds, bundledTextPackIds } from "./src/registry/bundled";
+import { buildCanonicalFontMap } from "./scripts/font-dedup";
+import { readFontPackManifests } from "./scripts/read-font-pack-manifests";
 
 const SHARED_SRC = "src/data/shared";
 const SHARED_DIST = "dist/data/shared";
@@ -61,25 +63,59 @@ function copySharedData() {
 }
 
 /**
- * Copies one pack kind, but only the packs the bundled layouts reference. An
- * opt-in riwaya keeps its data in the repository and is served from the CDN,
- * so it must never reach the published tree.
+ * Copies bundled text packs in compressed form (`manifest.json`, `pack.zip`,
+ * `bismillah.json`) instead of loose per-page JSON chunks, and copies bundled
+ * font packs with duplicate OFL TTFs omitted (keeping one canonical copy).
  */
-function copyPackKind(kind: "text" | "fonts", ids: readonly string[]) {
-  const src = join(PACKS_SRC, kind);
-  const dst = join(PACKS_DIST, kind);
+function copyTextPacks(ids: readonly string[]) {
+  const src = join(PACKS_SRC, "text");
+  const dst = join(PACKS_DIST, "text");
   for (const id of ids) {
     const from = join(src, id);
     if (!existsSync(from)) continue;
-    mkdirSync(join(dst, id), { recursive: true });
-    copyDir(from, join(dst, id));
+    const to = join(dst, id);
+    mkdirSync(to, { recursive: true });
+    for (const file of ["manifest.json", "pack.zip", "bismillah.json"]) {
+      const srcFile = join(from, file);
+      if (existsSync(srcFile)) {
+        copyFileSync(srcFile, join(to, file));
+      }
+    }
+  }
+}
+
+function copyFontPacks(ids: readonly string[]) {
+  const src = join(PACKS_SRC, "fonts");
+  const dst = join(PACKS_DIST, "fonts");
+  const idSet = new Set(ids);
+  const manifests = readFontPackManifests().filter(({ pack }) => idSet.has(pack));
+  const canonical = buildCanonicalFontMap(manifests);
+
+  for (const id of ids) {
+    const from = join(src, id);
+    if (!existsSync(from)) continue;
+    const to = join(dst, id);
+    mkdirSync(to, { recursive: true });
+    const entries = readdirSync(from, { withFileTypes: true });
+    for (const entry of entries) {
+      const srcPath = join(from, entry.name);
+      const destPath = join(to, entry.name);
+      if (entry.isDirectory()) {
+        copyDir(srcPath, destPath);
+      } else {
+        // Skip duplicate TTF/OTF/WOFF2 files whose canonical copy lives in another pack.
+        const owner = canonical.get(`${id}/${entry.name}`);
+        if (owner && owner.pack !== id) continue;
+        copyFileSync(srcPath, destPath);
+      }
+    }
   }
 }
 
 function copyData() {
   if (existsSync(PACKS_SRC)) {
-    copyPackKind("text", bundledTextPackIds());
-    copyPackKind("fonts", bundledFontPackIds());
+    copyTextPacks(bundledTextPackIds());
+    copyFontPacks(bundledFontPackIds());
   }
   if (existsSync(METADATA_SRC)) {
     mkdirSync(METADATA_DIST, { recursive: true });
@@ -168,10 +204,13 @@ export default defineConfig({
     ".ttf": "empty",
     ".otf": "empty",
     ".woff2": "empty",
+    ".zip": "empty",
   },
   external: [
     "react",
     "react-native",
+    "expo-asset",
+    "expo-file-system",
     "expo-font",
     "@react-native/assets-registry",
     // The static *.rn.ts files use `() => require(...)` to lazy-load

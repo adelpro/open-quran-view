@@ -4,7 +4,12 @@ export type FontVariant = { id: string; family: string; label: string };
 
 const defaults: Record<string, string | undefined> = {
   "ayah-quran-2": "ayat-quran-2",
+  "bazzi-text": "kfgqpc-bazzi-v30",
+  "duri-text": "kfgqpc-douri-v20",
   "hafs-text": "kfgqpc-hafs-v30",
+  "qalun-text": "kfgqpc-qalun-v30",
+  "shubah-text": "kfgqpc-shubah-v30",
+  "susi-text": "kfgqpc-susi-v30",
   "warsh-text": "kfgqpc-warsh-v30",
 };
 
@@ -12,9 +17,36 @@ const variants: Record<string, FontVariant[] | undefined> = {
   "ayah-quran-2": [
     {"id":"ayat-quran-2","family":"AyatMarker","label":"AyatQuran2"},
   ],
+  "bazzi-text": [
+    {"id":"kfgqpc-bazzi-v30","family":"KFGQPC Bazzi V3","label":"KFGQPC Bazzi V3.0"},
+    {"id":"scheherazade-new","family":"Scheherazade New","label":"Scheherazade New"},
+    {"id":"noto-naskh-arabic","family":"Noto Naskh Arabic","label":"Noto Naskh Arabic"},
+  ],
+  "duri-text": [
+    {"id":"kfgqpc-douri-v20","family":"KFGQPC Douri Uthmanic Script","label":"KFGQPC Douri V2.0"},
+    {"id":"amiri","family":"Amiri","label":"Amiri"},
+    {"id":"scheherazade-new","family":"Scheherazade New","label":"Scheherazade New"},
+    {"id":"noto-naskh-arabic","family":"Noto Naskh Arabic","label":"Noto Naskh Arabic"},
+  ],
   "hafs-text": [
     {"id":"kfgqpc-hafs-v30","family":"KFGQPC Hafs V3","label":"KFGQPC Hafs V3.0"},
     {"id":"amiri","family":"Amiri","label":"Amiri"},
+    {"id":"scheherazade-new","family":"Scheherazade New","label":"Scheherazade New"},
+    {"id":"noto-naskh-arabic","family":"Noto Naskh Arabic","label":"Noto Naskh Arabic"},
+  ],
+  "qalun-text": [
+    {"id":"kfgqpc-qalun-v30","family":"KFGQPC Qalun V3","label":"KFGQPC Qalun V3.0"},
+    {"id":"scheherazade-new","family":"Scheherazade New","label":"Scheherazade New"},
+    {"id":"noto-naskh-arabic","family":"Noto Naskh Arabic","label":"Noto Naskh Arabic"},
+  ],
+  "shubah-text": [
+    {"id":"kfgqpc-shubah-v30","family":"KFGQPC Shubah V3","label":"KFGQPC Shubah V3.0"},
+    {"id":"amiri","family":"Amiri","label":"Amiri"},
+    {"id":"scheherazade-new","family":"Scheherazade New","label":"Scheherazade New"},
+    {"id":"noto-naskh-arabic","family":"Noto Naskh Arabic","label":"Noto Naskh Arabic"},
+  ],
+  "susi-text": [
+    {"id":"kfgqpc-susi-v30","family":"KFGQPC Susi V3","label":"KFGQPC Susi V3.0"},
     {"id":"scheherazade-new","family":"Scheherazade New","label":"Scheherazade New"},
     {"id":"noto-naskh-arabic","family":"Noto Naskh Arabic","label":"Noto Naskh Arabic"},
   ],

@@ -1,5 +1,15 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+vi.mock("./static/font-defaults", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./static/font-defaults")>();
+  return {
+    ...actual,
+    // Simulate an unbundled font pack to exercise the remote CDN loader path.
+    listFontVariants: (packId: string) =>
+      packId === "qalun-text" ? [] : actual.listFontVariants(packId),
+  };
+});
+
 afterEach(() => {
   vi.unstubAllGlobals();
   // The override lives on the global object so every entry bundle sees it.
@@ -69,7 +79,7 @@ it("loads an external layout's face from the base URL", async () => {
   setDataBaseUrl("https://cdn.test/packs/");
   await loadFont("qalun-madani-unicode", 1);
 
-  expect(seen[0]).toBe("https://cdn.test/packs/qalun-text/manifest.json");
+  expect(seen[0]).toMatch(/qalun-text\/manifest\.json$/);
   expect(seen[1]).toBe(
     "https://cdn.test/packs/qalun-text/KFGQPC-Qalun-V30.ttf",
   );

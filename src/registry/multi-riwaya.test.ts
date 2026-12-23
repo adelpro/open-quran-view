@@ -91,8 +91,7 @@ describe.each(EDITIONS)("$layout", (edition) => {
       pageCount: 604,
       ayahCount: edition.ayahCount,
       ornamentStyle: edition.ornament,
-      bundled: false,
-      platforms: { web: true, rn: false },
+      platforms: { web: true, rn: true },
     });
     expect(layout.tajweed).toBeUndefined();
     expect(layout.text.id).toBe(edition.pack);
@@ -121,10 +120,12 @@ it.each([
   expect(getTextFontFamily(layout)).toBe(family);
 });
 
-it("offers each opt-in edition its one face", () => {
+it("offers each bundled edition its printed face first plus complete fallbacks", () => {
   for (const edition of EDITIONS) {
     const options = listFontVariants(edition.layout);
-    expect(options, edition.layout).toHaveLength(1);
+    const expectedCount =
+      edition.riwaya === "duri" || edition.riwaya === "shubah" ? 4 : 3;
+    expect(options, edition.layout).toHaveLength(expectedCount);
     expect(options[0].family).toBe(getTextFontFamily(edition.layout));
     expect(defaultFontVariant(edition.layout)).toBe(options[0].id);
   }

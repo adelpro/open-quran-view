@@ -1,6 +1,6 @@
 import type { Word, MushafLayout } from "./types";
 import { loadPage } from "./data-loader";
-import { getTextPackRoot } from "./packs";
+import { getTextPackRoot, loadPackArchive } from "./packs";
 
 const bismillahCache = new Map<string, Promise<Word[]>>();
 
@@ -11,6 +11,16 @@ const bismillahCache = new Map<string, Promise<Word[]>>();
  * correct there.
  */
 async function readBismillah(layout: MushafLayout, root: string): Promise<Word[]> {
+  try {
+    const archive = await loadPackArchive(layout);
+    if (archive) {
+      const file = archive.readJson<{ words?: Word[] }>("bismillah.json");
+      if (file?.words?.length === 4) return file.words;
+    }
+  } catch {
+    // Fall through to loose fetch / page-1 heuristic.
+  }
+
   try {
     const response = await fetch(`${root}bismillah.json`);
     if (response.ok) {

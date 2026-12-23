@@ -3,9 +3,9 @@ import { getDataBaseUrl, getPageChunkUrl, getTextPackPageCount, setDataBaseUrl }
 
 afterEach(() => setDataBaseUrl(null));
 
-it("names the missing base URL for an external layout", () => {
-  expect(() => getPageChunkUrl("qalun-madani-unicode", 1)).toThrow(
-    /setDataBaseUrl/,
+it("resolves bundled URLs for all riwayat without setDataBaseUrl", () => {
+  expect(getPageChunkUrl("qalun-madani-unicode", 1)).toMatch(
+    /qalun-v30-604\/pages\/001\.json$/,
   );
 });
 
@@ -21,11 +21,11 @@ it("shares the base URL across the core and view bundles", () => {
   expect(getDataBaseUrl()).toBe("https://cdn.test/packs/");
 });
 
-it("takes an external pack's page count from its descriptor", () => {
+it("reads the pack page count for every riwaya", () => {
   expect(getTextPackPageCount("qalun-madani-unicode")).toBe(604);
 });
 
-it("composes a CDN URL for an external layout", () => {
+it("composes a CDN URL when setDataBaseUrl is configured", () => {
   setDataBaseUrl("https://cdn.example.test/riwayat");
   expect(getPageChunkUrl("qalun-madani-unicode", 1)).toBe(
     "https://cdn.example.test/riwayat/qalun-v30-604/pages/001.json",

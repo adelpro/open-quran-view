@@ -52,12 +52,12 @@ it("blocks a source with a missing licence or a blank URL", () => {
 
 it("blocks a text pack that is not bundled", () => {
   withManifest({ public: true, sources: [source] }, (packsDir) => {
-    const pack = join(packsDir, "text", "qalun-v30-604");
+    const pack = join(packsDir, "text", "unbundled-test-604");
     mkdirSync(pack, { recursive: true });
     writeFileSync(
       join(pack, "manifest.json"),
       JSON.stringify({ public: true, sources: [source] }),
     );
-    expect(() => checkPublishGate(packsDir)).toThrow(/qalun-v30-604/);
+    expect(() => checkPublishGate(packsDir)).toThrow(/unbundled-test-604/);
   });
 });

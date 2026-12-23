@@ -60,7 +60,7 @@ export async function getPageForVerse(
     return { page: null, verseLocation: null };
   }
 
-  const index = getPackIndexFromJson(layout);
+  const index = await getPackIndexFromJson(layout);
 
   if (!index) {
     const pages = await getPagesJson(layout);
@@ -120,7 +120,7 @@ export async function getNavigation(
   layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<NavigationInfo> {
   const totalPages = getLayoutPageCount(layout);
-  const index = getPackIndexFromJson(layout);
+  const index = await getPackIndexFromJson(layout);
   const range = index?.surahs.find(
     (surah) => pageNumber >= surah.startPage && pageNumber <= surah.endPage,
   );
@@ -138,7 +138,7 @@ export async function getPageRangeForSurah(
   surahId: number,
   layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<[number, number] | null> {
-  const range = getPackIndexFromJson(layout)?.surahs.find(
+  const range = (await getPackIndexFromJson(layout))?.surahs.find(
     (surah) => surah.surah === surahId,
   );
   return range ? [range.startPage, range.endPage] : null;
@@ -150,7 +150,7 @@ async function scanAyahWords<T>(
   layout: MushafLayout,
   visitor: (wordId: number, ayahWordPosition: number) => T | undefined,
 ): Promise<T | null> {
-  const startPage = getPackIndexFromJson(layout)?.versePages[
+  const startPage = (await getPackIndexFromJson(layout))?.versePages[
     `${surah}:${verse}`
   ];
   if (!startPage) return null;

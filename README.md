@@ -57,7 +57,7 @@ The package logomark is the Kufic monogram at [`docs/assets/quran-mark.png`](doc
 ## Features
 
 - **Three official views** — React component, Vanilla Web Component and React Native reader with consistent props and word-level interactivity.
-- **Nine riwayat** — Hafs, Warsh (al-Azraq), Qalun, Duri, Susi, Shubah and Bazzi; four bundled layouts and five opt-in King Fahd editions.
+- **Nine bundled riwayat** — Hafs, Warsh (al-Azraq), Qalun, Duri, Susi, Shubah and Bazzi; all nine layouts ship in npm as compressed per-page ZIP packs for Web and React Native.
 - **Offline, self-contained packs** — page chunks, text packs, font packs, metadata and ornaments ship in the package or load from your own base URL. No API and no credentials at build or run time.
 - **Ahkam as data** — exact codepoint ranges into the stored text, so nothing is aligned at render time. Per-letter colouring works on every view; React Native uses shape-safe runs and an `ahkam` toggle. Shared palette constants (`AHKAM_PALETTE`), per-riwaya colour classes (`AHKAM_COLOR_CLASSES`, `open-quran-view/ahkam.json`), and layout helpers (`layoutHasAhkam`, `getAhkamClassesForLayout`) keep legends in sync with rendered glyphs.
 - **Layered rendering** — word and verse highlight layers, printed-mushaf SVG ornaments (`ornamentStyle`), locale-aware ayah digits (`numberingSystem`), per-edition text faces (`fontVariant`) and three surah-name faces (`surahNameFont`).
@@ -130,7 +130,7 @@ export default function App() {
 }
 ```
 
-React Native reads the four bundled editions from lazy `require` thunks; the five opt-in editions are web-only. The page fills the host box with `ratio={false}`, or derives the printed 0.7 ratio by default.
+React Native renders all nine bundled editions from compressed per-page `pack.zip` assets (using `expo-asset`, `expo-file-system`, and `expo-font` with no custom `metro.config.js` rules). The page fills the host box with `ratio={false}`, or derives the printed 0.7 ratio by default.
 
 Every prop, attribute, event, type definition and rendering layer is documented in the **[Views API](docs/api/views.md)**.
 
@@ -144,13 +144,13 @@ Every prop, attribute, event, type definition and rendering layer is documented 
 | `hafs-madani-unicode` | Hafs 'an Asim | King Fahd printed page | 6,236 | none | `hafs-text` | yes | [`hafs-madani-print-604`](src/data/packs/text/hafs-madani-print-604/) |
 | `warsh-azraq-qud-unicode` | Warsh 'an Nafi, al-Azraq | King Fahd Warsh V30 + QUD ahkam | 6,214 | QUD, re-projected | `warsh-text` | yes | [`warsh-v30-604`](src/data/packs/text/warsh-v30-604/) |
 | `warsh-azraq-madani-unicode` | Warsh 'an Nafi, al-Azraq | King Fahd Warsh V30 printed | 6,214 | none | `warsh-text` | yes | [`warsh-v30-print-604`](src/data/packs/text/warsh-v30-print-604/) |
-| `qalun-madani-unicode` | Qalun 'an Nafi | King Fahd Qalun 3.0 | 6,214 | none | `qalun-text` | opt-in | [`qalun-v30-604`](src/data/packs/text/qalun-v30-604/) |
-| `duri-madani-unicode` | Duri 'an Abi 'Amr | King Fahd Duri 2.0 | 6,217 | none | `duri-text` | opt-in | [`duri-v20-604`](src/data/packs/text/duri-v20-604/) |
-| `susi-madani-unicode` | Susi 'an Abi 'Amr | King Fahd Susi 3.0 | 6,218 | none | `susi-text` | opt-in | [`susi-v30-604`](src/data/packs/text/susi-v30-604/) |
-| `shubah-madani-unicode` | Shubah 'an 'Asim | King Fahd Shubah 3.0 | 6,236 | none | `shubah-text` | opt-in | [`shubah-v30-604`](src/data/packs/text/shubah-v30-604/) |
-| `bazzi-madani-unicode` | Bazzi 'an Abi 'Amr | King Fahd Bazzi 3.0 | 6,220 | none | `bazzi-text` | opt-in | [`bazzi-v30-604`](src/data/packs/text/bazzi-v30-604/) |
+| `qalun-madani-unicode` | Qalun 'an Nafi | King Fahd Qalun 3.0 | 6,214 | none | `qalun-text` | yes | [`qalun-v30-604`](src/data/packs/text/qalun-v30-604/) |
+| `duri-madani-unicode` | Duri 'an Abi 'Amr | King Fahd Duri 2.0 | 6,217 | none | `duri-text` | yes | [`duri-v20-604`](src/data/packs/text/duri-v20-604/) |
+| `susi-madani-unicode` | Susi 'an Abi 'Amr | King Fahd Susi 3.0 | 6,218 | none | `susi-text` | yes | [`susi-v30-604`](src/data/packs/text/susi-v30-604/) |
+| `shubah-madani-unicode` | Shubah 'an 'Asim | King Fahd Shubah 3.0 | 6,236 | none | `shubah-text` | yes | [`shubah-v30-604`](src/data/packs/text/shubah-v30-604/) |
+| `bazzi-madani-unicode` | Bazzi 'an Abi 'Amr | King Fahd Bazzi 3.0 | 6,220 | none | `bazzi-text` | yes | [`bazzi-v30-604`](src/data/packs/text/bazzi-v30-604/) |
 
-The five opt-in packs live in this repository but not in the npm tarball. Serve them from your own base URL before rendering:
+All nine editions ship inside the package as compressed per-page `pack.zip` archives (~1.2 MB each) with deduplicated shared OFL fonts, so they work offline on Web and React Native out of the box. You can still self-host or point to a CDN via `setDataBaseUrl`:
 
 ```ts
 import { setDataBaseUrl } from "open-quran-view/core";
@@ -160,7 +160,7 @@ setDataBaseUrl("https://your-cdn.example/quran-packs/");
 ```
 
 - Each riwaya keeps its own ayah space (numbers above), so verse keys only resolve inside their layout.
-- Only the four bundled layouts render in React Native; the five opt-in layouts are web-only.
+- All nine layouts render in React, Web Component, and React Native.
 - Only `hafs-tanzil-unicode` and `warsh-azraq-qud-unicode` carry an ahkam layer: `quranic-phonemizer` supports Hafs and Warsh only.
 - Each layout draws from its `<riwaya>-text` pack: the King Fahd face plus Scheherazade New and Noto Naskh Arabic; Hafs, Duri and Shubah also include Amiri. See the [mushaf comparison](docs/guides/mushaf-comparison.md), [multi-riwaya notes](docs/architecture/multi-riwaya.md) and [font compatibility](docs/guides/font-compatibility.md).
 - Layout ids `hafs-v2`, `hafs-v4`, `hafs-unicode`, `hafs-uthmani` and `warsh-azraq-unicode` were removed in 0.8.0; see [replacement ids](docs/index.md#breaking-change-in-080).

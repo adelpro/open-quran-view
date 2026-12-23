@@ -1,9 +1,19 @@
 import { getLayout, getTextPackId } from "../registry/layouts";
 import { isBundledTextPack } from "../registry/bundled";
-import { getTextPackBaseUrl, getTextPackPageCount } from "./static/data";
+import {
+  getTextPackArchiveUrl,
+  getTextPackBaseUrl,
+  getTextPackPageCount,
+} from "./static/data";
+import { isZipBytes, parseZip, type ZipArchive } from "./zip-reader";
 import type { Page } from "./types";
 
-export { getTextPackBaseUrl, getTextPackId, getTextPackPageCount };
+export {
+  getTextPackArchiveUrl,
+  getTextPackBaseUrl,
+  getTextPackId,
+  getTextPackPageCount,
+};
 
 /** Where a source byte range came from. Every pack records these. */
 export type PackSource = {
@@ -146,6 +156,44 @@ export function getPackManifestUrl(layout: string): string {
 
 const manifestCache = new Map<string, Promise<PackManifest | null>>();
 const indexCache = new Map<string, Promise<PackIndex | null>>();
+const archiveCache = new Map<string, Promise<ZipArchive | null>>();
+
+export function getPackArchiveUrl(layout: string): string {
+  const packId = getTextPackId(layout);
+  const base = getDataBaseUrl();
+  if (base) return `${base}${packId}/pack.zip`;
+  return getTextPackArchiveUrl(packId) ?? `${getTextPackRoot(layout)}pack.zip`;
+}
+
+/**
+ * Loads and indexes a text pack's compressed `pack.zip` archive if present.
+ * Returns `null` when the host serves loose JSON chunks instead of `pack.zip`.
+ */
+export function loadPackArchive(layout: string): Promise<ZipArchive | null> {
+  const root = getTextPackRoot(layout);
+  const url = getPackArchiveUrl(layout);
+  return loadArchiveAtRoot(root, url);
+}
+
+function loadArchiveAtRoot(
+  root: string,
+  url: string,
+): Promise<ZipArchive | null> {
+  const cached = archiveCache.get(root);
+  if (cached) return cached;
+
+  const pending = (async (): Promise<ZipArchive | null> => {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    const buffer = await response.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (!isZipBytes(bytes)) return null;
+    return parseZip(bytes);
+  })().catch(() => null);
+
+  archiveCache.set(root, pending);
+  return pending;
+}
 
 export async function fetchJson<T>(url: string): Promise<T | null> {
   const response = await fetch(url);
@@ -183,12 +231,18 @@ export async function loadPackIndex(layout: string): Promise<PackIndex | null> {
   const cached = indexCache.get(root);
   if (cached) return cached;
 
-  const pending = fetchJson<PackIndex>(`${root}index.json`).catch(
-    (error) => {
-      if (indexCache.get(root) === pending) indexCache.delete(root);
-      throw error;
-    },
-  );
+  const archiveUrl = getPackArchiveUrl(layout);
+  const pending = (async (): Promise<PackIndex | null> => {
+    const archive = await loadArchiveAtRoot(root, archiveUrl);
+    if (archive) {
+      const fromArchive = archive.readJson<PackIndex>("index.json");
+      if (fromArchive) return fromArchive;
+    }
+    return fetchJson<PackIndex>(`${root}index.json`);
+  })().catch((error) => {
+    if (indexCache.get(root) === pending) indexCache.delete(root);
+    throw error;
+  });
   indexCache.set(root, pending);
   return pending;
 }
@@ -199,21 +253,23 @@ export function clearPackCache(layout?: string): void {
       const root = getTextPackRoot(layout);
       manifestCache.delete(root);
       indexCache.delete(root);
+      archiveCache.delete(root);
     }
     return;
   }
   manifestCache.clear();
   indexCache.clear();
+  archiveCache.clear();
 }
 
 const HEX = "0123456789abcdef";
 
-async function sha256Hex(buffer: ArrayBuffer): Promise<string | null> {
+async function sha256Hex(buffer: ArrayBuffer | Uint8Array): Promise<string | null> {
   const subtle = (globalThis as { crypto?: Crypto }).crypto?.subtle;
   if (!subtle) return null;
   // Copy into a view owned by this realm: a fetch polyfill can hand back an
   // ArrayBuffer from another realm, which WebCrypto rejects.
-  const view = new Uint8Array(buffer);
+  const view = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
   const owned = new Uint8Array(view);
   const digest = await subtle.digest("SHA-256", owned);
   const bytes = new Uint8Array(digest);
@@ -224,10 +280,10 @@ async function sha256Hex(buffer: ArrayBuffer): Promise<string | null> {
   return out;
 }
 
-async function verifyPageBuffer(
+export async function verifyPageBuffer(
   layout: string,
   page: number,
-  buffer: ArrayBuffer,
+  buffer: ArrayBuffer | Uint8Array,
   root?: string,
 ): Promise<void> {
   if (integrity === "off") return;

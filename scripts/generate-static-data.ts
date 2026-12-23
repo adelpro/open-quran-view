@@ -92,6 +92,13 @@ function generateData(): string {
     output += `      .href.replace(/manifest\\.json$/, ""),\n`;
   }
   output += `  },\n`;
+  output += `  textPackArchives: {\n`;
+  for (const packId of packIds) {
+    if (existsSync(join(TEXT_PACKS_SRC, packId, "pack.zip"))) {
+      output += `    "${packId}": new URL("../../data/packs/text/${packId}/pack.zip", import.meta.url).href,\n`;
+    }
+  }
+  output += `  },\n`;
   output += `  textPackPageCounts: {\n`;
   for (const packId of packIds) {
     output += `    "${packId}": ${readTextPackManifest(packId).totals.pages},\n`;
@@ -166,6 +173,11 @@ function generateData(): string {
   output += `  const url = packs[packId];\n`;
   output += `  if (typeof url !== "string") throw new Error(\`Data pack not found: \${packId}\`);\n`;
   output += `  return url;\n`;
+  output += `}\n\n`;
+  output += `/** URL of the compressed per-page ZIP archive for a bundled text pack. */\n`;
+  output += `export function getTextPackArchiveUrl(packId: string): string | undefined {\n`;
+  output += `  const archives: Record<string, string | undefined> = staticData.textPackArchives;\n`;
+  output += `  return archives[packId];\n`;
   output += `}\n\n`;
   output += `export function getPackBaseUrl(layout: string): string {\n`;
   output += `  return getTextPackBaseUrl(getTextPackId(layout));\n`;

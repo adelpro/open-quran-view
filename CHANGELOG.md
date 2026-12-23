@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.1.0-rc.1] - 2026-12-22
+
+### Added
+
+- **All 9 riwayat bundled for Web and React Native.** Enabled Qalun, Duri, Susi,
+  Shubah, and Bazzi alongside Hafs and Warsh (`platforms: { web: true, rn: true }`)
+  with full bundled text and font packs.
+- **Compressed per-page `pack.zip` archives and zero-dependency ZIP/DEFLATE reader.**
+  Added `scripts/build-pack-archives.ts` and `src/core/zip-reader.ts` to package
+  every text pack (including Hafs and Warsh) as one per-page DEFLATE archive
+  (~1.2 MB each) with on-demand single-page extraction on Web and React Native
+  (using `expo-asset` and `expo-file-system`, with `.zip` supported by Metro's
+  default `assetExts`).
+- **SHA-256 font deduplication across packs.** Shared OFL fonts (Noto Naskh Arabic,
+  Scheherazade New, Amiri) now ship once in `dist/data/packs/fonts/`, saving ~4.5 MB
+  while keeping every riwaya's full font variant list available.
+- **RN surah-header ornaments for Qalun, Duri, Susi, and Shubah.** Added rasterised
+  surah-header ornament assets to `src/view/rn/ornaments/surah-header-assets.ts`
+  and enabled all 9 editions in the Expo RN playground.
+
+### Changed
+
+- **Peer dependencies.** Added `expo-asset` (`>=10.0.0`) and `expo-file-system`
+  (`>=18.0.0`) to `peerDependencies` for React Native compressed pack loading.
+- **`getPackIndexFromJson` is now async** (`Promise<PackIndex | null>`) to read
+  `index.json` lazily from `pack.zip` on React Native.
+
+
 ## [1.0.0-rc.9] - 2026-12-22
 
 ### Added

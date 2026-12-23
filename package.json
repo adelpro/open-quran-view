@@ -1,6 +1,6 @@
 {
   "name": "open-quran-view",
-  "version": "1.0.0-rc.9",
+  "version": "1.1.0-rc.1",
   "description": "Universal, cross-platform Quran component library for high-fidelity Mushaf rendering.",
   "type": "module",
   "main": "./dist/view/react/index.js",
@@ -40,7 +40,8 @@
     "test": "vitest",
     "check:docs-links": "node scripts/check-docs-links.mjs",
     "generate:all": "tsx scripts/generate-all.ts",
-    "generate:packs": "tsx scripts/build-page-chunks.ts",
+    "generate:packs": "tsx scripts/build-page-chunks.ts && tsx scripts/build-pack-archives.ts",
+    "generate:archives": "tsx scripts/build-pack-archives.ts",
     "generate:font-packs": "tsx scripts/build-font-packs.ts",
     "generate:metadata": "tsx scripts/build-metadata.ts",
     "generate:static:fonts": "tsx scripts/generate-static-fonts.ts",
@@ -56,7 +57,7 @@
     "playground:web": "yarn workspace vite-typescript dev",
     "playground:rn": "yarn workspace rn-expo start",
     "clean": "rimraf --glob node_modules dist playground/*/node_modules playground/*/dist playground/*/.expo playground/rn-expo/android playground/rn-expo/ios",
-    "prepublishOnly": "tsx scripts/check-publish-gate.ts",
+    "prepublishOnly": "node node_modules/tsx/dist/cli.mjs scripts/check-publish-gate.ts",
     "release": "npm publish"
   },
   "workspaces": [
@@ -64,6 +65,8 @@
     "."
   ],
   "peerDependencies": {
+    "expo-asset": ">=10.0.0",
+    "expo-file-system": ">=18.0.0",
     "expo-font": ">=12.0.0",
     "react": ">=18",
     "react-native": ">=0.74"

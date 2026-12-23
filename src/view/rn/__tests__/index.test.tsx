@@ -65,6 +65,14 @@ vi.mock("../../../core/font-loader.rn", () => ({
   surahNumberToFontCode: () => "",
 }));
 
+vi.mock("../../../core/data-loader.rn", () => ({
+  getPageFromJson: async () => null,
+  getPagesJson: async () => [],
+  getPackIndexFromJson: async () => null,
+  getBismillahFromJson: () => null,
+  clearPageCache: () => {},
+}));
+
 vi.mock("../page", () => ({
   Page: (props: Record<string, unknown>) => {
     h.captured.page.push(props);

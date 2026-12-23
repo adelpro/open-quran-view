@@ -3,6 +3,7 @@ import { join } from "path";
 import { fileURLToPath } from "url";
 import { isBundledFontPack } from "../src/registry/bundled";
 import { listSurahNameFonts } from "../src/registry/surah-name-fonts";
+import { buildCanonicalFontMap } from "./font-dedup";
 import { readFontPackManifests } from "./read-font-pack-manifests";
 
 const STATIC_OUT = fileURLToPath(new URL("../src/core/static/", import.meta.url));
@@ -16,17 +17,19 @@ for (const font of SURAH_NAME_FONTS) {
   }
 }
 
-const blocks = readFontPackManifests()
-  .filter(({ pack }) => isBundledFontPack(pack))
-  .map((manifest) => {
+const manifests = readFontPackManifests().filter(({ pack }) => isBundledFontPack(pack));
+const canonicalFonts = buildCanonicalFontMap(manifests);
+
+const blocks = manifests.map((manifest) => {
   const entries = manifest.strategy === "single"
     ? manifest.variants.map(({ id, file }) => [JSON.stringify(id), file] as const)
     : manifest.files
         .filter(({ platform }) => platform === "rn")
         .map(({ page, file }) => [page, file] as const);
-  const thunks = entries.map(([key, file]) =>
-    `    ${key}: () => require("../../data/packs/fonts/${manifest.pack}/${file}"),`,
-  );
+  const thunks = entries.map(([key, file]) => {
+    const target = canonicalFonts.get(`${manifest.pack}/${file}`) ?? { pack: manifest.pack, file };
+    return `    ${key}: () => require("../../data/packs/fonts/${target.pack}/${target.file}"),`;
+  });
   return `  "${manifest.pack}": {\n${thunks.join("\n")}\n  },`;
 });
 

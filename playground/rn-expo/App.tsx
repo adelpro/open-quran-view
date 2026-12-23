@@ -180,7 +180,7 @@ const STRINGS: Record<Language, Copy> = {
     qulAttribution:
       "Surah header faces: QUL, CC BY 4.0 · Naveed Ahmad, Muath Ahmed Ibn-Hassan.",
     aboutIntro:
-      "A React Native playground for open-quran-view: four bundled King Fahd editions drawn by one component, with swipe paging, per-edition faces and the printed surah ornaments.",
+      "A React Native playground for open-quran-view: nine bundled King Fahd editions drawn by one component, with swipe paging, per-edition faces and the printed surah ornaments.",
     editionsCount: "Bundled editions",
     pagesCount: "Pages",
     riwayat: "Riwayat",
@@ -252,7 +252,7 @@ const STRINGS: Record<Language, Copy> = {
     qulAttribution:
       "خطوط أسماء السور: QUL، رخصة CC BY 4.0 · نفيد أحمد، معاذ أحمد ابن حسن.",
     aboutIntro:
-      "عارض تجريبي بـ React Native لمكوّن open-quran-view: أربع روايات من طبعة الملك فهد يرسمها مكوّن واحد، مع تنقل بالإيماءات وخطوط وزخارف لكل رواية.",
+      "عارض تجريبي بـ React Native لمكوّن open-quran-view: تسع روايات من طبعة الملك فهد يرسمها مكوّن واحد، مع تنقل بالإيماءات وخطوط وزخارف لكل رواية.",
     editionsCount: "الروايات المضمّنة",
     pagesCount: "الصفحات",
     riwayat: "الروايات",
@@ -281,6 +281,11 @@ const EDITION_IDS: MushafLayout[] = [
   "hafs-madani-unicode",
   "warsh-azraq-qud-unicode",
   "warsh-azraq-madani-unicode",
+  "qalun-madani-unicode",
+  "duri-madani-unicode",
+  "susi-madani-unicode",
+  "shubah-madani-unicode",
+  "bazzi-madani-unicode",
 ];
 
 const LANGUAGE_OPTIONS: { id: Language; label: string }[] = [
@@ -1057,9 +1062,9 @@ export default function Home() {
               borderTopColor: HAIRLINE,
             }}
           >
-            <FactRow label={s.editionsCount} value={`${num(4)} / ${num(9)}`} />
+            <FactRow label={s.editionsCount} value={`${num(9)} / ${num(9)}`} />
             <FactRow label={s.pagesCount} value={num(604)} />
-            <FactRow label={s.riwayat} value="Hafs · Warsh" />
+            <FactRow label={s.riwayat} value="Hafs · Warsh · Qalun · Duri · Susi · Shu'bah · Bazzi" />
             <FactRow label={s.engine} value="Expo 58 · RN 0.88" />
           </View>
 

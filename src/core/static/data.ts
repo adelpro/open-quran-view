@@ -14,7 +14,17 @@ import {
 const fontPackManifests = {
   "ayah-quran-2": new URL("../../data/packs/fonts/ayah-quran-2/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
+  "bazzi-text": new URL("../../data/packs/fonts/bazzi-text/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
+  "duri-text": new URL("../../data/packs/fonts/duri-text/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
   "hafs-text": new URL("../../data/packs/fonts/hafs-text/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
+  "qalun-text": new URL("../../data/packs/fonts/qalun-text/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
+  "shubah-text": new URL("../../data/packs/fonts/shubah-text/manifest.json?no-inline", import.meta.url)
+    .href.replace(/\?no-inline$/, ""),
+  "susi-text": new URL("../../data/packs/fonts/susi-text/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
   "warsh-text": new URL("../../data/packs/fonts/warsh-text/manifest.json?no-inline", import.meta.url)
     .href.replace(/\?no-inline$/, ""),
@@ -22,23 +32,50 @@ const fontPackManifests = {
 
 export const staticData = {
   textPacks: {
+    "bazzi-v30-604": new URL("../../data/packs/text/bazzi-v30-604/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
+    "duri-v20-604": new URL("../../data/packs/text/duri-v20-604/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
     "hafs-madani-print-604": new URL("../../data/packs/text/hafs-madani-print-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
     "hafs-tanzil-604": new URL("../../data/packs/text/hafs-tanzil-604/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
+    "qalun-v30-604": new URL("../../data/packs/text/qalun-v30-604/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
+    "shubah-v30-604": new URL("../../data/packs/text/shubah-v30-604/manifest.json", import.meta.url)
+      .href.replace(/manifest\.json$/, ""),
+    "susi-v30-604": new URL("../../data/packs/text/susi-v30-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
     "warsh-v30-604": new URL("../../data/packs/text/warsh-v30-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
     "warsh-v30-print-604": new URL("../../data/packs/text/warsh-v30-print-604/manifest.json", import.meta.url)
       .href.replace(/manifest\.json$/, ""),
   },
+  textPackArchives: {
+    "bazzi-v30-604": new URL("../../data/packs/text/bazzi-v30-604/pack.zip", import.meta.url).href,
+    "duri-v20-604": new URL("../../data/packs/text/duri-v20-604/pack.zip", import.meta.url).href,
+    "hafs-madani-print-604": new URL("../../data/packs/text/hafs-madani-print-604/pack.zip", import.meta.url).href,
+    "hafs-tanzil-604": new URL("../../data/packs/text/hafs-tanzil-604/pack.zip", import.meta.url).href,
+    "qalun-v30-604": new URL("../../data/packs/text/qalun-v30-604/pack.zip", import.meta.url).href,
+    "shubah-v30-604": new URL("../../data/packs/text/shubah-v30-604/pack.zip", import.meta.url).href,
+    "susi-v30-604": new URL("../../data/packs/text/susi-v30-604/pack.zip", import.meta.url).href,
+    "warsh-v30-604": new URL("../../data/packs/text/warsh-v30-604/pack.zip", import.meta.url).href,
+    "warsh-v30-print-604": new URL("../../data/packs/text/warsh-v30-print-604/pack.zip", import.meta.url).href,
+  },
   textPackPageCounts: {
+    "bazzi-v30-604": 604,
+    "duri-v20-604": 604,
     "hafs-madani-print-604": 604,
     "hafs-tanzil-604": 604,
+    "qalun-v30-604": 604,
+    "shubah-v30-604": 604,
+    "susi-v30-604": 604,
     "warsh-v30-604": 604,
     "warsh-v30-print-604": 604,
   },
   fontPackManifests,
   metadata: {
+    ahkam: new URL("../../data/metadata/ahkam.json", import.meta.url).href,
     juz: new URL("../../data/metadata/juz.json", import.meta.url).href,
     provenance: new URL("../../data/metadata/provenance.json", import.meta.url).href,
     surahs: new URL("../../data/metadata/surahs.json", import.meta.url).href,
@@ -100,6 +137,12 @@ export function getTextPackBaseUrl(packId: string): string {
   const url = packs[packId];
   if (typeof url !== "string") throw new Error(`Data pack not found: ${packId}`);
   return url;
+}
+
+/** URL of the compressed per-page ZIP archive for a bundled text pack. */
+export function getTextPackArchiveUrl(packId: string): string | undefined {
+  const archives: Record<string, string | undefined> = staticData.textPackArchives;
+  return archives[packId];
 }
 
 export function getPackBaseUrl(layout: string): string {

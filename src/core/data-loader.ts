@@ -5,7 +5,9 @@ import {
   getPageChunkUrl,
   getTextPackPageCount,
   getTextPackRoot,
+  loadPackArchive,
   parsePageResponse,
+  verifyPageBuffer,
 } from "./packs";
 
 type MetadataCache = {
@@ -41,6 +43,15 @@ export async function loadPage(
   if (inflight) return inflight;
 
   const pending = (async (): Promise<Page | null> => {
+    const archive = await loadPackArchive(layout);
+    if (archive) {
+      const entryPath = `pages/${String(pageNumber).padStart(3, "0")}.json`;
+      const bytes = archive.readBytes(entryPath);
+      if (!bytes) return null;
+      await verifyPageBuffer(layout, pageNumber, bytes, root);
+      return JSON.parse(new TextDecoder().decode(bytes)) as Page;
+    }
+
     const response = await fetch(url);
     if (response.status === 404) return null;
     if (!response.ok) {
