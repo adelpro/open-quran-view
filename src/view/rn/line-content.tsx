@@ -1,5 +1,10 @@
 import React from "react";
-import { Text, View, type LayoutChangeEvent } from "react-native";
+import {
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type LayoutRectangle,
+} from "react-native";
 import type {
   MushafLayout,
   Word,
@@ -30,6 +35,7 @@ type WordRunProps = {
   color?: string;
   fontSize?: number;
   numberingSystem?: NumberingSystem;
+  onWordLayout?: (wordId: number, layout: LayoutRectangle) => void;
 };
 
 /** One word as its own Text run, so taps and highlights stay per-word.
@@ -52,6 +58,7 @@ function WordRun({
   color,
   fontSize,
   numberingSystem = "auto",
+  onWordLayout,
 }: WordRunProps) {
   const isAyahEnd = word.charType === "end";
   const family = wordFamily(
@@ -109,6 +116,11 @@ function WordRun({
       numberOfLines={1}
       allowFontScaling={false}
       suppressHighlighting
+      onLayout={
+        onWordLayout
+          ? (event) => onWordLayout(word.id, event.nativeEvent.layout)
+          : undefined
+      }
       onPress={interactive && onWordPress ? () => onWordPress(payload) : undefined}
       onLongPress={
         interactive && onWordLongPress
@@ -194,17 +206,38 @@ export function LineContent({
   fontSize,
   numberingSystem,
 }: LineContentProps) {
-  return (
-    <>
-      {words.map((word, index) => (
-        <React.Fragment key={`${word.id}:${index}`}>
+  const elements: React.ReactNode[] = [];
+  let index = 0;
+  while (index < words.length) {
+    const word = words[index];
+    const matchesVerse =
+      interactive &&
+      highlightedVerse != null &&
+      word.surah === highlightedVerse.surah &&
+      word.verse === highlightedVerse.verse;
+    if (matchesVerse) {
+      const startIndex = index;
+      let endIndex = index;
+      while (
+        endIndex < words.length &&
+        highlightedVerse != null &&
+        words[endIndex].surah === highlightedVerse.surah &&
+        words[endIndex].verse === highlightedVerse.verse
+      ) {
+        endIndex += 1;
+      }
+      const group: React.ReactNode[] = [];
+      for (let groupIndex = startIndex; groupIndex < endIndex; groupIndex += 1) {
+        const groupedWord = words[groupIndex];
+        group.push(
           <WordRun
-            word={word}
+            key={`${groupedWord.id}:${groupIndex}`}
+            word={groupedWord}
             mushafLayout={mushafLayout}
             fontVariant={fontVariant}
             selectedWordId={selectedWordId}
             highlightedWords={highlightedWords}
-            highlightedVerse={highlightedVerse}
+            highlightedVerse={null}
             wordHighlightColor={wordHighlightColor}
             verseHighlightColor={verseHighlightColor}
             ahkam={ahkam}
@@ -214,12 +247,48 @@ export function LineContent({
             color={color}
             fontSize={fontSize}
             numberingSystem={numberingSystem}
-          />
-          {index < words.length - 1 ? " " : null}
-        </React.Fragment>
-      ))}
-    </>
-  );
+          />,
+        );
+        if (groupIndex < endIndex - 1) group.push(" ");
+      }
+      elements.push(
+        <Text
+          key={`verse:${word.id}:${startIndex}`}
+          style={{
+            backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT,
+          }}
+        >
+          {group}
+        </Text>,
+      );
+      index = endIndex;
+      if (index < words.length) elements.push(" ");
+    } else {
+      elements.push(
+        <WordRun
+          key={`${word.id}:${index}`}
+          word={word}
+          mushafLayout={mushafLayout}
+          fontVariant={fontVariant}
+          selectedWordId={selectedWordId}
+          highlightedWords={highlightedWords}
+          highlightedVerse={null}
+          wordHighlightColor={wordHighlightColor}
+          verseHighlightColor={verseHighlightColor}
+          ahkam={ahkam}
+          onWordPress={onWordPress}
+          onWordLongPress={onWordLongPress}
+          interactive={interactive}
+          color={color}
+          fontSize={fontSize}
+          numberingSystem={numberingSystem}
+        />,
+      );
+      index += 1;
+      if (index < words.length) elements.push(" ");
+    }
+  }
+  return <>{elements}</>;
 }
 
 /**
@@ -254,6 +323,97 @@ export function WordRow({
   justify?: boolean;
   onLayout?: (event: LayoutChangeEvent) => void;
 }) {
+  const layoutsRef = React.useRef<Record<number, LayoutRectangle>>({});
+  const prevWordsRef = React.useRef(words);
+  if (prevWordsRef.current !== words) {
+    prevWordsRef.current = words;
+    layoutsRef.current = {};
+  }
+  const [, setLayoutTick] = React.useState(0);
+  const hasVerse = interactive && highlightedVerse != null;
+  const hasVerseRef = React.useRef(hasVerse);
+  hasVerseRef.current = hasVerse;
+
+  const handleWordLayout = React.useCallback(
+    (wordId: number, layout: LayoutRectangle) => {
+      const previous = layoutsRef.current[wordId];
+      if (
+        previous &&
+        Math.abs(previous.x - layout.x) < 0.5 &&
+        Math.abs(previous.y - layout.y) < 0.5 &&
+        Math.abs(previous.width - layout.width) < 0.5 &&
+        Math.abs(previous.height - layout.height) < 0.5
+      ) {
+        return;
+      }
+      layoutsRef.current[wordId] = {
+        x: layout.x,
+        y: layout.y,
+        width: layout.width,
+        height: layout.height,
+      };
+      if (hasVerseRef.current) setLayoutTick((value) => value + 1);
+    },
+    [],
+  );
+
+  const verseSpans: Array<{
+    key: string;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  }> = [];
+  if (hasVerse) {
+    let span: {
+      firstIndex: number;
+      lastIndex: number;
+      minX: number;
+      maxX: number;
+      minY: number;
+      maxY: number;
+    } | null = null;
+    const flushSpan = () => {
+      if (!span) return;
+      verseSpans.push({
+        key: `verse:${span.firstIndex}:${span.lastIndex}`,
+        left: span.minX,
+        top: span.minY,
+        width: span.maxX - span.minX,
+        height: span.maxY - span.minY,
+      });
+      span = null;
+    };
+    words.forEach((word, index) => {
+      const matches =
+        highlightedVerse != null &&
+        word.surah === highlightedVerse.surah &&
+        word.verse === highlightedVerse.verse;
+      const measured = layoutsRef.current[word.id];
+      if (!matches || !measured) {
+        flushSpan();
+        return;
+      }
+      if (!span) {
+        span = {
+          firstIndex: index,
+          lastIndex: index,
+          minX: measured.x,
+          maxX: measured.x + measured.width,
+          minY: measured.y,
+          maxY: measured.y + measured.height,
+        };
+      } else {
+        span.lastIndex = index;
+        span.minX = Math.min(span.minX, measured.x);
+        span.maxX = Math.max(span.maxX, measured.x + measured.width);
+        span.minY = Math.min(span.minY, measured.y);
+        span.maxY = Math.max(span.maxY, measured.y + measured.height);
+      }
+    });
+    flushSpan();
+  }
+
   return (
     <View
       testID="mushaf-line-row"
@@ -268,6 +428,22 @@ export function WordRow({
         overflow: "visible",
       }}
     >
+      {verseSpans.map((span) => (
+        <View
+          key={span.key}
+          testID="mushaf-verse-highlight"
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: span.left,
+            top: span.top,
+            width: span.width,
+            height: span.height,
+            backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT,
+            borderRadius: 4,
+          }}
+        />
+      ))}
       {words.map((word, index) => (
         <WordRun
           key={`${word.id}:${index}`}
@@ -276,7 +452,7 @@ export function WordRow({
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
           highlightedWords={highlightedWords}
-          highlightedVerse={highlightedVerse}
+          highlightedVerse={null}
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
           ahkam={ahkam}
@@ -286,6 +462,7 @@ export function WordRow({
           color={color}
           fontSize={fontSize}
           numberingSystem={numberingSystem}
+          onWordLayout={interactive ? handleWordLayout : undefined}
         />
       ))}
     </View>

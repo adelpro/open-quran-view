@@ -1,0 +1,178 @@
+import React from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, render } from "@testing-library/react";
+
+const layoutCallbacks = vi.hoisted(
+  () => new Map<string, (event: { nativeEvent: { layout: { x: number; y: number; width: number; height: number } } }) => void>(),
+);
+
+vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
+  View: ({
+    children,
+    testID,
+    pointerEvents,
+    style,
+  }: {
+    children?: React.ReactNode;
+    testID?: string;
+    pointerEvents?: string;
+    style?: Record<string, unknown>;
+  }) =>
+    React.createElement(
+      "div",
+      {
+        "data-testid": testID ?? "view",
+        "data-pointer-events": pointerEvents,
+        style,
+      },
+      children,
+    ),
+  Text: ({
+    children,
+    onLayout,
+    style,
+  }: {
+    children?: React.ReactNode;
+    onLayout?: (event: { nativeEvent: { layout: { x: number; y: number; width: number; height: number } } }) => void;
+    style?: Record<string, unknown> | Array<Record<string, unknown> | null | undefined>;
+  }) => {
+    const label = typeof children === "string" ? children : undefined;
+    if (label && onLayout) {
+      layoutCallbacks.set(label, onLayout);
+    }
+    const flatStyle = Array.isArray(style)
+      ? Object.assign({}, ...style.filter(Boolean))
+      : (style ?? {});
+    return React.createElement(
+      "span",
+      {
+        "data-testid": label ? `word-${label}` : "verse-group",
+        "data-has-on-layout": String(Boolean(onLayout)),
+        "data-bg": String(flatStyle.backgroundColor ?? ""),
+      },
+      children,
+    );
+  },
+}));
+
+import type { Word } from "../../../core";
+import { LineContent, WordRow } from "../line-content";
+
+const makeWord = (id: number, surah: number, verse: number, text: string): Word =>
+  ({
+    id,
+    surah,
+    verse,
+    position: id,
+    text,
+    pageNumber: 1,
+    charType: "word",
+  }) as Word;
+
+afterEach(() => {
+  cleanup();
+  layoutCallbacks.clear();
+});
+
+describe("LineContent contiguous verse highlight", () => {
+  it("wraps consecutive matching words and separating spaces in one background Text", () => {
+    const words = [
+      makeWord(1, 1, 1, "بِسْمِ"),
+      makeWord(2, 1, 1, "اللَّهِ"),
+      makeWord(3, 1, 2, "الْحَمْدُ"),
+    ];
+    const { getByTestId } = render(
+      <LineContent
+        words={words}
+        mushafLayout="hafs-tanzil-unicode"
+        interactive
+        highlightedVerse={{ surah: 1, verse: 1 }}
+        verseHighlightColor="rgba(0, 128, 0, 0.2)"
+      />,
+    );
+
+    const group = getByTestId("verse-group");
+    expect(group.getAttribute("data-bg")).toBe("rgba(0, 128, 0, 0.2)");
+    expect(group.textContent).toBe("بِسْمِ اللَّهِ");
+
+    // Inner words must not double-tint their own background.
+    expect(getByTestId("word-بِسْمِ").getAttribute("data-bg")).toBe("");
+    expect(getByTestId("word-اللَّهِ").getAttribute("data-bg")).toBe("");
+    expect(getByTestId("word-الْحَمْدُ").getAttribute("data-bg")).toBe("");
+  });
+});
+
+describe("WordRow contiguous verse highlight", () => {
+  it("omits per-word onLayout when non-interactive (MeasureLines)", () => {
+    const words = [makeWord(1, 2, 1, "الم"), makeWord(2, 2, 2, "ذَٰلِكَ")];
+    const { getByTestId } = render(
+      <WordRow
+        words={words}
+        mushafLayout="hafs-tanzil-unicode"
+        interactive={false}
+        highlightedVerse={{ surah: 2, verse: 1 }}
+      />,
+    );
+
+    expect(getByTestId("word-الم").getAttribute("data-has-on-layout")).toBe("false");
+    expect(getByTestId("word-ذَٰلِكَ").getAttribute("data-has-on-layout")).toBe("false");
+    expect(layoutCallbacks.size).toBe(0);
+  });
+
+  it("tracks word layouts while unhighlighted and paints merged backdrops when activated", () => {
+    const words = [
+      makeWord(1, 2, 2, "ذَٰلِكَ"),
+      makeWord(2, 2, 2, "الْكِتَابُ"),
+      makeWord(3, 2, 3, "الَّذِينَ"),
+      makeWord(4, 2, 2, "لَا"),
+    ];
+
+    const { rerender, queryAllByTestId } = render(
+      <WordRow
+        words={words}
+        mushafLayout="hafs-tanzil-unicode"
+        interactive
+        highlightedVerse={null}
+        verseHighlightColor="rgba(0, 128, 0, 0.25)"
+      />,
+    );
+
+    // Record layouts while highlightedVerse is null (no backdrop yet).
+    act(() => {
+      layoutCallbacks.get("ذَٰلِكَ")?.({
+        nativeEvent: { layout: { x: 200, y: 10, width: 40, height: 24 } },
+      });
+      layoutCallbacks.get("الْكِتَابُ")?.({
+        nativeEvent: { layout: { x: 120, y: 10, width: 55, height: 24 } },
+      });
+      layoutCallbacks.get("الَّذِينَ")?.({
+        nativeEvent: { layout: { x: 60, y: 10, width: 45, height: 24 } },
+      });
+      layoutCallbacks.get("لَا")?.({
+        nativeEvent: { layout: { x: 10, y: 10, width: 25, height: 24 } },
+      });
+    });
+    expect(queryAllByTestId("mushaf-verse-highlight")).toHaveLength(0);
+
+    // Activate verse highlight without firing onLayout again: must immediately
+    // paint two spans (words 1+2 merged across the 175..200 gap, word 4 alone).
+    rerender(
+      <WordRow
+        words={words}
+        mushafLayout="hafs-tanzil-unicode"
+        interactive
+        highlightedVerse={{ surah: 2, verse: 2 }}
+        verseHighlightColor="rgba(0, 128, 0, 0.25)"
+      />,
+    );
+
+    const spans = queryAllByTestId("mushaf-verse-highlight");
+    expect(spans).toHaveLength(2);
+    expect(spans[0].style.left).toBe("120px");
+    expect(spans[0].style.width).toBe("120px");
+    expect(spans[0].style.backgroundColor).toBe("rgba(0, 128, 0, 0.25)");
+    expect(spans[1].style.left).toBe("10px");
+    expect(spans[1].style.width).toBe("25px");
+  });
+});

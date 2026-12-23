@@ -29,6 +29,7 @@ export const Text = ({
   children,
   onPress,
   onLongPress,
+  onLayout: _onLayout,
   style,
   allowFontScaling: _allowFontScaling,
   numberOfLines: _numberOfLines,
@@ -37,6 +38,7 @@ export const Text = ({
 }: AnyProps & {
   onPress?: () => void;
   onLongPress?: () => void;
+  onLayout?: (event: unknown) => void;
   style?: unknown;
 }) =>
   React.createElement(
