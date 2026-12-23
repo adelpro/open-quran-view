@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.1.0-rc.2] - 2026-12-23
+
+### Added
+
+- **RN `prefetchPage(layout, page)` helper.** Exported from
+  `open-quran-view/view/rn` to warm the RN view's page cache and pack archive
+  directly. Also exported synchronous `getCachedPageFromJson` from the RN loader
+  and test cache reset helpers (`clearReadyFontsCache`, `clearFitScaleCache`).
+
+### Fixed
+
+- **Web and HTTP(S) `pack.zip` loading on React Native Web.** `readAssetBytes`
+  now uses `fetch()` on `Platform.OS === "web"` and for `http://`, `https://`,
+  and root-relative `/` URIs instead of calling `expo-file-system`'s `File`
+  class, with explicit HTTP error checks.
+- **Contiguous verse highlighting on centered and justified lines.**
+  `LineContent` wraps consecutive highlighted words and separating spaces inside
+  one background `Text`; `WordRow` tracks word frames while interactive and
+  paints merged absolute backdrop spans across flex gaps (falling back to
+  per-word tint only until a word's initial `onLayout` resolves).
+
+### Changed
+
+- **Synchronous page, global-font, and `fitScale` caching on React Native.**
+  `usePageData` reads `pageCache` synchronously, `useFonts` caches loaded font
+  keys without `page` for global-font layouts, `MeasureLines` lowers
+  `FALLBACK_MS` to `300` ms and reports `(scale, isComplete)`, and
+  `OpenQuranViewRN` caches complete `fitScale` values keyed by
+  `(layout, page, variant, baseFontSize, containerWidth)` without poisoning the
+  cache on partial fallback measurements.
+
+
 ## [1.1.0-rc.1] - 2026-12-22
 
 ### Added
