@@ -32,7 +32,7 @@ export function createLongPressDetector(
     start(point) {
       cancelTimer();
       fired = false;
-      origin = { ...point };
+      origin = { clientX: point.clientX, clientY: point.clientY };
       timer = setTimeout(() => {
         timer = null;
         origin = null;

@@ -2,7 +2,9 @@ import {
   formatVerseNumber,
   getAyahMarker,
   getBismillahWords,
+  findVerseRuns,
   getSurahHeader,
+  isWordHighlighted as wordIsHighlighted,
   loadPage,
   loadFont,
   loadSurahs,
@@ -20,10 +22,14 @@ import {
   type PageLayout,
   type Surah,
   type Word,
+  type WordClickedData,
   type WordLocation,
 } from "../../core";
 import { wordSegments } from "../../core/word-tajweed";
 import { fitSurahName } from "../shared/surah-name-fit";
+import { createLongPressDetector } from "../shared/long-press";
+
+export { prefetchPage } from "../../core";
 import {
   getLayout,
   getOrnamentStyle,
@@ -225,6 +231,8 @@ export interface OpenQuranViewProps {
    * the page, `fill` uses the whole element box (full-screen phone layout).
    */
   fit?: FitMode;
+  ahkam?: string;
+  selectedWordId?: string;
 }
 
 export class OpenQuranView extends HTMLElement {
@@ -250,6 +258,9 @@ export class OpenQuranView extends HTMLElement {
   private wordHighlightColor: string = "rgba(255, 215, 0, 0.5)";
   private verseHighlightColor: string = "rgba(135, 206, 250, 0.25)";
   private showNavigation: boolean = false;
+  private ahkam: boolean = true;
+  private controlledSelectedWordId: number | null | undefined = undefined;
+  private uncontrolledSelectedWordId: number | null = null;
   private ornamentStyle: OrnamentChoice = "auto";
   private numberingSystem: NumberingSystem = "auto";
   private surahs: Surah[] = [];
@@ -272,6 +283,8 @@ export class OpenQuranView extends HTMLElement {
       "numbering-system",
       "font-variant",
       "fit",
+      "ahkam",
+      "selected-word-id",
     ];
   }
 
@@ -294,6 +307,7 @@ export class OpenQuranView extends HTMLElement {
 
   connectedCallback(): void {
     this.observeResize();
+    window.addEventListener("keydown", this.handleGlobalKeyDown);
     this.initialize();
   }
 
@@ -301,7 +315,21 @@ export class OpenQuranView extends HTMLElement {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     this.calculator = null;
+    window.removeEventListener("keydown", this.handleGlobalKeyDown);
   }
+
+  private handleGlobalKeyDown = (event: KeyboardEvent): void => {
+    const isFormControl = (node: EventTarget | null): boolean =>
+      node instanceof HTMLElement &&
+      (node.tagName === "INPUT" ||
+        node.tagName === "TEXTAREA" ||
+        node.tagName === "SELECT" ||
+        node.isContentEditable);
+    const path = event.composedPath?.() ?? [];
+    if (isFormControl(event.target) || path.some(isFormControl)) return;
+    if (event.key === "ArrowLeft") this.goToPage(this.currentPage + 1);
+    else if (event.key === "ArrowRight") this.goToPage(this.currentPage - 1);
+  };
 
   attributeChangedCallback(
     name: string,
@@ -363,6 +391,14 @@ export class OpenQuranView extends HTMLElement {
       case "fit":
         this.initialize();
         break;
+      case "ahkam":
+        this.ahkam = newValue !== "false";
+        this.renderPage();
+        break;
+      case "selected-word-id":
+        this.controlledSelectedWordId = this.readControlledSelectedWordId();
+        this.applyHighlights();
+        break;
     }
   }
 
@@ -418,6 +454,8 @@ export class OpenQuranView extends HTMLElement {
     this.numberingSystem =
       (this.getAttribute("numbering-system") as NumberingSystem) ||
       this.numberingSystem;
+    this.ahkam = this.getAttribute("ahkam") !== "false";
+    this.controlledSelectedWordId = this.readControlledSelectedWordId();
 
     // Reset the font sheet when the layout or the requested face changes, so
     // the next load registers the new family and re-injects the stack.
@@ -798,6 +836,88 @@ export class OpenQuranView extends HTMLElement {
     }
   }
 
+  private readControlledSelectedWordId(): number | null | undefined {
+    if (!this.hasAttribute("selected-word-id")) return undefined;
+    const raw = (this.getAttribute("selected-word-id") ?? "").trim().toLowerCase();
+    if (raw === "" || raw === "null") return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  private resolvedSelectedWordId(): number | null {
+    return this.controlledSelectedWordId !== undefined
+      ? this.controlledSelectedWordId
+      : this.uncontrolledSelectedWordId;
+  }
+
+  private selectWord(wordId: number): void {
+    if (this.controlledSelectedWordId === undefined) {
+      this.uncontrolledSelectedWordId = wordId;
+    }
+    this.applyHighlights();
+  }
+
+  private wordClickedData(
+    word: Word,
+    surahNumber: number,
+    ayahNumber: number,
+  ): WordClickedData {
+    return {
+      id: word.id,
+      surahNumber,
+      ayahNumber,
+      position: word.position,
+      text: word.text,
+      charType: word.charType,
+    };
+  }
+
+  private attachWordActivation(wordEl: HTMLElement, payload: WordClickedData): void {
+    wordEl.setAttribute("data-word-id", String(payload.id));
+    wordEl.setAttribute("role", "button");
+    wordEl.tabIndex = 0;
+    wordEl.setAttribute("aria-pressed", "false");
+
+    const onLongPress = () => {
+      this.selectWord(payload.id);
+      this.dispatchEvent(
+        new CustomEvent("wordLongPress", {
+          detail: payload,
+          bubbles: false,
+          composed: true,
+        }),
+      );
+    };
+    let detector = createLongPressDetector(onLongPress);
+    wordEl.addEventListener("pointerdown", (event) => detector.start(event));
+    wordEl.addEventListener("pointermove", (event) => detector.move(event));
+    wordEl.addEventListener("pointerup", () => detector.end());
+    wordEl.addEventListener("pointercancel", () => detector.end());
+    wordEl.addEventListener("pointerleave", () => detector.end());
+    const activate = () => {
+      if (detector.didLongPress()) {
+        detector.end();
+        detector = createLongPressDetector(onLongPress);
+        return;
+      }
+      this.selectWord(payload.id);
+      this.dispatchEvent(
+        new CustomEvent("wordClick", {
+          detail: payload,
+          bubbles: false,
+          composed: true,
+        }),
+      );
+    };
+    wordEl.addEventListener("click", activate);
+    wordEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
+      }
+    });
+  }
+
   private async renderLayout(pageLayout: PageLayout): Promise<void> {
     this.content.innerHTML = "";
     const ahkamPrecedence = getLayout(this.layout)?.ahkamPrecedence;
@@ -892,19 +1012,10 @@ export class OpenQuranView extends HTMLElement {
           wordEl.addEventListener("mouseleave", () => {
             wordEl.style.background = "transparent";
           });
-          wordEl.addEventListener("click", () => {
-            this.dispatchEvent(
-              new CustomEvent("wordClick", {
-                detail: {
-                  id: word.id,
-                  surahNumber: 1,
-                  ayahNumber: 0,
-                },
-                bubbles: false,
-                composed: true,
-              }),
-            );
-          });
+          this.attachWordActivation(
+            wordEl,
+            this.wordClickedData(word, 1, 0),
+          );
 
           lineContent.appendChild(wordEl);
         }
@@ -956,7 +1067,7 @@ export class OpenQuranView extends HTMLElement {
               line-height: ${lineHeight}px;
             `;
 
-            if (word.tajweed && word.tajweed.length > 0) {
+            if (this.ahkam && word.tajweed && word.tajweed.length > 0) {
               for (const segment of wordSegments(word, ahkamPrecedence)) {
                 const segmentEl = document.createElement("span");
                 if (segment.color) segmentEl.style.color = segment.color;
@@ -974,19 +1085,10 @@ export class OpenQuranView extends HTMLElement {
           wordEl.addEventListener("mouseleave", () => {
             wordEl.style.background = "transparent";
           });
-          wordEl.addEventListener("click", () => {
-            this.dispatchEvent(
-              new CustomEvent("wordClick", {
-                detail: {
-                  id: word.id,
-                  surahNumber: word.surah,
-                  ayahNumber: word.verse,
-                },
-                bubbles: false,
-                composed: true,
-              }),
-            );
-          });
+          this.attachWordActivation(
+            wordEl,
+            this.wordClickedData(word, word.surah, word.verse),
+          );
 
           lineContent.appendChild(wordEl);
         }
@@ -1110,45 +1212,33 @@ export class OpenQuranView extends HTMLElement {
         const words = Array.from(
           lineEl.querySelectorAll(".quran-word"),
         ) as HTMLElement[];
-        const highlightedWords = words.filter(
-          (w) =>
-            w.getAttribute("data-surah") === String(surah) &&
-            w.getAttribute("data-verse") === String(verse),
-        );
+        const run = findVerseRuns(
+          words.map((w) => ({
+            surah: Number(w.getAttribute("data-surah")),
+            verse: Number(w.getAttribute("data-verse")),
+          })),
+          { surah, verse },
+        )[0];
 
         const segmentEl = lineEl.querySelector(
           ".quran-highlight-segment",
         ) as HTMLElement;
         if (!segmentEl) return;
 
-        if (highlightedWords.length > 0) {
-          const firstIdx = words.indexOf(highlightedWords[0]);
-          const lastIdx = words.indexOf(
-            highlightedWords[highlightedWords.length - 1],
-          );
-
-          const firstEl = highlightedWords[0];
-          const lastEl = highlightedWords[highlightedWords.length - 1];
-
-          // RTL: first word is on the right, last word is on the left
+        if (run) {
+          const firstEl = words[run.startIndex];
+          const lastEl = words[run.endIndex];
           const rightEdge = firstEl.offsetLeft + firstEl.offsetWidth;
           const leftEdge = lastEl.offsetLeft;
-
-          const isStart =
-            firstIdx === 0 ||
-            words[firstIdx - 1].getAttribute("data-verse") !== String(verse);
-          const isEnd =
-            lastIdx === words.length - 1 ||
-            words[lastIdx + 1].getAttribute("data-verse") !== String(verse);
 
           segmentEl.style.display = "block";
           segmentEl.style.left = `${leftEdge}px`;
           segmentEl.style.width = `${rightEdge - leftEdge}px`;
           segmentEl.style.backgroundColor = this.verseHighlightColor;
-          segmentEl.style.borderTopRightRadius = isStart ? "8px" : "0";
-          segmentEl.style.borderBottomRightRadius = isStart ? "8px" : "0";
-          segmentEl.style.borderTopLeftRadius = isEnd ? "8px" : "0";
-          segmentEl.style.borderBottomLeftRadius = isEnd ? "8px" : "0";
+          segmentEl.style.borderTopRightRadius = run.isStart ? "8px" : "0";
+          segmentEl.style.borderBottomRightRadius = run.isStart ? "8px" : "0";
+          segmentEl.style.borderTopLeftRadius = run.isEnd ? "8px" : "0";
+          segmentEl.style.borderBottomLeftRadius = run.isEnd ? "8px" : "0";
         } else {
           segmentEl.style.display = "none";
         }
@@ -1156,13 +1246,23 @@ export class OpenQuranView extends HTMLElement {
     }
 
     // Apply word highlights (these take precedence)
-    this.highlightedWords.forEach((hw) => {
-      const el = this.shadowRoot?.querySelector(
-        `.quran-word[data-surah="${hw.surah}"][data-verse="${hw.verse}"][data-position="${hw.position}"]`,
-      ) as HTMLElement;
-      if (el) {
-        el.style.backgroundColor = this.wordHighlightColor;
-        el.style.zIndex = "2"; // Ensure word highlight is above verse highlight
+    const selected = this.resolvedSelectedWordId();
+    wordEls.forEach((el) => {
+      const wordEl = el as HTMLElement;
+      const isMatch = wordIsHighlighted(
+        {
+          id: Number(wordEl.dataset.wordId),
+          surah: Number(wordEl.dataset.surah),
+          verse: Number(wordEl.dataset.verse),
+          position: Number(wordEl.dataset.position),
+        },
+        this.highlightedWords,
+        selected,
+      );
+      wordEl.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      if (isMatch) {
+        wordEl.style.backgroundColor = this.wordHighlightColor;
+        wordEl.style.zIndex = "2";
       }
     });
   }
@@ -1186,6 +1286,19 @@ export class OpenQuranView extends HTMLElement {
         }),
       );
     }
+  }
+
+  get selectedWordId(): number | null | undefined {
+    return this.controlledSelectedWordId;
+  }
+
+  set selectedWordId(value: number | null | undefined) {
+    if (value === undefined) this.removeAttribute("selected-word-id");
+    else
+      this.setAttribute(
+        "selected-word-id",
+        value === null ? "" : String(value),
+      );
   }
 
   get page(): number {
@@ -1238,6 +1351,8 @@ export class OpenQuranView extends HTMLElement {
 }
 
 customElements.define("open-quran-view", OpenQuranView);
+
+export type OpenQuranViewElement = OpenQuranView;
 
 export function registerOpenQuranView(): void {
   if (!customElements.get("open-quran-view")) {

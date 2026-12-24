@@ -23,6 +23,25 @@ describe("createLongPressDetector", () => {
     expect(detector.didLongPress()).toBe(false);
   });
 
+  it("reads coordinates from prototype getters like DOM events", () => {
+    vi.useFakeTimers();
+    const onLongPress = vi.fn();
+    const detector = createLongPressDetector(onLongPress);
+    class PointLike {
+      constructor(private readonly x: number) {}
+      get clientX() {
+        return this.x;
+      }
+      get clientY() {
+        return 0;
+      }
+    }
+    detector.start(new PointLike(0) as unknown as { clientX: number; clientY: number });
+    detector.move(new PointLike(20) as unknown as { clientX: number; clientY: number });
+    vi.advanceTimersByTime(500);
+    expect(onLongPress).not.toHaveBeenCalled();
+  });
+
   it("cancels when the pointer moves more than 8 px and on end", () => {
     vi.useFakeTimers();
     const onLongPress = vi.fn();
