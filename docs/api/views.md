@@ -343,12 +343,36 @@ function App() {
 | `highlightedVerse` | `{ surah: number, verse: number } \| null` | `null` | Verse to highlight |
 | `wordHighlightColor` | `string` | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
 | `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
-| `onWordPress` | `(word: WordClickedData) => void` | - | Called when a word is pressed; the word is also selected internally |
+| `onWordPress` | `(word: WordClickedData) => void` | - | Called when a word is pressed; the word is also selected internally unless `selectedWordId` is controlled |
 | `onWordLongPress` | `(word: WordClickedData) => void` | - | Called when a word is long-pressed |
+| `selectedWordId` | `number \| null` | - | Controlled highlighted word id; when provided, word presses no longer update the highlight. Pass `null` to clear |
 | `onLoad` | `(pageNumber: number) => void` | - | Called once the page layout is ready |
 | `onPageChange` | `(page: number) => void` | - | Declared for API parity; the RN view does not emit page changes itself |
 | `fitScaleOverride` | number | measured scale | Shared fit scale so spread pages keep the same text height |
 | `onFitScale` | `(scale: number) => void` | - | Reports the page's measured fit scale before any override |
+
+### Controlled word selection
+
+By default the view highlights the last pressed word itself. Pass
+`selectedWordId` to own that highlight — for example to clear it when a word
+details sheet closes:
+
+```tsx
+const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
+
+<OpenQuranViewRN
+  page={1}
+  selectedWordId={selectedWordId}
+  onWordLongPress={(word) => setSelectedWordId(word.id)}
+/>;
+
+// Close the sheet and clear the highlight:
+setSelectedWordId(null);
+```
+
+While `selectedWordId` is supplied, `onWordPress` and `onWordLongPress` still
+fire but do not change the highlight. Omit the prop to keep the internal
+selection behavior.
 
 ### Ahkam layer
 
@@ -600,6 +624,7 @@ export type OpenQuranViewRNProps = {
   onPageChange?: (page: number) => void;
   onWordPress?: (data: WordClickedData) => void;
   onWordLongPress?: (data: WordClickedData) => void;
+  selectedWordId?: number | null;
   onLoad?: (pageNumber: number) => void;
   fitScaleOverride?: number;
   onFitScale?: (scale: number) => void;

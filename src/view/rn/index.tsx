@@ -105,6 +105,12 @@ export type OpenQuranViewRNProps = {
   onPageChange?: (page: number) => void;
   onWordPress?: (data: WordClickedData) => void;
   onWordLongPress?: (data: WordClickedData) => void;
+  /**
+   * Word id to highlight. Pass a value (or null) to control the selection
+   * yourself; presses still fire onWordPress/onWordLongPress but no longer
+   * update the highlight. Omit to keep the built-in internal selection.
+   */
+  selectedWordId?: number | null;
   onLoad?: (pageNumber: number) => void;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
@@ -174,6 +180,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   onPageChange: _onPageChange,
   onWordPress,
   onWordLongPress,
+  selectedWordId,
   onLoad,
   highlightedWords,
   highlightedVerse,
@@ -187,7 +194,12 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
 }) => {
   const window = useWindowDimensions();
   const [observed, setObserved] = useState({ width: 0, height: 0 });
-  const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
+  const [uncontrolledSelectedWordId, setUncontrolledSelectedWordId] =
+    useState<number | null>(null);
+  const resolvedSelectedWordId =
+    selectedWordId !== undefined
+      ? selectedWordId
+      : uncontrolledSelectedWordId;
   const [measuredFitScale, setMeasuredFitScale] = useState(1);
   // Which (page, layout, face, page size, width) the current fitScale belongs
   // to. The page is painted only once this key has been measured (or hit in
@@ -351,7 +363,7 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           theme={theme}
           ornamentStyle={resolvedOrnamentStyle}
           bismillahWords={bismillahWords}
-          selectedWordId={selectedWordId}
+          selectedWordId={resolvedSelectedWordId}
           highlightedWords={highlightedWords}
           highlightedVerse={highlightedVerse}
           wordHighlightColor={wordHighlightColor}
@@ -363,7 +375,9 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           onWordPress={
             onWordPress
               ? (d) => {
-                  setSelectedWordId(d.id);
+                  if (selectedWordId === undefined) {
+                    setUncontrolledSelectedWordId(d.id);
+                  }
                   onWordPress(d);
                 }
               : undefined
@@ -371,7 +385,9 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           onWordLongPress={
             onWordLongPress
               ? (d) => {
-                  setSelectedWordId(d.id);
+                  if (selectedWordId === undefined) {
+                    setUncontrolledSelectedWordId(d.id);
+                  }
                   onWordLongPress(d);
                 }
               : undefined

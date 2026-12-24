@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.1.0-rc.3] - 2026-12-24
+
+### Added
+
+- **Controlled word selection on React Native.** `OpenQuranViewRN` accepts an
+  optional `selectedWordId` prop. When provided (including `null` to clear),
+  the host owns the highlighted word id: word presses still emit
+  `onWordPress` / `onWordLongPress` but no longer update the highlight.
+  Omitting the prop keeps the existing internal selection behavior.
+
+
 ## [1.1.0-rc.2] - 2026-12-23
 
 ### Added

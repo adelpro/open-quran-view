@@ -134,6 +134,64 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
     expect(onFitScale).toHaveBeenCalledWith(0.8);
   });
 
+  it("highlights the controlled selectedWordId and clears when it becomes null", async () => {
+    const { rerender, findByText } = render(
+      <OpenQuranViewRN page={3} width={200} height={300} selectedWordId={7} />,
+    );
+    await findByText("page");
+    expect(h.captured.page.at(-1)!.selectedWordId).toBe(7);
+
+    rerender(
+      <OpenQuranViewRN page={3} width={200} height={300} selectedWordId={null} />,
+    );
+    await findByText("page");
+    expect(h.captured.page.at(-1)!.selectedWordId).toBeNull();
+  });
+
+  it("selects a pressed word internally when selectedWordId is uncontrolled", async () => {
+    const onWordPress = vi.fn();
+    const { findByText } = render(
+      <OpenQuranViewRN
+        page={3}
+        width={200}
+        height={300}
+        onWordPress={onWordPress}
+      />,
+    );
+    await findByText("page");
+
+    act(() => {
+      (
+        h.captured.page.at(-1)!.onWordPress as (data: { id: number }) => void
+      )({ id: 9 });
+    });
+    expect(onWordPress).toHaveBeenCalledWith({ id: 9 });
+    expect(h.captured.page.at(-1)!.selectedWordId).toBe(9);
+  });
+
+  it("does not override a controlled selectedWordId on word press", async () => {
+    const onWordLongPress = vi.fn();
+    const { findByText } = render(
+      <OpenQuranViewRN
+        page={3}
+        width={200}
+        height={300}
+        selectedWordId={5}
+        onWordLongPress={onWordLongPress}
+      />,
+    );
+    await findByText("page");
+
+    act(() => {
+      (
+        h.captured.page.at(-1)!
+          .onWordLongPress as (data: { id: number }) => void
+      )({ id: 9 });
+    });
+    expect(onWordLongPress).toHaveBeenCalledWith({ id: 9 });
+    expect(h.captured.page.at(-1)!.selectedWordId).toBe(5);
+  });
+
   it("uses fitScaleOverride for painting while still reporting the measured scale", async () => {
     const onFitScale = vi.fn();
     const { rerender, findByText } = render(
