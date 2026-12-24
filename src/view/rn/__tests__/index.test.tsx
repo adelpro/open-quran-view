@@ -309,4 +309,22 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
     expect(onFitScale).toHaveBeenCalledWith(0.8);
     expect(h.captured.page.at(-1)!.fontSize).toBe(0);
   });
+
+  it("selects a pressed word internally even without onWordPress", async () => {
+    const { findByText } = render(<OpenQuranViewRN page={3} width={200} height={300} />);
+    await findByText("page");
+    act(() => {
+      (h.captured.page.at(-1)!.onWordPress as (data: { id: number }) => void)({ id: 11 });
+    });
+    expect(h.captured.page.at(-1)!.selectedWordId).toBe(11);
+  });
+
+  it("long-pressing without a callback also selects internally", async () => {
+    const { findByText } = render(<OpenQuranViewRN page={3} width={200} height={300} />);
+    await findByText("page");
+    act(() => {
+      (h.captured.page.at(-1)!.onWordLongPress as (data: { id: number }) => void)({ id: 12 });
+    });
+    expect(h.captured.page.at(-1)!.selectedWordId).toBe(12);
+  });
 });

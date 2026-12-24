@@ -374,26 +374,18 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           fontVariant={effectiveVariant}
           numberingSystem={numberingSystem}
           surahNameFont={surahNameFont}
-          onWordPress={
-            onWordPress
-              ? (d) => {
-                  if (selectedWordId === undefined) {
-                    setUncontrolledSelectedWordId(d.id);
-                  }
-                  onWordPress(d);
-                }
-              : undefined
-          }
-          onWordLongPress={
-            onWordLongPress
-              ? (d) => {
-                  if (selectedWordId === undefined) {
-                    setUncontrolledSelectedWordId(d.id);
-                  }
-                  onWordLongPress(d);
-                }
-              : undefined
-          }
+          onWordPress={(d) => {
+            if (selectedWordId === undefined) {
+              setUncontrolledSelectedWordId(d.id);
+            }
+            onWordPress?.(d);
+          }}
+          onWordLongPress={(d) => {
+            if (selectedWordId === undefined) {
+              setUncontrolledSelectedWordId(d.id);
+            }
+            onWordLongPress?.(d);
+          }}
         />
       )}
     </View>

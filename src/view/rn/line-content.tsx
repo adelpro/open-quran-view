@@ -12,6 +12,8 @@ import type {
   WordLocation,
 } from "../../core";
 import { formatVerseNumber, type NumberingSystem } from "../../core/verse-number";
+import { findVerseRuns, unionRect, type Rect } from "../../core/verse-highlight";
+import { isWordHighlighted as wordIsHighlighted } from "../../core/word-location";
 import { rnWordSegments } from "../../core/word-tajweed";
 import { getLayout, getTextFontFamily } from "../../registry";
 
@@ -74,18 +76,7 @@ function WordRun({
     ? formatVerseNumber(word.verse, numberingSystem)
     : word.text || `[${word.id}]`;
   const isWordHighlighted =
-    interactive &&
-    (word.id === selectedWordId ||
-      (highlightedWords?.some((hw) =>
-        hw.id != null
-          ? hw.id === word.id
-          : hw.surah === word.surah &&
-            hw.verse === word.verse &&
-            // The pack position, the same key the React and web views match and
-            // the one `onWordPress` reports back, so a tap round-trips.
-            hw.position === word.position,
-      ) ??
-        false));
+    interactive && wordIsHighlighted(word, highlightedWords, selectedWordId);
   const isVerseHighlighted =
     interactive &&
     highlightedVerse != null &&
@@ -207,27 +198,19 @@ export function LineContent({
   numberingSystem,
 }: LineContentProps) {
   const elements: React.ReactNode[] = [];
+  const verseRuns = findVerseRuns(words, interactive ? highlightedVerse : null);
+  const runsByStart = new Map(verseRuns.map((run) => [run.startIndex, run]));
   let index = 0;
   while (index < words.length) {
     const word = words[index];
-    const matchesVerse =
-      interactive &&
-      highlightedVerse != null &&
-      word.surah === highlightedVerse.surah &&
-      word.verse === highlightedVerse.verse;
-    if (matchesVerse) {
-      const startIndex = index;
-      let endIndex = index;
-      while (
-        endIndex < words.length &&
-        highlightedVerse != null &&
-        words[endIndex].surah === highlightedVerse.surah &&
-        words[endIndex].verse === highlightedVerse.verse
-      ) {
-        endIndex += 1;
-      }
+    const run = runsByStart.get(index);
+    if (run) {
       const group: React.ReactNode[] = [];
-      for (let groupIndex = startIndex; groupIndex < endIndex; groupIndex += 1) {
+      for (
+        let groupIndex = run.startIndex;
+        groupIndex <= run.endIndex;
+        groupIndex += 1
+      ) {
         const groupedWord = words[groupIndex];
         group.push(
           <WordRun
@@ -249,11 +232,11 @@ export function LineContent({
             numberingSystem={numberingSystem}
           />,
         );
-        if (groupIndex < endIndex - 1) group.push(" ");
+        if (groupIndex < run.endIndex) group.push(" ");
       }
       elements.push(
         <Text
-          key={`verse:${word.id}:${startIndex}`}
+          key={`verse:${word.id}:${run.startIndex}`}
           style={{
             backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT,
           }}
@@ -261,7 +244,7 @@ export function LineContent({
           {group}
         </Text>,
       );
-      index = endIndex;
+      index = run.endIndex + 1;
       if (index < words.length) elements.push(" ");
     } else {
       elements.push(
@@ -365,53 +348,39 @@ export function WordRow({
     height: number;
   }> = [];
   if (hasVerse) {
-    let span: {
-      firstIndex: number;
-      lastIndex: number;
-      minX: number;
-      maxX: number;
-      minY: number;
-      maxY: number;
-    } | null = null;
-    const flushSpan = () => {
-      if (!span) return;
-      verseSpans.push({
-        key: `verse:${span.firstIndex}:${span.lastIndex}`,
-        left: span.minX,
-        top: span.minY,
-        width: span.maxX - span.minX,
-        height: span.maxY - span.minY,
-      });
-      span = null;
-    };
-    words.forEach((word, index) => {
-      const matches =
-        highlightedVerse != null &&
-        word.surah === highlightedVerse.surah &&
-        word.verse === highlightedVerse.verse;
-      const measured = layoutsRef.current[word.id];
-      if (!matches || !measured) {
-        flushSpan();
-        return;
+    for (const run of findVerseRuns(words, highlightedVerse)) {
+      let firstMeasured = -1;
+      let lastMeasured = -1;
+      let rects: Rect[] = [];
+      const flush = () => {
+        const rect = unionRect(rects);
+        if (rect) {
+          verseSpans.push({
+            key: `verse:${firstMeasured}:${lastMeasured}`,
+            ...rect,
+          });
+        }
+        rects = [];
+        firstMeasured = -1;
+        lastMeasured = -1;
+      };
+      for (let i = run.startIndex; i <= run.endIndex; i += 1) {
+        const measured = layoutsRef.current[words[i].id];
+        if (!measured) {
+          flush();
+          continue;
+        }
+        if (firstMeasured === -1) firstMeasured = i;
+        lastMeasured = i;
+        rects.push({
+          left: measured.x,
+          top: measured.y,
+          width: measured.width,
+          height: measured.height,
+        });
       }
-      if (!span) {
-        span = {
-          firstIndex: index,
-          lastIndex: index,
-          minX: measured.x,
-          maxX: measured.x + measured.width,
-          minY: measured.y,
-          maxY: measured.y + measured.height,
-        };
-      } else {
-        span.lastIndex = index;
-        span.minX = Math.min(span.minX, measured.x);
-        span.maxX = Math.max(span.maxX, measured.x + measured.width);
-        span.minY = Math.min(span.minY, measured.y);
-        span.maxY = Math.max(span.maxY, measured.y + measured.height);
-      }
-    });
-    flushSpan();
+      flush();
+    }
   }
 
   return (
