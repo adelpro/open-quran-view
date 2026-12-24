@@ -202,8 +202,8 @@ See [Data provenance](docs/guides/data-provenance.md) for every pin and verifica
 | [Data sources](docs/data-sources.md) | Generated per-pack sources, versions, repository paths, primary links and hashes |
 | [Views API](docs/api/views.md) | React, Web Component and React Native props, attributes, events and types |
 | [Data structure](docs/architecture/data-structure.md) | Page chunks, word elements, line records and metadata formats |
-| [Package layout](docs/architecture/package-layout.md) | Layout registry, bundled vs opt-in packs, delivery and adding a layout |
-| [Multi-riwaya](docs/architecture/multi-riwaya.md) | Five opt-in King Fahd editions, ayah spaces, fonts and packaging |
+| [Package layout](docs/architecture/package-layout.md) | Layout registry, pack delivery and adding a layout |
+| [Multi-riwaya](docs/architecture/multi-riwaya.md) | Nine King Fahd editions, ayah spaces, fonts and packaging |
 | [Warsh V30](docs/architecture/warsh-v30.md) | Rebuilt Warsh 3.0 edition, ahkam re-projection and the two-ayah fix |
 | [Static assets](docs/architecture/static-assets.md) | Generated font/data URL modules and CDN base URLs |
 | [Project journey](docs/architecture/open-quran-view-journey.md) | Design decisions and history |
