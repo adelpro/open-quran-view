@@ -254,6 +254,25 @@ describe("OpenQuranView web interaction", () => {
     expect(flushTop).toBeLessThan(defaultTop);
   });
 
+  it("draws the surah header name in white on dark theme", async () => {
+    const dark = await mount({ theme: "dark" });
+    const label = dark.shadowRoot!.querySelector(
+      "[data-surah-label]",
+    ) as HTMLElement | null;
+    expect(label?.style.color).toBe("rgb(255, 255, 255)");
+
+    document.body.innerHTML = "";
+    const fallback = await mount({
+      theme: "dark",
+      "ornament-style": "none",
+      page: "1",
+    });
+    const header = fallback.shadowRoot!.querySelector(
+      ".quran-surah-name",
+    ) as HTMLElement;
+    expect(header.style.color).toBe("rgb(255, 255, 255)");
+  });
+
   it("renders a prefetched page without refetching it", async () => {
     await prefetchPage("hafs-tanzil-unicode", 2);
     expect(getCachedPage("hafs-tanzil-unicode", 2)).not.toBeNull();

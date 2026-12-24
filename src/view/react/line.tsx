@@ -461,7 +461,7 @@ export default function Line({
             surahNumber={line.surahNumber}
             height={lineHeight}
             fontFamily={textFontStack}
-            color="#25313d"
+            color={theme === "dark" ? "#fff" : "#25313d"}
           />
         ) : (
           <span
@@ -482,7 +482,7 @@ export default function Line({
                 zIndex: 1,
                 fontSize: fontSizeSurahHeader,
                 fontWeight: "bold",
-                color: theme === "dark" ? "#2c3e50" : "#2c3e50",
+                color: theme === "dark" ? "#fff" : "#2c3e50",
                 fontFamily: surahNameFont
                   ? `"${resolveSurahName(surahNameFont, line.surahNumber ?? 0).family}", system-ui, -apple-system, sans-serif`
                   : '"SurahNameFont", system-ui, -apple-system, sans-serif',

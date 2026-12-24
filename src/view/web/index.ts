@@ -823,6 +823,7 @@ export class OpenQuranView extends HTMLElement {
     asset: OrnamentAsset,
     surahNumber: number | undefined,
     height: number,
+    color: string,
   ): HTMLElement {
     const [, viewHeight] = asset.viewBox;
     const wrap = document.createElement("span");
@@ -839,7 +840,7 @@ export class OpenQuranView extends HTMLElement {
     label.dataset.surahLabel = "";
     const slotHeight = (asset.slot[3] / viewHeight) * height;
     label.style.cssText =
-      this.slotCss(asset, 0.05, slotHeight * 0.62, "#25313d") +
+      this.slotCss(asset, 0.05, slotHeight * 0.62, color) +
       `font-family:${this.textStack};white-space:nowrap;`;
 
     const text = document.createElement("span");
@@ -1019,7 +1020,12 @@ export class OpenQuranView extends HTMLElement {
         const ornament = this.surahHeaderAsset();
         if (ornament) {
           lineEl.appendChild(
-            this.createSurahHeader(ornament, line.surahNumber, lineHeight),
+            this.createSurahHeader(
+              ornament,
+              line.surahNumber,
+              lineHeight,
+              surahColor,
+            ),
           );
         } else {
           const headerFontSize = Math.min(42, Math.max(16, lineHeight - 10));

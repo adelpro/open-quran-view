@@ -42,6 +42,11 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
   RN.
 - **Web `wordClick` payload.** Now carries the full `WordClickedData`;
   `ahkam="false"` draws ink only.
+- **React page overflow on tightly fitted pages.** Canvas text measurement now
+  uses the same shared 1.42 base size as painting, so pages such as page 4 no
+  longer overflow their line boxes.
+- **Surah header ink in dark theme.** React and Web ornament and fallback
+  headers now draw the surah name in white on dark themes.
 
 ### Changed
 

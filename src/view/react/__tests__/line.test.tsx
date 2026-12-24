@@ -103,6 +103,29 @@ describe("Line word rendering", () => {
     expect(styled).toBeTruthy();
   });
 
+  it("draws the surah header name in white on dark theme", () => {
+    const { container } = render(
+      <Line {...lineProps({ line: headerLine })} theme="dark" />,
+    );
+    const label = Array.from(container.querySelectorAll("span")).find(
+      (el) => (el as HTMLElement).style.color === "rgb(255, 255, 255)",
+    );
+    expect(label).toBeTruthy();
+
+    const fallback = render(
+      <Line
+        {...lineProps({ line: headerLine, ornamentStyle: "none" })}
+        theme="dark"
+      />,
+    );
+    const header = Array.from(
+      fallback.container.querySelectorAll("span"),
+    ).find(
+      (el) => (el as HTMLElement).style.color === "rgb(255, 255, 255)",
+    );
+    expect(header).toBeTruthy();
+  });
+
   it("draws with the requested face", () => {
     const { getByRole } = renderLine("amiri");
     const wrapper = getByRole("button").firstElementChild as HTMLElement;
