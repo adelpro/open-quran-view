@@ -5,6 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.1.0-rc.4] - 2026-12-24
+
+### Added
+
+- **Cross-view API parity for React and Web.** `OpenQuranView` and
+  `<open-quran-view>` now support controlled word selection
+  (`selectedWordId` / `selected-word-id`), DOM long press
+  (`onWordLongPress` / `wordLongPress`), an `ahkam` toggle, and full
+  `WordClickedData` payloads (including bismillah words on Web).
+- **Shared sizing and geometry controls.** React and Web gain
+  `verticalPadding` / `vertical-padding`, `backgroundColor` /
+  `background-color`, `fitScaleOverride` / `fit-scale-override`, and
+  measured-scale reporting (`onFitScale` / the `fitScale` event). Web also
+  adds `surah-name-font` for fallback headers, keyboard/ARIA word activation,
+  Arrow-key page navigation, and exports `OpenQuranViewElement`. All views
+  export `prefetchPage`, and React/Web render cached pages without a loading
+  flash.
+- **Shared core helpers.** Added `matchesWordLocation`,
+  `isWordHighlighted`, `findVerseRuns`, `unionRect`,
+  `BASE_FONT_SIZE_DIVISOR`, `baseFontSizeForLineHeight`,
+  `scaleFromLineWidths`, `getCachedPage`, and a DOM long-press detector.
+  Existing `wordSegments` / `rnWordSegments` output and RN fit-scale output
+  stay unchanged.
+
+### Fixed
+
+- **React Native internal selection without callbacks.** A pressed or
+  long-pressed word now updates the internal selection even when
+  `onWordPress` / `onWordLongPress` are omitted.
+- **Long-press cancellation on DOM pointer events.** Pointer coordinates are
+  copied from the event instead of spread, so movement cancels the 500 ms
+  timer correctly.
+- **Word highlight matching.** React and Web now match `highlightedWords` by
+  `id` when present, falling back to `{ surah, verse, position }`, matching
+  RN.
+- **Web `wordClick` payload.** Now carries the full `WordClickedData`;
+  `ahkam="false"` draws ink only.
+
+### Changed
+
+- **Shared base font size.** React and Web derive word size from the line
+  height with the shared 1.42 divisor (RN unchanged), using the existing
+  platform fit-scale measurement.
+- **Docs aligned with shipped behavior.** Updated the views API reference and
+  architecture/guides for all-nine bundled editions, correct package names and
+  subpaths, event payloads, capability matrix, and bundle sizes.
+
+
 ## [1.1.0-rc.3] - 2026-12-24
 
 ### Added
