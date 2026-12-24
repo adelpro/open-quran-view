@@ -76,7 +76,7 @@ describe("OpenQuranView web interaction", () => {
     const el = await mount();
     const word = textWord(el);
     const handler = vi.fn();
-    el.addEventListener("wordClick", handler as EventListener);
+    el.addEventListener("wordClick", (event) => handler(event));
     fireEvent.click(word);
     expect(handler).toHaveBeenCalledTimes(1);
     const detail = (handler.mock.calls[0][0] as CustomEvent).detail;
@@ -117,8 +117,8 @@ describe("OpenQuranView web interaction", () => {
     vi.useFakeTimers();
     const longPress = vi.fn();
     const click = vi.fn();
-    el.addEventListener("wordLongPress", longPress as EventListener);
-    el.addEventListener("wordClick", click as EventListener);
+    el.addEventListener("wordLongPress", (event) => longPress(event));
+    el.addEventListener("wordClick", (event) => click(event));
     const pointer = (type: string, clientX = 5, clientY = 5) =>
       word.dispatchEvent(
         new MouseEvent(type, { bubbles: true, clientX, clientY }),
@@ -157,8 +157,8 @@ describe("OpenQuranView web interaction", () => {
     const word = textWord(el);
     const click = vi.fn();
     const pageChange = vi.fn();
-    el.addEventListener("wordClick", click as EventListener);
-    el.addEventListener("pageChange", pageChange as EventListener);
+    el.addEventListener("wordClick", (event) => click(event));
+    el.addEventListener("pageChange", (event) => pageChange(event));
     fireEvent.keyDown(word, { key: "Enter" });
     expect(click).toHaveBeenCalledTimes(1);
 
@@ -232,7 +232,7 @@ describe("OpenQuranView web interaction", () => {
         "vertical-padding": "0",
         "fit-scale-override": "0",
       },
-      (created) => created.addEventListener("fitScale", fitScale as EventListener),
+      (created) => created.addEventListener("fitScale", (event) => fitScale(event)),
     );
     const container = el.shadowRoot!.querySelector(".quran-viewer") as HTMLElement;
     expect(container.style.background).toContain("rgb(1, 2, 3)");

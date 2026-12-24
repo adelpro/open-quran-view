@@ -10,7 +10,6 @@ import {
   loadSurahs,
   loadSurahNameFont,
   loadAyatMarkerFont,
-  surahNumberToFontCode,
   baseFontSizeForLineHeight,
   createLayoutCalculator,
   getCachedPage,
