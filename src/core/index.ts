@@ -25,6 +25,8 @@ export {
 } from "./verse-highlight";
 
 export {
+  getCachedPage,
+  prefetchPage,
   loadPages,
   loadPage,
   loadAllPages,

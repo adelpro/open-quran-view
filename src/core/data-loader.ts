@@ -73,6 +73,18 @@ export async function loadPage(
   }
 }
 
+/** Synchronously returns a page already loaded by loadPage or prefetchPage. */
+export function getCachedPage(layout: MushafLayout, pageNumber: number): Page | null {
+  if (!Number.isInteger(pageNumber)) return null;
+  if (pageNumber < 1 || pageNumber > getTextPackPageCount(layout)) return null;
+  return pageCache.get(getPageChunkUrl(layout, pageNumber)) ?? null;
+}
+
+/** Warms the page cache so the next render can paint without a loading state. */
+export async function prefetchPage(layout: MushafLayout, pageNumber: number): Promise<void> {
+  await loadPage(layout, pageNumber);
+}
+
 /**
  * Backwards-compatible wrapper. With a page number it behaves like
  * {@link loadPage}; without one it loads the whole pack.
