@@ -21,10 +21,57 @@
 | `open-quran-view/view/react` | React component (explicit) | Same as default |
 | `open-quran-view/view/web` | Web Component | `import { OpenQuranView, registerOpenQuranView, prefetchPage, type OpenQuranViewElement }` |
 | `open-quran-view/view/rn` | React Native view | `import { OpenQuranViewRN, prefetchPage }` |
-| `open-quran-view/core` | Shared helpers | Layout registry, loaders, word matching (`matchesWordLocation`, `isWordHighlighted`), verse runs (`findVerseRuns`, `unionRect`), sizing (`BASE_FONT_SIZE_DIVISOR`, `baseFontSizeForLineHeight`, `scaleFromLineWidths`), page cache (`getCachedPage`, `prefetchPage`), ahkam segments (`wordSegments`, `rnWordSegments`, `wordAhkamColor`), ahkam metadata (`AHKAM_PALETTE`, `AHKAM_COLOR_CLASSES`, `layoutHasAhkam`, `getAhkamClassesForLayout`), formatting |
+| `open-quran-view/core` | Shared helpers | Layout registry, loaders, word matching, verse runs, sizing, page cache, ahkam segments and metadata, formatting — every export is listed in the [Core Module API](core.md) |
 | `open-quran-view/ahkam.json` | Static JSON | Per-riwaya ahkam colour-class dataset matching `AHKAM_COLOR_CLASSES` |
 
-These are the only package export subpaths. Import shared helpers from `open-quran-view/core`, not internal `core/...` paths.
+These are the only package export subpaths. Import shared helpers from `open-quran-view/core`, not internal `core/...` paths. The full list of core exports is in the [Core Module API](core.md).
+
+### View entry exports
+
+**`open-quran-view/view` and `open-quran-view/view/react`**
+
+```ts
+import {
+  OpenQuranView, // also the default export
+  prefetchPage,
+  CENTERED_PAGES_HORIZONTAL,
+  CENTERED_PAGES_VERTICAL,
+} from "open-quran-view/view/react";
+import type {
+  OpenQuranViewProps,
+  MushafLayout,
+  NumberingSystem,
+  OrnamentChoice,
+  OrnamentStyle,
+  PageLayout,
+  SurahNameFontId,
+  WordClickedData,
+  WordLocation,
+} from "open-quran-view/view/react";
+```
+
+**`open-quran-view/view/web`**
+
+```ts
+import {
+  OpenQuranView, // custom element class; also the default export
+  registerOpenQuranView,
+  prefetchPage,
+} from "open-quran-view/view/web";
+import type {
+  OpenQuranViewElement, // alias of OpenQuranView
+  OpenQuranViewProps,
+} from "open-quran-view/view/web";
+```
+
+Importing the module defines `open-quran-view`; `registerOpenQuranView()` is an
+idempotent convenience that defines it only if no element is registered yet.
+
+**`open-quran-view/view/rn`**
+
+`OpenQuranViewRN` (named and default export), `OpenQuranViewRNProps`,
+`prefetchPage(layout, page)`, `clearFitScaleCache()` and the helper exports
+listed under [RN exports](#rn-exports).
 
 React and RN require peer dependencies `react >= 18`, `react-native >= 0.74` and `expo-font >= 12`.
 
@@ -497,6 +544,7 @@ import {
   layoutHasAhkam,
   type AhkamColorClass,
   type AhkamPaletteKey,
+  type FontVariantOption,
   type MushafLayout,
   type NumberingSystem,
   type OrnamentChoice,
@@ -507,6 +555,11 @@ import {
   type WordLocation,
 } from "open-quran-view/view/rn";
 ```
+
+`prefetchPage(layout, page)` returns a promise that resolves once the bundled
+archive for that page is cached; `clearFitScaleCache()` clears the module-level
+fit-scale cache (intended for tests). `OpenQuranViewRN` is also the default
+export, and `OpenQuranViewRNProps` is the props type.
 
 ### Rendering behaviour
 
@@ -917,6 +970,7 @@ Fonts are managed internally based on the selected layout.
 
 ## Related Documentation
 
+- [Core Module API](core.md) - Every `open-quran-view/core` export and `ahkam.json`
 - [Ahkam and Layers](../guides/ahkam-and-layers.md) - Data/view layers, per-letter ahkam, highlights, ornaments
 - [Mushaf Comparison](../guides/mushaf-comparison.md) - Choosing between the nine layouts
 - [Static Assets Architecture](../architecture/static-assets.md) - Font and data URL generation

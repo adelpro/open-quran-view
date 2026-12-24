@@ -132,7 +132,7 @@ export default function App() {
 
 React Native renders all nine bundled editions from compressed per-page `pack.zip` assets (using `expo-asset`, `expo-file-system`, and `expo-font` with no custom `metro.config.js` rules). The page fills the host box with `ratio={false}`, or derives the printed 0.7 ratio by default.
 
-Every prop, attribute, event, type definition and rendering layer is documented in the **[Views API](docs/api/views.md)**.
+Every prop, attribute, event, type definition and rendering layer is documented in the **[Views API](docs/api/views.md)**, and every shared export in the **[Core API](docs/api/core.md)**.
 
 ---
 
@@ -201,6 +201,7 @@ See [Data provenance](docs/guides/data-provenance.md) for every pin and verifica
 | [Docs hub](docs/index.md) | Map of all documentation and the 0.8.0 migration table |
 | [Data sources](docs/data-sources.md) | Generated per-pack sources, versions, repository paths, primary links and hashes |
 | [Views API](docs/api/views.md) | React, Web Component and React Native props, attributes, events and types |
+| [Core API](docs/api/core.md) | Every `open-quran-view/core` export and `ahkam.json` |
 | [Data structure](docs/architecture/data-structure.md) | Page chunks, word elements, line records and metadata formats |
 | [Package layout](docs/architecture/package-layout.md) | Layout registry, pack delivery and adding a layout |
 | [Multi-riwaya](docs/architecture/multi-riwaya.md) | Nine King Fahd editions, ayah spaces, fonts and packaging |

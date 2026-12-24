@@ -13,6 +13,7 @@ overview, start at the [README](../README.md).
 | [Docs hub](index.md) (this page) | Map of all documentation, repository data paths and the 0.8.0 migration table |
 | [Data sources](data-sources.md) | Generated per-pack sources, versions, licenses, repository paths, primary links and SHA-256 pins |
 | [Views API](api/views.md) | Every prop, attribute, event, type definition and rendering layer for React, Web Component and React Native |
+| [Core API](api/core.md) | Every `open-quran-view/core` export: layouts, fonts, loaders, packs, sizing, lookup, matching, ahkam and `ahkam.json` |
 | [Data structure](architecture/data-structure.md) | Page chunks, word elements, line records, coordinate mapping and metadata formats |
 | [Package layout](architecture/package-layout.md) | Layout registry, pack delivery and how to add a layout |
 | [Multi-riwaya](architecture/multi-riwaya.md) | The nine King Fahd editions, ayah spaces, fonts and packaging |
