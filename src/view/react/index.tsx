@@ -438,7 +438,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
         // Measure at the unscaled base size so the result never depends on the
         // scale currently applied to the DOM. A second pass must be able to
         // grow the text back when the page is switched.
-        const baseFontSize = clamp(10, lineHeight / 1.7, 200);
+        const baseFontSize = clamp(10, baseFontSizeForLineHeight(lineHeight), 200);
 
         let inkHeight = 0;
         const fitWords: FitWord[] = [];
@@ -604,9 +604,8 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
                 CENTERED_PAGES_HORIZONTAL_SET.has(currentPage);
 
               const lineH = line.height || pageLayout.metrics.lineHeight;
-              // Layout calculator assumes fontSize = lineH / 1.5 for word-width estimation.
-              // We use /1.7 (slightly smaller) to add breathing room inside the line box
-              // so glyphs (especially small ayah-end circle markers) don't crowd the edges.
+              // Use the shared base size (line height / 1.42) and the measured
+              // page fit scale so glyphs stay inside the line box.
               const fontSizeWord =
                 clamp(10, baseFontSizeForLineHeight(lineH), 200) *
                 paintFitScale;

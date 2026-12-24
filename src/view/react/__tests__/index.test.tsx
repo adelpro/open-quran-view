@@ -157,6 +157,28 @@ describe("OpenQuranView geometry, sizing and cache", () => {
     );
   });
 
+  it("measures canvas text at the same 1.42 base size it paints", async () => {
+    const context = {
+      font: "",
+      measureText: () => ({
+        width: 40,
+        actualBoundingBoxAscent: 10,
+        actualBoundingBoxDescent: 4,
+        fontBoundingBoxAscent: 10,
+        fontBoundingBoxDescent: 4,
+      }),
+    };
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(
+      context as unknown as CanvasRenderingContext2D,
+    );
+    const onFitScale = vi.fn();
+    render(
+      <OpenQuranView page={1} width={400} height={600} onFitScale={onFitScale} />,
+    );
+    await waitFor(() => expect(onFitScale).toHaveBeenCalled());
+    expect(parseFloat(context.font)).toBeCloseTo(24 / 1.42, 5);
+  });
+
   it("exports prefetchPage and renders a cached page without a loading state", async () => {
     vi.mocked(getCachedPage).mockReturnValue(h.page as never);
     const { container } = render(
