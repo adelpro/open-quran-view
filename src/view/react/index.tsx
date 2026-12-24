@@ -51,6 +51,7 @@ export type {
   OrnamentChoice,
   OrnamentStyle,
   PageLayout,
+  SurahNameFontId,
   WordClickedData,
   WordLocation,
 } from "../../core";

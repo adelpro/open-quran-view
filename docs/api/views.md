@@ -87,6 +87,11 @@ function App() {
 | `navigationControls` | boolean | `false` | Show built-in page navigation |
 | `className` | string | - | CSS class for container |
 
+`open-quran-view/view/react` re-exports the shared types `MushafLayout`,
+`NumberingSystem`, `OrnamentChoice`, `OrnamentStyle`, `PageLayout`,
+`SurahNameFontId`, `WordClickedData` and `WordLocation`, plus
+`prefetchPage`.
+
 ### Decorations
 
 Ayah markers and surah headers are SVGs traced from printed mushafs and

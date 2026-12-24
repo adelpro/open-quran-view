@@ -2,17 +2,16 @@
 
 React Native (Expo) playground for `open-quran-view/view/rn`.
 
-Renders one Mushaf page (Al-Fatiha, page 1) from the King Fahd printed grid,
-drawn by the KFGQPC Hafs face. The full asset pipeline (page chunks, the Hafs
-and Warsh faces, the ahkam, the surah-name font, the ayah-marker font) is
-bundled — disable network and the app still renders.
+Renders the mushaf from the King Fahd printed grid with all nine riwayat bundled
+(Hafs, Warsh, Qalun, Duri, Susi, Shubah, Bazzi). The full asset pipeline (page
+packs, text faces, ahkam, surah-name fonts, ayah-marker font) is bundled —
+disable network and the app still renders.
 
 ## Run
 
 ```bash
 # From the repo root
-yarn install
-yarn build              # rebuilds the library + copies dist/data
+yarn build
 cd playground/rn-expo
 npx expo prebuild --clean
 yarn start
@@ -22,15 +21,24 @@ yarn android   # or yarn ios
 
 ## What to look for
 
-- **Page 1 (Al-Fatiha) renders** with all 7 lines, tashkeel correct, no tofu.
-- **Tap a word** — selection highlight appears at the tap position.
-- **Toggle Ahkam colours in Settings** — the Tanzil and QUD editions show
-  per-letter ahkam colours; switch the toggle off (or pick a printed edition)
-  to compare plain ink.
+- **Mushaf tab** — swipe or use the page stepper; pages render from the bundled
+  `pack.zip` archives. Neighbouring pages are prefetched with `prefetchPage()`.
+- **Tap or long-press a word** — the view now receives a controlled
+  `selectedWordId`; the tapped word is highlighted through the prop and the
+  tafsir sheet opens. Closing the sheet sets `selectedWordId` to `null` and
+  clears the highlight.
+- **Settings** — switch the edition (all nine), text face, ornamental style,
+  surah-name face (`v4` / `v2` / `qul`), numbering system and theme. Toggle
+  **Ahkam colours** off to draw ink only; the printed editions carry no ahkam
+  ranges.
+- **Per-word tafsir** — tapping a word with an entry opens the inline tafsir
+  dataset from the bundled `quran-words.tafseer` file.
+- **Ayah marker** — tap an ayah end marker to open its verse tafsir.
 
-## The four editions
+## Layout ids
 
-Every layout draws the same printed grid; the id names the text edition.
+Every layout draws the same 604-page printed grid; the id names the text
+edition and its ahkam layer. All nine are bundled on React Native:
 
 ```tsx
 // Tanzil Uthmani text with cpfair ahkam (default)
@@ -46,6 +54,7 @@ Every layout draws the same printed grid; the id names the text edition.
 <OpenQuranViewRN page={1} theme="light" mushafLayout="warsh-azraq-madani-unicode" />
 ```
 
-Each layout uses one text face, so there are no per-page downloads. The Warsh
-ids carry the 6,214-ayah verse space; a page number means the same printed
-page in both riwayat.
+The additional ids are `qalun-madani-unicode`, `duri-madani-unicode`,
+`susi-madani-unicode`, `shubah-madani-unicode` and `bazzi-madani-unicode`.
+Each layout uses one text face, so there are no per-page downloads. Each riwaya
+keeps its own ayah space (see the README table).

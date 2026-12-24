@@ -1,15 +1,17 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { OpenQuranView } from "open-quran-view/view";
+import { OpenQuranView, prefetchPage } from "open-quran-view/view";
 import {
   defaultFontVariant,
   getTextFontStack,
   listFontVariants,
   listOrnamentStyles,
+  listSurahNameFonts,
 } from "open-quran-view/core";
 import type {
   MushafLayout,
   NumberingSystem,
   OrnamentChoice,
+  SurahNameFontId,
   WordClickedData,
 } from "open-quran-view/view/react";
 import type {
@@ -62,7 +64,30 @@ const STORAGE_KEYS = {
   ornaments: "open-quran-view.playground.ornaments",
   numbers: "open-quran-view.playground.numbers",
   theme: "open-quran-view.playground.theme",
+  ahkam: "open-quran-view.playground.ahkam",
+  headerFont: "open-quran-view.playground.headerFont",
+  padding: "open-quran-view.playground.padding",
+  scale: "open-quran-view.playground.scale",
+  controlled: "open-quran-view.playground.controlledSelection",
+  background: "open-quran-view.playground.background",
 } as const;
+
+const HEADER_FONT_OPTIONS: { value: SurahNameFontId; label: string }[] =
+  listSurahNameFonts().map((font) => ({ value: font.id, label: font.label }));
+
+const PADDING_OPTIONS = [
+  { value: "0.05", label: "قياسي 5%" },
+  { value: "0", label: "بدون 0%" },
+  { value: "0.1", label: "10%" },
+];
+
+const SCALE_OPTIONS = [
+  { value: "auto", label: "تلقائي" },
+  { value: "0", label: "0" },
+  { value: "0.5", label: "0.5" },
+  { value: "0.75", label: "0.75" },
+  { value: "1", label: "1" },
+];
 
 function readStored(key: string): string | null {
   try {
@@ -118,6 +143,39 @@ function App() {
       ? (stored as NumberingSystem)
       : "auto";
   });
+  const [ahkam, setAhkam] = useState(
+    () => readStored(STORAGE_KEYS.ahkam) !== "false",
+  );
+  const [surahNameFont, setSurahNameFont] = useState<SurahNameFontId>(() => {
+    const stored = readStored(STORAGE_KEYS.headerFont);
+    return stored === "v4" || stored === "v2" || stored === "qul"
+      ? stored
+      : "v4";
+  });
+  const [verticalPadding, setVerticalPadding] = useState(() => {
+    const stored = readStored(STORAGE_KEYS.padding);
+    return PADDING_OPTIONS.some((option) => option.value === stored)
+      ? stored!
+      : "0.05";
+  });
+  const [fitScaleOption, setFitScaleOption] = useState(() => {
+    const stored = readStored(STORAGE_KEYS.scale);
+    return SCALE_OPTIONS.some((option) => option.value === stored)
+      ? stored!
+      : "auto";
+  });
+  const [controlledSelection, setControlledSelection] = useState(
+    () => readStored(STORAGE_KEYS.controlled) === "true",
+  );
+  const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
+  const [measuredFitScale, setMeasuredFitScale] = useState<number | null>(null);
+  const [customBackground, setCustomBackground] = useState(
+    () => readStored(STORAGE_KEYS.background) ?? "",
+  );
+  const [lastWordEvent, setLastWordEvent] = useState("");
+  const [labOpen, setLabOpen] = useState(
+    () => typeof window === "undefined" || window.innerWidth >= 768,
+  );
   const fontOptions = listFontVariants(mushafLayout);
   // The select always shows a concrete face: the layout's own choice until the
   // reader picks another one. Switching layout drops the override.
@@ -138,6 +196,30 @@ function App() {
     [numberingSystem],
   );
   useEffect(() => writeStored(STORAGE_KEYS.theme, theme), [theme]);
+  useEffect(
+    () => writeStored(STORAGE_KEYS.ahkam, ahkam ? "true" : "false"),
+    [ahkam],
+  );
+  useEffect(
+    () => writeStored(STORAGE_KEYS.headerFont, surahNameFont),
+    [surahNameFont],
+  );
+  useEffect(
+    () => writeStored(STORAGE_KEYS.padding, verticalPadding),
+    [verticalPadding],
+  );
+  useEffect(
+    () => writeStored(STORAGE_KEYS.scale, fitScaleOption),
+    [fitScaleOption],
+  );
+  useEffect(
+    () => writeStored(STORAGE_KEYS.controlled, controlledSelection ? "true" : "false"),
+    [controlledSelection],
+  );
+  useEffect(
+    () => writeStored(STORAGE_KEYS.background, customBackground),
+    [customBackground],
+  );
 
   // A stored face belongs to the layout it was chosen for; drop it when the
   // new layout cannot draw it.
@@ -231,7 +313,19 @@ function App() {
     window.history.pushState({}, "", newUrl);
   }, []);
 
+  // Warm the neighbouring pages so a flip paints from cache.
+  useEffect(() => {
+    if (page < 604) void prefetchPage(mushafLayout, page + 1);
+    if (page > 1) void prefetchPage(mushafLayout, page - 1);
+  }, [page, mushafLayout]);
+
   const handleWordClick = useCallback((word: WordClickedData) => {
+    setLastWordEvent(
+      `${word.charType} · ${word.surahNumber}:${word.ayahNumber} #${word.position}`,
+    );
+    if (controlledSelection) {
+      setSelectedWordId(word.id);
+    }
     if (word.charType === "end") {
       const verseKey = `${word.surahNumber}:${word.ayahNumber}`;
       const verseTafseer = quranWords[verseKey] as VerseTafseer | undefined;
@@ -250,14 +344,16 @@ function App() {
     }
 
     if (word.charType === "word") {
-      setHighlightedWords((prev) => [
-        ...prev,
-        {
-          surah: word.surahNumber,
-          verse: word.ayahNumber,
-          position: word.position,
-        },
-      ]);
+      if (!controlledSelection) {
+        setHighlightedWords((prev) => [
+          ...prev,
+          {
+            surah: word.surahNumber,
+            verse: word.ayahNumber,
+            position: word.position,
+          },
+        ]);
+      }
       const wordKey = `${word.surahNumber}:${word.ayahNumber}:${word.position}`;
       const wordTafseer = quranWords[wordKey] as WordTafseer | undefined;
       if (wordTafseer) {
@@ -274,10 +370,21 @@ function App() {
       }
       return;
     }
-  }, [quranWords]);
+  }, [quranWords, controlledSelection]);
 
   const closeTafseerDialog = useCallback(() => {
     setSelectedTafseer(null);
+    if (controlledSelection) setSelectedWordId(null);
+  }, [controlledSelection]);
+
+  const clearSelection = useCallback(() => {
+    // Switching to controlled null is the portable way to clear a selection
+    // the view may have made internally.
+    setControlledSelection(true);
+    setSelectedWordId(null);
+    setHighlightedWords([]);
+    setHighlightedVerse(null);
+    setLastWordEvent("");
   }, []);
 
   const handleLoad = useCallback(() => {}, []);
@@ -558,6 +665,109 @@ function App() {
         )}
       </header>
 
+      <details
+        className={`lab-panel ${theme}`}
+        open={labOpen}
+        onToggle={(event) => setLabOpen(event.currentTarget.open)}
+      >
+        <summary className="lab-summary">
+          أدوات اختبار الميزات الجديدة: الأحكام، خط اسم السورة، المقياس، التحديد المحكوم، الضغط المطوّل
+        </summary>
+        <div className="lab-body" dir="rtl">
+          <label className="lab-check">
+            <input
+              type="checkbox"
+              checked={ahkam}
+              onChange={(event) => setAhkam(event.target.checked)}
+            />
+            تلوين الأحكام
+          </label>
+          <label className="lab-field">
+            <span>خط اسم السورة</span>
+            <select
+              className={`lab-select ${theme}`}
+              value={surahNameFont}
+              onChange={(event) =>
+                setSurahNameFont(event.target.value as SurahNameFontId)
+              }
+            >
+              {HEADER_FONT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="lab-field">
+            <span>الحشو الرأسي</span>
+            <select
+              className={`lab-select ${theme}`}
+              value={verticalPadding}
+              onChange={(event) => setVerticalPadding(event.target.value)}
+            >
+              {PADDING_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="lab-field">
+            <span>مقياس الرسم</span>
+            <select
+              className={`lab-select ${theme}`}
+              value={fitScaleOption}
+              onChange={(event) => setFitScaleOption(event.target.value)}
+            >
+              {SCALE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="lab-readout">
+            المقاس: {measuredFitScale !== null ? measuredFitScale.toFixed(3) : "—"}
+          </span>
+          <label className="lab-check">
+            <input
+              type="checkbox"
+              checked={controlledSelection}
+              onChange={(event) => setControlledSelection(event.target.checked)}
+            />
+            تحديد محكوم (selectedWordId)
+          </label>
+          <span className="lab-readout">
+            المحدد: {controlledSelection ? String(selectedWordId) : "تلقائي"}
+          </span>
+          <button type="button" className="lab-button" onClick={clearSelection}>
+            إلغاء التحديد
+          </button>
+          <label className="lab-field">
+            <span>الخلفية</span>
+            <input
+              type="color"
+              className="lab-color"
+              value={customBackground || "#fafafa"}
+              onChange={(event) => setCustomBackground(event.target.value)}
+              aria-label="لون الخلفية"
+            />
+          </label>
+          {customBackground ? (
+            <button
+              type="button"
+              className="lab-button lab-button-quiet"
+              onClick={() => setCustomBackground("")}
+            >
+              خلفية افتراضية
+            </button>
+          ) : null}
+          <span className="lab-readout">
+            آخر حدث: {lastWordEvent || "—"} · اضغط مطولًا (500ms) لعرض التفسير
+          </span>
+        </div>
+      </details>
+
       <div className="viewer-container" ref={viewerRef}>
         {/* width, default to full container width 
             height, default to 70% of width (to maintain typical mushaf aspect ratio)        
@@ -574,8 +784,18 @@ function App() {
           ornamentStyle={ornamentStyle}
           numberingSystem={numberingSystem}
           fontVariant={fontVariant}
+          surahNameFont={surahNameFont}
+          ahkam={ahkam}
+          verticalPadding={Number(verticalPadding)}
+          backgroundColor={customBackground || undefined}
+          fitScaleOverride={
+            fitScaleOption === "auto" ? undefined : Number(fitScaleOption)
+          }
+          onFitScale={setMeasuredFitScale}
+          selectedWordId={controlledSelection ? selectedWordId : undefined}
           onPageChange={handlePageChange}
           onWordClick={handleWordClick}
+          onWordLongPress={handleWordClick}
           onLoad={handleLoad}
           navigationControls
           highlightedVerse={highlightedVerse || undefined}

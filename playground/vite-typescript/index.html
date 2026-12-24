@@ -77,6 +77,15 @@
             display: none;
         }
 
+        #fit-scale-info {
+            padding: 6px 10px;
+            background: white;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #444;
+            font-variant-numeric: tabular-nums;
+        }
+
         open-quran-view {
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
             border-radius: 8px;
@@ -273,6 +282,11 @@
                     <option value="hafs-madani-unicode">Hafs (printed page)</option>
                     <option value="warsh-azraq-qud-unicode">Warsh (ahkam)</option>
                     <option value="warsh-azraq-madani-unicode">Warsh (printed page)</option>
+                    <option value="qalun-madani-unicode">Qalun (printed page)</option>
+                    <option value="duri-madani-unicode">Duri (printed page)</option>
+                    <option value="susi-madani-unicode">Susi (printed page)</option>
+                    <option value="shubah-madani-unicode">Shubah (printed page)</option>
+                    <option value="bazzi-madani-unicode">Bazzi (printed page)</option>
                 </select>
             </label>
             <label>
@@ -299,6 +313,46 @@
                 <input type="checkbox" id="auto-highlight-word" checked>
                 Highlight Word
             </label>
+            <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                <input type="checkbox" id="ahkam-toggle" checked>
+                Ahkam
+            </label>
+            <label>
+                Header face:
+                <select id="header-font-select">
+                    <option value="v4">Mushaf V4</option>
+                    <option value="v2">KFGQPC V2</option>
+                    <option value="qul">QUL</option>
+                </select>
+            </label>
+            <label>
+                Padding:
+                <select id="padding-select">
+                    <option value="default">Default 5%</option>
+                    <option value="0">0% flush</option>
+                    <option value="0.1">10%</option>
+                </select>
+            </label>
+            <label>
+                Fit scale:
+                <select id="scale-select">
+                    <option value="auto">Measured</option>
+                    <option value="0">0</option>
+                    <option value="0.5">0.5</option>
+                    <option value="0.75">0.75</option>
+                    <option value="1">1</option>
+                </select>
+            </label>
+            <span id="fit-scale-info">fitScale: —</span>
+            <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                <input type="checkbox" id="controlled-selection">
+                Controlled selection
+            </label>
+            <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                <input type="checkbox" id="custom-bg-toggle">
+                Custom background
+            </label>
+            <input type="color" id="bg-color" value="#fafafa" title="Background colour" style="width: 36px; height: 32px; padding: 2px; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;">
             <button id="clear-highlights-btn" style="background: #e53e3e;">Clear</button>
         </div>
 

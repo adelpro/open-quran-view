@@ -249,6 +249,12 @@ yarn playground:web     # Web Component playground
 yarn playground:rn      # Expo React Native playground
 ```
 
+The React and Web playgrounds include a lab panel (React) and toolbar controls
+(Web) for the aligned API: `ahkam`, surah-name face, vertical padding, fit-scale
+override with measured-scale readout, controlled word selection, custom
+background, and long press. The Expo playground wires controlled
+`selectedWordId` to its tafsir sheet and prefetches neighbouring pages.
+
 The README hero at `docs/assets/readme-hero.png` is composed from real Mubin screenshots in `docs/assets/readme-hero.html`; regenerate it with headless Chrome:
 
 ```bash

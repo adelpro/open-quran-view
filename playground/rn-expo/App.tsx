@@ -45,6 +45,7 @@ import {
   listSurahNameFonts,
   listSurahs,
   loadSurahNameFont,
+  prefetchPage,
   resolveSurahName,
   surahNumberToFontCode,
   type MushafLayout,
@@ -547,6 +548,7 @@ export default function Home() {
   const [surahNameFont, setSurahNameFont] =
     useState<SurahNameFontId>("v4");
   const [tafsirOpen, setTafsirOpen] = useState(false);
+  const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
   const [tafsirLoading, setTafsirLoading] = useState(false);
   const [tafsirFailed, setTafsirFailed] = useState(false);
   const [selectedTafsir, setSelectedTafsir] =
@@ -770,6 +772,7 @@ export default function Home() {
       if (word.charType !== "word" && word.charType !== "end") return;
 
       lastWordRef.current = word;
+      setSelectedWordId(word.id);
       const token = ++tafsirToken.current;
       setTafsirOpen(true);
       setTafsirLoading(true);
@@ -826,9 +829,15 @@ export default function Home() {
     tafsirToken.current += 1;
     setTafsirOpen(false);
     setTafsirLoading(false);
+    setSelectedWordId(null);
   }, []);
 
   const pageCount = getLayoutPageCount(layout);
+
+  useEffect(() => {
+    if (page < pageCount) void prefetchPage(layout, page + 1);
+    if (page > 1) void prefetchPage(layout, page - 1);
+  }, [layout, page, pageCount]);
 
   const goToPage = useCallback(
     (next: number) => {
@@ -940,7 +949,11 @@ export default function Home() {
                 numberingSystem={numberingSystem}
                 verticalPadding={0}
                 ratio={false}
+                selectedWordId={selectedWordId}
                 onWordPress={(word) => {
+                  void openTafsir(word);
+                }}
+                onWordLongPress={(word) => {
                   void openTafsir(word);
                 }}
               />

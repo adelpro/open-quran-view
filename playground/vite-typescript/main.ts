@@ -1,22 +1,19 @@
-interface OpenQuranViewElement extends HTMLElement {
-  page: number;
-  mushafLayoutAttr: string;
-  goToPage(page: number): void;
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "open-quran-view": OpenQuranViewElement;
-  }
-}
-
-import { registerOpenQuranView } from "open-quran-view/view/web";
+import {
+  registerOpenQuranView,
+  type OpenQuranViewElement,
+} from "open-quran-view/view/web";
 import {
   defaultFontVariant,
   listFontVariants,
   listOrnamentStyles,
   setDataBaseUrl,
 } from "open-quran-view/core";
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "open-quran-view": OpenQuranViewElement;
+  }
+}
 
 interface WordTafseer {
   text: string;
@@ -71,6 +68,26 @@ const autoHighlightWord = document.getElementById(
 const clearHighlightsBtn = document.getElementById(
   "clear-highlights-btn",
 ) as HTMLButtonElement;
+const ahkamToggle = document.getElementById("ahkam-toggle") as HTMLInputElement;
+const headerFontSelect = document.getElementById(
+  "header-font-select",
+) as HTMLSelectElement;
+const paddingSelect = document.getElementById(
+  "padding-select",
+) as HTMLSelectElement;
+const scaleSelect = document.getElementById(
+  "scale-select",
+) as HTMLSelectElement;
+const fitScaleInfo = document.getElementById(
+  "fit-scale-info",
+) as HTMLSpanElement;
+const controlledSelection = document.getElementById(
+  "controlled-selection",
+) as HTMLInputElement;
+const customBgToggle = document.getElementById(
+  "custom-bg-toggle",
+) as HTMLInputElement;
+const bgColor = document.getElementById("bg-color") as HTMLInputElement;
 
 /**
  * Fills the face picker for a layout and selects the layout's own face, so
@@ -151,6 +168,7 @@ fetch("/data/tafseers/quran-words.json")
 function closeTafseerDialog() {
   tafseerDialog.close();
   tafseerContent.innerHTML = "";
+  if (controlledSelection.checked) viewer.selectedWordId = null;
 }
 
 tafseerDialog.addEventListener("click", (e) => {
@@ -209,16 +227,63 @@ numberingSelect.addEventListener("change", () => {
   viewer.setAttribute("numbering-system", numberingSelect.value);
 });
 
+ahkamToggle.addEventListener("change", () => {
+  viewer.setAttribute("ahkam", ahkamToggle.checked ? "true" : "false");
+});
+
+headerFontSelect.addEventListener("change", () => {
+  viewer.setAttribute("surah-name-font", headerFontSelect.value);
+});
+
+paddingSelect.addEventListener("change", () => {
+  if (paddingSelect.value === "default") {
+    viewer.removeAttribute("vertical-padding");
+  } else {
+    viewer.setAttribute("vertical-padding", paddingSelect.value);
+  }
+});
+
+scaleSelect.addEventListener("change", () => {
+  if (scaleSelect.value === "auto") {
+    viewer.removeAttribute("fit-scale-override");
+  } else {
+    viewer.setAttribute("fit-scale-override", scaleSelect.value);
+  }
+});
+
+controlledSelection.addEventListener("change", () => {
+  // undefined removes the attribute (internal selection); null writes an empty
+  // attribute so the component treats selection as controlled null.
+  viewer.selectedWordId = controlledSelection.checked ? null : undefined;
+});
+
+function applyBackground(): void {
+  if (customBgToggle.checked) {
+    viewer.setAttribute("background-color", bgColor.value);
+  } else {
+    viewer.removeAttribute("background-color");
+  }
+}
+
+customBgToggle.addEventListener("change", applyBackground);
+bgColor.addEventListener("input", applyBackground);
+
 clearHighlightsBtn.addEventListener("click", () => {
   viewer.removeAttribute("highlighted-verse");
   viewer.setAttribute("highlighted-words", "[]");
+  if (controlledSelection.checked) viewer.selectedWordId = null;
+});
+
+viewer.addEventListener("fitScale", (e: Event) => {
+  const detail = (e as CustomEvent<number>).detail;
+  fitScaleInfo.textContent = `fitScale: ${detail.toFixed(3)}`;
 });
 
 viewer.addEventListener("load", (e: Event) => {
   // console.log("Page loaded:", (e as CustomEvent).detail);
 });
 
-viewer.addEventListener("wordclick", (e: Event) => {
+function handleWordActivation(e: Event, via: "click" | "longpress") {
   const detail = (e as CustomEvent).detail as {
     id: number;
     surahNumber?: number;
@@ -228,7 +293,11 @@ viewer.addEventListener("wordclick", (e: Event) => {
     charType?: string;
   };
 
-  if (autoHighlightWord.checked) {
+  if (controlledSelection.checked) {
+    viewer.selectedWordId = detail.id;
+  }
+
+  if (autoHighlightWord.checked && !controlledSelection.checked) {
     viewer.setAttribute(
       "highlighted-words",
       JSON.stringify([
@@ -267,8 +336,8 @@ viewer.addEventListener("wordclick", (e: Event) => {
           verse: detail.ayahNumber,
         }),
       );
+      return;
     }
-    return;
   }
 
   if (detail.charType === "word" && detail.position) {
@@ -291,19 +360,26 @@ viewer.addEventListener("wordclick", (e: Event) => {
       document
         .getElementById("tafseer-close-btn")
         ?.addEventListener("click", closeTafseerDialog);
+      return;
     }
-    return;
   }
 
   wordInfo.innerHTML = `
-    <strong>Word Clicked:</strong><br>
+    <strong>${via === "longpress" ? "Word Long Pressed" : "Word Clicked"}:</strong><br>
     ID: ${detail.id} | Surah: ${detail.surahNumber ?? "N/A"} | Ayah: ${detail.ayahNumber ?? "N/A"}
+    | Position: ${detail.position ?? "N/A"} | Char: ${detail.charType ?? "N/A"}
+    | Text: ${detail.text ?? "N/A"}
   `;
-});
+}
 
-viewer.addEventListener("pagechange", (e: Event) => {
-  const detail = (e as CustomEvent).detail as { page: number };
-  pageInput.value = String(detail.page);
+viewer.addEventListener("wordClick", (e: Event) => handleWordActivation(e, "click"));
+viewer.addEventListener("wordLongPress", (e: Event) =>
+  handleWordActivation(e, "longpress"),
+);
+
+viewer.addEventListener("pageChange", (e: Event) => {
+  const detail = (e as CustomEvent<number>).detail;
+  pageInput.value = String(detail);
 });
 
 console.log("Open Quran View web example loaded successfully");
