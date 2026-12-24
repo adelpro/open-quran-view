@@ -22,8 +22,8 @@ node ../../node_modules/vite/bin/vite.js
 
 ## Manual test checklist
 
-The **أدوات اختبار الميزات الجديدة** panel below the header exposes the newer
-props (open by default on desktop, collapsed on phones):
+The header controls (and the mobile menu) include the aligned view options
+alongside the existing tools:
 
 - **تلوين الأحكام (`ahkam`)** — turn colours off on Hafs Tanzil or Warsh QUD;
   the text should draw in ink only while ayah markers stay ink.

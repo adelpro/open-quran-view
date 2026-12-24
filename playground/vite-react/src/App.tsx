@@ -5,7 +5,6 @@ import {
   getTextFontStack,
   listFontVariants,
   listOrnamentStyles,
-  listSurahNameFonts,
 } from "open-quran-view/core";
 import type {
   MushafLayout,
@@ -22,42 +21,19 @@ import type {
 } from "./types/tafseer";
 import type { WordLocation } from "open-quran-view/view/react";
 import { TafseerDialog } from "./components/TafseerDialog";
+import {
+  MUSHAF_OPTIONS,
+  NUMBER_OPTIONS,
+  PADDING_OPTIONS,
+  PlaygroundControls,
+  SCALE_OPTIONS,
+  type PlaygroundControlsProps,
+} from "./PlaygroundControls";
 import "./App.css";
 
 // `auto` follows the reader's locale. The explicit systems stay visible even
 // when one matches the system today: a saved choice must always have an item,
 // and forcing Latin on an Arabic system (or the reverse) is a real choice.
-const NUMBER_OPTIONS: { value: NumberingSystem; label: string }[] = [
-  { value: "auto", label: "حسب النظام" },
-  { value: "latn", label: "أرقام لاتينية (123)" },
-  { value: "arab", label: "أرقام عربية (١٢٣)" },
-];
-
-const MUSHAF_OPTIONS: { value: MushafLayout; label: string }[] = [
-  { value: "hafs-tanzil-unicode", label: "حفص (التجويد)" },
-  { value: "hafs-madani-unicode", label: "حفص (صفحة مطبوعة)" },
-  { value: "warsh-azraq-qud-unicode", label: "ورش (التجويد)" },
-  { value: "warsh-azraq-madani-unicode", label: "ورش (صفحة مطبوعة)" },
-  { value: "qalun-madani-unicode", label: "قالون (صفحة مطبوعة، اختياري)" },
-  { value: "duri-madani-unicode", label: "الدوري (صفحة مطبوعة، اختياري)" },
-  { value: "susi-madani-unicode", label: "السوسي (صفحة مطبوعة، اختياري)" },
-  { value: "shubah-madani-unicode", label: "شعبة (صفحة مطبوعة، اختياري)" },
-  { value: "bazzi-madani-unicode", label: "البزي (صفحة مطبوعة، اختياري)" },
-];
-
-// The registry publishes English ornament names; the playground chrome is
-// Arabic, so it maps the known ids and falls back to the English label.
-const ORNAMENT_LABELS: Record<string, string> = {
-  "mushaf-hafs-madinah-mumtaza": "المدينة (ممتازة)",
-  "mushaf-hafs-madinah-kabir": "المدينة (كبير)",
-  "mushaf-hafs-adi": "حفص (العادي)",
-  "mushaf-warsh": "ورش",
-  "mushaf-qalon": "قالون",
-  "mushaf-douri": "الدوري",
-  "mushaf-sousi": "السوسي",
-  "mushaf-shubah": "شعبة",
-};
-
 const STORAGE_KEYS = {
   layout: "open-quran-view.playground.layout",
   font: "open-quran-view.playground.font",
@@ -71,23 +47,6 @@ const STORAGE_KEYS = {
   controlled: "open-quran-view.playground.controlledSelection",
   background: "open-quran-view.playground.background",
 } as const;
-
-const HEADER_FONT_OPTIONS: { value: SurahNameFontId; label: string }[] =
-  listSurahNameFonts().map((font) => ({ value: font.id, label: font.label }));
-
-const PADDING_OPTIONS = [
-  { value: "0.05", label: "قياسي 5%" },
-  { value: "0", label: "بدون 0%" },
-  { value: "0.1", label: "10%" },
-];
-
-const SCALE_OPTIONS = [
-  { value: "auto", label: "تلقائي" },
-  { value: "0", label: "0" },
-  { value: "0.5", label: "0.5" },
-  { value: "0.75", label: "0.75" },
-  { value: "1", label: "1" },
-];
 
 function readStored(key: string): string | null {
   try {
@@ -173,9 +132,6 @@ function App() {
     () => readStored(STORAGE_KEYS.background) ?? "",
   );
   const [lastWordEvent, setLastWordEvent] = useState("");
-  const [labOpen, setLabOpen] = useState(
-    () => typeof window === "undefined" || window.innerWidth >= 768,
-  );
   const fontOptions = listFontVariants(mushafLayout);
   // The select always shows a concrete face: the layout's own choice until the
   // reader picks another one. Switching layout drops the override.
@@ -397,6 +353,38 @@ function App() {
     setIsMobileMenuOpen(false);
   }, []);
 
+  const controlsProps: PlaygroundControlsProps = {
+    theme,
+    mushafLayout,
+    setMushafLayout,
+    fontVariant,
+    setFontVariant,
+    selectedVariant,
+    fontOptions,
+    ornamentStyle,
+    setOrnamentStyle,
+    numberingSystem,
+    setNumberingSystem,
+    ahkam,
+    setAhkam,
+    surahNameFont,
+    setSurahNameFont,
+    verticalPadding,
+    setVerticalPadding,
+    fitScaleOption,
+    setFitScaleOption,
+    measuredFitScale,
+    controlledSelection,
+    setControlledSelection,
+    selectedWordId,
+    clearSelection,
+    customBackground,
+    setCustomBackground,
+    lastWordEvent,
+    themeToggle: () =>
+      setTheme((prev) => (prev === "light" ? "dark" : "light")),
+  };
+
   return (
     <div className={`app ${theme}`}>
       <header className={`header ${theme}`} dir="rtl" lang="ar">
@@ -442,108 +430,7 @@ function App() {
             </>
           ) : (
             <div className="controls">
-              <label className="field"><span className="field-label">الطبعة</span><select
-                dir="auto"
-                value={mushafLayout}
-                onChange={(e) => {
-                  setMushafLayout(e.target.value as MushafLayout);
-                  setFontVariant(undefined);
-                }}
-                className={`select ${theme}`}
-              >
-                {MUSHAF_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select></label>
-              <label className="field"><span className="field-label">الخط</span><select
-                dir="ltr"
-                value={selectedVariant ?? ""}
-                onChange={(e) => setFontVariant(e.target.value)}
-                className={`select ${theme}`}
-                title="خط نص الكلمات"
-              >
-                {fontOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select></label>
-              <label className="field"><span className="field-label">الزخرفة</span><select
-                dir="auto"
-                value={ornamentStyle}
-                onChange={(e) =>
-                  setOrnamentStyle(e.target.value as OrnamentChoice)
-                }
-                className={`select ${theme}`}
-                title="مجموعة الزخارف"
-              >
-                <option value="auto">مطابق للتخطيط</option>
-                <option value="none">دون</option>
-                {listOrnamentStyles().map((style) => (
-                  <option key={style.id} value={style.id}>
-                    {ORNAMENT_LABELS[style.id] ?? style.label}
-                  </option>
-                ))}
-              </select></label>
-              <label className="field"><span className="field-label">الأرقام</span><select
-                dir="auto"
-                value={numberingSystem}
-                onChange={(e) =>
-                  setNumberingSystem(e.target.value as NumberingSystem)
-                }
-                className={`select ${theme}`}
-                title="أرقام الآيات"
-              >
-                {NUMBER_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select></label>
-              <button
-                onClick={() =>
-                  setTheme((prev) => (prev === "light" ? "dark" : "light"))
-                }
-                className={`theme-btn ${theme}`}
-                title={
-                  theme === "light"
-                    ? "التبديل إلى الوضع الداكن"
-                    : "التبديل إلى الوضع الفاتح"
-                }
-              >
-                {theme === "light" ? (
-                  <svg
-                    className="icon"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1a1a2e"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                ) : (
-                  <svg
-                    className="icon"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#6366f1"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="5" />
-                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                  </svg>
-                )}
-              </button>
+              <PlaygroundControls {...controlsProps} />
             </div>
           )}
         </div>
@@ -551,222 +438,11 @@ function App() {
         {isMobile && isMobileMenuOpen && (
           <div className="mobile-menu">
             <div className="mobile-controls">
-              <label className="field"><span className="field-label">الطبعة</span><select
-                dir="auto"
-                value={mushafLayout}
-                onChange={(e) => {
-                  setMushafLayout(e.target.value as MushafLayout);
-                  setFontVariant(undefined);
-                  closeMobileMenu();
-                }}
-                className={`select ${theme}`}
-              >
-                {MUSHAF_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select></label>
-              <label className="field"><span className="field-label">الخط</span><select
-                dir="ltr"
-                value={selectedVariant ?? ""}
-                onChange={(e) => {
-                  setFontVariant(e.target.value);
-                  closeMobileMenu();
-                }}
-                className={`select ${theme}`}
-                title="خط نص الكلمات"
-              >
-                {fontOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select></label>
-              <label className="field"><span className="field-label">الزخرفة</span><select
-                dir="auto"
-                value={ornamentStyle}
-                onChange={(e) => {
-                  setOrnamentStyle(e.target.value as OrnamentChoice);
-                  closeMobileMenu();
-                }}
-                className={`select ${theme}`}
-                title="مجموعة الزخارف"
-              >
-                <option value="auto">مطابق للتخطيط</option>
-                <option value="none">دون</option>
-                {listOrnamentStyles().map((style) => (
-                  <option key={style.id} value={style.id}>
-                    {ORNAMENT_LABELS[style.id] ?? style.label}
-                  </option>
-                ))}
-              </select></label>
-              <label className="field"><span className="field-label">الأرقام</span><select
-                dir="auto"
-                value={numberingSystem}
-                onChange={(e) => {
-                  setNumberingSystem(e.target.value as NumberingSystem);
-                  closeMobileMenu();
-                }}
-                className={`select ${theme}`}
-                title="أرقام الآيات"
-              >
-                {NUMBER_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select></label>
-              <button
-                onClick={() => {
-                  setTheme((prev) => (prev === "light" ? "dark" : "light"));
-                  closeMobileMenu();
-                }}
-                className={`theme-btn ${theme}`}
-                title={
-                  theme === "light"
-                    ? "التبديل إلى الوضع الداكن"
-                    : "التبديل إلى الوضع الفاتح"
-                }
-              >
-                {theme === "light" ? (
-                  <svg
-                    className="icon"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1a1a2e"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                ) : (
-                  <svg
-                    className="icon"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#6366f1"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="5" />
-                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                  </svg>
-                )}
-              </button>
+              <PlaygroundControls {...controlsProps} onAfterChange={closeMobileMenu} />
             </div>
           </div>
         )}
       </header>
-
-      <details
-        className={`lab-panel ${theme}`}
-        open={labOpen}
-        onToggle={(event) => setLabOpen(event.currentTarget.open)}
-      >
-        <summary className="lab-summary">
-          أدوات اختبار الميزات الجديدة: الأحكام، خط اسم السورة، المقياس، التحديد المحكوم، الضغط المطوّل
-        </summary>
-        <div className="lab-body" dir="rtl">
-          <label className="lab-check">
-            <input
-              type="checkbox"
-              checked={ahkam}
-              onChange={(event) => setAhkam(event.target.checked)}
-            />
-            تلوين الأحكام
-          </label>
-          <label className="lab-field">
-            <span>خط اسم السورة</span>
-            <select
-              className={`lab-select ${theme}`}
-              value={surahNameFont}
-              onChange={(event) =>
-                setSurahNameFont(event.target.value as SurahNameFontId)
-              }
-            >
-              {HEADER_FONT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="lab-field">
-            <span>الحشو الرأسي</span>
-            <select
-              className={`lab-select ${theme}`}
-              value={verticalPadding}
-              onChange={(event) => setVerticalPadding(event.target.value)}
-            >
-              {PADDING_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="lab-field">
-            <span>مقياس الرسم</span>
-            <select
-              className={`lab-select ${theme}`}
-              value={fitScaleOption}
-              onChange={(event) => setFitScaleOption(event.target.value)}
-            >
-              {SCALE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span className="lab-readout">
-            المقاس: {measuredFitScale !== null ? measuredFitScale.toFixed(3) : "—"}
-          </span>
-          <label className="lab-check">
-            <input
-              type="checkbox"
-              checked={controlledSelection}
-              onChange={(event) => setControlledSelection(event.target.checked)}
-            />
-            تحديد محكوم (selectedWordId)
-          </label>
-          <span className="lab-readout">
-            المحدد: {controlledSelection ? String(selectedWordId) : "تلقائي"}
-          </span>
-          <button type="button" className="lab-button" onClick={clearSelection}>
-            إلغاء التحديد
-          </button>
-          <label className="lab-field">
-            <span>الخلفية</span>
-            <input
-              type="color"
-              className="lab-color"
-              value={customBackground || "#fafafa"}
-              onChange={(event) => setCustomBackground(event.target.value)}
-              aria-label="لون الخلفية"
-            />
-          </label>
-          {customBackground ? (
-            <button
-              type="button"
-              className="lab-button lab-button-quiet"
-              onClick={() => setCustomBackground("")}
-            >
-              خلفية افتراضية
-            </button>
-          ) : null}
-          <span className="lab-readout">
-            آخر حدث: {lastWordEvent || "—"} · اضغط مطولًا (500ms) لعرض التفسير
-          </span>
-        </div>
-      </details>
 
       <div className="viewer-container" ref={viewerRef}>
         {/* width, default to full container width 
