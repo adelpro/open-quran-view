@@ -11,6 +11,18 @@ export {
 } from "./ahkam-classes";
 export * from "./word-tajweed";
 export { formatVerseNumber, type NumberingSystem } from "./verse-number";
+export {
+  isWordHighlighted,
+  matchesWordLocation,
+  type MatchableWord,
+} from "./word-location";
+export {
+  findVerseRuns,
+  unionRect,
+  type Rect,
+  type VerseRef,
+  type VerseRun,
+} from "./verse-highlight";
 
 export {
   loadPages,
