@@ -10,6 +10,7 @@ import {
   formatVerseNumber,
   getAyahMarker,
   getSurahHeader,
+  isWordHighlighted as wordIsHighlighted,
   type LineLayout,
   type MushafLayout,
   type NumberingSystem,
@@ -30,6 +31,7 @@ import {
   type SurahNameFontId,
 } from "../../registry";
 import { AyahMarkerOrnament, SurahHeaderOrnament } from "./ornaments";
+import { createLongPressDetector, type LongPressDetector } from "../shared/long-press";
 
 type Props = {
   line: LineLayout;
@@ -49,6 +51,9 @@ type Props = {
   /** Which digits ayah numbers use; \`auto\` follows the system locale. */
   numberingSystem?: NumberingSystem;
   onWordClick?: (word: WordClickedData) => void;
+  onWordLongPress?: (word: WordClickedData) => void;
+  selectedWordId?: number | null;
+  ahkam?: boolean;
   /** Text face id for this layout; see `listFontVariants(layout)`. */
   fontVariant?: string;
   /** Surah-header face id; omitted keeps the legacy v4 header. */
@@ -68,6 +73,9 @@ export default function Line({
   mushafLayout,
   lineHeight,
   onWordClick,
+  onWordLongPress,
+  selectedWordId,
+  ahkam = true,
   surahNumberToFontCode,
   getSurahFrameUrl,
   fontSizeSurahHeader,
@@ -162,15 +170,20 @@ export default function Line({
       });
     }
   }, [highlightedVerse, line.words, paddingLeft, paddingRight]);
+  const longPressRef = useRef<LongPressDetector | null>(null);
+  const wordPayload = (word: WordLayout): WordClickedData => ({
+    id: word.id,
+    surahNumber: word.surah,
+    ayahNumber: word.verse,
+    position: word.position,
+    text: word.text,
+    charType: word.charType,
+  });
   const handleWordClick = (word: WordLayout) => {
-    onWordClick?.({
-      id: word.id,
-      surahNumber: word.surah,
-      ayahNumber: word.verse,
-      position: word.position,
-      text: word.text,
-      charType: word.charType,
-    });
+    onWordClick?.(wordPayload(word));
+  };
+  const handleWordLongPress = (word: WordLayout) => {
+    onWordLongPress?.(wordPayload(word));
   };
 
   const handleKeyDown = (event: KeyboardEvent, word: WordLayout) => {
@@ -223,11 +236,10 @@ export default function Line({
   };
 
   const renderWord = (word: WordLayout, index: number) => {
-    const isWordHighlighted = highlightedWords.some(
-      (hw) =>
-        hw.surah === word.surah &&
-        hw.verse === word.verse &&
-        hw.position === word.position,
+    const isWordHighlighted = wordIsHighlighted(
+      word,
+      highlightedWords,
+      selectedWordId,
     );
 
     const isVerseHighlighted =
@@ -274,8 +286,25 @@ export default function Line({
         data-word-idx={index}
         role="button"
         tabIndex={0}
-        onClick={() => handleWordClick(word)}
+        onClick={() => {
+          if (longPressRef.current?.didLongPress()) {
+            longPressRef.current = null;
+            return;
+          }
+          handleWordClick(word);
+        }}
         onKeyDown={(event) => handleKeyDown(event, word)}
+        onPointerDown={(event) => {
+          const detector = createLongPressDetector(() =>
+            handleWordLongPress(word),
+          );
+          longPressRef.current = detector;
+          detector.start(event);
+        }}
+        onPointerMove={(event) => longPressRef.current?.move(event)}
+        onPointerUp={() => longPressRef.current?.end()}
+        onPointerCancel={() => longPressRef.current?.end()}
+        onPointerLeave={() => longPressRef.current?.end()}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         style={{
@@ -311,7 +340,7 @@ export default function Line({
             ) : (
               `﴾${formatVerseNumber(word.verse, numberingSystem)}﴿`
             )
-          ) : word.tajweed && word.tajweed.length > 0 ? (
+          ) : ahkam && word.tajweed && word.tajweed.length > 0 ? (
             wordSegments(word, ahkamPrecedence).map((segment, segmentIndex) => (
               <span
                 key={segmentIndex}

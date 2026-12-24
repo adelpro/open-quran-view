@@ -61,6 +61,9 @@ export type OpenQuranViewProps = {
   onPageChange?: (page: number) => void;
   onLoad?: (layout: PageLayout) => void;
   onWordClick?: (word: WordClickedData) => void;
+  onWordLongPress?: (word: WordClickedData) => void;
+  selectedWordId?: number | null;
+  ahkam?: boolean;
   className?: string;
   fullscreen?: boolean;
   onFullscreenToggle?: (isFullscreen: boolean) => void;
@@ -95,6 +98,9 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   onPageChange,
   onLoad,
   onWordClick,
+  onWordLongPress,
+  selectedWordId,
+  ahkam = true,
   className,
   fullscreen = false,
   onFullscreenToggle,
@@ -130,6 +136,11 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   const [observedWidth, setObservedWidth] = useState(0);
   const [observedHeight, setObservedHeight] = useState(0);
   const [bismillahWords, setBismillahWords] = useState<Word[]>([]);
+  const [uncontrolledSelectedWordId, setUncontrolledSelectedWordId] = useState<
+    number | null
+  >(null);
+  const resolvedSelectedWordId =
+    selectedWordId !== undefined ? selectedWordId : uncontrolledSelectedWordId;
   const [isFullscreen, setIsFullscreen] = useState(fullscreen);
   const [showControls, setShowControls] = useState(true);
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -501,6 +512,16 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, [handleNextPage, handlePrevPage]);
 
+  const handleWordPress = useCallback((word: WordClickedData) => {
+    if (selectedWordId === undefined) setUncontrolledSelectedWordId(word.id);
+    onWordClick?.(word);
+  }, [selectedWordId, onWordClick]);
+
+  const handleWordLongPress = useCallback((word: WordClickedData) => {
+    if (selectedWordId === undefined) setUncontrolledSelectedWordId(word.id);
+    onWordLongPress?.(word);
+  }, [selectedWordId, onWordLongPress]);
+
   return (
     /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
     <div
@@ -569,7 +590,10 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
                   bismillahWords={bismillahWords}
                   mushafLayout={mushafLayout}
                   lineHeight={lineH}
-                  onWordClick={onWordClick}
+                  onWordClick={handleWordPress}
+                  onWordLongPress={handleWordLongPress}
+                  selectedWordId={resolvedSelectedWordId}
+                  ahkam={ahkam}
                   surahNameFont={surahNameFont}
                   surahNumberToFontCode={surahNumberToFontCode}
                   getSurahFrameUrl={getSurahFrameUrl}

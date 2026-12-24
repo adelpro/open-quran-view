@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render } from "@testing-library/react";
 import Line from "../line";
-import type { LineLayout, WordLayout } from "../../../core";
+import type { LineLayout, WordClickedData, WordLayout, WordLocation } from "../../../core";
 import type { OrnamentChoice, SurahNameFontId } from "../../../registry";
 
 // A word whose ahkam ranges split it into three shaped runs: "ءَأَ" |
@@ -37,31 +37,46 @@ type RenderLineOptions = {
   line?: LineLayout;
   surahNameFont?: SurahNameFontId;
   ornamentStyle?: OrnamentChoice;
+  ahkam?: boolean;
+  selectedWordId?: number | null;
+  highlightedWords?: WordLocation[];
+  onWordClick?: (word: WordClickedData) => void;
+  onWordLongPress?: (word: WordClickedData) => void;
 };
 
-const renderLine = (options: string | RenderLineOptions = {}) => {
+const baseLineProps = {
+  isCenteredLine: false,
+  theme: "light" as const,
+  fontSizeSurahHeader: 30,
+  fontSizeWord: 16,
+  bismillahWords: [],
+  mushafLayout: "hafs-tanzil-unicode" as const,
+  lineHeight: 24,
+  surahNumberToFontCode: (n: number) => `surah${String(n).padStart(3, "0")}`,
+  getSurahFrameUrl: () => "",
+  paddingLeft: 0,
+  paddingRight: 0,
+};
+
+const lineProps = (options: string | RenderLineOptions = {}) => {
   const opts: RenderLineOptions =
     typeof options === "string" ? { fontVariant: options } : options;
-  return render(
-    <Line
-      line={opts.line ?? line}
-      isCenteredLine={false}
-      theme="light"
-      fontSizeSurahHeader={30}
-      fontSizeWord={16}
-      bismillahWords={[]}
-      mushafLayout="hafs-tanzil-unicode"
-      lineHeight={24}
-      surahNumberToFontCode={(n) => `surah${String(n).padStart(3, "0")}`}
-      getSurahFrameUrl={() => ""}
-      paddingLeft={0}
-      paddingRight={0}
-      fontVariant={opts.fontVariant}
-      surahNameFont={opts.surahNameFont}
-      ornamentStyle={opts.ornamentStyle}
-    />,
-  );
+  return {
+    ...baseLineProps,
+    line: opts.line ?? line,
+    fontVariant: opts.fontVariant,
+    surahNameFont: opts.surahNameFont,
+    ornamentStyle: opts.ornamentStyle,
+    ahkam: opts.ahkam,
+    selectedWordId: opts.selectedWordId,
+    highlightedWords: opts.highlightedWords,
+    onWordClick: opts.onWordClick,
+    onWordLongPress: opts.onWordLongPress,
+  };
 };
+
+const renderLine = (options: string | RenderLineOptions = {}) =>
+  render(<Line {...lineProps(options)} />);
 
 const headerLine: LineLayout = {
   ...line,
@@ -71,6 +86,10 @@ const headerLine: LineLayout = {
 };
 
 describe("Line word rendering", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("draws the fallback header in the selected face and code", () => {
     const { container } = renderLine({
       line: headerLine,
@@ -105,9 +124,6 @@ describe("Line word rendering", () => {
     const { getByRole } = renderLine();
     const word = getByRole("button");
     const wrapper = word.firstElementChild as HTMLElement;
-
-    // A flex formatting context gives every coloured run its own shaping
-    // context, which breaks Arabic joining and word widths.
     expect(window.getComputedStyle(wrapper).display).not.toContain("flex");
     expect(wrapper.style.display).not.toContain("flex");
   });
@@ -159,5 +175,63 @@ describe("Line word rendering", () => {
         (child) => (child as HTMLElement).style.color !== "",
       ),
     ).toBe(true);
+  });
+
+  it("fires onWordClick with the full WordClickedData payload", () => {
+    const onWordClick = vi.fn();
+    const { getByRole } = renderLine({ onWordClick });
+    fireEvent.click(getByRole("button"));
+    expect(onWordClick).toHaveBeenCalledWith({
+      id: 1,
+      surahNumber: 2,
+      ayahNumber: 6,
+      position: 1,
+      text: segWord.text,
+      charType: "word",
+    });
+  });
+
+  it("disables coloured ahkam runs when ahkam is false", () => {
+    const { getByRole } = renderLine({ ahkam: false });
+    const word = getByRole("button");
+    const wrapper = word.firstElementChild as HTMLElement;
+    expect(wrapper.children).toHaveLength(0);
+    expect(wrapper.textContent).toBe(segWord.text);
+  });
+
+  it("matches highlightedWords by id when present", () => {
+    const { getByRole } = renderLine({
+      highlightedWords: [{ surah: 9, verse: 9, position: 9, id: 1 }],
+    });
+    expect((getByRole("button") as HTMLElement).style.backgroundColor).not.toBe("");
+  });
+
+  it("highlights selectedWordId and clears when null", () => {
+    const { getByRole, rerender } = renderLine({ selectedWordId: 1 });
+    expect((getByRole("button") as HTMLElement).style.backgroundColor).not.toBe("");
+    rerender(<Line {...lineProps({ selectedWordId: null })} />);
+    expect((getByRole("button") as HTMLElement).style.backgroundColor).toBe("");
+  });
+
+  it("fires onWordLongPress after 500 ms and suppresses the click", () => {
+    vi.useFakeTimers();
+    const onWordClick = vi.fn();
+    const onWordLongPress = vi.fn();
+    const { getByRole } = renderLine({ onWordClick, onWordLongPress });
+    const word = getByRole("button");
+    fireEvent.pointerDown(word, { clientX: 5, clientY: 5 });
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(onWordLongPress).toHaveBeenCalledWith({
+      id: 1,
+      surahNumber: 2,
+      ayahNumber: 6,
+      position: 1,
+      text: segWord.text,
+      charType: "word",
+    });
+    fireEvent.click(word);
+    expect(onWordClick).not.toHaveBeenCalled();
   });
 });
