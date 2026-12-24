@@ -8,6 +8,8 @@ import {
   loadPage,
   loadSurahNameFont,
   pageFitScale,
+  baseFontSizeForLineHeight,
+  getCachedPage,
   type FitLine,
   type FitWord,
   surahNumberToFontCode,
@@ -21,6 +23,7 @@ import {
   type WordClickedData,
   type WordLocation,
 } from "../../core";
+export { prefetchPage } from "../../core";
 import { getLayout } from "../../registry";
 import { NavigationControls } from "./navigation-controls";
 import Line from "./line";
@@ -86,6 +89,11 @@ export type OpenQuranViewProps = {
   fontVariant?: string;
   /** Surah-header face. Omit for v4, the legacy family and code. */
   surahNameFont?: SurahNameFontId;
+  /** Fraction of page height left blank above and below the text. */
+  verticalPadding?: number;
+  backgroundColor?: string;
+  fitScaleOverride?: number;
+  onFitScale?: (scale: number) => void;
 };
 
 export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
@@ -114,6 +122,10 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   ornamentStyle = "auto",
   numberingSystem = "auto",
   fontVariant,
+  verticalPadding,
+  backgroundColor,
+  fitScaleOverride,
+  onFitScale,
 }: OpenQuranViewProps) => {
   // The official Al-Madinah Mushaf standard medium edition measures ~14x20 cm.
   // 14 / 20 = 0.7, giving a ratio of 1:1.43.
@@ -126,10 +138,15 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     typeof createLayoutCalculator
   > | null>(null);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(
+    () => getCachedPage(mushafLayout, page) === null,
+  );
   const [currentPage, setCurrentPage] = useState(page);
   const [pageLayout, setPageLayout] = useState<PageLayout | null>(null);
-  const [fitScale, setFitScale] = useState(1);
+  const [measuredFitScale, setMeasuredFitScale] = useState<number | null>(null);
+  const paintFitScale = fitScaleOverride ?? measuredFitScale ?? 1;
+  const onFitScaleRef = useRef(onFitScale);
+  onFitScaleRef.current = onFitScale;
   const sheetRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(width || 0);
   const [containerHeight, setContainerHeight] = useState(height || 0);
@@ -325,10 +342,12 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     async (pageNum: number) => {
       if (!calculatorRef.current || !containerRef.current) return;
 
-      setLoading(true);
+      const cached = getCachedPage(layoutRef.current, pageNum);
+      if (!cached) setLoading(true);
       try {
         await loadFont(layoutRef.current, pageNum, fontVariant);
-        const quranPage = await loadPage(layoutRef.current, pageNum);
+        const quranPage =
+          cached ?? (await loadPage(layoutRef.current, pageNum));
         if (!quranPage) return;
 
         const calculatedLayout =
@@ -351,6 +370,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     calculatorRef.current = createLayoutCalculator({
       pageWidth: containerWidth,
       pageHeight: containerHeight,
+      verticalPadding,
     });
 
     handleLoadPage(page);
@@ -359,7 +379,14 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
     return () => {
       calculatorRef.current = null;
     };
-  }, [containerWidth, containerHeight, page, handleLoadPage, surahNameFont]);
+  }, [
+    containerWidth,
+    containerHeight,
+    page,
+    handleLoadPage,
+    surahNameFont,
+    verticalPadding,
+  ]);
 
   useEffect(() => {
     layoutRef.current = mushafLayout;
@@ -457,9 +484,11 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
           pageFitScale(fitLines, { safety: 0.99, minHeightScale: 0.9 }),
         ),
       );
-      setFitScale((previous) =>
-        Math.abs(previous - scale) < 0.0005 ? previous : scale,
-      );
+      setMeasuredFitScale((previous) => {
+        const baseline = previous ?? 1;
+        return Math.abs(baseline - scale) < 0.0005 ? previous : scale;
+      });
+      onFitScaleRef.current?.(scale);
     };
 
     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
@@ -533,7 +562,8 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
         position: "relative",
         width: isFullscreen ? "100vw" : "100%",
         height: isFullscreen ? "100vh" : "100%",
-        background: theme === "dark" ? "#1a1a2e" : "#fafafa",
+        background:
+          backgroundColor ?? (theme === "dark" ? "#1a1a2e" : "#fafafa"),
         overflow: "hidden",
         fontFamily: "system-ui, -apple-system, sans-serif",
         direction: "rtl",
@@ -576,7 +606,9 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
               // Layout calculator assumes fontSize = lineH / 1.5 for word-width estimation.
               // We use /1.7 (slightly smaller) to add breathing room inside the line box
               // so glyphs (especially small ayah-end circle markers) don't crowd the edges.
-              const fontSizeWord = clamp(10, lineH / 1.7, 200) * fitScale;
+              const fontSizeWord =
+                clamp(10, baseFontSizeForLineHeight(lineH), 200) *
+                paintFitScale;
               const fontSizeSurahHeader = clamp(16, lineH / 1.7, 200);
 
               return (
