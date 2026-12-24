@@ -1,7 +1,7 @@
 # Open Quran View - React + TypeScript Playground
 
 This playground demonstrates the `OpenQuranView` React component with full
-TypeScript support, including the API added in 1.2.0-rc.1.
+TypeScript support, including the API added in 1.2.0.
 
 ## Usage
 

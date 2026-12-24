@@ -1,7 +1,7 @@
 # Open Quran View - Vanilla TypeScript Playground
 
 This playground demonstrates the `OpenQuranView` Web Component with pure
-TypeScript, including the API added in 1.2.0-rc.1.
+TypeScript, including the API added in 1.2.0.
 
 ## Usage
 
