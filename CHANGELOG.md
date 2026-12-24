@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
-## [1.1.0-rc.4] - 2026-12-24
+## [1.2.0-rc.1] - 2026-12-24
 
 ### Added
 
