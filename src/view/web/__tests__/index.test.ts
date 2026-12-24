@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, waitFor } from "@testing-library/dom";
 import { serveDisk } from "../../../test/serve-disk";
-import { clearCache } from "../../../core";
+import { clearCache, getCachedPage } from "../../../core";
 import { OpenQuranView, prefetchPage, type OpenQuranViewElement } from "../index";
 
 class FontFaceStub {
@@ -16,7 +16,10 @@ class FontFaceStub {
   }
 }
 
-const mount = async (attrs: Record<string, string> = {}): Promise<OpenQuranView> => {
+const mount = async (
+  attrs: Record<string, string> = {},
+  beforeAppend?: (el: OpenQuranView) => void,
+): Promise<OpenQuranView> => {
   const el = new OpenQuranView();
   const all: Record<string, string> = {
     "mushaf-layout": "hafs-tanzil-unicode",
@@ -26,6 +29,7 @@ const mount = async (attrs: Record<string, string> = {}): Promise<OpenQuranView>
     ...attrs,
   };
   for (const [name, value] of Object.entries(all)) el.setAttribute(name, value);
+  beforeAppend?.(el);
   document.body.appendChild(el);
   await waitFor(() => expect(el.shadowRoot?.querySelector(".quran-word")).toBeTruthy(), {
     timeout: 5000,
@@ -169,5 +173,96 @@ describe("OpenQuranView web interaction", () => {
     const _type: OpenQuranViewElement = new OpenQuranView();
     expect(_type).toBeTruthy();
     expect(typeof prefetchPage).toBe("function");
+  });
+  it("draws the fallback header in the selected surah-name face with QUL surah 1 fallback", async () => {
+    const qul = await mount({
+      "surah-name-font": "qul",
+      "ornament-style": "none",
+      page: "1",
+    });
+    const header = qul.shadowRoot!.querySelector(".quran-surah-name") as HTMLElement;
+    expect(header.textContent).toContain("surah001");
+    expect(header.style.fontFamily).toContain("SurahNameFont");
+
+    document.body.innerHTML = "";
+    const v2 = await mount({
+      "surah-name-font": "v2",
+      "ornament-style": "none",
+      page: "2",
+    });
+    const header2 = v2.shadowRoot!.querySelector(".quran-surah-name") as HTMLElement;
+    expect(header2.textContent).toContain("surah002");
+    expect(header2.style.fontFamily).toContain("SurahNameV2");
+  });
+
+  it("applies background-color, vertical-padding, and dispatches fitScale with override 0", async () => {
+    const measured = (w: number, h: number): DOMRect =>
+      ({
+        x: 0,
+        y: 0,
+        top: 0,
+        left: 0,
+        right: w,
+        bottom: h,
+        width: w,
+        height: h,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      measureText: () => ({
+        width: 10,
+        actualBoundingBoxAscent: 5,
+        actualBoundingBoxDescent: 2,
+        fontBoundingBoxAscent: 5,
+        fontBoundingBoxDescent: 2,
+      }),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        if (this.classList?.contains("quran-line")) return measured(600, 24);
+        if (this.hasAttribute?.("data-word-row")) return measured(580, 24);
+        if (this.classList?.contains("quran-word")) return measured(20, 24);
+        return measured(0, 0);
+      },
+    );
+    const fitScale = vi.fn();
+    const el = await mount(
+      {
+        "background-color": "rgb(1, 2, 3)",
+        "vertical-padding": "0",
+        "fit-scale-override": "0",
+      },
+      (created) => created.addEventListener("fitScale", fitScale as EventListener),
+    );
+    const container = el.shadowRoot!.querySelector(".quran-viewer") as HTMLElement;
+    expect(container.style.background).toContain("rgb(1, 2, 3)");
+    await waitFor(() => expect(fitScale).toHaveBeenCalled());
+    const word = textWord(el);
+    await waitFor(() => expect(parseFloat(word.style.fontSize)).toBe(0));
+    expect(typeof (fitScale.mock.calls[0][0] as CustomEvent).detail).toBe("number");
+
+    document.body.innerHTML = "";
+    const byDefault = await mount();
+    const defaultTop = parseFloat(
+      (byDefault.shadowRoot!.querySelector(".quran-line") as HTMLElement).style.top,
+    );
+    document.body.innerHTML = "";
+    const flush = await mount({ "vertical-padding": "0" });
+    const flushTop = parseFloat(
+      (flush.shadowRoot!.querySelector(".quran-line") as HTMLElement).style.top,
+    );
+    expect(flushTop).toBeLessThan(defaultTop);
+  });
+
+  it("renders a prefetched page without refetching it", async () => {
+    await prefetchPage("hafs-tanzil-unicode", 2);
+    expect(getCachedPage("hafs-tanzil-unicode", 2)).not.toBeNull();
+    const fetchSpy = globalThis.fetch as unknown as ReturnType<typeof vi.fn>;
+    const before = fetchSpy.mock.calls.length;
+    await mount({ page: "2" });
+    const pageFetches = fetchSpy.mock.calls
+      .slice(before)
+      .filter((call) => String(call[0]).includes("pages/002.json"));
+    expect(pageFetches).toHaveLength(0);
   });
 });
