@@ -25,7 +25,7 @@ Only two layouts carry an ahkam layer:
 - `warsh-azraq-qud-unicode` — QUD ranges (50,083) re-projected onto the rebuilt
   Warsh 3.0 text.
 
-The printed twins and the five opt-in riwayat (Qalun, Duri, Susi, Shubah,
+The printed twins and the five additional riwayat (Qalun, Duri, Susi, Shubah,
 Bazzi) ship no ahkam ranges.
 
 ## Ahkam data
@@ -42,9 +42,10 @@ type Word = {
 
 `start` is inclusive and `end` exclusive, counting Unicode codepoints of
 `word.text`. There is no `tajweed` prop: colour is a property of the data and
-is painted whenever the pack carries ranges. Rules that describe the writing
-rather than the voice (`hamzat_wasl`, `lam_shamsiyyah`, `silent`) stay
-uncoloured.
+is painted by default whenever the pack carries ranges. Every view has an
+`ahkam` toggle (`ahkam={false}` on React/RN, `ahkam="false"` on Web) that draws
+ink only. Rules that describe the writing rather than the voice
+(`hamzat_wasl`, `lam_shamsiyyah`, `silent`) stay uncoloured.
 
 Hafs packs emit non-overlapping ranges, so the later range wins. Warsh ranges
 overlap on 4,041 covering pairs, so `layout.ahkamPrecedence` decides:
@@ -61,7 +62,7 @@ shared hex values live in `AHKAM_PALETTE`, and per-riwaya colour classes
 - `AHKAM_PALETTE` — shared reusable hex constants for tajweed/ahkam roles.
 - `AHKAM_COLOR_CLASSES`, `HAFS_AHKAM_CLASSES`, `WARSH_AHKAM_CLASSES` — ordered `AhkamColorClass[]` metadata per riwaya (also shipped as `open-quran-view/ahkam.json`).
 - `layoutHasAhkam(layoutId)` — returns `true` only for `hafs-tanzil-unicode` and `warsh-azraq-qud-unicode`.
-- `getAhkamClassesForLayout(layoutId)` — returns the ordered `AhkamColorClass[]` for ahkam-capable layouts or `[]` for print-only and opt-in layouts.
+- `getAhkamClassesForLayout(layoutId)` — returns the ordered `AhkamColorClass[]` for ahkam-capable layouts or `[]` for print-only layouts.
 - `getAhkamRuleColors(riwaya)` — rule-id to hex lookup for one riwaya (all ten Warsh madd rules resolve to `AHKAM_PALETTE.madd`).
 - `TAJWEED_COLORS` — backward-compatible flat map derived from `WARSH_AHKAM_CLASSES` and `HAFS_AHKAM_CLASSES`.
 

@@ -81,9 +81,10 @@ src/data/
 └── assets/                       # vendored quran-ws/quran-assets ornaments
 ```
 
-The four bundled text packs and their font packs ship in the npm tarball. The
-five opt-in riwayat (Qalun, Duri, Susi, Shubah, Bazzi) are committed in the
-repository and served from the CDN via `setDataBaseUrl`.
+All nine text packs (Hafs, Warsh and the five additional riwayat Qalun, Duri,
+Susi, Shubah, Bazzi) and their font packs ship in the npm tarball. The same
+packs are committed in the repository and can also be served from a CDN via
+`setDataBaseUrl`.
 
 ---
 
@@ -261,11 +262,11 @@ One face serves every page: there are no per-page fonts.
 |------|------|----------|
 | `hafs-text` | Word text for both Hafs editions | KFGQPC Hafs V30 (default), Amiri, Scheherazade New, Noto Naskh Arabic |
 | `warsh-text` | Word text for both Warsh editions | KFGQPC Warsh V30 (default), Scheherazade New, Noto Naskh Arabic |
-| `qalun-text` | Word text for Qalun (opt-in) | KFGQPC Qalun V3.0 (default), Scheherazade New, Noto Naskh Arabic |
-| `duri-text` | Word text for Duri (opt-in) | KFGQPC Douri V2.0 (default), Amiri, Scheherazade New, Noto Naskh Arabic |
-| `susi-text` | Word text for Susi (opt-in) | KFGQPC Susi V3.0 (default), Scheherazade New, Noto Naskh Arabic |
-| `shubah-text` | Word text for Shubah (opt-in) | KFGQPC Shubah V3.0 (default), Amiri, Scheherazade New, Noto Naskh Arabic |
-| `bazzi-text` | Word text for Bazzi (opt-in) | KFGQPC Bazzi V3.0 (default), Scheherazade New, Noto Naskh Arabic |
+| `qalun-text` | Word text for Qalun | KFGQPC Qalun V3.0 (default), Scheherazade New, Noto Naskh Arabic |
+| `duri-text` | Word text for Duri | KFGQPC Douri V2.0 (default), Amiri, Scheherazade New, Noto Naskh Arabic |
+| `susi-text` | Word text for Susi | KFGQPC Susi V3.0 (default), Scheherazade New, Noto Naskh Arabic |
+| `shubah-text` | Word text for Shubah | KFGQPC Shubah V3.0 (default), Amiri, Scheherazade New, Noto Naskh Arabic |
+| `bazzi-text` | Word text for Bazzi | KFGQPC Bazzi V3.0 (default), Scheherazade New, Noto Naskh Arabic |
 | `ayah-quran-2` | Ayah-end markers | AyatQuran2 |
 
 `hafs-tanzil-unicode` selects the `scheherazade-new` variant and excludes
@@ -287,7 +288,7 @@ Al-Fatiha glyph so surah 1 falls back to `v4`).
 ### Font URL pattern
 
 ```typescript
-import { getFontFileUrl } from 'open-quran-view/core/font-packs';
+import { getFontFileUrl } from 'open-quran-view/core';
 
 const textFace = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
 const marker = getFontFileUrl('ayah-quran-2', 'ayat-quran-2');
@@ -329,8 +330,8 @@ Everything under `src/data/` is committed. The data is the product, and
 committing it makes every release reproducible byte for byte: each pack's
 `manifest.json` records the SHA-256 of every chunk and of `index.json`, and
 the upstream sources travel with it. Regenerating replaces those files in
-place, so a data change always shows up as a reviewable diff. The five opt-in
-packs live in the repository but not in the npm tarball.
+place, so a data change always shows up as a reviewable diff. All nine text
+packs ship in the npm tarball.
 
 ---
 
@@ -340,7 +341,7 @@ packs live in the repository but not in the npm tarball.
 |--------|-----------|--------|
 | `build-hafs-pack.ts` | Hafs text packs and ahkam | `packs/text/hafs-*` |
 | `build-warsh-pack.ts` / `build-warsh-v30.ts` | Warsh 3.0 packs and re-projected ahkam | `packs/text/warsh-v30-*` |
-| `build-riwaya-pack.ts` | The five opt-in printed packs | `packs/text/<riwaya>-*` |
+| `build-riwaya-pack.ts` | The five additional printed packs (Qalun, Duri, Susi, Shubah, Bazzi) | `packs/text/<riwaya>-*` |
 | `build-page-chunks.ts` | Chunks, index, manifest, docs | `packs/text/<pack>/{manifest,index}.json` + `pages/` |
 | `build-font-packs.ts` | Font manifests and coverage | `packs/fonts/*/manifest.json` |
 | `build-metadata.ts` | Surah metadata | `metadata/surahs.json` + `provenance.json` |
@@ -360,7 +361,7 @@ See [Data Generation](../guides/data-generation.md) for the full pipeline.
 | Total Juz | 30 |
 | Total Juz Entries | 60 (duplicated) |
 | Lines per Page | 15 |
-| Supported Layouts | 9 (4 bundled, 5 opt-in) |
+| Supported Layouts | 9 (all bundled) |
 | Word faces per layout | 1 |
 | Hafs ahkam ranges | 70,085 |
 | Warsh ahkam ranges | 50,083 (re-projected) |
@@ -379,10 +380,10 @@ See [Data Generation](../guides/data-generation.md) for the full pipeline.
 | Ornament style | `mushaf-hafs-madinah-mumtaza` | `mushaf-hafs-madinah-mumtaza` | `mushaf-warsh` | `mushaf-warsh` |
 | RN | yes | yes | yes | yes |
 
-The five opt-in layouts (`qalun-madani-unicode`, `duri-madani-unicode`,
+The five additional layouts (`qalun-madani-unicode`, `duri-madani-unicode`,
 `susi-madani-unicode`, `shubah-madani-unicode`, `bazzi-madani-unicode`)
 are printed King Fahd editions with their own font packs, ayah spaces and no
-ahkam layer; they are web-only. See
+ahkam layer; they render on web, React and React Native. See
 [Mushaf Comparison](../guides/mushaf-comparison.md) for the full table.
 
 ---
@@ -454,7 +455,7 @@ console.log(juzs[0].juzNumber); // 1
 ### Getting Font URL
 
 ```typescript
-import { getFontFileUrl } from 'open-quran-view/core/font-packs';
+import { getFontFileUrl } from 'open-quran-view/core';
 
 const url = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
 ```

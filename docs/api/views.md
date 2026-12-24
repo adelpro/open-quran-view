@@ -528,7 +528,7 @@ URIs).
 | Feature | React View | Web Component | React Native |
 |---------|------------|---------------|--------------|
 | Framework | React | Vanilla JS / Any | React Native + expo-font |
-| Bundle Size | ~110 KB raw / ~25 KB gz | ~102 KB raw / ~23 KB gz | ~1.31 MB raw / ~906 KB gz index + bundled pack/font assets |
+| Bundle Size | ~115 KB raw / ~26 KB gz | ~111 KB raw / ~25 KB gz | ~1.31 MB raw / ~906 KB gz index + bundled pack/font assets |
 | Custom Styling | CSS-in-JS, classes | Shadow DOM, encapsulated | React Native styles |
 | State Management | React hooks | Internal state | React hooks |
 | Event Handling | React props (`onWordClick`, `onWordLongPress`) | Custom events (`wordClick`, `wordLongPress`, `fitScale`) | React props (`onWordPress`, `onWordLongPress`) |

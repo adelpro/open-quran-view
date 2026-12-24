@@ -105,7 +105,7 @@ export default function QuranScreen() {
 }
 ```
 
-The RN view ships the four bundled editions, paints ahkam per letter with
+The RN view ships all nine bundled editions, paints ahkam per letter with
 shape-safe runs, and can switch the layer off with `ahkam={false}`. See
 [React Native View](../api/views.md#react-native-view) for props, highlight
 matching and exports.

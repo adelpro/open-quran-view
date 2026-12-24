@@ -134,7 +134,7 @@ The Web Component mirrors React props as attributes and events. The RN entry
 point renders the same page layout with `react-native` primitives and loads the
 same font packs through `expo-font`.
 
-## The four bundled editions
+## The bundled editions
 
 | Layout | Text | Ahkam |
 | --- | --- | --- |
@@ -149,10 +149,10 @@ views paint those ahkam per letter: React and Web use `wordSegments`, React
 Native uses the shape-safe `rnWordSegments` with an `ahkam` toggle. See
 [Ahkam and Layers](../guides/ahkam-and-layers.md).
 
-Five more King Fahd editions — Qalun, Duri, Susi, Shubah and Bazzi — now ship
-as opt-in layouts: the printed page, its own ayah space, and its own face,
-loaded from the same CDN root as their text. They carry no ahkam layer and are
-web-only. See [multi-riwaya.md](multi-riwaya.md).
+Five more King Fahd editions — Qalun, Duri, Susi, Shubah and Bazzi — also ship
+bundled: the printed page, its own ayah space, and its own face, with data
+thunks on web and React Native alike. They carry no ahkam layer and render on
+all three views. See [multi-riwaya.md](multi-riwaya.md).
 
 ## Extensibility: tafsir and translations
 

@@ -38,7 +38,7 @@ npx tsx scripts/build-hafs-pack.ts --text=docx
 # 3. Warsh V30: both Warsh packs, ahkam re-projected from the QUD ranges
 npx tsx scripts/build-warsh-v30-pack.ts
 
-# 4. The five opt-in riwayat, pinned in scripts/riwaya-editions.ts
+# 4. The five additional riwayat, pinned in scripts/riwaya-editions.ts
 npx tsx scripts/build-riwaya-pack.ts --check          # verify pins, write nothing
 npx tsx scripts/build-riwaya-pack.ts --all            # or --edition=qalun
 

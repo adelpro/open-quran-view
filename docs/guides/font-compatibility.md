@@ -171,8 +171,8 @@ V30 rebuild) with KFGQPC Warsh V30 plus Scheherazade New and Noto Naskh
 Arabic, all at 73/73. Amiri is not in that pack: it has no Arabic Extended-B
 alefs. `ayah-quran-2` is a separate marker face, not a word face.
 
-The five opt-in editions are gated the same way, each against its own printed
-codepoint set:
+The five additional editions are gated the same way, each against its own
+printed codepoint set:
 
 | Pack | Printed codepoints | Faces shipped | Amiri |
 | --- | --- | --- | --- |

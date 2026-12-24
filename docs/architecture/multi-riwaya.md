@@ -1,9 +1,10 @@
 # Multi-riwaya layouts
 
-The package bundles Hafs and Warsh. Five more King Fahd editions — Qalun,
-Duri, Susi, Shubah and Bazzi — ship as **opt-in** layouts: their data lives in
-this repository but not in the npm tarball, and a consumer serves it from the
-CDN.
+The package bundles all nine King Fahd editions: Hafs, Warsh, and five
+additional riwayat — Qalun, Duri, Susi, Shubah and Bazzi. Their data lives in
+this repository and ships in the npm tarball, so all nine render offline on
+web, React and React Native. A consumer can still serve them from a CDN or
+self-hosted mirror with `setDataBaseUrl`.
 
 ## The five editions
 
@@ -42,15 +43,15 @@ Hafs' does not, and every pack's `index.json` totals match its descriptor.
 
 ## Bundling
 
-A layout descriptor carries `bundled?: boolean` (default `true`). The five
-opt-in layouts set `false`, and `src/registry/bundled.ts` derives the pack
-sets used by:
+A layout descriptor carries `bundled?: boolean` (default `true`). Every layout
+ships bundled today, and `src/registry/bundled.ts` derives the pack sets used
+by:
 
 - `tsup.config.ts` (what reaches `dist/data/packs`),
-- both static generators (`data.ts`, `data.rn.ts`, `fonts.ts`, `fonts.rn.ts`),
+- the static generators (`data.ts`, `data.rn.ts`, `fonts.ts`, `fonts.rn.ts`),
 - `scripts/check-publish-gate.ts` (fails if an unbundled pack is in `dist`).
 
-Serving an opt-in layout:
+Serving packs from a custom root is still supported:
 
 ```ts
 import { setDataBaseUrl } from "open-quran-view/core";
@@ -61,11 +62,10 @@ The loader then requests `<base>/<packId>/pages/001.json`,
 `<base>/<packId>/index.json` and `<base>/<packId>/manifest.json`. Font packs
 resolve the same way (`<base>/<riwaya>-text/manifest.json` and the face files
 beside it), so text and fonts are uploaded under one root. Without a base URL,
-`getTextPackRoot()` and `loadFont()` throw and name `setDataBaseUrl`.
+`getTextPackRoot()` and `loadFont()` throw when pointed at an unbundled pack.
 
-React Native reads bundled thunks only, so the five layouts are web-only
-(`platforms: { web: true, rn: false }`). RN support needs a remote pack loader
-first.
+React Native reads bundled thunks only, and all nine layouts have thunks
+(`platforms: { web: true, rn: true }`).
 
 ## Ahkam
 
@@ -103,5 +103,5 @@ Committed faces and per-variant pins live in [`src/data/packs/fonts/`](../../src
 npx tsx scripts/build-riwaya-pack.ts --all --check   # verify pins, write nothing
 npx tsx scripts/build-riwaya-pack.ts --edition=qalun # pages -> build-page-chunks
 npx tsx scripts/build-font-packs.ts                  # coverage-checked font packs
-yarn generate:static                                 # bundled packs only
+yarn generate:static                                 # all bundled packs
 ```

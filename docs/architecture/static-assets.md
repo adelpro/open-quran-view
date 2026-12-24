@@ -16,8 +16,8 @@ src/
 │       └── data.rn.ts    # generated: React Native page requires
 ├── data/
 │   ├── packs/
-│   │   ├── text/         # four bundled + five opt-in text packs
-│   │   └── fonts/        # bundled hafs/warsh/ayah packs + five opt-in text packs
+│   │   ├── text/         # nine bundled text packs
+│   │   └── fonts/        # bundled text and ayah packs for all nine editions
 │   ├── metadata/         # surahs, juz and their provenance
 │   ├── shared/           # surah-name faces (v4, v2, qul) and the legacy frame SVG
 │   └── assets/           # quran-assets ornaments
@@ -92,17 +92,15 @@ resolves to `<dir>/index.json` instead of the pack root.
 ## Runtime
 
 ```typescript
-import { getPackBaseUrl } from 'open-quran-view/core/static/data';
-import { getFontFileUrl } from 'open-quran-view/core/font-packs';
+import { getPackBaseUrl, getFontFileUrl } from 'open-quran-view/core';
 
 const packRoot = getPackBaseUrl('hafs-tanzil-unicode'); // <root>pages/001.json
 const face = getFontFileUrl('hafs-text', 'kfgqpc-hafs-v30');
 ```
 
 `setDataBaseUrl` can point text packs at a self-hosted mirror or an
-immutable CDN commit. It does not rewrite the bundled font map; opt-in font
-packs are fetched from the same base URL because they have no bundled map
-entry.
+immutable CDN commit. It does not rewrite the bundled font map; packs outside
+the bundled map are fetched from the same base URL.
 
 ## React Native
 
@@ -111,7 +109,7 @@ bundles the files lazily. The generated RN font thunks include the text and
 ayah faces plus the three surah-name faces (`surahNameAssets`). The static
 `*.rn.ts` modules are externalized in `tsup.config.ts` (regex
 `/static/(fonts|data).rn/`) so those thunks are not inlined into
-`dist/view/rn/index.js`. Only the four bundled layouts have RN data thunks.
+`dist/view/rn/index.js`. All nine layouts have RN data thunks.
 
 ## Scripts
 

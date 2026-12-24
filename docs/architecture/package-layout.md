@@ -40,15 +40,16 @@ totals (6,236 vs 6,214). A verse prop is always read in the layout's own space.
 | `hafs-madani-unicode` | `hafs-madani-print-604` | none | `hafs-text` | yes | yes |
 | `warsh-azraq-qud-unicode` | `warsh-v30-604` | QUD, re-projected | `warsh-text` | yes | yes |
 | `warsh-azraq-madani-unicode` | `warsh-v30-print-604` | none | `warsh-text` | yes | yes |
-| `qalun-madani-unicode` | `qalun-v30-604` | none | `qalun-text` | no | no |
-| `duri-madani-unicode` | `duri-v20-604` | none | `duri-text` | no | no |
-| `susi-madani-unicode` | `susi-v30-604` | none | `susi-text` | no | no |
-| `shubah-madani-unicode` | `shubah-v30-604` | none | `shubah-text` | no | no |
-| `bazzi-madani-unicode` | `bazzi-v30-604` | none | `bazzi-text` | no | no |
+| `qalun-madani-unicode` | `qalun-v30-604` | none | `qalun-text` | yes | yes |
+| `duri-madani-unicode` | `duri-v20-604` | none | `duri-text` | yes | yes |
+| `susi-madani-unicode` | `susi-v30-604` | none | `susi-text` | yes | yes |
+| `shubah-madani-unicode` | `shubah-v30-604` | none | `shubah-text` | yes | yes |
+| `bazzi-madani-unicode` | `bazzi-v30-604` | none | `bazzi-text` | yes | yes |
 
-The last five set `bundled: false` and `platforms.rn: false`: their packs live
-in the repository but not in `dist`, and the loader reads them from
-`setDataBaseUrl`. The four bundled layouts carry `platforms.rn: true`.
+All nine layouts are bundled by default: their packs ship in `dist` and every
+layout carries `platforms.rn: true`. A layout can still set `bundled: false`
+and `platforms.rn: false`; its pack then lives outside the tarball and the
+loader reads it from `setDataBaseUrl`.
 
 Rules:
 
@@ -93,8 +94,8 @@ type LayoutDescriptor = {
 
 `FontRef` carries `id`, `version`, `strategy: "single"`, optional
 `variant` (the layout's chosen face), `exclude` (faces the picker must not
-offer for this layout), and optional `family`/`label` for opt-in packs whose
-manifest is fetched from the CDN.
+offer for this layout), and optional `family`/`label` for extras whose
+manifest is fetched from a custom data base URL.
 
 Helpers to ask the descriptor instead of the id:
 
@@ -211,18 +212,18 @@ mismatch or a missing manifest entry. Hashing is skipped when
 ## Delivery
 
 1. **Bundled** (default) — `src/core/static/data.ts` maps pack ids to URLs
-   built from `import.meta.url`; `tsup` copies only the bundled packs into
-   `dist/data/packs/`.
+   built from `import.meta.url`; `tsup` copies the bundled packs (all nine
+   today) into `dist/data/packs/`.
 2. **Self-hosted** — `setDataBaseUrl(base)` makes the loader read
-   `<base>/<packId>/pages/NNN.json` and, for opt-in riwayat, the font manifest
-   and faces under `<base>/<fontPackId>/`. Opt-in layouts are web-only because
-   React Native reads bundled `require` thunks only.
+   `<base>/<packId>/pages/NNN.json` and the font manifest and faces under
+   `<base>/<fontPackId>/`. The same override works for web and RN-provided
+   URLs.
 3. **CDN-pinned** — jsDelivr with an immutable commit, e.g.
    `https://cdn.jsdelivr.net/gh/adelpro/open-quran-view@<commit>/src/data/packs/text`.
    Pin a commit or tag, never a branch.
 
-RN does not fetch: `src/core/static/data.rn.ts` holds one lazy
-`() => require(...)` thunk per page per pack.
+RN loads its bundled packs through `src/core/static/data.rn.ts`, which holds
+one lazy `() => require(...)` thunk per page per pack for all nine layouts.
 
 ## Add a layout
 

@@ -1,10 +1,10 @@
 # Mushaf comparison: choosing an edition
 
-Nine layouts ship: four bundled and five opt-in. They share one printed grid
-per riwaya (604 pages, 9,046 line records) and differ in the text they store, the
-ahkam they carry, and the face that draws them.
+Nine layouts ship, all bundled. They share one printed grid per riwaya (604
+pages, 9,046 line records) and differ in the text they store, the ahkam they
+carry, and the face that draws them.
 
-The five opt-in layouts are printed King Fahd editions with no ahkam layer:
+The five additional layouts are printed King Fahd editions with no ahkam layer:
 
 | Layout | Riwaya | Ayat | Font pack | Data |
 | --- | --- | --- | --- | --- |
@@ -14,8 +14,9 @@ The five opt-in layouts are printed King Fahd editions with no ahkam layer:
 | `shubah-madani-unicode` | Shubah 'an 'Asim | 6,236 | `shubah-text` | [`shubah-v30-604`](../../src/data/packs/text/shubah-v30-604/) |
 | `bazzi-madani-unicode` | Bazzi 'an Abi 'Amr | 6,220 | `bazzi-text` | [`bazzi-v30-604`](../../src/data/packs/text/bazzi-v30-604/) |
 
-They load from the CDN after `setDataBaseUrl("<root>/")`; packaging and the
-per-edition caveats are in [multi-riwaya.md](../architecture/multi-riwaya.md).
+They ship in the package and can also be served from a CDN after
+`setDataBaseUrl("<root>/")`; packaging and the per-edition caveats are in
+[multi-riwaya.md](../architecture/multi-riwaya.md).
 
 ## At a glance
 

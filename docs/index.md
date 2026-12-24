@@ -14,8 +14,8 @@ overview, start at the [README](../README.md).
 | [Data sources](data-sources.md) | Generated per-pack sources, versions, licenses, repository paths, primary links and SHA-256 pins |
 | [Views API](api/views.md) | Every prop, attribute, event, type definition and rendering layer for React, Web Component and React Native |
 | [Data structure](architecture/data-structure.md) | Page chunks, word elements, line records, coordinate mapping and metadata formats |
-| [Package layout](architecture/package-layout.md) | Layout registry, bundled vs opt-in packs, delivery and how to add a layout |
-| [Multi-riwaya](architecture/multi-riwaya.md) | The five opt-in King Fahd editions, ayah spaces, fonts and packaging |
+| [Package layout](architecture/package-layout.md) | Layout registry, pack delivery and how to add a layout |
+| [Multi-riwaya](architecture/multi-riwaya.md) | The nine King Fahd editions, ayah spaces, fonts and packaging |
 | [Warsh V30](architecture/warsh-v30.md) | Rebuilt Warsh 3.0 text, ahkam re-projection and the two-ayah fix |
 | [Static assets](architecture/static-assets.md) | Generated font and data URL modules and the CDN base URL loader |
 | [Project journey](architecture/open-quran-view-journey.md) | From idea to production: design decisions and history |
