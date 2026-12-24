@@ -3,7 +3,11 @@ import { Text, View } from "react-native";
 import type { MushafLayout } from "../../core/types";
 import type { PageLayout } from "../../core/layout-calculator";
 import { isHorizontallyCenteredPage } from "../../core/centered-pages";
+import { scaleFromLineWidths, type FitLineBox } from "../../core/page-fit";
 import { LineContent, WordRow, wordFamily } from "./line-content";
+
+export { scaleFromLineWidths };
+export type { FitLineBox };
 
 export type MeasureLinesProps = {
   layout: PageLayout;
@@ -19,35 +23,6 @@ export type MeasureLinesProps = {
  * never laid out must not keep the reader on a spinner forever.
  */
 const FALLBACK_MS = 300;
-
-/** The line box widths the page needs to fit, in page units. */
-export type FitLineBox = { lineNumber: number; width: number };
-
-/**
- * The single font scale the page may use, from the measured width of each
- * line at the unscaled base size. Returns null while a line is still missing
- * unless `allowPartial` is set, which is the escape hatch for a line that
- * never reports.
- */
-export function scaleFromLineWidths(
-  lines: readonly FitLineBox[],
-  widths: ReadonlyMap<number, number>,
-  allowPartial = false,
-): number | null {
-  let min = 1;
-  let found = 0;
-  for (const line of lines) {
-    const measured = widths.get(line.lineNumber);
-    if (measured === undefined || measured <= 0) {
-      if (allowPartial) continue;
-      return null;
-    }
-    found += 1;
-    min = Math.min(min, line.width / measured);
-  }
-  if (found === 0) return null;
-  return Math.max(0.2, Math.min(1, min * 0.96));
-}
 
 /**
  * Measures each text line as ONE Text at the exact font and content the page

@@ -6,6 +6,40 @@
  * scale with the font, while a word's padding, the row gap and an ayah marker
  * keep their fixed pixel size.
  */
+export const BASE_FONT_SIZE_DIVISOR = 1.42;
+
+/** Base font size for a line box before the page fit scale is applied. */
+export function baseFontSizeForLineHeight(
+  lineHeight: number | null | undefined,
+  fallback = 24,
+): number {
+  const height = lineHeight != null && lineHeight > 0 ? lineHeight : fallback;
+  return height / BASE_FONT_SIZE_DIVISOR;
+}
+
+export type FitLineBox = { lineNumber: number; width: number };
+
+/** The single page scale from measured line widths at the base font size. */
+export function scaleFromLineWidths(
+  lines: readonly FitLineBox[],
+  widths: ReadonlyMap<number, number>,
+  allowPartial = false,
+): number | null {
+  let min = 1;
+  let found = 0;
+  for (const line of lines) {
+    const measured = widths.get(line.lineNumber);
+    if (measured === undefined || measured <= 0) {
+      if (allowPartial) continue;
+      return null;
+    }
+    found += 1;
+    min = Math.min(min, line.width / measured);
+  }
+  if (found === 0) return null;
+  return Math.max(0.2, Math.min(1, min * 0.96));
+}
+
 export type FitWord = {
   /** Rendered width at the current font size. */
   width: number;

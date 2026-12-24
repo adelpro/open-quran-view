@@ -299,4 +299,14 @@ describe("OpenQuranViewRN fit scale and full-height metrics", () => {
     expect(h.captured.measure).toHaveLength(0);
     expect(h.captured.page.at(-1)!.fontSize).toBeCloseTo((20 / 1.42) * 0.72, 6);
   });
+
+  it("paints at fitScaleOverride 0 while still reporting the measured scale", async () => {
+    const onFitScale = vi.fn();
+    const { findByText } = render(
+      <OpenQuranViewRN page={3} width={200} height={300} fitScaleOverride={0} onFitScale={onFitScale} />,
+    );
+    await findByText("page");
+    expect(onFitScale).toHaveBeenCalledWith(0.8);
+    expect(h.captured.page.at(-1)!.fontSize).toBe(0);
+  });
 });

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { lineFitScale, pageFitScale, type FitLine } from "./page-fit";
+import {
+  BASE_FONT_SIZE_DIVISOR,
+  baseFontSizeForLineHeight,
+  lineFitScale,
+  pageFitScale,
+  scaleFromLineWidths,
+  type FitLine,
+} from "./page-fit";
 
 const text = (width: number, padding = 4): FitLine["words"][number] => ({
   width,
@@ -71,5 +78,27 @@ describe("pageFitScale", () => {
 
   it("is 1 when the page has no measurable lines", () => {
     expect(pageFitScale([], { safety: 1 })).toBe(1);
+  });
+});
+
+describe("base font sizing", () => {
+  it("uses the shared 1.42 divisor and 24 fallback", () => {
+    expect(BASE_FONT_SIZE_DIVISOR).toBe(1.42);
+    expect(baseFontSizeForLineHeight(20)).toBeCloseTo(20 / 1.42, 6);
+    expect(baseFontSizeForLineHeight(undefined)).toBeCloseTo(24 / 1.42, 6);
+    expect(baseFontSizeForLineHeight(null, 28)).toBeCloseTo(28 / 1.42, 6);
+    expect(baseFontSizeForLineHeight(0)).toBeCloseTo(24 / 1.42, 6);
+  });
+});
+
+describe("scaleFromLineWidths", () => {
+  const lines = [{ lineNumber: 2, width: 345.4 }, { lineNumber: 3, width: 345.4 }];
+  it("waits for every line and applies the 0.96 safety factor with a 0.2 floor", () => {
+    expect(scaleFromLineWidths(lines, new Map([[2, 219.4]]))).toBeNull();
+    expect(scaleFromLineWidths(lines, new Map([[2, 219.4], [3, 427.8]]))).toBeCloseTo(0.775, 3);
+    expect(scaleFromLineWidths(lines, new Map([[2, 100], [3, 120]]))).toBeCloseTo(0.96, 5);
+    expect(scaleFromLineWidths(lines, new Map([[2, 3454], [3, 3454]]))).toBe(0.2);
+    expect(scaleFromLineWidths(lines, new Map([[3, 427.8]]), true)).toBeCloseTo(0.775, 3);
+    expect(scaleFromLineWidths(lines, new Map(), true)).toBeNull();
   });
 });

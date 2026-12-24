@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { getPageFromJson } from "../../core/data-loader.rn";
 import { createLayoutCalculator } from "../../core/layout-calculator";
+import { baseFontSizeForLineHeight } from "../../core/page-fit";
 import type {
   MushafLayout,
   WordClickedData,
@@ -287,8 +288,9 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   const textLineHeight = pageLayout?.lines.find(
     (line) => line.lineType === "text" && line.words.length > 0,
   )?.height;
-  const baseFontSize =
-    (textLineHeight ?? pageLayout?.metrics.lineHeight ?? 24) / 1.42;
+  const baseFontSize = baseFontSizeForLineHeight(
+    textLineHeight ?? pageLayout?.metrics.lineHeight,
+  );
   const measureKey = `${mushafLayout}:${page}:${effectiveVariant ?? ""}:${Math.round(baseFontSize)}:${Math.round(containerWidth)}`;
   const cachedFitScale = fitScaleCache.get(measureKey);
   const resolvedMeasuredFitScale =

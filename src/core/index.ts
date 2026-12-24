@@ -136,9 +136,13 @@ export {
 } from "./layout-calculator";
 
 export {
+  BASE_FONT_SIZE_DIVISOR,
+  baseFontSizeForLineHeight,
   lineFitScale,
   pageFitScale,
+  scaleFromLineWidths,
   type FitLine,
+  type FitLineBox,
   type FitWord,
 } from "./page-fit";
 
