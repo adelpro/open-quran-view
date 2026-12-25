@@ -153,7 +153,40 @@ export async function getFirstVerseOfPage(
   layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<VerseLocation | null> {
   const page = await loadPage(layout, pageNumber);
-  return page ? firstVerseLocation(page) : null;
+  if (!page) return null;
+  const loc = firstVerseLocation(page);
+  if (!loc) return null;
+
+  const index = await loadPackIndex(layout);
+  const startPage = index?.versePages[`${loc.surah}:${loc.verse}`];
+  if (startPage !== undefined && startPage < pageNumber) {
+    const firstLine = page.lines.find((line) => line.words.length > 0);
+    const firstWord = firstLine?.words.find((w) => w.charType === "word");
+    if (firstWord) {
+      let ayahPos = 0;
+      for (let p = startPage; p <= pageNumber; p++) {
+        const scanPage = p === pageNumber ? page : await loadPage(layout, p);
+        if (!scanPage) break;
+        for (const line of scanPage.lines) {
+          for (const word of line.words) {
+            if (
+              word.surah !== loc.surah ||
+              word.verse !== loc.verse ||
+              word.charType !== "word"
+            ) {
+              continue;
+            }
+            ayahPos += 1;
+            if (word.id === firstWord.id) {
+              return { ...loc, wordPosition: ayahPos };
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return loc;
 }
 
 export async function getLastVerseOfPage(

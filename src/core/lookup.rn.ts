@@ -223,7 +223,29 @@ export async function getFirstVerseOfPage(
   layout: MushafLayout = "hafs-tanzil-unicode",
 ): Promise<VerseLocation | null> {
   const page = await getPageFromJson(layout, pageNumber);
-  return page ? firstVerseLocation(page) : null;
+  if (!page) return null;
+  const loc = firstVerseLocation(page);
+  if (!loc) return null;
+
+  const index = await getPackIndexFromJson(layout);
+  const startPage = index?.versePages[`${loc.surah}:${loc.verse}`];
+  if (startPage !== undefined && startPage < pageNumber) {
+    const firstLine = page.lines.find((line) => line.words.length > 0);
+    const firstWord = firstLine?.words.find((w) => w.charType === "word");
+    if (firstWord) {
+      const ayahPos = await getAyahWordPosition(
+        loc.surah,
+        loc.verse,
+        firstWord.id,
+        layout,
+      );
+      if (ayahPos !== null) {
+        return { ...loc, wordPosition: ayahPos };
+      }
+    }
+  }
+
+  return loc;
 }
 
 export async function getLastVerseOfPage(
