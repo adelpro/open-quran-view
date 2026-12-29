@@ -1,5 +1,6 @@
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import { fileURLToPath, pathToFileURL } from "url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LAYOUT_IDS, getLayout } from "../registry";
 
@@ -23,11 +24,11 @@ vi.mock("expo-asset", () => ({
       localUri:
         loaderMocks.assetOverride !== null
           ? loaderMocks.assetOverride.localUri
-          : String(mod),
+          : pathToFileURL(String(mod)).href,
       uri:
         loaderMocks.assetOverride !== null
           ? loaderMocks.assetOverride.uri
-          : String(mod),
+          : pathToFileURL(String(mod)).href,
       downloadAsync: vi.fn(async () => undefined),
     }),
   },
@@ -38,7 +39,10 @@ vi.mock("expo-file-system", () => ({
     constructor(private readonly uri: string) {}
     async arrayBuffer(): Promise<ArrayBuffer> {
       loaderMocks.fileReadSpy(this.uri);
-      const buf = readFileSync(this.uri);
+      const filePath = this.uri.startsWith("file://")
+        ? fileURLToPath(this.uri)
+        : this.uri;
+      const buf = readFileSync(filePath);
       return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
     }
   },
