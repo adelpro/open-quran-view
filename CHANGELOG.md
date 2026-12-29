@@ -27,6 +27,34 @@ The format is based on [Conventional Commits](https://conventionalcommits.org/).
   (with `VerseRange`, `VerseRangeHighlight`, `MaskStyle`, `HiddenTarget`,
   `HiddenInput`, and `HiddenOptions` types) to `open-quran-view/core` and
   `open-quran-view/view/rn`.
+- **Two-stage GitHub Actions CI pipeline.** Added `.github/workflows/ci.yml`
+  using `actions/checkout@v7` and `actions/setup-node@v7` (Stage 1: build,
+  tests, docs links, publish gate; Stage 2: lint, chunk provenance check, and
+  React/Web/RN playground checks) plus a live CI status badge in `README.md`.
+- **Playground demos.** Added range highlight and memorisation tap-to-peek
+  controls across `playground/vite-react`, `playground/vite-typescript`, and
+  `playground/rn-expo`.
+
+### Fixed
+
+- **React Native `WordRow` ESLint `react-hooks/refs` errors.** Replaced
+  render-time ref reads/writes with `layoutState` so `yarn lint` passes with
+  0 errors and 0 warnings.
+- **React 18/19 JSX return-type compatibility.** Changed `OpenQuranView` to a
+  function declaration returning `React.JSX.Element`, fixing `tsc -b` in React
+  18 consumers such as `playground/vite-react`.
+- **Clean Linux CI test resolution.** Added Vitest stubs for `expo-asset` and
+  `expo-file-system` in `vitest.config.ts` and converted local asset paths to
+  `file://` URLs in `src/core/data-loader.rn.test.ts` so POSIX paths are not
+  routed to `fetch`.
+
+### Changed
+
+- **Package identity & presentation.** Updated `package.json` description and
+  keywords, `docs/index.md`, `README.md` (badges, structure, streamlined
+  screenshots, tap-to-peek snippet, removed stale `yarn prepare` row), and
+  regenerated `docs/assets/readme-hero.png` around **Offline-first ·
+  Multi-riwaya · Multi-platform**.
 
 ### Documentation
 
