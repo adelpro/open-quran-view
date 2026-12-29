@@ -20,6 +20,8 @@ export default defineConfig({
       // src/test/react-native-stub.ts provides just enough surface for
       // component tests under @testing-library/react.
       'react-native': resolve(__dirname, 'src/test/react-native-stub.ts'),
+      'expo-asset': resolve(__dirname, 'src/test/expo-asset-stub.ts'),
+      'expo-file-system': resolve(__dirname, 'src/test/expo-file-system-stub.ts'),
     },
   },
 });
