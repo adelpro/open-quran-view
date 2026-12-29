@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core build, tests & publish gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn build
+      - run: npx vitest run
+      - run: yarn check:docs-links
+      - run: npx tsx scripts/check-publish-gate.ts
+
+  quality:
+    name: Lint, provenance & playgrounds
+    needs: core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn build
+      - run: yarn lint
+      - run: npx tsx scripts/build-page-chunks.ts --check
+      - run: yarn workspace vite-react build
+      - run: yarn workspace vite-typescript build
+      - run: npx tsc --noEmit -p playground/rn-expo/tsconfig.json

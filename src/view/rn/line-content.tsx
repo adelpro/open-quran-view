@@ -12,7 +12,20 @@ import type {
   WordLocation,
 } from "../../core";
 import { formatVerseNumber, type NumberingSystem } from "../../core/verse-number";
-import { findVerseRuns, unionRect, type Rect } from "../../core/verse-highlight";
+import {
+  findVerseRangeRuns,
+  findVerseRuns,
+  unionRect,
+  type Rect,
+  type VerseRangeHighlight,
+  type VerseRef,
+  type VerseRun,
+} from "../../core/verse-highlight";
+import {
+  isWordHidden,
+  type HiddenInput,
+  type MaskStyle,
+} from "../../core/memorization";
 import { isWordHighlighted as wordIsHighlighted } from "../../core/word-location";
 import { rnWordSegments } from "../../core/word-tajweed";
 import { getLayout, getTextFontFamily } from "../../registry";
@@ -29,6 +42,13 @@ type WordRunProps = {
   highlightedVerse?: { surah: number; verse: number } | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  hidden?: HiddenInput;
+  revealedWords?: WordLocation[];
+  revealedVerses?: VerseRef[];
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: boolean;
+  lineNumber?: number;
+  theme?: "light" | "dark";
   /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
   ahkam?: boolean;
   onWordPress?: (data: WordClickedData) => void;
@@ -53,6 +73,13 @@ function WordRun({
   highlightedVerse,
   wordHighlightColor,
   verseHighlightColor,
+  hidden,
+  revealedWords,
+  revealedVerses,
+  maskStyle = "blank",
+  hideAyahMarkers = false,
+  lineNumber = 0,
+  theme = "light",
   ahkam = true,
   onWordPress,
   onWordLongPress,
@@ -75,6 +102,13 @@ function WordRun({
   const text = isAyahEnd
     ? formatVerseNumber(word.verse, numberingSystem)
     : word.text || `[${word.id}]`;
+  const wordHidden =
+    interactive &&
+    isWordHidden(word, lineNumber, hidden, {
+      revealedWords,
+      revealedVerses,
+      hideAyahMarkers,
+    });
   const isWordHighlighted =
     interactive && wordIsHighlighted(word, highlightedWords, selectedWordId);
   const isVerseHighlighted =
@@ -87,9 +121,31 @@ function WordRun({
     : isVerseHighlighted
       ? { backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT }
       : undefined;
+  const maskStyleObj = !wordHidden
+    ? undefined
+    : maskStyle === "underline"
+      ? {
+          color: "transparent",
+          borderBottomWidth: 1.5,
+          borderBottomColor:
+            theme === "dark"
+              ? "rgba(255, 255, 255, 0.35)"
+              : "rgba(37, 49, 61, 0.35)",
+        }
+      : maskStyle === "blur"
+        ? {
+            color: "transparent",
+            backgroundColor: isWordHighlighted
+              ? (wordHighlightColor ?? DEFAULT_WORD_HIGHLIGHT)
+              : theme === "dark"
+                ? "rgba(255, 255, 255, 0.16)"
+                : "rgba(37, 49, 61, 0.12)",
+            borderRadius: 4,
+          }
+        : { color: "transparent" };
   const ahkamPrecedence = getLayout(mushafLayout)?.ahkamPrecedence;
   const ahkamSegments =
-    ahkam && !isAyahEnd && word.tajweed && word.tajweed.length > 0
+    !wordHidden && ahkam && !isAyahEnd && word.tajweed && word.tajweed.length > 0
       ? rnWordSegments(word, ahkamPrecedence)
       : null;
   const hasPerLetterAhkam =
@@ -123,6 +179,7 @@ function WordRun({
         fontSize ? { fontSize, includeFontPadding: false } : null,
         { color: color ?? undefined },
         highlight,
+        maskStyleObj,
       ]}
     >
       {hasPerLetterAhkam && ahkamSegments
@@ -147,8 +204,17 @@ export type LineContentProps = {
   selectedWordId?: number | null;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
+  highlightedVerseRange?: VerseRangeHighlight | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  rangeHighlightColor?: string;
+  hidden?: HiddenInput;
+  revealedWords?: WordLocation[];
+  revealedVerses?: VerseRef[];
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: boolean;
+  lineNumber?: number;
+  theme?: "light" | "dark";
   /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
   ahkam?: boolean;
   onWordPress?: (data: WordClickedData) => void;
@@ -187,8 +253,17 @@ export function LineContent({
   selectedWordId,
   highlightedWords,
   highlightedVerse,
+  highlightedVerseRange,
   wordHighlightColor,
   verseHighlightColor,
+  rangeHighlightColor,
+  hidden,
+  revealedWords,
+  revealedVerses,
+  maskStyle,
+  hideAyahMarkers,
+  lineNumber,
+  theme,
   ahkam,
   onWordPress,
   onWordLongPress,
@@ -197,25 +272,69 @@ export function LineContent({
   fontSize,
   numberingSystem,
 }: LineContentProps) {
-  const elements: React.ReactNode[] = [];
-  const verseRuns = findVerseRuns(words, interactive ? highlightedVerse : null);
-  const runsByStart = new Map(verseRuns.map((run) => [run.startIndex, run]));
-  let index = 0;
-  while (index < words.length) {
-    const word = words[index];
-    const run = runsByStart.get(index);
-    if (run) {
-      const group: React.ReactNode[] = [];
-      for (
-        let groupIndex = run.startIndex;
-        groupIndex <= run.endIndex;
-        groupIndex += 1
-      ) {
-        const groupedWord = words[groupIndex];
-        group.push(
+  const renderVerseGroups = (
+    slice: readonly Word[],
+    keyPrefix: string,
+  ): React.ReactNode[] => {
+    const out: React.ReactNode[] = [];
+    const verseRuns = findVerseRuns(slice, interactive ? highlightedVerse : null);
+    const runsByStart = new Map(verseRuns.map((run) => [run.startIndex, run]));
+    let idx = 0;
+    while (idx < slice.length) {
+      const word = slice[idx];
+      const run = runsByStart.get(idx);
+      if (run) {
+        const group: React.ReactNode[] = [];
+        for (let g = run.startIndex; g <= run.endIndex; g += 1) {
+          const groupedWord = slice[g];
+          group.push(
+            <WordRun
+              key={`${keyPrefix}:${groupedWord.id}:${g}`}
+              word={groupedWord}
+              lineNumber={lineNumber}
+              theme={theme}
+              mushafLayout={mushafLayout}
+              fontVariant={fontVariant}
+              selectedWordId={selectedWordId}
+              highlightedWords={highlightedWords}
+              highlightedVerse={null}
+              wordHighlightColor={wordHighlightColor}
+              verseHighlightColor={verseHighlightColor}
+              hidden={hidden}
+              revealedWords={revealedWords}
+              revealedVerses={revealedVerses}
+              maskStyle={maskStyle}
+              hideAyahMarkers={hideAyahMarkers}
+              ahkam={ahkam}
+              onWordPress={onWordPress}
+              onWordLongPress={onWordLongPress}
+              interactive={interactive}
+              color={color}
+              fontSize={fontSize}
+              numberingSystem={numberingSystem}
+            />,
+          );
+          if (g < run.endIndex) group.push(" ");
+        }
+        out.push(
+          <Text
+            key={`${keyPrefix}:verse:${word.id}:${run.startIndex}`}
+            style={{
+              backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT,
+            }}
+          >
+            {group}
+          </Text>,
+        );
+        idx = run.endIndex + 1;
+        if (idx < slice.length) out.push(" ");
+      } else {
+        out.push(
           <WordRun
-            key={`${groupedWord.id}:${groupIndex}`}
-            word={groupedWord}
+            key={`${keyPrefix}:${word.id}:${idx}`}
+            word={word}
+            lineNumber={lineNumber}
+            theme={theme}
             mushafLayout={mushafLayout}
             fontVariant={fontVariant}
             selectedWordId={selectedWordId}
@@ -223,6 +342,11 @@ export function LineContent({
             highlightedVerse={null}
             wordHighlightColor={wordHighlightColor}
             verseHighlightColor={verseHighlightColor}
+            hidden={hidden}
+            revealedWords={revealedWords}
+            revealedVerses={revealedVerses}
+            maskStyle={maskStyle}
+            hideAyahMarkers={hideAyahMarkers}
             ahkam={ahkam}
             onWordPress={onWordPress}
             onWordLongPress={onWordLongPress}
@@ -232,32 +356,57 @@ export function LineContent({
             numberingSystem={numberingSystem}
           />,
         );
-        if (groupIndex < run.endIndex) group.push(" ");
+        idx += 1;
+        if (idx < slice.length) out.push(" ");
       }
+    }
+    return out;
+  };
+
+  if (!interactive || !highlightedVerseRange) {
+    return <>{renderVerseGroups(words, "line")}</>;
+  }
+
+  const elements: React.ReactNode[] = [];
+  const rangeRuns = findVerseRangeRuns(words, highlightedVerseRange);
+  const rangeByStart = new Map(rangeRuns.map((run) => [run.startIndex, run]));
+  const rangeBg =
+    rangeHighlightColor ?? verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT;
+  let index = 0;
+  while (index < words.length) {
+    const run = rangeByStart.get(index);
+    if (run) {
+      const slice = words.slice(run.startIndex, run.endIndex + 1);
       elements.push(
         <Text
-          key={`verse:${word.id}:${run.startIndex}`}
-          style={{
-            backgroundColor: verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT,
-          }}
+          key={`range:${run.startIndex}:${run.endIndex}`}
+          style={{ backgroundColor: rangeBg }}
         >
-          {group}
+          {renderVerseGroups(slice, `r${run.startIndex}`)}
         </Text>,
       );
       index = run.endIndex + 1;
       if (index < words.length) elements.push(" ");
     } else {
+      const word = words[index];
       elements.push(
         <WordRun
-          key={`${word.id}:${index}`}
+          key={`out:${word.id}:${index}`}
           word={word}
+          lineNumber={lineNumber}
+          theme={theme}
           mushafLayout={mushafLayout}
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
           highlightedWords={highlightedWords}
-          highlightedVerse={null}
+          highlightedVerse={highlightedVerse}
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
+          hidden={hidden}
+          revealedWords={revealedWords}
+          revealedVerses={revealedVerses}
+          maskStyle={maskStyle}
+          hideAyahMarkers={hideAyahMarkers}
           ahkam={ahkam}
           onWordPress={onWordPress}
           onWordLongPress={onWordLongPress}
@@ -291,8 +440,17 @@ export function WordRow({
   selectedWordId,
   highlightedWords,
   highlightedVerse,
+  highlightedVerseRange,
   wordHighlightColor,
   verseHighlightColor,
+  rangeHighlightColor,
+  hidden,
+  revealedWords,
+  revealedVerses,
+  maskStyle,
+  hideAyahMarkers,
+  lineNumber,
+  theme,
   ahkam,
   onWordPress,
   onWordLongPress,
@@ -306,57 +464,62 @@ export function WordRow({
   justify?: boolean;
   onLayout?: (event: LayoutChangeEvent) => void;
 }) {
-  const layoutsRef = React.useRef<Record<number, LayoutRectangle>>({});
-  const prevWordsRef = React.useRef(words);
-  if (prevWordsRef.current !== words) {
-    prevWordsRef.current = words;
-    layoutsRef.current = {};
-  }
-  const [, setLayoutTick] = React.useState(0);
+  const [layoutState, setLayoutState] = React.useState<{
+    words: Word[];
+    map: Record<number, LayoutRectangle>;
+  }>(() => ({ words, map: {} }));
+  const layouts = layoutState.words === words ? layoutState.map : {};
   const hasVerse = interactive && highlightedVerse != null;
-  const hasVerseRef = React.useRef(hasVerse);
-  hasVerseRef.current = hasVerse;
+  const hasRange = interactive && highlightedVerseRange != null;
 
   const handleWordLayout = React.useCallback(
     (wordId: number, layout: LayoutRectangle) => {
-      const previous = layoutsRef.current[wordId];
-      if (
-        previous &&
-        Math.abs(previous.x - layout.x) < 0.5 &&
-        Math.abs(previous.y - layout.y) < 0.5 &&
-        Math.abs(previous.width - layout.width) < 0.5 &&
-        Math.abs(previous.height - layout.height) < 0.5
-      ) {
-        return;
-      }
-      layoutsRef.current[wordId] = {
-        x: layout.x,
-        y: layout.y,
-        width: layout.width,
-        height: layout.height,
-      };
-      if (hasVerseRef.current) setLayoutTick((value) => value + 1);
+      setLayoutState((prev) => {
+        const base = prev.words === words ? prev.map : {};
+        const previous = base[wordId];
+        if (
+          previous &&
+          Math.abs(previous.x - layout.x) < 0.5 &&
+          Math.abs(previous.y - layout.y) < 0.5 &&
+          Math.abs(previous.width - layout.width) < 0.5 &&
+          Math.abs(previous.height - layout.height) < 0.5
+        ) {
+          return prev.words === words ? prev : { words, map: base };
+        }
+        return {
+          words,
+          map: {
+            ...base,
+            [wordId]: {
+              x: layout.x,
+              y: layout.y,
+              width: layout.width,
+              height: layout.height,
+            },
+          },
+        };
+      });
     },
-    [],
+    [words],
   );
 
-  const verseSpans: Array<{
-    key: string;
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-  }> = [];
-  if (hasVerse) {
-    for (const run of findVerseRuns(words, highlightedVerse)) {
+  const collectSpans = (prefix: string, runs: readonly VerseRun[]) => {
+    const out: Array<{
+      key: string;
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+    }> = [];
+    for (const run of runs) {
       let firstMeasured = -1;
       let lastMeasured = -1;
       let rects: Rect[] = [];
       const flush = () => {
         const rect = unionRect(rects);
         if (rect) {
-          verseSpans.push({
-            key: `verse:${firstMeasured}:${lastMeasured}`,
+          out.push({
+            key: `${prefix}:${firstMeasured}:${lastMeasured}`,
             ...rect,
           });
         }
@@ -365,7 +528,7 @@ export function WordRow({
         lastMeasured = -1;
       };
       for (let i = run.startIndex; i <= run.endIndex; i += 1) {
-        const measured = layoutsRef.current[words[i].id];
+        const measured = layouts[words[i].id];
         if (!measured) {
           flush();
           continue;
@@ -381,7 +544,15 @@ export function WordRow({
       }
       flush();
     }
-  }
+    return out;
+  };
+
+  const rangeSpans = hasRange
+    ? collectSpans("range", findVerseRangeRuns(words, highlightedVerseRange))
+    : [];
+  const verseSpans = hasVerse
+    ? collectSpans("verse", findVerseRuns(words, highlightedVerse))
+    : [];
 
   return (
     <View
@@ -397,6 +568,23 @@ export function WordRow({
         overflow: "visible",
       }}
     >
+      {rangeSpans.map((span) => (
+        <View
+          key={span.key}
+          testID="mushaf-range-highlight"
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: span.left,
+            top: span.top,
+            width: span.width,
+            height: span.height,
+            backgroundColor:
+              rangeHighlightColor ?? verseHighlightColor ?? DEFAULT_VERSE_HIGHLIGHT,
+            borderRadius: 4,
+          }}
+        />
+      ))}
       {verseSpans.map((span) => (
         <View
           key={span.key}
@@ -417,17 +605,24 @@ export function WordRow({
         <WordRun
           key={`${word.id}:${index}`}
           word={word}
+          lineNumber={lineNumber}
+          theme={theme}
           mushafLayout={mushafLayout}
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
           highlightedWords={highlightedWords}
           highlightedVerse={
-            hasVerse && layoutsRef.current[word.id] == null
+            hasVerse && layouts[word.id] == null
               ? highlightedVerse
               : null
           }
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
+          hidden={hidden}
+          revealedWords={revealedWords}
+          revealedVerses={revealedVerses}
+          maskStyle={maskStyle}
+          hideAyahMarkers={hideAyahMarkers}
           ahkam={ahkam}
           onWordPress={onWordPress}
           onWordLongPress={onWordLongPress}

@@ -2,8 +2,11 @@ import {
   formatVerseNumber,
   getAyahMarker,
   getBismillahWords,
+  findVerseRangeRuns,
   findVerseRuns,
   getSurahHeader,
+  isHeaderHidden,
+  isWordHidden,
   isWordHighlighted as wordIsHighlighted,
   loadPage,
   loadFont,
@@ -16,12 +19,16 @@ import {
   pageFitScale,
   type FitLine,
   type FitWord,
+  type HiddenInput,
+  type MaskStyle,
   type MushafLayout,
   type NumberingSystem,
   type OrnamentAsset,
   type OrnamentChoice,
   type PageLayout,
   type Surah,
+  type VerseRangeHighlight,
+  type VerseRef,
   type Word,
   type WordClickedData,
   type WordLocation,
@@ -48,6 +55,32 @@ function parseNonNegativeNumber(value: string | null): number | undefined {
   if (value === null || value.trim() === "") return undefined;
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+}
+
+function parseMaskStyle(value: string | null): MaskStyle {
+  return value === "underline" || value === "blur" ? value : "blank";
+}
+
+function parseHiddenRangeAttr(value: string | null): HiddenInput {
+  if (value === null || value === "" || value === "false") return undefined;
+  if (value === "true" || value === "page") return value === "true" ? true : "page";
+  try {
+    return JSON.parse(value) as HiddenInput;
+  } catch (e) {
+    console.error("Failed to parse hidden-range:", e);
+    return undefined;
+  }
+}
+
+function parseVerseRangeAttr(value: string | null): VerseRangeHighlight | null {
+  if (value === null || value === "" || value === "null") return null;
+  if (value === "page") return "page";
+  try {
+    return (JSON.parse(value) as VerseRangeHighlight) || null;
+  } catch (e) {
+    console.error("Failed to parse highlighted-verse-range:", e);
+    return null;
+  }
 }
 
 function parseSurahNameFont(value: string | null): SurahNameFontId | undefined {
@@ -203,13 +236,44 @@ const STYLES = `
     font-family: system-ui, -apple-system, sans-serif;
   }
 
-  .quran-highlight-segment {
+  .quran-highlight-segment,
+  .quran-range-highlight-segment {
     position: absolute;
     height: calc(100% - 4px);
     top: 2px;
     z-index: 0;
     pointer-events: none;
     transition: all 0.2s ease;
+  }
+
+  .quran-word[data-hidden="true"] {
+    color: transparent !important;
+  }
+
+  .quran-word[data-hidden="true"] > * {
+    opacity: 0;
+  }
+
+  .quran-word[data-hidden="true"][data-mask-style="underline"] {
+    border-bottom: 1.5px dashed rgba(52, 73, 94, 0.35);
+  }
+
+  .quran-viewer[data-theme="dark"] .quran-word[data-hidden="true"][data-mask-style="underline"] {
+    border-bottom-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .quran-word[data-hidden="true"][data-mask-style="blur"] {
+    color: inherit !important;
+    filter: blur(6px);
+    user-select: none;
+  }
+
+  .quran-word[data-hidden="true"][data-mask-style="blur"] > * {
+    opacity: 1;
+  }
+
+  .quran-line[data-header-hidden="true"] {
+    opacity: 0;
   }
 `;
 
@@ -248,6 +312,14 @@ export interface OpenQuranViewProps {
   verticalPadding?: string;
   backgroundColor?: string;
   fitScaleOverride?: string;
+  highlightedVerseRange?: string;
+  rangeHighlightColor?: string;
+  hiddenRange?: string;
+  revealedWords?: string;
+  revealedVerses?: string;
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: string;
+  hideHeaders?: string;
 }
 
 export class OpenQuranView extends HTMLElement {
@@ -270,8 +342,16 @@ export class OpenQuranView extends HTMLElement {
   private bismillahWords: Word[] = [];
   private highlightedWords: WordLocation[] = [];
   private highlightedVerse: { surah: number; verse: number } | null = null;
+  private highlightedVerseRange: VerseRangeHighlight | null = null;
   private wordHighlightColor: string = "rgba(255, 215, 0, 0.5)";
   private verseHighlightColor: string = "rgba(135, 206, 250, 0.25)";
+  private rangeHighlightColor: string | undefined = undefined;
+  private hiddenRangeState: HiddenInput = undefined;
+  private revealedWordsState: WordLocation[] = [];
+  private revealedVersesState: VerseRef[] = [];
+  private maskStyleState: MaskStyle = "blank";
+  private hideAyahMarkersState: boolean = false;
+  private hideHeadersState: boolean = false;
   private showNavigation: boolean = false;
   private ahkam: boolean = true;
   private controlledSelectedWordId: number | null | undefined = undefined;
@@ -298,8 +378,16 @@ export class OpenQuranView extends HTMLElement {
       "theme",
       "highlighted-words",
       "highlighted-verse",
+      "highlighted-verse-range",
       "word-highlight-color",
       "verse-highlight-color",
+      "range-highlight-color",
+      "hidden-range",
+      "revealed-words",
+      "revealed-verses",
+      "mask-style",
+      "hide-ayah-markers",
+      "hide-headers",
       "navigation-controls",
       "ornament-style",
       "numbering-system",
@@ -393,12 +481,52 @@ export class OpenQuranView extends HTMLElement {
           console.error("Failed to parse highlighted-verse:", e);
         }
         break;
+      case "highlighted-verse-range":
+        this.highlightedVerseRange = parseVerseRangeAttr(newValue);
+        this.applyHighlights();
+        break;
       case "word-highlight-color":
         this.wordHighlightColor = newValue || "rgba(255, 215, 0, 0.5)";
         this.applyHighlights();
         break;
       case "verse-highlight-color":
         this.verseHighlightColor = newValue || "rgba(135, 206, 250, 0.25)";
+        this.applyHighlights();
+        break;
+      case "range-highlight-color":
+        this.rangeHighlightColor = newValue || undefined;
+        this.applyHighlights();
+        break;
+      case "hidden-range":
+        this.hiddenRangeState = parseHiddenRangeAttr(newValue);
+        this.applyHighlights();
+        break;
+      case "revealed-words":
+        try {
+          this.revealedWordsState = newValue ? JSON.parse(newValue) || [] : [];
+          this.applyHighlights();
+        } catch (e) {
+          console.error("Failed to parse revealed-words:", e);
+        }
+        break;
+      case "revealed-verses":
+        try {
+          this.revealedVersesState = newValue ? JSON.parse(newValue) || [] : [];
+          this.applyHighlights();
+        } catch (e) {
+          console.error("Failed to parse revealed-verses:", e);
+        }
+        break;
+      case "mask-style":
+        this.maskStyleState = parseMaskStyle(newValue);
+        this.applyHighlights();
+        break;
+      case "hide-ayah-markers":
+        this.hideAyahMarkersState = newValue !== null && newValue !== "false";
+        this.applyHighlights();
+        break;
+      case "hide-headers":
+        this.hideHeadersState = newValue !== null && newValue !== "false";
         this.applyHighlights();
         break;
       case "navigation-controls":
@@ -691,6 +819,7 @@ export class OpenQuranView extends HTMLElement {
     const displayColor =
       theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
 
+    this.container.dataset.theme = theme;
     this.container.style.background = this.backgroundColor ?? bgColor;
     this.loading.style.color = textColor;
 
@@ -997,6 +1126,7 @@ export class OpenQuranView extends HTMLElement {
       const lineEl = document.createElement("div");
       lineEl.className = "quran-line";
       lineEl.dataset.line = String(line.lineNumber);
+      lineEl.dataset.lineType = line.lineType ?? "text";
       // Use dynamic line height if available, fallback to metrics
       const lineHeight = line.height || pageLayout.metrics.lineHeight;
       const top = line.y - lineHeight / 2;
@@ -1007,10 +1137,10 @@ export class OpenQuranView extends HTMLElement {
         justify-content: ${isCenteredLine ? "center" : "flex-end"};
       `;
 
-      const theme = (this.getAttribute("theme") || "light") as "light" | "dark";
-      const surahColor = theme === "dark" ? "#fff" : "#2c3e50";
-      const wordColor = theme === "dark" ? "#fff" : "#34495e";
-      const hoverBg = theme === "dark" ? "#333" : "#e0e0e0";
+      const lineTheme = (this.getAttribute("theme") || "light") as "light" | "dark";
+      const surahColor = lineTheme === "dark" ? "#fff" : "#2c3e50";
+      const wordColor = lineTheme === "dark" ? "#fff" : "#34495e";
+      const hoverBg = lineTheme === "dark" ? "#333" : "#e0e0e0";
 
       const highlightSegment = document.createElement("div");
       highlightSegment.className = "quran-highlight-segment";
@@ -1115,6 +1245,7 @@ export class OpenQuranView extends HTMLElement {
 
           if (isEndMarker) {
             wordEl.classList.add("ayah-end");
+            wordEl.dataset.charType = "end";
             const marker = this.ayahMarkerAsset();
             if (marker) {
               wordEl.appendChild(
@@ -1133,6 +1264,7 @@ export class OpenQuranView extends HTMLElement {
               line-height: ${lineHeight}px;
             `;
           } else {
+            wordEl.dataset.charType = word.charType;
             wordEl.style.cssText = `
               font-family: ${this.textStack};
               color: ${wordColor};
@@ -1282,7 +1414,7 @@ export class OpenQuranView extends HTMLElement {
     const wordEls = this.shadowRoot.querySelectorAll(".quran-word");
     const lineEls = this.shadowRoot.querySelectorAll(".quran-line");
 
-    // Clear previous highlights
+    // Clear previous highlights and dynamic segment overlays
     wordEls.forEach((el) => {
       const wordEl = el as HTMLElement;
       wordEl.style.background = "transparent";
@@ -1290,49 +1422,140 @@ export class OpenQuranView extends HTMLElement {
       wordEl.style.boxShadow = "none";
       wordEl.style.zIndex = "auto";
       wordEl.style.position = "relative";
+      delete wordEl.dataset.hidden;
+      delete wordEl.dataset.maskStyle;
     });
     lineEls.forEach((el) => {
-      (el as HTMLElement).style.backgroundColor = "transparent";
+      const lineEl = el as HTMLElement;
+      lineEl.style.backgroundColor = "transparent";
+      delete lineEl.dataset.headerHidden;
+      lineEl
+        .querySelectorAll(".quran-range-highlight-segment, .quran-verse-run-segment")
+        .forEach((seg) => seg.remove());
+      const defaultSeg = lineEl.querySelector(
+        ".quran-highlight-segment",
+      ) as HTMLElement | null;
+      if (defaultSeg) defaultSeg.style.display = "none";
     });
 
-    // Apply verse highlights first (so word highlights can stay on top)
-    if (this.highlightedVerse) {
-      const { surah, verse } = this.highlightedVerse;
-      const lines = this.shadowRoot.querySelectorAll(".quran-line");
+    const appendRunSegments = (
+      lineEl: Element,
+      words: HTMLElement[],
+      runs: ReturnType<typeof findVerseRuns>,
+      className: string,
+      color: string,
+    ) => {
+      const anchor = lineEl.querySelector(".quran-line-content");
+      for (const run of runs) {
+        const firstEl = words[run.startIndex];
+        const lastEl = words[run.endIndex];
+        if (!firstEl || !lastEl) continue;
+        const rightEdge = firstEl.offsetLeft + firstEl.offsetWidth;
+        const leftEdge = lastEl.offsetLeft;
 
-      lines.forEach((lineEl) => {
+        const segmentEl = document.createElement("div");
+        segmentEl.className = className;
+        segmentEl.style.display = "block";
+        segmentEl.style.left = `${leftEdge}px`;
+        segmentEl.style.width = `${rightEdge - leftEdge}px`;
+        segmentEl.style.backgroundColor = color;
+        segmentEl.style.borderTopRightRadius = run.isStart ? "8px" : "0";
+        segmentEl.style.borderBottomRightRadius = run.isStart ? "8px" : "0";
+        segmentEl.style.borderTopLeftRadius = run.isEnd ? "8px" : "0";
+        segmentEl.style.borderBottomLeftRadius = run.isEnd ? "8px" : "0";
+        if (anchor) lineEl.insertBefore(segmentEl, anchor);
+        else lineEl.appendChild(segmentEl);
+      }
+    };
+
+    // Apply range highlight underneath single verse highlight
+    if (this.highlightedVerseRange) {
+      const rangeColor = this.rangeHighlightColor ?? this.verseHighlightColor;
+      lineEls.forEach((lineEl) => {
         const words = Array.from(
           lineEl.querySelectorAll(".quran-word"),
         ) as HTMLElement[];
-        const run = findVerseRuns(
+        if (words.length === 0) return;
+        const runs = findVerseRangeRuns(
+          words.map((w) => ({
+            surah: Number(w.getAttribute("data-surah")),
+            verse: Number(w.getAttribute("data-verse")),
+          })),
+          this.highlightedVerseRange,
+        );
+        appendRunSegments(
+          lineEl,
+          words,
+          runs,
+          "quran-range-highlight-segment",
+          rangeColor,
+        );
+      });
+    }
+
+    // Apply verse highlights above range highlights (so word highlights can stay on top)
+    if (this.highlightedVerse) {
+      const { surah, verse } = this.highlightedVerse;
+      lineEls.forEach((lineEl) => {
+        const words = Array.from(
+          lineEl.querySelectorAll(".quran-word"),
+        ) as HTMLElement[];
+        if (words.length === 0) return;
+        const runs = findVerseRuns(
           words.map((w) => ({
             surah: Number(w.getAttribute("data-surah")),
             verse: Number(w.getAttribute("data-verse")),
           })),
           { surah, verse },
-        )[0];
+        );
+        appendRunSegments(
+          lineEl,
+          words,
+          runs,
+          "quran-verse-run-segment",
+          this.verseHighlightColor,
+        );
+      });
+    }
 
-        const segmentEl = lineEl.querySelector(
-          ".quran-highlight-segment",
-        ) as HTMLElement;
-        if (!segmentEl) return;
-
-        if (run) {
-          const firstEl = words[run.startIndex];
-          const lastEl = words[run.endIndex];
-          const rightEdge = firstEl.offsetLeft + firstEl.offsetWidth;
-          const leftEdge = lastEl.offsetLeft;
-
-          segmentEl.style.display = "block";
-          segmentEl.style.left = `${leftEdge}px`;
-          segmentEl.style.width = `${rightEdge - leftEdge}px`;
-          segmentEl.style.backgroundColor = this.verseHighlightColor;
-          segmentEl.style.borderTopRightRadius = run.isStart ? "8px" : "0";
-          segmentEl.style.borderBottomRightRadius = run.isStart ? "8px" : "0";
-          segmentEl.style.borderTopLeftRadius = run.isEnd ? "8px" : "0";
-          segmentEl.style.borderBottomLeftRadius = run.isEnd ? "8px" : "0";
-        } else {
-          segmentEl.style.display = "none";
+    // Apply memorisation masking (layout-preserving via shadow DOM CSS)
+    if (this.hiddenRangeState != null && this.hiddenRangeState !== false) {
+      lineEls.forEach((lineEl) => {
+        const el = lineEl as HTMLElement;
+        const lineNumber = Number(el.dataset.line);
+        const lineType = el.dataset.lineType;
+        if (
+          (lineType === "header" || lineType === "bismillah") &&
+          isHeaderHidden(lineNumber, this.hiddenRangeState, this.hideHeadersState)
+        ) {
+          el.dataset.headerHidden = "true";
+        }
+        if (lineType !== "header" && lineType !== "bismillah") {
+          const words = Array.from(
+            el.querySelectorAll(".quran-word"),
+          ) as HTMLElement[];
+          for (const wordEl of words) {
+            const hidden = isWordHidden(
+              {
+                id: Number(wordEl.dataset.wordId),
+                surah: Number(wordEl.dataset.surah),
+                verse: Number(wordEl.dataset.verse),
+                position: Number(wordEl.dataset.position),
+                charType: (wordEl.dataset.charType as Word["charType"]) || "word",
+              },
+              lineNumber,
+              this.hiddenRangeState,
+              {
+                revealedWords: this.revealedWordsState,
+                revealedVerses: this.revealedVersesState,
+                hideAyahMarkers: this.hideAyahMarkersState,
+              },
+            );
+            if (hidden) {
+              wordEl.dataset.hidden = "true";
+              wordEl.dataset.maskStyle = this.maskStyleState;
+            }
+          }
         }
       });
     }
@@ -1439,6 +1662,81 @@ export class OpenQuranView extends HTMLElement {
 
   set verseHighlightColorOverride(value: string) {
     this.setAttribute("verse-highlight-color", value);
+  }
+
+  get verseRangeHighlight(): VerseRangeHighlight | null {
+    return this.highlightedVerseRange;
+  }
+
+  set verseRangeHighlight(value: VerseRangeHighlight | null) {
+    if (value === null) this.removeAttribute("highlighted-verse-range");
+    else if (value === "page") this.setAttribute("highlighted-verse-range", "page");
+    else this.setAttribute("highlighted-verse-range", JSON.stringify(value));
+  }
+
+  get rangeHighlightColorOverride(): string | undefined {
+    return this.rangeHighlightColor;
+  }
+
+  set rangeHighlightColorOverride(value: string | undefined) {
+    if (value === undefined) this.removeAttribute("range-highlight-color");
+    else this.setAttribute("range-highlight-color", value);
+  }
+
+  get hiddenRange(): HiddenInput {
+    return this.hiddenRangeState;
+  }
+
+  set hiddenRange(value: HiddenInput) {
+    if (value === undefined || value === null || value === false) {
+      this.removeAttribute("hidden-range");
+    } else if (value === true) {
+      this.setAttribute("hidden-range", "true");
+    } else if (value === "page") {
+      this.setAttribute("hidden-range", "page");
+    } else {
+      this.setAttribute("hidden-range", JSON.stringify(value));
+    }
+  }
+
+  get revealedWords(): WordLocation[] {
+    return this.revealedWordsState;
+  }
+
+  set revealedWords(value: WordLocation[]) {
+    this.setAttribute("revealed-words", JSON.stringify(value));
+  }
+
+  get revealedVerses(): VerseRef[] {
+    return this.revealedVersesState;
+  }
+
+  set revealedVerses(value: VerseRef[]) {
+    this.setAttribute("revealed-verses", JSON.stringify(value));
+  }
+
+  get maskStyle(): MaskStyle {
+    return this.maskStyleState;
+  }
+
+  set maskStyle(value: MaskStyle) {
+    this.setAttribute("mask-style", value);
+  }
+
+  get hideAyahMarkers(): boolean {
+    return this.hideAyahMarkersState;
+  }
+
+  set hideAyahMarkers(value: boolean) {
+    this.setAttribute("hide-ayah-markers", String(value));
+  }
+
+  get hideHeaders(): boolean {
+    return this.hideHeadersState;
+  }
+
+  set hideHeaders(value: boolean) {
+    this.setAttribute("hide-headers", String(value));
   }
 }
 

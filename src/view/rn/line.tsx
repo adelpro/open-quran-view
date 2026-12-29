@@ -1,12 +1,17 @@
 import React from "react";
 import { View, Text } from "react-native";
 import type {
+  HiddenInput,
   LineLayout,
+  MaskStyle,
   MushafLayout,
+  VerseRangeHighlight,
+  VerseRef,
   Word,
   WordClickedData,
   WordLocation,
 } from "../../core";
+import { isHeaderHidden } from "../../core/memorization";
 import type { NumberingSystem } from "../../core/verse-number";
 import { getTextFontFamily, resolveSurahName, type SurahNameFontId } from "../../registry";
 import { LineContent, WordRow, wordFamily } from "./line-content";
@@ -22,8 +27,16 @@ export type LineProps = {
   selectedWordId: number | null;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
+  highlightedVerseRange?: VerseRangeHighlight | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  rangeHighlightColor?: string;
+  hidden?: HiddenInput;
+  revealedWords?: WordLocation[];
+  revealedVerses?: VerseRef[];
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: boolean;
+  hideHeaders?: boolean;
   /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
   ahkam?: boolean;
   fontVariant?: string;
@@ -53,8 +66,16 @@ export const Line: React.FC<LineProps> = ({
   selectedWordId,
   highlightedWords,
   highlightedVerse,
+  highlightedVerseRange,
   wordHighlightColor,
   verseHighlightColor,
+  rangeHighlightColor,
+  hidden,
+  revealedWords,
+  revealedVerses,
+  maskStyle,
+  hideAyahMarkers,
+  hideHeaders,
   ahkam,
   fontVariant,
   centered: forceCenter,
@@ -65,6 +86,7 @@ export const Line: React.FC<LineProps> = ({
 }) => {
   if (line.lineType === "header") {
     const name = resolveSurahName(surahNameFont, line.surahNumber ?? 0);
+    const headerHidden = isHeaderHidden(line.lineNumber, hidden, hideHeaders);
     return (
       <View
         style={{
@@ -73,6 +95,7 @@ export const Line: React.FC<LineProps> = ({
           top: line.y - line.height / 2,
           width: "100%",
           height: line.height,
+          opacity: headerHidden ? 0 : 1,
         }}
       >
         <SurahHeader
@@ -100,6 +123,9 @@ export const Line: React.FC<LineProps> = ({
   // A body line is justified to its box; centred lines (surah starts, short
   // surah ends, bismillah) keep their natural width.
   const justified = line.lineType === "text" && !centered;
+  const bismillahHidden =
+    line.lineType === "bismillah" &&
+    isHeaderHidden(line.lineNumber, hidden, hideHeaders);
 
   return (
     <View
@@ -111,18 +137,28 @@ export const Line: React.FC<LineProps> = ({
         height: line.height,
         justifyContent: "center",
         overflow: "visible",
+        opacity: bismillahHidden ? 0 : 1,
       }}
     >
       {justified ? (
         <WordRow
           words={words}
+          lineNumber={line.lineNumber}
+          theme={theme}
           mushafLayout={mushafLayout}
           fontVariant={fontVariant}
           selectedWordId={selectedWordId}
           highlightedWords={highlightedWords}
           highlightedVerse={highlightedVerse}
+          highlightedVerseRange={highlightedVerseRange}
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
+          rangeHighlightColor={rangeHighlightColor}
+          hidden={hidden}
+          revealedWords={revealedWords}
+          revealedVerses={revealedVerses}
+          maskStyle={maskStyle}
+          hideAyahMarkers={hideAyahMarkers}
           ahkam={ahkam}
           onWordPress={onWordPress}
           onWordLongPress={onWordLongPress}
@@ -145,13 +181,22 @@ export const Line: React.FC<LineProps> = ({
         >
           <LineContent
             words={words}
+            lineNumber={line.lineNumber}
+            theme={theme}
             mushafLayout={mushafLayout}
             fontVariant={fontVariant}
             selectedWordId={selectedWordId}
             highlightedWords={highlightedWords}
             highlightedVerse={highlightedVerse}
+            highlightedVerseRange={highlightedVerseRange}
             wordHighlightColor={wordHighlightColor}
             verseHighlightColor={verseHighlightColor}
+            rangeHighlightColor={rangeHighlightColor}
+            hidden={hidden}
+            revealedWords={revealedWords}
+            revealedVerses={revealedVerses}
+            maskStyle={maskStyle}
+            hideAyahMarkers={hideAyahMarkers}
             ahkam={ahkam}
             onWordPress={onWordPress}
             onWordLongPress={onWordLongPress}

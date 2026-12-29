@@ -144,16 +144,24 @@ Types: `LineLayout`, `WordLayout`, `PageMetrics`, `PageLayout`,
 
 Types: `VerseLocation`, `NavigationInfo`.
 
-## Word matching and verse highlight geometry
+## Word matching, verse highlight geometry and memorisation
 
 | Export | Signature | Description |
 |--------|-----------|-------------|
 | `matchesWordLocation` | `(word: MatchableWord, location: WordLocation) => boolean` | Matches by `id` when provided, else by `{ surah, verse, position }`. |
 | `isWordHighlighted` | `(word: MatchableWord, highlightedWords: readonly WordLocation[] \| undefined, selectedWordId?: number \| null) => boolean` | Shared highlight rule for all three views. |
-| `findVerseRuns` | `(words: readonly { surah; verse }[], verse: VerseRef \| null \| undefined) => VerseRun[]` | Contiguous verse runs with `isStart` / `isEnd` flags. |
+| `compareVerseRef` | `(a: VerseRef, b: VerseRef) => number` | Orders two `{ surah, verse }` references in reading order. |
+| `isVerseInRange` | `(word: VerseRef, range: VerseRangeHighlight \| null \| undefined) => boolean` | True for `"page"` or when `word` is inside the normalized inclusive `VerseRange`. |
+| `findWordRuns` | `<T>(words: readonly T[], predicate: (word: T) => boolean) => VerseRun[]` | Contiguous runs matching an arbitrary predicate with `isStart` / `isEnd` flags. |
+| `findVerseRuns` | `(words: readonly VerseRef[], verse: VerseRef \| null \| undefined) => VerseRun[]` | Contiguous verse runs with `isStart` / `isEnd` flags. |
+| `findVerseRangeRuns` | `(words: readonly VerseRef[], range: VerseRangeHighlight \| null \| undefined) => VerseRun[]` | Contiguous runs inside a `VerseRange` or `"page"`. |
+| `isWordHidden` | `(word: MatchableWord & { charType?: CharType }, lineNumber: number, hidden: HiddenInput, options?: HiddenOptions) => boolean` | Layout-preserving memorisation mask predicate. Keeps ayah markers visible unless `hideAyahMarkers` is `true`; `revealedWords` and `revealedVerses` override `hidden`. |
+| `isHeaderHidden` | `(lineNumber: number, hidden: HiddenInput, hideHeaders?: boolean) => boolean` | True only when `hideHeaders` is `true` and `hidden` covers the full page or a `{ lines }` target containing `lineNumber`. |
 | `unionRect` | `(rects: readonly Rect[]) => Rect \| null` | Bounding box of rects, or `null` for none. |
 
-Types: `MatchableWord`, `Rect`, `VerseRef`, `VerseRun`.
+Types: `MatchableWord`, `Rect`, `VerseRef`, `VerseRange`, `VerseRangeHighlight`,
+`VerseRun`, `MaskStyle` (`"blank" | "underline" | "blur"`), `HiddenTarget`,
+`HiddenInput`, `HiddenOptions`.
 
 ## Ahkam colours and segments
 

@@ -22,6 +22,10 @@ import {
   type Word,
   type WordClickedData,
   type WordLocation,
+  type VerseRef,
+  type VerseRangeHighlight,
+  type HiddenInput,
+  type MaskStyle,
 } from "../../core";
 export { prefetchPage } from "../../core";
 import { getLayout } from "../../registry";
@@ -54,6 +58,12 @@ export type {
   SurahNameFontId,
   WordClickedData,
   WordLocation,
+  VerseRef,
+  VerseRange,
+  VerseRangeHighlight,
+  HiddenTarget,
+  HiddenInput,
+  MaskStyle,
 } from "../../core";
 
 export type OpenQuranViewProps = {
@@ -73,8 +83,16 @@ export type OpenQuranViewProps = {
   onFullscreenToggle?: (isFullscreen: boolean) => void;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
+  highlightedVerseRange?: VerseRangeHighlight | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  rangeHighlightColor?: string;
+  hidden?: HiddenInput;
+  revealedWords?: WordLocation[];
+  revealedVerses?: VerseRef[];
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: boolean;
+  hideHeaders?: boolean;
   navigationControls?: boolean;
   ratio?: boolean | number;
   fit?: "width" | "height";
@@ -97,7 +115,7 @@ export type OpenQuranViewProps = {
   onFitScale?: (scale: number) => void;
 };
 
-export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
+export function OpenQuranView({
   page = 1,
   width,
   height,
@@ -115,9 +133,17 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   onFullscreenToggle,
   highlightedWords = [],
   highlightedVerse = null,
+  highlightedVerseRange = null,
   surahNameFont,
   wordHighlightColor,
   verseHighlightColor,
+  rangeHighlightColor,
+  hidden,
+  revealedWords,
+  revealedVerses,
+  maskStyle = "blank",
+  hideAyahMarkers = false,
+  hideHeaders = false,
   navigationControls = false,
   fit = "width",
   ornamentStyle = "auto",
@@ -127,7 +153,7 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
   backgroundColor,
   fitScaleOverride,
   onFitScale,
-}: OpenQuranViewProps) => {
+}: OpenQuranViewProps): React.JSX.Element {
   // The official Al-Madinah Mushaf standard medium edition measures ~14x20 cm.
   // 14 / 20 = 0.7, giving a ratio of 1:1.43.
   // Other editions include Large/Premium (~20x28 cm, 0.71 ratio) and Travel/Small (~11.5x18.7 cm, ~0.61 ratio).
@@ -633,8 +659,16 @@ export const OpenQuranView: React.FC<OpenQuranViewProps> = ({
                   paddingRight={pageLayout.metrics.pagePadding.right}
                   highlightedWords={highlightedWords}
                   highlightedVerse={highlightedVerse}
+                  highlightedVerseRange={highlightedVerseRange}
                   wordHighlightColor={wordHighlightColor}
                   verseHighlightColor={verseHighlightColor}
+                  rangeHighlightColor={rangeHighlightColor}
+                  hidden={hidden}
+                  revealedWords={revealedWords}
+                  revealedVerses={revealedVerses}
+                  maskStyle={maskStyle}
+                  hideAyahMarkers={hideAyahMarkers}
+                  hideHeaders={hideHeaders}
                   ornamentStyle={ornamentStyle}
                   numberingSystem={numberingSystem}
                   fontVariant={fontVariant}

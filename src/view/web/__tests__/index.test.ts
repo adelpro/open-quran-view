@@ -284,4 +284,112 @@ describe("OpenQuranView web interaction", () => {
       .filter((call) => String(call[0]).includes("pages/002.json"));
     expect(pageFetches).toHaveLength(0);
   });
+
+  it("renders highlighted-verse-range underneath highlighted-verse", async () => {
+    const el = await mount({
+      page: "1",
+      "highlighted-verse-range": JSON.stringify({
+        from: { surah: 1, verse: 1 },
+        to: { surah: 1, verse: 3 },
+      }),
+      "highlighted-verse": JSON.stringify({ surah: 1, verse: 2 }),
+      "range-highlight-color": "rgba(0, 200, 100, 0.2)",
+    });
+    const rangeSegs = el.shadowRoot!.querySelectorAll(".quran-range-highlight-segment");
+    const verseSegs = el.shadowRoot!.querySelectorAll(".quran-verse-run-segment");
+    expect(rangeSegs.length).toBeGreaterThan(0);
+    expect(verseSegs.length).toBeGreaterThan(0);
+    expect((rangeSegs[0] as HTMLElement).style.backgroundColor).toBe(
+      "rgba(0, 200, 100, 0.2)",
+    );
+
+    el.verseRangeHighlight = "page";
+    expect(el.getAttribute("highlighted-verse-range")).toBe("page");
+    expect(
+      el.shadowRoot!.querySelectorAll(".quran-range-highlight-segment").length,
+    ).toBeGreaterThanOrEqual(rangeSegs.length);
+  });
+
+  it("masks hidden-range words, respects revealed overrides, mask-style, and hide-ayah-markers", async () => {
+    const el = await mount({
+      page: "1",
+      "hidden-range": "page",
+      "mask-style": "underline",
+    });
+    const words = Array.from(
+      el.shadowRoot!.querySelectorAll<HTMLElement>(".quran-word"),
+    );
+    const bodyWord = words.find((w) => w.dataset.charType === "word" && w.dataset.verse !== "0")!;
+    const endMarker = words.find((w) => w.dataset.charType === "end");
+    expect(bodyWord.dataset.hidden).toBe("true");
+    expect(bodyWord.dataset.maskStyle).toBe("underline");
+    if (endMarker) expect(endMarker.dataset.hidden).toBeUndefined();
+
+    // Hidden word still dispatches wordClick
+    const handler = vi.fn();
+    el.addEventListener("wordClick", handler);
+    fireEvent.click(bodyWord);
+    expect(handler).toHaveBeenCalledTimes(1);
+
+    // Reveal word via JS property setter
+    el.revealedWords = [
+      {
+        surah: Number(bodyWord.dataset.surah),
+        verse: Number(bodyWord.dataset.verse),
+        position: Number(bodyWord.dataset.position),
+        id: Number(bodyWord.dataset.wordId),
+      },
+    ];
+    expect(bodyWord.dataset.hidden).toBeUndefined();
+
+    // Reveal verse via attribute
+    el.revealedWords = [];
+    expect(bodyWord.dataset.hidden).toBe("true");
+    el.setAttribute(
+      "revealed-verses",
+      JSON.stringify([
+        {
+          surah: Number(bodyWord.dataset.surah),
+          verse: Number(bodyWord.dataset.verse),
+        },
+      ]),
+    );
+    expect(bodyWord.dataset.hidden).toBeUndefined();
+
+    // Hide ayah markers & switch mask style
+    el.revealedVerses = [];
+    el.hideAyahMarkers = true;
+    el.maskStyle = "blur";
+    expect(bodyWord.dataset.maskStyle).toBe("blur");
+    if (endMarker) expect(endMarker.dataset.hidden).toBe("true");
+
+    // Header hidden only when hideHeaders is true
+    const headerLine = el.shadowRoot!.querySelector(
+      ".quran-line[data-line-type='header']",
+    ) as HTMLElement | null;
+    if (headerLine) {
+      expect(headerLine.dataset.headerHidden).toBeUndefined();
+      el.hideHeaders = true;
+      expect(headerLine.dataset.headerHidden).toBe("true");
+    }
+
+    // Clear hiddenRange
+    el.hiddenRange = undefined;
+    expect(el.hasAttribute("hidden-range")).toBe(false);
+    expect(bodyWord.dataset.hidden).toBeUndefined();
+  });
+
+  it("supports line-range hidden-range JSON", async () => {
+    const el = await mount({
+      page: "1",
+      "hidden-range": JSON.stringify({ lines: [2, 2] }),
+    });
+    const hiddenLines = new Set(
+      Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>(".quran-word[data-hidden='true']"))
+        .map((w) => w.closest<HTMLElement>(".quran-line")?.dataset.line),
+    );
+    for (const ln of hiddenLines) {
+      expect(ln).toBe("2");
+    }
+  });
 });

@@ -7,6 +7,10 @@ import {
   listFontVariants,
   listOrnamentStyles,
   setDataBaseUrl,
+  type MaskStyle,
+  type PageLayout,
+  type VerseRef,
+  type WordLocation,
 } from "open-quran-view/core";
 
 declare global {
@@ -88,6 +92,74 @@ const customBgToggle = document.getElementById(
   "custom-bg-toggle",
 ) as HTMLInputElement;
 const bgColor = document.getElementById("bg-color") as HTMLInputElement;
+const rangeHighlightSelect = document.getElementById(
+  "range-highlight-select",
+) as HTMLSelectElement;
+const hiddenModeSelect = document.getElementById(
+  "hidden-mode-select",
+) as HTMLSelectElement;
+const maskStyleSelect = document.getElementById(
+  "mask-style-select",
+) as HTMLSelectElement;
+const hideMarkersToggle = document.getElementById(
+  "hide-markers-toggle",
+) as HTMLInputElement;
+const resetRevealsBtn = document.getElementById(
+  "reset-reveals-btn",
+) as HTMLButtonElement;
+
+let pageVerses: VerseRef[] = [];
+let revealedWords: WordLocation[] = [];
+
+function extractPageVerses(layout: PageLayout): VerseRef[] {
+  const seen = new Set<string>();
+  const out: VerseRef[] = [];
+  for (const line of layout.lines) {
+    if (line.lineType !== "text") continue;
+    for (const word of line.words) {
+      if (word.verse <= 0) continue;
+      const key = `${word.surah}:${word.verse}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push({ surah: word.surah, verse: word.verse });
+      }
+    }
+  }
+  return out;
+}
+
+function firstThreeRange(): { from: VerseRef; to: VerseRef } | null {
+  if (pageVerses.length === 0) return null;
+  const from = pageVerses[0];
+  const to = pageVerses[Math.min(2, pageVerses.length - 1)];
+  return { from, to };
+}
+
+function syncRangeAndMask(): void {
+  const rangeMode = rangeHighlightSelect.value;
+  if (rangeMode === "page") {
+    viewer.verseRangeHighlight = "page";
+  } else if (rangeMode === "first3") {
+    viewer.verseRangeHighlight = firstThreeRange();
+  } else {
+    viewer.verseRangeHighlight = null;
+  }
+
+  const hideMode = hiddenModeSelect.value;
+  if (hideMode === "page") {
+    viewer.hiddenRange = "page";
+  } else if (hideMode === "bottom-half") {
+    viewer.hiddenRange = { lines: [8, 15] };
+  } else if (hideMode === "first3") {
+    viewer.hiddenRange = firstThreeRange();
+  } else {
+    viewer.hiddenRange = undefined;
+  }
+
+  viewer.maskStyle = maskStyleSelect.value as MaskStyle;
+  viewer.hideAyahMarkers = hideMarkersToggle.checked;
+  viewer.revealedWords = revealedWords;
+}
 
 /**
  * Fills the face picker for a layout and selects the layout's own face, so
@@ -271,7 +343,23 @@ bgColor.addEventListener("input", applyBackground);
 clearHighlightsBtn.addEventListener("click", () => {
   viewer.removeAttribute("highlighted-verse");
   viewer.setAttribute("highlighted-words", "[]");
+  rangeHighlightSelect.value = "off";
+  hiddenModeSelect.value = "off";
+  revealedWords = [];
+  syncRangeAndMask();
   if (controlledSelection.checked) viewer.selectedWordId = null;
+});
+
+rangeHighlightSelect.addEventListener("change", syncRangeAndMask);
+hiddenModeSelect.addEventListener("change", () => {
+  revealedWords = [];
+  syncRangeAndMask();
+});
+maskStyleSelect.addEventListener("change", syncRangeAndMask);
+hideMarkersToggle.addEventListener("change", syncRangeAndMask);
+resetRevealsBtn.addEventListener("click", () => {
+  revealedWords = [];
+  viewer.revealedWords = [];
 });
 
 viewer.addEventListener("fitScale", (e: Event) => {
@@ -280,7 +368,11 @@ viewer.addEventListener("fitScale", (e: Event) => {
 });
 
 viewer.addEventListener("load", (e: Event) => {
-  // console.log("Page loaded:", (e as CustomEvent).detail);
+  const layout = (e as CustomEvent<PageLayout>).detail;
+  if (layout?.lines) {
+    pageVerses = extractPageVerses(layout);
+    syncRangeAndMask();
+  }
 });
 
 function handleWordActivation(e: Event, via: "click" | "longpress") {
@@ -292,6 +384,29 @@ function handleWordActivation(e: Event, via: "click" | "longpress") {
     text?: string;
     charType?: string;
   };
+
+  if (
+    hiddenModeSelect.value !== "off" &&
+    detail.surahNumber != null &&
+    detail.ayahNumber != null &&
+    detail.position != null
+  ) {
+    const exists = revealedWords.some((w) => w.id === detail.id);
+    revealedWords = exists
+      ? revealedWords.filter((w) => w.id !== detail.id)
+      : [
+          ...revealedWords,
+          {
+            surah: detail.surahNumber,
+            verse: detail.ayahNumber,
+            position: detail.position,
+            id: detail.id,
+          },
+        ];
+    viewer.revealedWords = revealedWords;
+    wordInfo.innerHTML = `<strong>${exists ? "Word Hidden" : "Word Revealed"}:</strong> ${detail.text ?? ""} (${detail.surahNumber}:${detail.ayahNumber}:${detail.position})`;
+    return;
+  }
 
   if (controlledSelection.checked) {
     viewer.selectedWordId = detail.id;
@@ -380,6 +495,8 @@ viewer.addEventListener("wordLongPress", (e: Event) =>
 viewer.addEventListener("pageChange", (e: Event) => {
   const detail = (e as CustomEvent<number>).detail;
   pageInput.value = String(detail);
+  revealedWords = [];
+  viewer.revealedWords = [];
 });
 
 console.log("Open Quran View web example loaded successfully");

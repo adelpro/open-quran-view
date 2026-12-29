@@ -119,8 +119,16 @@ function App() {
 | `ahkam` | boolean | `true` | Colour letters by ahkam rule when the pack ships ranges; `false` draws ink only |
 | `highlightedWords` | `WordLocation[]` | `[]` | Words to highlight; each entry matches by `id` when set, otherwise by `{ surah, verse, position }` |
 | `highlightedVerse` | `{ surah: number, verse: number } \| null` | `null` | Verse to highlight (line background) |
+| `highlightedVerseRange` | `VerseRangeHighlight \| null` | `null` | Optional contiguous ayah-range backdrop (`{ from, to }` or `"page"`), painted underneath `highlightedVerse` |
 | `wordHighlightColor` | `string` | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
 | `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
+| `rangeHighlightColor` | `string` | `verseHighlightColor` | Optional backdrop color for `highlightedVerseRange` |
+| `hidden` | `HiddenInput` | `undefined` | Memorisation mask target (`true` / `"page"`, `VerseRange`, `{ lines: [start, end] }`, `VerseRef[]`, or an array of targets) |
+| `revealedWords` | `WordLocation[]` | `[]` | Words that punch through `hidden` (for tap-to-peek or progressive reveal) |
+| `revealedVerses` | `VerseRef[]` | `[]` | Verses that punch through `hidden` |
+| `maskStyle` | `"blank" \| "underline" \| "blur"` | `"blank"` | Layout-preserving mask appearance for hidden words |
+| `hideAyahMarkers` | `boolean` | `false` | Also mask ayah end markers when `hidden` matches them |
+| `hideHeaders` | `boolean` | `false` | Also mask surah headers and basmala lines when `hidden` covers the page or their line number |
 | `ornamentStyle` | `"auto" \| OrnamentStyle \| "none"` | `"auto"` | Decoration set for ayah markers and surah headers. `auto` uses the layout's printed mushaf; `none` draws plain text |
 | `numberingSystem` | `"auto" \| "arab" \| "arabext" \| "latn"` | `"auto"` | Digits for ayah numbers. `auto` follows the host locale through `Intl.NumberFormat` |
 | `fontVariant` | string | layout's choice | Text face id from `listFontVariants(layout)`. Omit to use the layout's own face |
@@ -309,8 +317,16 @@ registerOpenQuranView();
 | `theme` | string | `"light"` | Color theme (`light` or `dark`) |
 | `highlighted-words` | string | `undefined` | JSON string of `WordLocation[]` |
 | `highlighted-verse` | string | `undefined` | JSON string of `{ surah: number, verse: number }` |
+| `highlighted-verse-range` | string | `undefined` | `"page"` or JSON string of `VerseRange` (`{ from, to }`) |
 | `word-highlight-color` | string | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
 | `verse-highlight-color` | string | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
+| `range-highlight-color` | string | `verse-highlight-color` | Optional backdrop color for `highlighted-verse-range` |
+| `hidden-range` | string | `undefined` | Memorisation mask target (`"true"`, `"page"`, or JSON for `HiddenInput`). Named `hidden-range` to avoid colliding with the native HTML `hidden` attribute |
+| `revealed-words` | string | `undefined` | JSON string of `WordLocation[]` that override `hidden-range` |
+| `revealed-verses` | string | `undefined` | JSON string of `VerseRef[]` that override `hidden-range` |
+| `mask-style` | string | `"blank"` | `"blank"`, `"underline"`, or `"blur"` |
+| `hide-ayah-markers` | string | `"false"` | Set to `"true"` to also mask ayah end markers |
+| `hide-headers` | string | `"false"` | Set to `"true"` to also mask surah headers and basmala lines |
 | `navigation-controls` | string | `"false"` | Show built-in page navigation |
 | `ornament-style` | string | `"auto"` | Decoration set (`auto`, a style id, or `none`) |
 | `numbering-system` | string | `"auto"` | Ayah digits (`auto`, `arab`, `arabext`, `latn`) |
@@ -371,6 +387,15 @@ viewer.verseHighlightColorOverride = 'rgba(135, 206, 250, 0.25)';
 viewer.selectedWordId = 5;
 viewer.selectedWordId = null;
 viewer.selectedWordId = undefined;
+
+// Verse range highlight and memorisation masking
+viewer.verseRangeHighlight = { from: { surah: 2, verse: 1 }, to: { surah: 2, verse: 5 } };
+viewer.rangeHighlightColorOverride = 'rgba(0, 200, 100, 0.2)';
+viewer.hiddenRange = 'page';
+viewer.revealedVerses = [{ surah: 2, verse: 1 }];
+viewer.maskStyle = 'underline';
+viewer.hideAyahMarkers = false;
+viewer.hideHeaders = false;
 ```
 
 Words are `role="button"` elements with `tabIndex=0`, `aria-pressed`, and
@@ -428,8 +453,16 @@ function App() {
 | `ahkam` | boolean | `true` | Colour letters per ahkam rule when the pack ships ranges |
 | `highlightedWords` | `WordLocation[]` | `[]` | Words to highlight; matched by `id` when set |
 | `highlightedVerse` | `{ surah: number, verse: number } \| null` | `null` | Verse to highlight |
+| `highlightedVerseRange` | `VerseRangeHighlight \| null` | `null` | Optional contiguous ayah-range backdrop (`{ from, to }` or `"page"`), painted underneath `highlightedVerse` |
 | `wordHighlightColor` | `string` | `"rgba(255, 215, 0, 0.5)"` | Word highlight color |
 | `verseHighlightColor` | `string` | `"rgba(135, 206, 250, 0.25)"` | Verse highlight color |
+| `rangeHighlightColor` | `string` | `verseHighlightColor` | Optional backdrop color for `highlightedVerseRange` |
+| `hidden` | `HiddenInput` | `undefined` | Memorisation mask target (`true` / `"page"`, `VerseRange`, `{ lines: [start, end] }`, `VerseRef[]`, or an array of targets) |
+| `revealedWords` | `WordLocation[]` | `[]` | Words that punch through `hidden` (for tap-to-peek or progressive reveal) |
+| `revealedVerses` | `VerseRef[]` | `[]` | Verses that punch through `hidden` |
+| `maskStyle` | `"blank" \| "underline" \| "blur"` | `"blank"` | Layout-preserving mask appearance (`"blur"` renders a translucent pill on native) |
+| `hideAyahMarkers` | `boolean` | `false` | Also mask ayah end markers when `hidden` matches them |
+| `hideHeaders` | `boolean` | `false` | Also mask surah headers and basmala lines when `hidden` covers the page or their line number |
 | `onWordPress` | `(word: WordClickedData) => void` | - | Called when a word is pressed; the word is selected internally even without this callback unless `selectedWordId` is controlled |
 | `onWordLongPress` | `(word: WordClickedData) => void` | - | Called when a word is long-pressed; also updates the internal selection unless controlled |
 | `selectedWordId` | `number \| null` | - | Controlled highlighted word id; when provided, word presses no longer update the highlight. Pass `null` to clear |
@@ -592,6 +625,8 @@ URIs).
 | Event Handling | React props (`onWordClick`, `onWordLongPress`) | Custom events (`wordClick`, `wordLongPress`, `fitScale`) | React props (`onWordPress`, `onWordLongPress`) |
 | Payload | full `WordClickedData` | full `WordClickedData` | full `WordClickedData` |
 | Selection | `selectedWordId` controlled + internal | `selected-word-id` attribute/property + internal | `selectedWordId` controlled + internal |
+| Range highlight | `highlightedVerseRange`, `rangeHighlightColor` | `highlighted-verse-range`, `range-highlight-color` | `highlightedVerseRange`, `rangeHighlightColor` |
+| Memorisation mask | `hidden`, `revealedWords`, `revealedVerses`, `maskStyle`, `hideAyahMarkers`, `hideHeaders` | `hidden-range`, `revealed-words`, `revealed-verses`, `mask-style`, `hide-ayah-markers`, `hide-headers` | `hidden`, `revealedWords`, `revealedVerses`, `maskStyle`, `hideAyahMarkers`, `hideHeaders` |
 | Ahkam toggle | `ahkam` prop (default `true`) | `ahkam` attribute (default `"true"`) | `ahkam` prop (default `true`) |
 | Surah-name face | `surahNameFont` (fallback header) | `surah-name-font` (fallback header) | `surahNameFont` (header ornament) |
 | Geometry | `verticalPadding`, `backgroundColor`, `fitScaleOverride`, `onFitScale` | matching attributes + `fitScale` event | `verticalPadding`, `backgroundColor`, `fitScaleOverride`, `onFitScale` |
@@ -659,6 +694,18 @@ export type WordClickedData = {
   text: string;
   charType: "word" | "end" | "pause" | "rub" | "sajdah";
 };
+
+export type VerseRef = { surah: number; verse: number };
+export type VerseRange = { from: VerseRef; to: VerseRef };
+export type VerseRangeHighlight = VerseRange | "page";
+export type MaskStyle = "blank" | "underline" | "blur";
+export type HiddenTarget =
+  | boolean
+  | "page"
+  | VerseRange
+  | { lines: readonly [number, number] }
+  | readonly VerseRef[];
+export type HiddenInput = HiddenTarget | readonly HiddenTarget[] | null | undefined;
 ```
 
 ### React Props

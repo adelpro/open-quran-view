@@ -109,15 +109,56 @@ codepoints (ties broken by precedence) and ignores writing marks.
 
 ## Highlight layers
 
-All three views expose two independent highlight layers:
+All three views expose three independent highlight layers:
 
 | Layer | Props (React / RN) | Web attribute | Matches |
 | --- | --- | --- | --- |
-| Word | `highlightedWords`, `wordHighlightColor` | `highlighted-words`, `word-highlight-color` | `WordLocation` |
+| Range | `highlightedVerseRange`, `rangeHighlightColor` | `highlighted-verse-range`, `range-highlight-color` | `VerseRange` (`{ from, to }`) or `"page"` |
 | Verse | `highlightedVerse`, `verseHighlightColor` | `highlighted-verse`, `verse-highlight-color` | `{ surah, verse }` |
+| Word | `highlightedWords`, `wordHighlightColor` | `highlighted-words`, `word-highlight-color` | `WordLocation` |
 
-Word highlights paint on top of the verse highlight. Defaults are
-`rgba(255, 215, 0, 0.5)` for words and `rgba(135, 206, 250, 0.25)` for verses.
+Layer order (bottom to top): **Range → Verse → Word**. Defaults are
+`rgba(255, 215, 0, 0.5)` for words and `rgba(135, 206, 250, 0.25)` for verses
+(and for ranges when `rangeHighlightColor` is omitted).
+
+Keeping `highlightedVerseRange` separate from `highlightedVerse` lets an app
+highlight an entire memorisation passage (for example `2:1–2:5` or `"page"`)
+while still highlighting the active ayah during recitation.
+
+## Memorisation masking
+
+All three views support layout-preserving memorisation masking without ever
+collapsing the printed 15-line mushaf grid:
+
+| Prop (React / RN) | Web attribute | Default | Purpose |
+| --- | --- | --- | --- |
+| `hidden` | `hidden-range` | `undefined` | `true` / `"page"`, `VerseRange`, `{ lines: [start, end] }`, `VerseRef[]`, or an array of targets |
+| `revealedWords` | `revealed-words` | `[]` | Words that punch through `hidden` |
+| `revealedVerses` | `revealed-verses` | `[]` | Verses that punch through `hidden` |
+| `maskStyle` | `mask-style` | `"blank"` | `"blank"` (invisible ink), `"underline"` (dashed rule), or `"blur"` (CSS blur on web, translucent pill on RN) |
+| `hideAyahMarkers` | `hide-ayah-markers` | `false` | Keep ayah end markers visible as landmarks unless `true` |
+| `hideHeaders` | `hide-headers` | `false` | Hide surah headers and basmala lines only when `true` and covered by page/line mask |
+
+Hidden words remain interactive (`onWordClick` / `onWordPress` / `wordClick`
+and long-press still fire), so tap-to-peek takes only a few lines of host
+state:
+
+```tsx
+const [revealed, setRevealed] = useState<WordLocation[]>([]);
+
+<OpenQuranView
+  page={2}
+  hidden={{ from: { surah: 2, verse: 1 }, to: { surah: 2, verse: 5 } }}
+  revealedWords={revealed}
+  maskStyle="underline"
+  onWordClick={(word) =>
+    setRevealed((prev) => [
+      ...prev,
+      { surah: word.surahNumber, verse: word.ayahNumber, position: word.position, id: word.id },
+    ])
+  }
+/>
+```
 
 A pack's `Word.position` restarts on every line, so a word on the second line
 of an ayah is not identified by its ayah-wide index. React and Web match a

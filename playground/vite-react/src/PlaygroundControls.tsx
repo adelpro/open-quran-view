@@ -52,6 +52,25 @@ export const SCALE_OPTIONS = [
   { value: "1", label: "1" },
 ];
 
+export const RANGE_HIGHLIGHT_OPTIONS = [
+  { value: "off", label: "إيقاف" },
+  { value: "page", label: "كامل الصفحة" },
+  { value: "first3", label: "أول ٣ آيات" },
+] as const;
+
+export const HIDE_MODE_OPTIONS = [
+  { value: "off", label: "إيقاف" },
+  { value: "page", label: "كامل الصفحة" },
+  { value: "bottom-half", label: "النصف السفلي" },
+  { value: "first3", label: "أول ٣ آيات" },
+] as const;
+
+export const MASK_STYLE_OPTIONS = [
+  { value: "blank", label: "فراغ" },
+  { value: "underline", label: "تسطير" },
+  { value: "blur", label: "تمويه" },
+] as const;
+
 export type PlaygroundControlsProps = {
   theme: "light" | "dark";
   mushafLayout: MushafLayout;
@@ -80,6 +99,15 @@ export type PlaygroundControlsProps = {
   customBackground: string;
   setCustomBackground: (value: string) => void;
   lastWordEvent: string;
+  rangeHighlight: "off" | "page" | "first3";
+  setRangeHighlight: (value: "off" | "page" | "first3") => void;
+  hideMode: "off" | "page" | "bottom-half" | "first3";
+  setHideMode: (value: "off" | "page" | "bottom-half" | "first3") => void;
+  maskStyle: "blank" | "underline" | "blur";
+  setMaskStyle: (value: "blank" | "underline" | "blur") => void;
+  hideAyahMarkers: boolean;
+  setHideAyahMarkers: (value: boolean) => void;
+  resetReveals: () => void;
   themeToggle: () => void;
   onAfterChange?: () => void;
 };
@@ -111,6 +139,15 @@ export function PlaygroundControls({
   customBackground,
   setCustomBackground,
   lastWordEvent,
+  rangeHighlight,
+  setRangeHighlight,
+  hideMode,
+  setHideMode,
+  maskStyle,
+  setMaskStyle,
+  hideAyahMarkers,
+  setHideAyahMarkers,
+  resetReveals,
   themeToggle,
   onAfterChange,
 }: PlaygroundControlsProps) {
@@ -320,6 +357,85 @@ export function PlaygroundControls({
         <span className="field-label">آخر كلمة (اضغط مطولًا 500ms)</span>
         <span className={`status-readout ${theme}`} title={lastWordEvent || "—"}>
           {lastWordEvent || "—"}
+        </span>
+      </div>
+      <label className="field">
+        <span className="field-label">تظليل النطاق</span>
+        <select
+          className={`select ${theme}`}
+          value={rangeHighlight}
+          onChange={(e) => {
+            setRangeHighlight(e.target.value as "off" | "page" | "first3");
+            after();
+          }}
+        >
+          {RANGE_HIGHLIGHT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span className="field-label">إخفاء (للحفظ)</span>
+        <select
+          className={`select ${theme}`}
+          value={hideMode}
+          onChange={(e) => {
+            setHideMode(
+              e.target.value as "off" | "page" | "bottom-half" | "first3",
+            );
+            after();
+          }}
+        >
+          {HIDE_MODE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span className="field-label">نمط الإخفاء</span>
+        <select
+          className={`select ${theme}`}
+          value={maskStyle}
+          onChange={(e) => {
+            setMaskStyle(e.target.value as "blank" | "underline" | "blur");
+            after();
+          }}
+        >
+          {MASK_STYLE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="field">
+        <span className="field-label">أدوات الحفظ</span>
+        <span className={`control-inline ${theme}`}>
+          <label className="checkbox-control compact">
+            <input
+              type="checkbox"
+              checked={hideAyahMarkers}
+              onChange={(e) => {
+                setHideAyahMarkers(e.target.checked);
+                after();
+              }}
+            />
+            <span>إخفاء الأرقام</span>
+          </label>
+          <button
+            type="button"
+            className={`control-btn ${theme}`}
+            onClick={() => {
+              resetReveals();
+              after();
+            }}
+          >
+            إعادة الإخفاء
+          </button>
         </span>
       </div>
       <button

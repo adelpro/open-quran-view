@@ -7,11 +7,17 @@ import {
   listOrnamentStyles,
 } from "open-quran-view/core";
 import type {
+  HiddenInput,
+  MaskStyle,
   MushafLayout,
   NumberingSystem,
   OrnamentChoice,
+  PageLayout,
   SurahNameFontId,
+  VerseRangeHighlight,
+  VerseRef,
   WordClickedData,
+  WordLocation,
 } from "open-quran-view/view/react";
 import type {
   WordMap,
@@ -19,7 +25,6 @@ import type {
   VerseTafseer,
   SelectedTafseer,
 } from "./types/tafseer";
-import type { WordLocation } from "open-quran-view/view/react";
 import { TafseerDialog } from "./components/TafseerDialog";
 import {
   MUSHAF_OPTIONS,
@@ -205,6 +210,12 @@ function App() {
     verse: number;
   } | null>(null);
   const [highlightedWords, setHighlightedWords] = useState<WordLocation[]>([]);
+  const [pageVerses, setPageVerses] = useState<VerseRef[]>([]);
+  const [rangeHighlight, setRangeHighlight] = useState<"off" | "page" | "first3">("off");
+  const [hideMode, setHideMode] = useState<"off" | "page" | "bottom-half" | "first3">("off");
+  const [maskStyle, setMaskStyle] = useState<MaskStyle>("underline");
+  const [hideAyahMarkers, setHideAyahMarkers] = useState(false);
+  const [revealedWords, setRevealedWords] = useState<WordLocation[]>([]);
   const [quranWords, setQuranWords] = useState<WordMap>({});
 
   useEffect(() => {
@@ -263,11 +274,36 @@ function App() {
 
   const handlePageChange = useCallback((newPage: number) => {
     setPage(newPage);
+    setRevealedWords([]);
     const params = new URLSearchParams(window.location.search);
     params.set("page", newPage.toString());
     const newUrl = `${window.location.pathname}?${params.toString()}`;
     window.history.pushState({}, "", newUrl);
   }, []);
+
+  const firstThreeRange =
+    pageVerses.length > 0
+      ? {
+          from: pageVerses[0],
+          to: pageVerses[Math.min(2, pageVerses.length - 1)],
+        }
+      : null;
+
+  const highlightedVerseRange: VerseRangeHighlight | null =
+    rangeHighlight === "page"
+      ? "page"
+      : rangeHighlight === "first3"
+        ? firstThreeRange
+        : null;
+
+  const hidden: HiddenInput =
+    hideMode === "page"
+      ? "page"
+      : hideMode === "bottom-half"
+        ? { lines: [8, 15] }
+        : hideMode === "first3"
+          ? firstThreeRange
+          : undefined;
 
   // Warm the neighbouring pages so a flip paints from cache.
   useEffect(() => {
@@ -279,6 +315,23 @@ function App() {
     setLastWordEvent(
       `${word.charType} · ${word.surahNumber}:${word.ayahNumber} #${word.position}`,
     );
+    if (hideMode !== "off") {
+      setRevealedWords((prev) => {
+        const exists = prev.some((w) => w.id === word.id);
+        return exists
+          ? prev.filter((w) => w.id !== word.id)
+          : [
+              ...prev,
+              {
+                surah: word.surahNumber,
+                verse: word.ayahNumber,
+                position: word.position,
+                id: word.id,
+              },
+            ];
+      });
+      return;
+    }
     if (controlledSelection) {
       setSelectedWordId(word.id);
     }
@@ -326,7 +379,7 @@ function App() {
       }
       return;
     }
-  }, [quranWords, controlledSelection]);
+  }, [quranWords, controlledSelection, hideMode]);
 
   const closeTafseerDialog = useCallback(() => {
     setSelectedTafseer(null);
@@ -340,10 +393,28 @@ function App() {
     setSelectedWordId(null);
     setHighlightedWords([]);
     setHighlightedVerse(null);
+    setRangeHighlight("off");
+    setHideMode("off");
+    setRevealedWords([]);
     setLastWordEvent("");
   }, []);
 
-  const handleLoad = useCallback(() => {}, []);
+  const handleLoad = useCallback((layout: PageLayout) => {
+    const seen = new Set<string>();
+    const out: VerseRef[] = [];
+    for (const line of layout.lines) {
+      if (line.lineType !== "text") continue;
+      for (const word of line.words) {
+        if (word.verse <= 0) continue;
+        const key = `${word.surah}:${word.verse}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push({ surah: word.surah, verse: word.verse });
+        }
+      }
+    }
+    setPageVerses(out);
+  }, []);
 
   const toggleMobileMenu = useCallback(() => {
     setIsMobileMenuOpen((prev) => !prev);
@@ -381,6 +452,18 @@ function App() {
     customBackground,
     setCustomBackground,
     lastWordEvent,
+    rangeHighlight,
+    setRangeHighlight,
+    hideMode,
+    setHideMode: (value) => {
+      setHideMode(value);
+      setRevealedWords([]);
+    },
+    maskStyle,
+    setMaskStyle,
+    hideAyahMarkers,
+    setHideAyahMarkers,
+    resetReveals: () => setRevealedWords([]),
     themeToggle: () =>
       setTheme((prev) => (prev === "light" ? "dark" : "light")),
   };
@@ -475,7 +558,12 @@ function App() {
           onLoad={handleLoad}
           navigationControls
           highlightedVerse={highlightedVerse || undefined}
+          highlightedVerseRange={highlightedVerseRange}
           highlightedWords={highlightedWords}
+          hidden={hidden}
+          revealedWords={revealedWords}
+          maskStyle={maskStyle}
+          hideAyahMarkers={hideAyahMarkers}
         />
       </div>
 

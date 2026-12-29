@@ -17,12 +17,26 @@ export {
   type MatchableWord,
 } from "./word-location";
 export {
+  compareVerseRef,
+  findVerseRangeRuns,
   findVerseRuns,
+  findWordRuns,
+  isVerseInRange,
   unionRect,
   type Rect,
+  type VerseRange,
+  type VerseRangeHighlight,
   type VerseRef,
   type VerseRun,
 } from "./verse-highlight";
+export {
+  isHeaderHidden,
+  isWordHidden,
+  type HiddenInput,
+  type HiddenOptions,
+  type HiddenTarget,
+  type MaskStyle,
+} from "./memorization";
 
 export {
   getCachedPage,

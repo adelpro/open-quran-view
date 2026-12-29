@@ -326,6 +326,36 @@
                 </select>
             </label>
             <label>
+                Range highlight:
+                <select id="range-highlight-select">
+                    <option value="off">Off</option>
+                    <option value="page">Full page</option>
+                    <option value="first3">First 3 ayahs</option>
+                </select>
+            </label>
+            <label>
+                Hide (Hifz):
+                <select id="hidden-mode-select">
+                    <option value="off">Off</option>
+                    <option value="page">Full page</option>
+                    <option value="bottom-half">Bottom half (lines 8-15)</option>
+                    <option value="first3">First 3 ayahs</option>
+                </select>
+            </label>
+            <label>
+                Mask:
+                <select id="mask-style-select">
+                    <option value="blank">Blank</option>
+                    <option value="underline">Underline</option>
+                    <option value="blur">Blur</option>
+                </select>
+            </label>
+            <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                <input type="checkbox" id="hide-markers-toggle">
+                Hide markers
+            </label>
+            <button id="reset-reveals-btn" style="background: #0e7a57;">Reset reveals</button>
+            <label>
                 Padding:
                 <select id="padding-select">
                     <option value="default">Default 5%</option>

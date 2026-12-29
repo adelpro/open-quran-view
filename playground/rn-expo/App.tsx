@@ -48,11 +48,13 @@ import {
   prefetchPage,
   resolveSurahName,
   surahNumberToFontCode,
+  type MaskStyle,
   type MushafLayout,
   type SurahNameFontId,
   type NumberingSystem,
   type OrnamentChoice,
   type WordClickedData,
+  type WordLocation,
 } from "open-quran-view/view/rn";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Host, Switch } from "@expo/ui";
@@ -97,6 +99,17 @@ type Copy = {
   tafsirWord: string;
   tafsirAyah: string;
   tafsirWordByWord: string;
+  memorization: string;
+  rangeHighlight: string;
+  rangeOff: string;
+  rangePage: string;
+  hideMode: string;
+  hideBottomHalf: string;
+  maskStyle: string;
+  maskBlank: string;
+  maskUnderline: string;
+  maskBlur: string;
+  hideMarkers: string;
   tafsirLoading: string;
   tafsirError: string;
   retry: string;
@@ -158,6 +171,17 @@ const STRINGS: Record<Language, Copy> = {
     tafsirWord: "Word tafsir",
     tafsirAyah: "Ayah tafsir",
     tafsirWordByWord: "Word-by-word tafsir",
+    memorization: "Memorisation",
+    rangeHighlight: "Range highlight",
+    rangeOff: "Off",
+    rangePage: "Full page",
+    hideMode: "Hide text",
+    hideBottomHalf: "Bottom half (8–15)",
+    maskStyle: "Mask style",
+    maskBlank: "Blank",
+    maskUnderline: "Underline",
+    maskBlur: "Blur",
+    hideMarkers: "Hide ayah markers",
     tafsirLoading: "Loading tafsir…",
     tafsirError: "Could not load the tafsir. Check the bundle and try again.",
     retry: "Try again",
@@ -230,6 +254,17 @@ const STRINGS: Record<Language, Copy> = {
     tafsirWord: "تفسير الكلمة",
     tafsirAyah: "تفسير الآية",
     tafsirWordByWord: "تفسير الكلمة كلمةً كلمة",
+    memorization: "الحفظ",
+    rangeHighlight: "تظليل النطاق",
+    rangeOff: "إيقاف",
+    rangePage: "كامل الصفحة",
+    hideMode: "إخفاء النص",
+    hideBottomHalf: "النصف السفلي (٨–١٥)",
+    maskStyle: "نمط الإخفاء",
+    maskBlank: "فراغ",
+    maskUnderline: "تسطير",
+    maskBlur: "تمويه",
+    hideMarkers: "إخفاء أرقام الآيات",
     tafsirLoading: "جارٍ تحميل التفسير…",
     tafsirError: "تعذّر تحميل التفسير. حاول مرة أخرى.",
     retry: "إعادة المحاولة",
@@ -549,6 +584,11 @@ export default function Home() {
     useState<SurahNameFontId>("v4");
   const [tafsirOpen, setTafsirOpen] = useState(false);
   const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
+  const [rangeHighlight, setRangeHighlight] = useState<"off" | "page">("off");
+  const [hideMode, setHideMode] = useState<"off" | "page" | "bottom-half">("off");
+  const [maskStyle, setMaskStyle] = useState<MaskStyle>("underline");
+  const [hideAyahMarkers, setHideAyahMarkers] = useState(false);
+  const [revealedWords, setRevealedWords] = useState<WordLocation[]>([]);
   const [tafsirLoading, setTafsirLoading] = useState(false);
   const [tafsirFailed, setTafsirFailed] = useState(false);
   const [selectedTafsir, setSelectedTafsir] =
@@ -558,6 +598,27 @@ export default function Home() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [navigateOpen, setNavigateOpen] = useState(false);
   const aboutReturnTab = useRef<Tab>("mushaf");
+
+  useEffect(() => {
+    setRevealedWords([]);
+  }, [page]);
+
+  const toggleRevealWord = useCallback((word: WordClickedData) => {
+    setRevealedWords((prev) => {
+      const exists = prev.some((w) => w.id === word.id);
+      return exists
+        ? prev.filter((w) => w.id !== word.id)
+        : [
+            ...prev,
+            {
+              surah: word.surahNumber,
+              verse: word.ayahNumber,
+              position: word.position,
+              id: word.id,
+            },
+          ];
+    });
+  }, []);
 
   const scheme = useColorScheme();
   const resolvedTheme: "light" | "dark" =
@@ -950,7 +1011,22 @@ export default function Home() {
                 verticalPadding={0}
                 ratio={false}
                 selectedWordId={selectedWordId}
+                highlightedVerseRange={rangeHighlight === "page" ? "page" : null}
+                hidden={
+                  hideMode === "page"
+                    ? "page"
+                    : hideMode === "bottom-half"
+                      ? { lines: [8, 15] }
+                      : undefined
+                }
+                revealedWords={revealedWords}
+                maskStyle={maskStyle}
+                hideAyahMarkers={hideAyahMarkers}
                 onWordPress={(word) => {
+                  if (hideMode !== "off") {
+                    toggleRevealWord(word);
+                    return;
+                  }
                   void openTafsir(word);
                 }}
                 onWordLongPress={(word) => {
@@ -974,6 +1050,10 @@ export default function Home() {
           surahNameFont={surahNameFont}
           surahNumber={surahNumber ?? 2}
           perWord={perWord}
+          rangeHighlight={rangeHighlight}
+          hideMode={hideMode}
+          maskStyle={maskStyle}
+          hideAyahMarkers={hideAyahMarkers}
           strings={s}
           editionOptions={EDITION_IDS.map((id) => ({
             value: id,
@@ -1005,6 +1085,13 @@ export default function Home() {
           onAhkam={setAhkam}
           onSurahNameFont={setSurahNameFont}
           onPerWord={setPerWord}
+          onRangeHighlight={setRangeHighlight}
+          onHideMode={(value) => {
+            setHideMode(value);
+            setRevealedWords([]);
+          }}
+          onMaskStyle={setMaskStyle}
+          onHideAyahMarkers={setHideAyahMarkers}
         />
       ) : (
         <ScrollView

@@ -14,6 +14,8 @@ import type {
   WordClickedData,
   WordLocation,
 } from "../../core/types";
+import type { VerseRangeHighlight, VerseRef } from "../../core/verse-highlight";
+import type { HiddenInput, MaskStyle } from "../../core/memorization";
 import type { NumberingSystem } from "../../core/verse-number";
 import {
   defaultFontVariant,
@@ -70,6 +72,20 @@ export {
   layoutHasAhkam,
   type AhkamColorClass,
 } from "../../core/ahkam-classes";
+export {
+  findVerseRangeRuns,
+  isVerseInRange,
+  type VerseRange,
+  type VerseRangeHighlight,
+  type VerseRef,
+} from "../../core/verse-highlight";
+export {
+  isHeaderHidden,
+  isWordHidden,
+  type HiddenInput,
+  type HiddenTarget,
+  type MaskStyle,
+} from "../../core/memorization";
 export { AHKAM_PALETTE, type AhkamPaletteKey } from "../../core/ahkam-palette";
 import { usePageData } from "./hooks/use-page-data";
 import { useBismillah } from "./hooks/use-bismillah";
@@ -115,8 +131,16 @@ export type OpenQuranViewRNProps = {
   onLoad?: (pageNumber: number) => void;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
+  highlightedVerseRange?: VerseRangeHighlight | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  rangeHighlightColor?: string;
+  hidden?: HiddenInput;
+  revealedWords?: WordLocation[];
+  revealedVerses?: VerseRef[];
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: boolean;
+  hideHeaders?: boolean;
   /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
   ahkam?: boolean;
   /**
@@ -185,8 +209,16 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
   onLoad,
   highlightedWords,
   highlightedVerse,
+  highlightedVerseRange,
   wordHighlightColor,
   verseHighlightColor,
+  rangeHighlightColor,
+  hidden,
+  revealedWords,
+  revealedVerses,
+  maskStyle = "blank",
+  hideAyahMarkers = false,
+  hideHeaders = false,
   ahkam = true,
   fontVariant,
   surahNameFont,
@@ -368,8 +400,16 @@ export const OpenQuranViewRN: React.FC<OpenQuranViewRNProps> = ({
           selectedWordId={resolvedSelectedWordId}
           highlightedWords={highlightedWords}
           highlightedVerse={highlightedVerse}
+          highlightedVerseRange={highlightedVerseRange}
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
+          rangeHighlightColor={rangeHighlightColor}
+          hidden={hidden}
+          revealedWords={revealedWords}
+          revealedVerses={revealedVerses}
+          maskStyle={maskStyle}
+          hideAyahMarkers={hideAyahMarkers}
+          hideHeaders={hideHeaders}
           ahkam={ahkam}
           fontVariant={effectiveVariant}
           numberingSystem={numberingSystem}

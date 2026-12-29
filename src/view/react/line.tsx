@@ -7,14 +7,23 @@ import {
   useState,
 } from "react";
 import {
+  findVerseRangeRuns,
+  findVerseRuns,
   formatVerseNumber,
   getAyahMarker,
   getSurahHeader,
+  isHeaderHidden,
+  isWordHidden,
   isWordHighlighted as wordIsHighlighted,
+  type HiddenInput,
   type LineLayout,
+  type MaskStyle,
   type MushafLayout,
   type NumberingSystem,
   type OrnamentChoice,
+  type VerseRangeHighlight,
+  type VerseRef,
+  type VerseRun,
   type Word,
   type WordLayout,
   type WordClickedData,
@@ -60,9 +69,57 @@ type Props = {
   surahNameFont?: SurahNameFontId;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
+  highlightedVerseRange?: VerseRangeHighlight | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  rangeHighlightColor?: string;
+  hidden?: HiddenInput;
+  revealedWords?: WordLocation[];
+  revealedVerses?: VerseRef[];
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: boolean;
+  hideHeaders?: boolean;
 };
+
+type HighlightSegment = {
+  left: number;
+  width: number;
+  isStart: boolean;
+  isEnd: boolean;
+};
+
+function measureRunSegments(
+  container: HTMLElement,
+  runs: readonly VerseRun[],
+): HighlightSegment[] {
+  if (runs.length === 0) return [];
+  const wordElements = Array.from(
+    container.querySelectorAll("[data-word-idx]"),
+  ) as HTMLElement[];
+  const byIdx = new Map<string, HTMLElement>();
+  for (const el of wordElements) {
+    if (el.dataset.wordIdx !== undefined) {
+      byIdx.set(el.dataset.wordIdx, el);
+    }
+  }
+  const segments: HighlightSegment[] = [];
+  for (const run of runs) {
+    const firstEl = byIdx.get(String(run.startIndex));
+    const lastEl = byIdx.get(String(run.endIndex));
+    if (!firstEl || !lastEl) continue;
+    // In RTL, the "first" word (lowest index) is on the right
+    // and the "last" word (highest index) is on the left.
+    const rightEdge = firstEl.offsetLeft + firstEl.offsetWidth;
+    const leftEdge = lastEl.offsetLeft;
+    segments.push({
+      left: leftEdge,
+      width: rightEdge - leftEdge,
+      isStart: run.isStart,
+      isEnd: run.isEnd,
+    });
+  }
+  return segments;
+}
 
 export default function Line({
   line,
@@ -83,8 +140,16 @@ export default function Line({
   paddingRight,
   highlightedWords = [],
   highlightedVerse = null,
+  highlightedVerseRange = null,
   wordHighlightColor = "rgba(255, 215, 0, 0.5)",
   verseHighlightColor = "rgba(135, 206, 250, 0.25)",
+  rangeHighlightColor,
+  hidden,
+  revealedWords,
+  revealedVerses,
+  maskStyle = "blank",
+  hideAyahMarkers = false,
+  hideHeaders = false,
   ornamentStyle = "auto",
   numberingSystem = "auto",
   surahNameFont,
@@ -105,71 +170,45 @@ export default function Line({
   const surahHeader = resolvedOrnamentStyle
     ? getSurahHeader(resolvedOrnamentStyle)
     : undefined;
-  const [highlightRange, setHighlightRange] = useState<{
-    left: number;
-    width: number;
-    isStart: boolean;
-    isEnd: boolean;
-  } | null>(null);
+  const [rangeSegments, setRangeSegments] = useState<HighlightSegment[]>([]);
+  const [verseSegments, setVerseSegments] = useState<HighlightSegment[]>([]);
 
   useLayoutEffect(() => {
-    if (!highlightedVerse || !containerRef.current) {
-      setHighlightRange(null);
-      return;
-    }
-
-    const wordsInLine = line.words;
-    const highlightedIndices = wordsInLine
-      .map((w, i) =>
-        w.surah === highlightedVerse.surah && w.verse === highlightedVerse.verse
-          ? i
-          : -1,
-      )
-      .filter((i) => i !== -1);
-
-    if (highlightedIndices.length === 0) {
-      setHighlightRange(null);
-      return;
-    }
-
-    const firstIdx = highlightedIndices[0];
-    const lastIdx = highlightedIndices[highlightedIndices.length - 1];
-
     const container = containerRef.current;
-    const wordElements = container.querySelectorAll("[data-word-idx]");
-
-    // Find the actual DOM elements for our range
-    // Note: index in wordElements might match line.words index
-    const firstEl = Array.from(wordElements).find(
-      (el) => (el as HTMLElement).dataset.wordIdx === firstIdx.toString(),
-    ) as HTMLElement;
-    const lastEl = Array.from(wordElements).find(
-      (el) => (el as HTMLElement).dataset.wordIdx === lastIdx.toString(),
-    ) as HTMLElement;
-
-    if (firstEl && lastEl) {
-      // In RTL, the "first" word (lowest index) is on the right
-      // the "last" word (highest index) is on the left
-      const rightEdge = firstEl.offsetLeft + firstEl.offsetWidth;
-      const leftEdge = lastEl.offsetLeft;
-
-      // We can't easily know if it's the absolute end without metadata,
-      // but we can use the existing line segment logic.
-      const isStartOfSegment =
-        firstIdx === 0 ||
-        wordsInLine[firstIdx - 1].verse !== highlightedVerse.verse;
-      const isEndOfSegment =
-        lastIdx === wordsInLine.length - 1 ||
-        wordsInLine[lastIdx + 1].verse !== highlightedVerse.verse;
-
-      setHighlightRange({
-        left: leftEdge,
-        width: rightEdge - leftEdge,
-        isStart: isStartOfSegment,
-        isEnd: isEndOfSegment,
-      });
+    if (!container) {
+      setRangeSegments([]);
+      setVerseSegments([]);
+      return;
     }
-  }, [highlightedVerse, line.words, paddingLeft, paddingRight]);
+
+    if (highlightedVerseRange) {
+      setRangeSegments(
+        measureRunSegments(
+          container,
+          findVerseRangeRuns(line.words, highlightedVerseRange),
+        ),
+      );
+    } else {
+      setRangeSegments([]);
+    }
+
+    if (highlightedVerse) {
+      setVerseSegments(
+        measureRunSegments(
+          container,
+          findVerseRuns(line.words, highlightedVerse),
+        ),
+      );
+    } else {
+      setVerseSegments([]);
+    }
+  }, [
+    highlightedVerse,
+    highlightedVerseRange,
+    line.words,
+    paddingLeft,
+    paddingRight,
+  ]);
   const longPressRef = useRef<LongPressDetector | null>(null);
   const wordPayload = (word: WordLayout): WordClickedData => ({
     id: word.id,
@@ -250,6 +289,33 @@ export default function Line({
     const isAyahEnd =
       usesGlobalFont(mushafLayout) && word.charType === "end";
 
+    const wordHidden = isWordHidden(word, line.lineNumber, hidden, {
+      revealedWords,
+      revealedVerses,
+      hideAyahMarkers,
+    });
+
+    const hiddenOuterStyle: CSSProperties =
+      wordHidden && maskStyle === "underline"
+        ? {
+            borderBottom:
+              theme === "dark"
+                ? "1.5px dashed rgba(255,255,255,0.35)"
+                : "1.5px dashed rgba(52,73,94,0.35)",
+          }
+        : {};
+
+    const hiddenInnerStyle: CSSProperties = !wordHidden
+      ? {}
+      : maskStyle === "blur"
+        ? {
+            filter: "blur(6px)",
+            userSelect: "none",
+          }
+        : {
+            opacity: 0,
+          };
+
     // The specific marker you identified (U+FCA1)
     const TARGET_MARKER = "\uFCA1";
     const isTarget = word.text && word.text.includes(TARGET_MARKER);
@@ -284,6 +350,7 @@ export default function Line({
         data-word
         data-char-type={word.charType}
         data-word-idx={index}
+        data-hidden={wordHidden ? "true" : undefined}
         role="button"
         tabIndex={0}
         onClick={() => {
@@ -312,6 +379,7 @@ export default function Line({
           ...markerStyles,
           backgroundColor: isWordHighlighted ? wordHighlightColor : undefined,
           ...highlightStyles,
+          ...hiddenOuterStyle,
         }}
       >
         <span
@@ -327,6 +395,7 @@ export default function Line({
               : usesGlobalFont(mushafLayout)
                 ? textFontStack
                 : "inherit",
+            ...hiddenInnerStyle,
           }}
         >
           {isAyahEnd ? (
@@ -434,71 +503,123 @@ export default function Line({
         overflow: "hidden",
       }}
     >
-      {/* Absolute highlight layer */}
-      {highlightRange && (
+      {/* Absolute highlight layers: range underneath single verse */}
+      {rangeSegments.map((seg, idx) => (
         <div
+          key={`range:${idx}`}
+          data-range-highlight
           style={{
             position: "absolute",
-            left: highlightRange.left,
-            width: highlightRange.width,
+            left: seg.left,
+            width: seg.width,
             height: lineHeight - 4,
             top: 2,
-            backgroundColor: verseHighlightColor,
-            borderTopRightRadius: highlightRange.isStart ? 8 : 0,
-            borderBottomRightRadius: highlightRange.isStart ? 8 : 0,
-            borderTopLeftRadius: highlightRange.isEnd ? 8 : 0,
-            borderBottomLeftRadius: highlightRange.isEnd ? 8 : 0,
+            backgroundColor: rangeHighlightColor ?? verseHighlightColor,
+            borderTopRightRadius: seg.isStart ? 8 : 0,
+            borderBottomRightRadius: seg.isStart ? 8 : 0,
+            borderTopLeftRadius: seg.isEnd ? 8 : 0,
+            borderBottomLeftRadius: seg.isEnd ? 8 : 0,
             zIndex: 0,
             pointerEvents: "none",
           }}
         />
-      )}
+      ))}
+      {verseSegments.map((seg, idx) => (
+        <div
+          key={`verse:${idx}`}
+          data-verse-highlight
+          style={{
+            position: "absolute",
+            left: seg.left,
+            width: seg.width,
+            height: lineHeight - 4,
+            top: 2,
+            backgroundColor: verseHighlightColor,
+            borderTopRightRadius: seg.isStart ? 8 : 0,
+            borderBottomRightRadius: seg.isStart ? 8 : 0,
+            borderTopLeftRadius: seg.isEnd ? 8 : 0,
+            borderBottomLeftRadius: seg.isEnd ? 8 : 0,
+            zIndex: 0,
+            pointerEvents: "none",
+          }}
+        />
+      ))}
 
       {line.lineType === "header" ? (
-        surahHeader ? (
-          <SurahHeaderOrnament
-            asset={surahHeader}
-            surahNumber={line.surahNumber}
-            height={lineHeight}
-            fontFamily={textFontStack}
-            color={theme === "dark" ? "#fff" : "#25313d"}
-          />
-        ) : (
-          <span
-            style={{
-              position: "relative",
-              width: "100%",
-              height: "auto",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundImage: `url(${getSurahFrameUrl()})`,
-              backgroundSize: "100% 100%",
-            }}
-          >
+        <div
+          data-hidden={
+            isHeaderHidden(line.lineNumber, hidden, hideHeaders)
+              ? "true"
+              : undefined
+          }
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: isHeaderHidden(line.lineNumber, hidden, hideHeaders)
+              ? 0
+              : 1,
+          }}
+        >
+          {surahHeader ? (
+            <SurahHeaderOrnament
+              asset={surahHeader}
+              surahNumber={line.surahNumber}
+              height={lineHeight}
+              fontFamily={textFontStack}
+              color={theme === "dark" ? "#fff" : "#25313d"}
+            />
+          ) : (
             <span
               style={{
                 position: "relative",
-                zIndex: 1,
-                fontSize: fontSizeSurahHeader,
-                fontWeight: "bold",
-                color: theme === "dark" ? "#fff" : "#2c3e50",
-                fontFamily: surahNameFont
-                  ? `"${resolveSurahName(surahNameFont, line.surahNumber ?? 0).family}", system-ui, -apple-system, sans-serif`
-                  : '"SurahNameFont", system-ui, -apple-system, sans-serif',
-                textAlign: "center",
+                width: "100%",
+                height: "auto",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundImage: `url(${getSurahFrameUrl()})`,
+                backgroundSize: "100% 100%",
               }}
             >
-              {surahNameFont
-                ? resolveSurahName(surahNameFont, line.surahNumber ?? 0).code
-                : line.surahNumber
-                  ? surahNumberToFontCode(line.surahNumber)
-                  : "surah000"}
+              <span
+                style={{
+                  position: "relative",
+                  zIndex: 1,
+                  fontSize: fontSizeSurahHeader,
+                  fontWeight: "bold",
+                  color: theme === "dark" ? "#fff" : "#2c3e50",
+                  fontFamily: surahNameFont
+                    ? `"${resolveSurahName(surahNameFont, line.surahNumber ?? 0).family}", system-ui, -apple-system, sans-serif`
+                    : '"SurahNameFont", system-ui, -apple-system, sans-serif',
+                  textAlign: "center",
+                }}
+              >
+                {surahNameFont
+                  ? resolveSurahName(surahNameFont, line.surahNumber ?? 0).code
+                  : line.surahNumber
+                    ? surahNumberToFontCode(line.surahNumber)
+                    : "surah000"}
+              </span>
             </span>
-          </span>
-        )
+          )}
+        </div>
       ) : line.lineType === "bismillah" ? (
-        <div data-word-row style={wordContainerStyle}>
+        <div
+          data-word-row
+          data-hidden={
+            isHeaderHidden(line.lineNumber, hidden, hideHeaders)
+              ? "true"
+              : undefined
+          }
+          style={{
+            ...wordContainerStyle,
+            opacity: isHeaderHidden(line.lineNumber, hidden, hideHeaders)
+              ? 0
+              : 1,
+          }}
+        >
           {bismillahWords.map(renderBismillahWord)}
         </div>
       ) : (

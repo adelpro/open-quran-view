@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://conventionalcommits.org/).
 
 
+## [1.3.0-rc.0] - 2026-12-29
+
+### Added
+
+- **Verse range highlighting across all three views.** Added optional
+  `highlightedVerseRange` (`VerseRange` or `"page"`) and `rangeHighlightColor`
+  props to React and React Native (matching `highlighted-verse-range` /
+  `range-highlight-color` attributes and `verseRangeHighlight` /
+  `rangeHighlightColorOverride` properties on Web Component). Range backdrops
+  render underneath `highlightedVerse` and `highlightedWords` without breaking
+  backwards compatibility.
+- **Layout-preserving memorisation masking across all three views.** Added
+  optional `hidden` (Web: `hidden-range`), `revealedWords`, `revealedVerses`,
+  `maskStyle` (`"blank" | "underline" | "blur"`), `hideAyahMarkers`, and
+  `hideHeaders` controls. Hidden words keep their exact measured box dimensions
+  and remain interactive so host apps can implement tap-to-peek and progressive
+  reveal.
+- **Shared core helpers.** Added `compareVerseRef`, `isVerseInRange`,
+  `findWordRuns`, `findVerseRangeRuns`, `isWordHidden`, and `isHeaderHidden`
+  (with `VerseRange`, `VerseRangeHighlight`, `MaskStyle`, `HiddenTarget`,
+  `HiddenInput`, and `HiddenOptions` types) to `open-quran-view/core` and
+  `open-quran-view/view/rn`.
+
+### Documentation
+
+- Updated `docs/api/core.md`, `docs/api/views.md`, and
+  `docs/guides/ahkam-and-layers.md` with the new range highlight and
+  memorisation APIs, layer order, and tap-to-peek example.
+
+
 ## [1.2.0] - 2026-12-24
 
 ### Added

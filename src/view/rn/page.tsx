@@ -1,8 +1,12 @@
 import React from "react";
 import { View } from "react-native";
 import type {
+  HiddenInput,
+  MaskStyle,
   MushafLayout,
   PageLayout,
+  VerseRangeHighlight,
+  VerseRef,
   Word,
   WordClickedData,
   WordLocation,
@@ -22,8 +26,16 @@ export type PageProps = {
   selectedWordId: number | null;
   highlightedWords?: WordLocation[];
   highlightedVerse?: { surah: number; verse: number } | null;
+  highlightedVerseRange?: VerseRangeHighlight | null;
   wordHighlightColor?: string;
   verseHighlightColor?: string;
+  rangeHighlightColor?: string;
+  hidden?: HiddenInput;
+  revealedWords?: WordLocation[];
+  revealedVerses?: VerseRef[];
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: boolean;
+  hideHeaders?: boolean;
   /** Colour letters by tajweed/ahkam rule when the pack ships them. Default true. */
   ahkam?: boolean;
   fontVariant?: string;
@@ -49,8 +61,16 @@ export const Page: React.FC<PageProps> = ({
   selectedWordId,
   highlightedWords,
   highlightedVerse,
+  highlightedVerseRange,
   wordHighlightColor,
   verseHighlightColor,
+  rangeHighlightColor,
+  hidden,
+  revealedWords,
+  revealedVerses,
+  maskStyle,
+  hideAyahMarkers,
+  hideHeaders,
   ahkam,
   fontVariant,
   numberingSystem,
@@ -80,8 +100,16 @@ export const Page: React.FC<PageProps> = ({
           selectedWordId={selectedWordId}
           highlightedWords={highlightedWords}
           highlightedVerse={highlightedVerse}
+          highlightedVerseRange={highlightedVerseRange}
           wordHighlightColor={wordHighlightColor}
           verseHighlightColor={verseHighlightColor}
+          rangeHighlightColor={rangeHighlightColor}
+          hidden={hidden}
+          revealedWords={revealedWords}
+          revealedVerses={revealedVerses}
+          maskStyle={maskStyle}
+          hideAyahMarkers={hideAyahMarkers}
+          hideHeaders={hideHeaders}
           ahkam={ahkam}
           fontVariant={fontVariant}
           centered={line.isCentered || pageCentered}

@@ -10,6 +10,7 @@ import {
   Text,
 } from "@expo/ui";
 import type {
+  MaskStyle,
   MushafLayout,
   NumberingSystem,
   OrnamentChoice,
@@ -32,6 +33,17 @@ type Strings = {
   ahkam: string;
   tafsir: string;
   tafsirWordByWord: string;
+  memorization: string;
+  rangeHighlight: string;
+  rangeOff: string;
+  rangePage: string;
+  hideMode: string;
+  hideBottomHalf: string;
+  maskStyle: string;
+  maskBlank: string;
+  maskUnderline: string;
+  maskBlur: string;
+  hideMarkers: string;
   theme: string;
   language: string;
   numbers: string;
@@ -58,6 +70,10 @@ type Props = {
   surahNameFont: SurahNameFontId;
   surahNumber: number;
   perWord: boolean;
+  rangeHighlight: "off" | "page";
+  hideMode: "off" | "page" | "bottom-half";
+  maskStyle: MaskStyle;
+  hideAyahMarkers: boolean;
   strings: Strings;
   editionOptions: SettingsOption[];
   fontOptions: SettingsOption[];
@@ -73,6 +89,10 @@ type Props = {
   onAhkam: (value: boolean) => void;
   onSurahNameFont: (value: SurahNameFontId) => void;
   onPerWord: (value: boolean) => void;
+  onRangeHighlight: (value: "off" | "page") => void;
+  onHideMode: (value: "off" | "page" | "bottom-half") => void;
+  onMaskStyle: (value: MaskStyle) => void;
+  onHideAyahMarkers: (value: boolean) => void;
 };
 
 function PickerRow({
@@ -127,6 +147,10 @@ export function SettingsScreen({
   surahNameFont,
   surahNumber,
   perWord,
+  rangeHighlight,
+  hideMode,
+  maskStyle,
+  hideAyahMarkers,
   strings,
   editionOptions,
   fontOptions,
@@ -142,6 +166,10 @@ export function SettingsScreen({
   onAhkam,
   onSurahNameFont,
   onPerWord,
+  onRangeHighlight,
+  onHideMode,
+  onMaskStyle,
+  onHideAyahMarkers,
 }: Props) {
   const inset = (StatusBar.currentHeight ?? 0) + 8;
   const selectedFont = fontOptions.some(
@@ -232,6 +260,49 @@ export function SettingsScreen({
             <Text>{strings.tafsirWordByWord}</Text>
             <ListItem.Trailing>
               <Switch value={perWord} onValueChange={onPerWord} />
+            </ListItem.Trailing>
+          </ListItem>
+        </FieldGroup.Section>
+
+        <FieldGroup.Section title={strings.memorization}>
+          <PickerRow
+            label={strings.rangeHighlight}
+            value={rangeHighlight}
+            options={[
+              { value: "off", label: strings.rangeOff },
+              { value: "page", label: strings.rangePage },
+            ]}
+            onChange={(value) => onRangeHighlight(value as "off" | "page")}
+          />
+          <PickerRow
+            label={strings.hideMode}
+            value={hideMode}
+            options={[
+              { value: "off", label: strings.rangeOff },
+              { value: "page", label: strings.rangePage },
+              { value: "bottom-half", label: strings.hideBottomHalf },
+            ]}
+            onChange={(value) =>
+              onHideMode(value as "off" | "page" | "bottom-half")
+            }
+          />
+          <PickerRow
+            label={strings.maskStyle}
+            value={maskStyle}
+            options={[
+              { value: "blank", label: strings.maskBlank },
+              { value: "underline", label: strings.maskUnderline },
+              { value: "blur", label: strings.maskBlur },
+            ]}
+            onChange={(value) => onMaskStyle(value as MaskStyle)}
+          />
+          <ListItem>
+            <Text>{strings.hideMarkers}</Text>
+            <ListItem.Trailing>
+              <Switch
+                value={hideAyahMarkers}
+                onValueChange={onHideAyahMarkers}
+              />
             </ListItem.Trailing>
           </ListItem>
         </FieldGroup.Section>

@@ -1,7 +1,8 @@
 # Open Quran View Documentation
 
-High-performance universal Quran rendering library on the King Fahd printed
-mushaf with committed, content-pinned data packs. No API, no credentials.
+Offline-first, multi-riwaya, multi-platform Quran Mushaf rendering library for
+React, Web Component, and React Native — nine King Fahd editions, content-pinned
+data packs, per-letter ahkam, and memorisation masking. No API, no credentials.
 
 For the project pitch, hero, screenshots, quick start and the nine-riwaya
 overview, start at the [README](../README.md).

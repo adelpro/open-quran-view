@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render } from "@testing-library/react";
 import Line from "../line";
-import type { LineLayout, WordClickedData, WordLayout, WordLocation } from "../../../core";
+import type {
+  HiddenInput,
+  LineLayout,
+  MaskStyle,
+  VerseRangeHighlight,
+  VerseRef,
+  WordClickedData,
+  WordLayout,
+  WordLocation,
+} from "../../../core";
 import type { OrnamentChoice, SurahNameFontId } from "../../../registry";
 
 // A word whose ahkam ranges split it into three shaped runs: "ءَأَ" |
@@ -40,6 +49,15 @@ type RenderLineOptions = {
   ahkam?: boolean;
   selectedWordId?: number | null;
   highlightedWords?: WordLocation[];
+  highlightedVerse?: { surah: number; verse: number } | null;
+  highlightedVerseRange?: VerseRangeHighlight | null;
+  rangeHighlightColor?: string;
+  hidden?: HiddenInput;
+  revealedWords?: WordLocation[];
+  revealedVerses?: VerseRef[];
+  maskStyle?: MaskStyle;
+  hideAyahMarkers?: boolean;
+  hideHeaders?: boolean;
   onWordClick?: (word: WordClickedData) => void;
   onWordLongPress?: (word: WordClickedData) => void;
 };
@@ -70,6 +88,15 @@ const lineProps = (options: string | RenderLineOptions = {}) => {
     ahkam: opts.ahkam,
     selectedWordId: opts.selectedWordId,
     highlightedWords: opts.highlightedWords,
+    highlightedVerse: opts.highlightedVerse,
+    highlightedVerseRange: opts.highlightedVerseRange,
+    rangeHighlightColor: opts.rangeHighlightColor,
+    hidden: opts.hidden,
+    revealedWords: opts.revealedWords,
+    revealedVerses: opts.revealedVerses,
+    maskStyle: opts.maskStyle,
+    hideAyahMarkers: opts.hideAyahMarkers,
+    hideHeaders: opts.hideHeaders,
     onWordClick: opts.onWordClick,
     onWordLongPress: opts.onWordLongPress,
   };
@@ -256,5 +283,141 @@ describe("Line word rendering", () => {
     });
     fireEvent.click(word);
     expect(onWordClick).not.toHaveBeenCalled();
+  });
+
+  it("renders range highlight backdrop underneath single verse highlight", () => {
+    const w1: WordLayout = { ...segWord, id: 10, surah: 2, verse: 5, position: 1 };
+    const w2: WordLayout = { ...segWord, id: 11, surah: 2, verse: 6, position: 1 };
+    const w3: WordLayout = { ...segWord, id: 12, surah: 2, verse: 7, position: 1 };
+    const { container } = renderLine({
+      line: { ...line, words: [w1, w2, w3] },
+      highlightedVerseRange: {
+        from: { surah: 2, verse: 5 },
+        to: { surah: 2, verse: 7 },
+      },
+      highlightedVerse: { surah: 2, verse: 6 },
+      rangeHighlightColor: "rgba(0, 200, 100, 0.2)",
+    });
+    const rangeEls = container.querySelectorAll("[data-range-highlight]");
+    const verseEls = container.querySelectorAll("[data-verse-highlight]");
+    expect(rangeEls).toHaveLength(1);
+    expect(verseEls).toHaveLength(1);
+    expect((rangeEls[0] as HTMLElement).style.backgroundColor).toBe(
+      "rgba(0, 200, 100, 0.2)",
+    );
+    // Range element appears before verse element in DOM order (painted underneath).
+    expect(
+      rangeEls[0].compareDocumentPosition(verseEls[0]) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("supports highlightedVerseRange='page'", () => {
+    const { container } = renderLine({ highlightedVerseRange: "page" });
+    expect(container.querySelectorAll("[data-range-highlight]")).toHaveLength(1);
+  });
+
+  it("masks hidden words without disabling click handlers and supports reveal overrides", () => {
+    const onWordClick = vi.fn();
+    const { getByRole, rerender } = renderLine({
+      hidden: "page",
+      maskStyle: "blank",
+      onWordClick,
+    });
+    const word = getByRole("button");
+    expect(word.dataset.hidden).toBe("true");
+    expect((word.firstElementChild as HTMLElement).style.opacity).toBe("0");
+
+    fireEvent.click(word);
+    expect(onWordClick).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <Line
+        {...lineProps({
+          hidden: "page",
+          revealedWords: [{ surah: 2, verse: 6, position: 1, id: 1 }],
+        })}
+      />,
+    );
+    expect(getByRole("button").dataset.hidden).toBeUndefined();
+    expect((getByRole("button").firstElementChild as HTMLElement).style.opacity).toBe("");
+
+    rerender(
+      <Line
+        {...lineProps({
+          hidden: "page",
+          revealedVerses: [{ surah: 2, verse: 6 }],
+        })}
+      />,
+    );
+    expect(getByRole("button").dataset.hidden).toBeUndefined();
+  });
+
+  it("applies underline and blur mask styles", () => {
+    const { getByRole, rerender } = renderLine({
+      hidden: true,
+      maskStyle: "underline",
+    });
+    expect(getByRole("button").style.borderBottom).toContain("dashed");
+    expect((getByRole("button").firstElementChild as HTMLElement).style.opacity).toBe("0");
+
+    rerender(
+      <Line
+        {...lineProps({
+          hidden: true,
+          maskStyle: "blur",
+        })}
+      />,
+    );
+    expect((getByRole("button").firstElementChild as HTMLElement).style.filter).toBe(
+      "blur(6px)",
+    );
+  });
+
+  it("keeps ayah markers visible by default and hides them when hideAyahMarkers is true", () => {
+    const endWord: WordLayout = {
+      ...segWord,
+      id: 2,
+      position: 2,
+      text: "٦",
+      charType: "end",
+    };
+    const { getByRole, rerender } = renderLine({
+      line: { ...line, words: [endWord] },
+      hidden: "page",
+    });
+    expect(getByRole("button").dataset.hidden).toBeUndefined();
+
+    rerender(
+      <Line
+        {...lineProps({
+          line: { ...line, words: [endWord] },
+          hidden: "page",
+          hideAyahMarkers: true,
+        })}
+      />,
+    );
+    expect(getByRole("button").dataset.hidden).toBe("true");
+  });
+
+  it("hides headers only when hideHeaders is true", () => {
+    const { container, rerender } = renderLine({
+      line: headerLine,
+      hidden: "page",
+    });
+    expect(container.querySelector("[data-hidden='true']")).toBeNull();
+
+    rerender(
+      <Line
+        {...lineProps({
+          line: headerLine,
+          hidden: "page",
+          hideHeaders: true,
+        })}
+      />,
+    );
+    const hiddenHeader = container.querySelector("[data-hidden='true']") as HTMLElement;
+    expect(hiddenHeader).toBeTruthy();
+    expect(hiddenHeader.style.opacity).toBe("0");
   });
 });

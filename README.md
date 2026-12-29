@@ -6,61 +6,31 @@
 
 # open-quran-view
 
+[![CI](https://github.com/adelpro/open-quran-view/actions/workflows/ci.yml/badge.svg)](https://github.com/adelpro/open-quran-view/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/open-quran-view)](https://www.npmjs.com/package/open-quran-view)
+[![npm downloads](https://img.shields.io/npm/dm/open-quran-view)](https://www.npmjs.com/package/open-quran-view)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-first-3178c6.svg)](https://www.typescriptlang.org/)
+[![Offline-first](https://img.shields.io/badge/offline--first-zero%20API-0e7a57.svg)](#data-and-provenance)
+[![9 Riwayat](https://img.shields.io/badge/riwayat-9%20King%20Fahd%20editions-1f6feb.svg)](#supported-riwayat)
+[![Platforms](https://img.shields.io/badge/platforms-React%20%C2%B7%20Web%20%C2%B7%20RN-6f42c1.svg)](#quick-start)
 
 [Documentation](https://adelpro.us.kg/open-quran-view/) · [Mubin demo](https://mubin.adelpro.us.kg) · [Mubin source](https://github.com/adelpro/mubin) · [Basic demo](https://open-quran-view-react.netlify.app/) · [Basic source](https://github.com/adelpro/open-quran-view-react) · [npm](https://www.npmjs.com/package/open-quran-view)
 
-High-performance universal Quran rendering library on the King Fahd printed mushaf. Nine riwayat, 604 pages, offline data — no API, no credentials.
+**Offline-first · Multi-riwaya · Multi-platform** Quran Mushaf rendering library on the King Fahd printed grid. Nine riwayat, 604 pages, per-letter ahkam, and layout-preserving memorisation masking — zero API, zero credentials.
 
-`open-quran-view` provides React, Web Component and React Native views that render real Unicode Quran text on the printed page grid, with word-level interactivity and per-letter ahkam.
-
----
-
-## Screenshots
-
-**Mubin on Open Mushaf Native — folded phone, unfolded portrait and foldable spreads**
-
-| Folded phone | Unfolded portrait |
-| --- | --- |
-| ![Mubin reader on a folded phone showing Al-Fatiha](screenshots/mubin-phone-reader.png) | ![Mubin reader unfolded in portrait showing Al-Fatiha](screenshots/mubin-foldable-portrait.png) |
-
-| Foldable spread — pages 53–54 | Foldable spread — pages 603–604 |
-| --- | --- |
-| ![Mubin on an unfolded foldable showing pages 53 and 54 side by side](screenshots/mubin-foldable-spread-53-54.png) | ![Mubin on an unfolded foldable showing pages 603 and 604 side by side](screenshots/mubin-foldable-spread-603-604.png) |
-
-**Views and riwayat**
-
-| React playground — Hafs Tanzil, ahkam | React playground — Warsh V30, ahkam |
-| --- | --- |
-| ![Hafs Tanzil with per-letter ahkam](screenshots/hafs-tanzil-ahkam.png) | ![Warsh V30 with per-letter ahkam](screenshots/warsh-azraq-ahkam.png) |
-
-| React Native on Android — Al-Fatiha | React Native on Android — Ali 'Imran, page 50 |
-| --- | --- |
-| ![React Native reader on Android showing Al-Fatiha with per-letter ahkam](screenshots/rn-android-ahkam.png) | ![React Native reader on Android showing the first page of Ali 'Imran with per-letter ahkam](screenshots/rn-al-imran-first-page.png) |
-
-**Mubin showcase — word audio sync, tafseer and mobile controls**
-
-| Word-level audio and controls | Word-level tafseer popup |
-| --- | --- |
-| ![Mubin desktop word audio highlight and controls drawer](screenshots/mubin-desktop-audio.png) | ![Mubin desktop word tafseer popup](screenshots/mubin-desktop-tafseer.png) |
-
-| Mobile reading layout | Mobile controls drawer |
-| --- | --- |
-| ![Mubin mobile reading layout](screenshots/mubin-mobile-reading.png) | ![Mubin mobile controls drawer](screenshots/mubin-mobile-drawer.png) |
-
-The package logomark is the Kufic monogram at [`docs/assets/quran-mark.png`](docs/assets/quran-mark.png).
+`open-quran-view` ships React, Web Component, and React Native views that render real Unicode Quran text on the printed page grid with word-level interactivity.
 
 ---
 
 ## Features
 
-- **Three official views** — React component, Vanilla Web Component and React Native reader with consistent props and word-level interactivity.
-- **Nine bundled riwayat** — Hafs, Warsh (al-Azraq), Qalun, Duri, Susi, Shubah and Bazzi; all nine layouts ship in npm as compressed per-page ZIP packs for Web and React Native.
-- **Offline, self-contained packs** — page chunks, text packs, font packs, metadata and ornaments ship in the package or load from your own base URL. No API and no credentials at build or run time.
+- **Offline-first packs** — page chunks, text packs, font packs, metadata and ornaments ship in the package as compressed per-page ZIP archives or load from your own base URL. No API and no credentials at build or run time.
+- **Multi-riwaya (9 King Fahd editions)** — Hafs, Warsh (al-Azraq), Qalun, Duri, Susi, Shubah and Bazzi; all nine layouts ship in npm for Web and React Native.
+- **Multi-platform (3 official views)** — React component, Vanilla Web Component and React Native reader with consistent props, controlled selection, and word-level interactivity.
+- **Memorisation & range highlighting** — optional `highlightedVerseRange` (`{ from, to }` or `"page"`) backdrop underneath `highlightedVerse`, plus layout-preserving masking (`hidden`, `revealedWords`, `revealedVerses`, `maskStyle`, `hideAyahMarkers`, `hideHeaders`) that keeps the 15-line grid intact and words interactive for tap-to-peek.
 - **Ahkam as data** — exact codepoint ranges into the stored text, so nothing is aligned at render time. Per-letter colouring works on every view; React Native uses shape-safe runs and an `ahkam` toggle. Shared palette constants (`AHKAM_PALETTE`), per-riwaya colour classes (`AHKAM_COLOR_CLASSES`, `open-quran-view/ahkam.json`), and layout helpers (`layoutHasAhkam`, `getAhkamClassesForLayout`) keep legends in sync with rendered glyphs.
-- **Layered rendering** — word and verse highlight layers, printed-mushaf SVG ornaments (`ornamentStyle`), locale-aware ayah digits (`numberingSystem`), per-edition text faces (`fontVariant`) and three surah-name faces (`surahNameFont`).
+- **Layered rendering** — word, verse, and range highlight layers, printed-mushaf SVG ornaments (`ornamentStyle`), locale-aware ayah digits (`numberingSystem`), per-edition text faces (`fontVariant`) and three surah-name faces (`surahNameFont`).
 - **TypeScript first** — the layout registry is the single source of truth and `MushafLayout` is derived from it.
 - **Provenance you can check** — every pack is content-pinned with SHA-256 hashes; verify a checkout offline.
 
@@ -91,6 +61,32 @@ function App() {
 ```
 
 Explicit import: `import { OpenQuranView } from 'open-quran-view/view/react';`
+
+### Memorisation (tap-to-peek)
+
+```tsx
+import { useState } from 'react';
+import { OpenQuranView, type WordLocation } from 'open-quran-view/view';
+
+function HifzPage() {
+  const [revealed, setRevealed] = useState<WordLocation[]>([]);
+  return (
+    <OpenQuranView
+      page={2}
+      highlightedVerseRange={{ from: { surah: 2, verse: 1 }, to: { surah: 2, verse: 5 } }}
+      hidden={{ from: { surah: 2, verse: 1 }, to: { surah: 2, verse: 5 } }}
+      revealedWords={revealed}
+      maskStyle="underline"
+      onWordClick={(word) =>
+        setRevealed((prev) => [
+          ...prev,
+          { surah: word.surahNumber, verse: word.ayahNumber, position: word.position, id: word.id },
+        ])
+      }
+    />
+  );
+}
+```
 
 ### Web Component
 
@@ -133,6 +129,43 @@ export default function App() {
 React Native renders all nine bundled editions from compressed per-page `pack.zip` assets (using `expo-asset`, `expo-file-system`, and `expo-font` with no custom `metro.config.js` rules). The page fills the host box with `ratio={false}`, or derives the printed 0.7 ratio by default.
 
 Every prop, attribute, event, type definition and rendering layer is documented in the **[Views API](docs/api/views.md)**, and every shared export in the **[Core API](docs/api/core.md)**.
+
+---
+
+## Screenshots
+
+| Foldable spread — pages 603–604 | React playground — Hafs Tanzil, ahkam |
+| --- | --- |
+| ![Mubin on an unfolded foldable showing pages 603 and 604 side by side](screenshots/mubin-foldable-spread-603-604.png) | ![Hafs Tanzil with per-letter ahkam](screenshots/hafs-tanzil-ahkam.png) |
+
+| React playground — Warsh V30, ahkam | React Native on Android — Ali 'Imran, page 50 |
+| --- | --- |
+| ![Warsh V30 with per-letter ahkam](screenshots/warsh-azraq-ahkam.png) | ![React Native reader on Android showing the first page of Ali 'Imran with per-letter ahkam](screenshots/rn-al-imran-first-page.png) |
+
+<details>
+<summary>More screenshots (foldable layouts, RN Al-Fatiha, and earlier Mubin captures)</summary>
+
+| Folded phone | Unfolded portrait |
+| --- | --- |
+| ![Mubin reader on a folded phone showing Al-Fatiha](screenshots/mubin-phone-reader.png) | ![Mubin reader unfolded in portrait showing Al-Fatiha](screenshots/mubin-foldable-portrait.png) |
+
+| Foldable spread — pages 53–54 | React Native on Android — Al-Fatiha |
+| --- | --- |
+| ![Mubin on an unfolded foldable showing pages 53 and 54 side by side](screenshots/mubin-foldable-spread-53-54.png) | ![React Native reader on Android showing Al-Fatiha with per-letter ahkam](screenshots/rn-android-ahkam.png) |
+
+**Earlier Mubin showcase captures (May 2026)**
+
+| Mobile audio controls | Desktop word-level tafseer popup |
+| --- | --- |
+| ![Mubin mobile word audio highlight and controls drawer](screenshots/mubin-desktop-audio.png) | ![Mubin desktop word tafseer popup](screenshots/mubin-desktop-tafseer.png) |
+
+| Mobile reading layout | Mobile controls drawer |
+| --- | --- |
+| ![Mubin mobile reading layout](screenshots/mubin-mobile-reading.png) | ![Mubin mobile controls drawer](screenshots/mubin-mobile-drawer.png) |
+
+</details>
+
+The package logomark is the Kufic monogram at [`docs/assets/quran-mark.png`](docs/assets/quran-mark.png).
 
 ---
 
@@ -235,7 +268,6 @@ See [Data provenance](docs/guides/data-provenance.md) for every pin and verifica
 | `yarn test` | Run tests |
 | `yarn lint` | Lint source |
 | `yarn check:docs-links` | Check relative links and images in README and docs |
-| `yarn prepare` | Auto-generate and build on install |
 
 ## Development
 
@@ -252,9 +284,12 @@ yarn playground:rn      # Expo React Native playground
 
 The React and Web playgrounds expose the aligned API in their existing toolbars:
 `ahkam`, surah-name face, vertical padding, fit-scale override with
-measured-scale readout, controlled word selection, custom background, and long
-press. The Expo playground wires controlled `selectedWordId` to its tafsir
-sheet and prefetches neighbouring pages.
+measured-scale readout, controlled word selection, custom background, long
+press, **verse range highlighting**, and **memorisation masking** (`hidden`,
+`maskStyle`, `hideAyahMarkers`, and tap-to-peek `revealedWords`). The Expo
+playground wires controlled `selectedWordId` to its tafsir sheet, exposes
+range highlight and memorisation controls in Settings, and prefetches
+neighbouring pages.
 
 The README hero at `docs/assets/readme-hero.png` is composed from real Mubin screenshots in `docs/assets/readme-hero.html`; regenerate it with headless Chrome:
 
